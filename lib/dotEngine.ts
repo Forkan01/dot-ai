@@ -1,3 +1,5 @@
+import { DOT_RADIUS, MORPH_SPEED, } from "@/config/dot";
+
 export interface Dot {
     id: number;
 
@@ -31,17 +33,29 @@ export function createDots(
             targetX: x,
             targetY: y,
 
-            radius: 3,
+            radius: DOT_RADIUS,
             opacity: 1,
         });
     }
 
     return dots;
 }
-export function updateDots(dots: Dot[]) {
+export function updateDots(
+    dots: Dot[],
+    deltaTime: number
+) {
+    const frameFactor = deltaTime / 16.67;
+
     for (const dot of dots) {
-        dot.x += (dot.targetX - dot.x) * 0.05;
-        dot.y += (dot.targetY - dot.y) * 0.05;
+        dot.x +=
+            (dot.targetX - dot.x) *
+            MORPH_SPEED *
+            frameFactor;
+
+        dot.y +=
+            (dot.targetY - dot.y) *
+            MORPH_SPEED *
+            frameFactor;
     }
 }
 export function setTargets(

@@ -28,8 +28,11 @@ export function applySceneShape(
     morphTo(dots, targets);
 }
 
-export function updateDotAnimation(dots: Dot[]) {
-    updateDots(dots);
+export function updateDotAnimation(
+    dots: Dot[],
+    deltaTime: number
+) {
+    updateDots(dots, deltaTime);
 }
 
 export function getNextShapeIndex(

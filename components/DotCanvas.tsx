@@ -29,6 +29,7 @@ export default function DotCanvas() {
 
         let dots: Dot[] = [];
         let animationFrameId: number;
+        let lastTime = 0;
 
         const resizeCanvas = () => {
             canvas.width = window.innerWidth;
@@ -78,8 +79,18 @@ export default function DotCanvas() {
             }
         };
 
-        const animate = () => {
-            updateDotAnimation(dots);
+        const animate = (currentTime: number) => {
+            const deltaTime =
+                lastTime === 0
+                    ? 16.67
+                    : currentTime - lastTime;
+
+            lastTime = currentTime;
+
+            updateDotAnimation(
+                dots,
+                deltaTime
+            );
 
             drawDots();
 
@@ -89,7 +100,7 @@ export default function DotCanvas() {
 
         resizeCanvas();
 
-        animate();
+        requestAnimationFrame(animate);
 
         scenePlayer.start((shapeIndex) => {
             applySceneShape(
