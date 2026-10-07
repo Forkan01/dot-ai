@@ -1,18 +1,16 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-
 import { createDots, Dot } from "@/lib/dotEngine";
-
 import {
     updateDotAnimation,
     applySceneShape,
     ScenePlayer,
 } from "@/lib/scenePlayer";
-
 import { shapeMorphScene } from "@/data/demos";
-
 import { DOT_COUNT } from "@/config/dot";
+import { MAX_DELTA_TIME, DEFAULT_DELTA_TIME, } from "@/config/animation";
+import { createAnimationLoop } from "@/lib/animationLoop";
 
 export default function DotCanvas() {
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -28,8 +26,6 @@ export default function DotCanvas() {
         if (!ctx) return;
 
         let dots: Dot[] = [];
-        let animationFrameId: number;
-        let lastTime = 0;
 
         const resizeCanvas = () => {
             canvas.width = window.innerWidth;
@@ -79,28 +75,22 @@ export default function DotCanvas() {
             }
         };
 
-        const animate = (currentTime: number) => {
-            const deltaTime =
-                lastTime === 0
-                    ? 16.67
-                    : currentTime - lastTime;
-
-            lastTime = currentTime;
-
-            updateDotAnimation(
-                dots,
-                deltaTime
+        const animationLoop =
+            createAnimationLoop(
+                (deltaTime) => {
+                    updateDotAnimation(
+                        dots,
+                        deltaTime
+                    );
+                },
+                () => {
+                    drawDots();
+                }
             );
-
-            drawDots();
-
-            animationFrameId =
-                requestAnimationFrame(animate);
-        };
 
         resizeCanvas();
 
-        requestAnimationFrame(animate);
+        animationLoop.start();
 
         scenePlayer.start((shapeIndex) => {
             applySceneShape(
@@ -123,9 +113,7 @@ export default function DotCanvas() {
                 resizeCanvas
             );
 
-            cancelAnimationFrame(
-                animationFrameId
-            );
+            animationLoop.stop();
 
             scenePlayer.destroy();
         };
