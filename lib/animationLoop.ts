@@ -12,6 +12,9 @@ export function createAnimationLoop(
     let isRunning = false;
 
     const animate = (currentTime: number) => {
+        if (!isRunning) {
+            return;
+        }
         const rawDeltaTime =
             lastTime === 0
                 ? DEFAULT_DELTA_TIME
@@ -38,7 +41,7 @@ export function createAnimationLoop(
 
         isRunning = true;
 
-        lastTime = 0;
+        reset();
 
         animationFrameId =
             requestAnimationFrame(animate);
@@ -56,8 +59,24 @@ export function createAnimationLoop(
         );
     };
 
+    const isActive = () => {
+        return isRunning;
+    };
+
+    const reset = () => {
+        lastTime = 0;
+    };
+    const restart = () => {
+        stop();
+        reset();
+        start();
+    };
+
     return {
         start,
         stop,
+        isActive,
+        reset,
+        restart,
     };
 }

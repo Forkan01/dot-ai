@@ -66,6 +66,13 @@ export class ScenePlayer {
         return this.shapeIndex;
     }
 
+    current(): number {
+        return this.shapeIndex;
+    }
+    total(): number {
+        return this.scene.shapes.length;
+    }
+
     next(): number {
         this.shapeIndex = advanceScene(
             this.shapeIndex,
