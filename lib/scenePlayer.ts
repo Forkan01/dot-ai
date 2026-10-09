@@ -2,10 +2,14 @@ import {
     createShapeTargets,
     morphTo,
     updateDots,
-    Dot,
+    type Dot,
+    type ShapeType,
 } from "@/lib/dotEngine";
 
-import { Scene } from "@/types/scene";
+import type {
+    Scene,
+    ScenePlayerState,
+} from "@/types/scene";
 
 export function applySceneShape(
     dots: Dot[],
@@ -56,7 +60,7 @@ export function advanceScene(
 export class ScenePlayer {
     private scene: Scene;
     private shapeIndex: number = 0;
-    private timer: number | null = null;
+    private timer: ReturnType<typeof setInterval> | null = null;
 
     constructor(scene: Scene) {
         this.scene = scene;
@@ -101,7 +105,7 @@ export class ScenePlayer {
             return;
         }
 
-        this.timer = window.setInterval(() => {
+        this.timer = globalThis.setInterval(() => {
             const nextIndex = this.next();
 
             callback(nextIndex);
@@ -113,12 +117,129 @@ export class ScenePlayer {
             return;
         }
 
-        window.clearInterval(this.timer);
+        globalThis.clearInterval(this.timer);
 
         this.timer = null;
     }
 
     destroy() {
         this.pause();
+    }
+
+    hasNext(): boolean {
+        return (
+            this.shapeIndex <
+            this.scene.shapes.length - 1
+        );
+    }
+
+    hasPrevious(): boolean {
+        return this.shapeIndex > 0;
+    }
+
+    previous(): number {
+        if (this.hasPrevious()) {
+            this.shapeIndex -= 1;
+        }
+
+        return this.shapeIndex;
+    }
+    goTo(index: number): number {
+        if (
+            !Number.isInteger(index) ||
+            index < 0 ||
+            index >= this.scene.shapes.length
+        ) {
+            return this.shapeIndex;
+        }
+
+        this.shapeIndex = index;
+
+        return this.shapeIndex;
+    }
+    isFirst(): boolean {
+        return this.shapeIndex === 0;
+    }
+    isLast(): boolean {
+        return (
+            this.shapeIndex ===
+            this.scene.shapes.length - 1
+        );
+    }
+    goToFirst(): number {
+        return this.goTo(0);
+    }
+    goToLast(): number {
+        const lastIndex = this.scene.shapes.length - 1;
+
+        if (lastIndex < 0) {
+            return this.shapeIndex;
+        }
+
+        return this.goTo(lastIndex);
+    }
+    getCurrentShape(): ShapeType | undefined {
+        return this.scene.shapes[this.shapeIndex];
+    }
+    getProgress(): number {
+        const totalShapes = this.total();
+
+        if (totalShapes === 0) {
+            return 0;
+        }
+
+        return (
+            (this.shapeIndex + 1) / totalShapes
+        ) * 100;
+    }
+    getState(): ScenePlayerState {
+        const currentShape = this.getCurrentShape();
+
+        return {
+            currentIndex: this.current(),
+            totalShapes: this.total(),
+            currentShape,
+            progress: this.getProgress(),
+            isFirst: this.isFirst(),
+            isLast: this.isLast(),
+            isPlaying: this.isPlaying(),
+        };
+    }
+    isPlaying(): boolean {
+        return this.timer !== null;
+    }
+    togglePlayback(
+        callback: (shapeIndex: number) => void
+    ): void {
+        if (this.isPlaying()) {
+            this.pause();
+        } else {
+            this.play(callback);
+        }
+    }
+    stop(): number {
+        this.pause();
+        return this.reset();
+    }
+    setScene(scene: Scene): void {
+        this.pause();
+
+        this.scene = scene;
+        this.shapeIndex = 0;
+    }
+    getScene(): Scene {
+        return this.scene;
+    }
+    getSceneName(): string {
+        return this.scene.name;
+    }
+    getDuration(): number {
+        return this.scene.duration;
+    }
+    getShapeCount(): number {
+        return this.scene.shapes.length;
+    }
+    getShapeAt(index: number): ShapeType | undefined {
+        return this.scene.shapes[index];
     }
 }

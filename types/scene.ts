@@ -5,3 +5,12 @@ export interface Scene {
   duration: number;
   shapes: ShapeType[];
 }
+export interface ScenePlayerState {
+  currentIndex: number;
+  totalShapes: number;
+  currentShape: ShapeType | undefined;
+  progress: number;
+  isFirst: boolean;
+  isLast: boolean;
+  isPlaying: boolean;
+}

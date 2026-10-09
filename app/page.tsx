@@ -1,9 +1,5 @@
-import DotCanvas from "@/components/DotCanvas";
+import DotWorkspace from "@/components/DotWorkspace";
 
 export default function Home() {
-  return (
-    <main>
-      <DotCanvas />
-    </main>
-  );
+  return <DotWorkspace />;
 }

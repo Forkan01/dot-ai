@@ -1,123 +1,157 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createDots, Dot } from "@/lib/dotEngine";
+import { createDots, type Dot } from "@/lib/dotEngine";
 import {
-    updateDotAnimation,
-    applySceneShape,
-    ScenePlayer,
+  updateDotAnimation,
+  applySceneShape,
+  ScenePlayer,
 } from "@/lib/scenePlayer";
 import { shapeMorphScene } from "@/data/demos";
 import { DOT_COUNT } from "@/config/dot";
-import { MAX_DELTA_TIME, DEFAULT_DELTA_TIME, } from "@/config/animation";
 import { createAnimationLoop } from "@/lib/animationLoop";
+import type { PlayerCommand } from "@/components/DotWorkspace";
 
-export default function DotCanvas() {
-    const canvasRef = useRef<HTMLCanvasElement>(null);
+interface DotCanvasProps {
+  onPlaybackChange: (playing: boolean) => void;
+  onShapeChange: (index: number) => void;
+  onRegisterCommand: (
+    handler: (command: PlayerCommand) => void
+  ) => void;
+}
 
-    useEffect(() => {
-        const canvas = canvasRef.current;
-        const scenePlayer = new ScenePlayer(shapeMorphScene);
+export default function DotCanvas({
+  onPlaybackChange,
+  onShapeChange,
+  onRegisterCommand,
+}: DotCanvasProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
-        if (!canvas) return;
+  const callbacksRef = useRef({
+    onPlaybackChange,
+    onShapeChange,
+    onRegisterCommand,
+  });
 
-        const ctx = canvas.getContext("2d");
+  useEffect(() => {
+    callbacksRef.current = {
+      onPlaybackChange,
+      onShapeChange,
+      onRegisterCommand,
+    };
+  }, [onPlaybackChange, onShapeChange, onRegisterCommand]);
 
-        if (!ctx) return;
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
 
-        let dots: Dot[] = [];
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-        const resizeCanvas = () => {
-            canvas.width = window.innerWidth;
-            canvas.height = window.innerHeight;
+    const player = new ScenePlayer(shapeMorphScene);
+    let dots: Dot[] = [];
 
-            if (dots.length === 0) {
-                dots = createDots(
-                    DOT_COUNT,
-                    canvas.width,
-                    canvas.height
-                );
-            }
+    const resizeCanvas = () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
 
-            applySceneShape(
-                dots,
-                shapeMorphScene,
-                scenePlayer.getCurrentShapeIndex(),
-                canvas.width,
-                canvas.height
-            );
-        };
-
-        const drawDots = () => {
-            ctx.clearRect(
-                0,
-                0,
-                canvas.width,
-                canvas.height
-            );
-
-            for (const dot of dots) {
-                ctx.beginPath();
-
-                ctx.arc(
-                    dot.x,
-                    dot.y,
-                    dot.radius,
-                    0,
-                    Math.PI * 2
-                );
-
-                ctx.globalAlpha = dot.opacity;
-
-                ctx.fill();
-
-                ctx.globalAlpha = 1;
-            }
-        };
-
-        const animationLoop =
-            createAnimationLoop(
-                (deltaTime) => {
-                    updateDotAnimation(
-                        dots,
-                        deltaTime
-                    );
-                },
-                () => {
-                    drawDots();
-                }
-            );
-
-        resizeCanvas();
-
-        animationLoop.start();
-
-        scenePlayer.start((shapeIndex) => {
-            applySceneShape(
-                dots,
-                shapeMorphScene,
-                shapeIndex,
-                canvas.width,
-                canvas.height
-            );
-        });
-
-        window.addEventListener(
-            "resize",
-            resizeCanvas
+      if (dots.length === 0) {
+        dots = createDots(
+          DOT_COUNT,
+          canvas.width,
+          canvas.height
         );
+      }
 
-        return () => {
-            window.removeEventListener(
-                "resize",
-                resizeCanvas
-            );
+      applySceneShape(
+        dots,
+        shapeMorphScene,
+        player.getCurrentShapeIndex(),
+        canvas.width,
+        canvas.height
+      );
+    };
 
-            animationLoop.stop();
+    const drawDots = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-            scenePlayer.destroy();
-        };
-    }, []);
+      for (const dot of dots) {
+        ctx.beginPath();
+        ctx.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+        ctx.fillStyle = "#FFFFFF";
+        ctx.globalAlpha = dot.opacity;
+        ctx.fill();
+        ctx.globalAlpha = 1;
+      }
+    };
 
-    return <canvas ref={canvasRef} />;
+    const animationLoop = createAnimationLoop(
+      (deltaTime) => updateDotAnimation(dots, deltaTime),
+      drawDots
+    );
+
+    const showShape = (index: number) => {
+      applySceneShape(
+        dots,
+        shapeMorphScene,
+        index,
+        canvas.width,
+        canvas.height
+      );
+      callbacksRef.current.onShapeChange(index);
+    };
+
+    const handleCommand = (command: PlayerCommand) => {
+      switch (command.type) {
+        case "play":
+          player.play(showShape);
+          callbacksRef.current.onPlaybackChange(true);
+          break;
+
+        case "pause":
+          player.pause();
+          callbacksRef.current.onPlaybackChange(false);
+          break;
+
+        case "first":
+          showShape(player.goToFirst());
+          break;
+
+        case "previous":
+          showShape(player.previous());
+          break;
+
+        case "next":
+          showShape(player.next());
+          break;
+
+        case "last":
+          showShape(player.goToLast());
+          break;
+      }
+    };
+
+    resizeCanvas();
+    animationLoop.start();
+
+    player.start(showShape);
+    callbacksRef.current.onPlaybackChange(true);
+    callbacksRef.current.onRegisterCommand(handleCommand);
+
+    window.addEventListener("resize", resizeCanvas);
+
+    return () => {
+      window.removeEventListener("resize", resizeCanvas);
+      animationLoop.stop();
+      player.destroy();
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 z-0 block h-full w-full"
+    />
+  );
 }
