@@ -15,6 +15,7 @@ import type { PlayerCommand } from "@/components/DotWorkspace";
 interface DotCanvasProps {
   onPlaybackChange: (playing: boolean) => void;
   onShapeChange: (index: number) => void;
+  onTotalShapesChange: (total: number) => void;
   onRegisterCommand: (
     handler: (command: PlayerCommand) => void
   ) => void;
@@ -23,6 +24,7 @@ interface DotCanvasProps {
 export default function DotCanvas({
   onPlaybackChange,
   onShapeChange,
+  onTotalShapesChange,
   onRegisterCommand,
 }: DotCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -30,6 +32,7 @@ export default function DotCanvas({
   const callbacksRef = useRef({
     onPlaybackChange,
     onShapeChange,
+    onTotalShapesChange,
     onRegisterCommand,
   });
 
@@ -37,9 +40,10 @@ export default function DotCanvas({
     callbacksRef.current = {
       onPlaybackChange,
       onShapeChange,
+      onTotalShapesChange,
       onRegisterCommand,
     };
-  }, [onPlaybackChange, onShapeChange, onRegisterCommand]);
+  }, [onPlaybackChange, onShapeChange, onTotalShapesChange, onRegisterCommand]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -49,6 +53,7 @@ export default function DotCanvas({
     if (!ctx) return;
 
     const player = new ScenePlayer(shapeMorphScene);
+    callbacksRef.current.onTotalShapesChange(player.total());
     let dots: Dot[] = [];
 
     const resizeCanvas = () => {
@@ -114,19 +119,47 @@ export default function DotCanvas({
           break;
 
         case "first":
-          showShape(player.goToFirst());
+          player.goToFirst();
+          showShape(player.getCurrentShapeIndex());
+
+          if (player.isPlaying()) {
+            player.pause();
+            player.play(showShape);
+          }
+          callbacksRef.current.onPlaybackChange(player.isPlaying());
           break;
 
         case "previous":
-          showShape(player.previous());
+          player.previous();
+          showShape(player.getCurrentShapeIndex());
+
+          if (player.isPlaying()) {
+            player.pause();
+            player.play(showShape);
+          }
+          callbacksRef.current.onPlaybackChange(player.isPlaying());
           break;
 
         case "next":
-          showShape(player.next());
+          player.next();
+          showShape(player.getCurrentShapeIndex());
+
+          if (player.isPlaying()) {
+            player.pause();
+            player.play(showShape);
+          }
+          callbacksRef.current.onPlaybackChange(player.isPlaying());
           break;
 
         case "last":
-          showShape(player.goToLast());
+          player.goToLast();
+          showShape(player.getCurrentShapeIndex());
+
+          if (player.isPlaying()) {
+            player.pause();
+            player.play(showShape);
+          }
+          callbacksRef.current.onPlaybackChange(player.isPlaying());
           break;
       }
     };

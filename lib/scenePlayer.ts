@@ -78,10 +78,9 @@ export class ScenePlayer {
     }
 
     next(): number {
-        this.shapeIndex = advanceScene(
-            this.shapeIndex,
-            this.scene
-        );
+        if (this.hasNext()) {
+            this.shapeIndex += 1;
+        }
 
         return this.shapeIndex;
     }
@@ -101,14 +100,18 @@ export class ScenePlayer {
     }
 
     play(callback: (shapeIndex: number) => void) {
-        if (this.timer !== null) {
+        if (this.timer !== null || this.scene.shapes.length === 0) {
             return;
         }
 
         this.timer = globalThis.setInterval(() => {
-            const nextIndex = this.next();
+            if (this.isLast()) {
+                this.shapeIndex = 0;
+            } else {
+                this.shapeIndex += 1;
+            }
 
-            callback(nextIndex);
+            callback(this.shapeIndex);
         }, this.scene.duration);
     }
 
