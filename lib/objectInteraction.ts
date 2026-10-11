@@ -243,11 +243,14 @@ export function moveObjectDrag(
     throw new RangeError("Invalid drag session");
   }
 
+  // Subtract the normalized pointers before adding the object position.
+  // With no pointer motion, this produces an exact zero displacement rather
+  // than introducing floating-point drift (e.g. 0.5 -> 0.4999999999999999).
   const position: ObjectPosition = {
     x: clampUnit(session.startPosition.x +
-      pointer.x - session.startPointer.x),
+      (pointer.x - session.startPointer.x)),
     y: clampUnit(session.startPosition.y +
-      pointer.y - session.startPointer.y),
+      (pointer.y - session.startPointer.y)),
   };
 
   return updateMultiObjectSceneObject(
