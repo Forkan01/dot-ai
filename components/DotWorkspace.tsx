@@ -17,6 +17,7 @@ export type PlayerCommand =
 export default function DotWorkspace() {
   const [activePreview, setActivePreview] = useState<PreviewMode>("morph");
   const [earthMoved, setEarthMoved] = useState(false);
+  const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -26,6 +27,10 @@ export default function DotWorkspace() {
 
   const handlePlaybackChange = useCallback((playing: boolean) => {
     setIsPlaying(playing);
+  }, []);
+
+  const handleSelectionChange = useCallback((id: string | null) => {
+    setSelectedObjectId(id);
   }, []);
 
   const handleShapeChange = useCallback((index: number) => {
@@ -50,6 +55,7 @@ export default function DotWorkspace() {
     setCurrentIndex(0);
     setTotalShapes(0);
     setSendCommand(null);
+    setSelectedObjectId(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -136,7 +142,10 @@ export default function DotWorkspace() {
           onRegisterCommand={handleRegisterCommand}
         />
       ) : (
-        <SolarSystemCanvas earthPosition={earthPosition} />
+        <SolarSystemCanvas
+          earthPosition={earthPosition}
+          onSelectionChange={handleSelectionChange}
+        />
       )}
 
       <nav
@@ -248,6 +257,11 @@ export default function DotWorkspace() {
           <div className="mb-4">
             <h1 className="text-lg font-semibold">DOT AI</h1>
             <p className="text-sm text-white/60">Multi-Object Scene Preview</p>
+            <p className="mt-1 text-xs text-white/70" aria-live="polite">
+              {selectedObjectId === null
+                ? "No object selected"
+                : `Selected: ${selectedObjectId === "sun" ? "Sun" : selectedObjectId === "earth" ? "Earth" : selectedObjectId}`}
+            </p>
           </div>
 
           <div className="mb-4 grid grid-cols-2 gap-3 text-sm">
@@ -270,8 +284,8 @@ export default function DotWorkspace() {
             {earthMoved ? "Return Earth" : "Move Earth"}
           </button>
           <p className="mt-3 text-center text-xs text-white/50">
-            Earth moves independently; Sun keeps its own particles.
-            Resize your browser to test responsive positioning.
+            Select and drag Sun or Earth with your mouse, pen, or touch.
+            Click empty canvas to clear selection. The Move Earth button still works.
           </p>
         </section>
       )}
