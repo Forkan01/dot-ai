@@ -48,6 +48,7 @@ export default function SolarSystemCanvas({
   const previewRef = useRef<SolarSystemPreview | null>(null);
   const transitionRef = useRef<DotTransition | null>(null);
   const dragRef = useRef<ActiveDrag | null>(null);
+  const resizedDuringDragRef = useRef(false);
   const selectedObjectRef = useRef<string | null>(null);
   const earthX = earthPosition.x;
   const earthY = earthPosition.y;
@@ -71,6 +72,21 @@ export default function SolarSystemCanvas({
     const canvas = event.currentTarget;
     if (canvas.hasPointerCapture(event.pointerId)) {
       canvas.releasePointerCapture(event.pointerId);
+    }
+
+    // Resize may retarget groups while a pointer is held; animate their
+    // remaining responsive geometry only after direct manipulation ends.
+    if (resizedDuringDragRef.current) {
+      resizedDuringDragRef.current = false;
+      const preview = previewRef.current;
+      if (preview) {
+        transitionRef.current = beginDotTransition(
+          preview.groups.flatMap((group) => group.dots),
+          900,
+          performance.now(),
+          "ease-in-out"
+        );
+      }
     }
   };
 
@@ -103,6 +119,7 @@ export default function SolarSystemCanvas({
       transitionRef.current = null;
     }
 
+    resizedDuringDragRef.current = false;
     dragRef.current = { pointerId: event.pointerId, session };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
@@ -111,6 +128,12 @@ export default function SolarSystemCanvas({
     const active = dragRef.current;
     const preview = previewRef.current;
     if (!active || !preview || event.pointerId !== active.pointerId) return;
+
+    // Never allow an in-flight transition to overwrite a manual drag.
+    if (transitionRef.current !== null) {
+      updateDotTransition(transitionRef.current, performance.now());
+      transitionRef.current = null;
+    }
 
     previewRef.current = updatePreviewDrag(
       preview,
@@ -154,6 +177,11 @@ export default function SolarSystemCanvas({
       }
 
       resizeSolarSystemPreview(previewRef.current, width, height);
+      if (dragRef.current !== null) {
+        transitionRef.current = null;
+        resizedDuringDragRef.current = true;
+        return;
+      }
       transitionRef.current = beginDotTransition(
         previewRef.current.groups.flatMap((group) => group.dots),
         900,
@@ -207,6 +235,7 @@ export default function SolarSystemCanvas({
       window.removeEventListener("resize", resize);
       loop.stop();
       dragRef.current = null;
+      resizedDuringDragRef.current = false;
       transitionRef.current = null;
       previewRef.current = null;
       selectedObjectRef.current = null;
@@ -231,6 +260,7 @@ export default function SolarSystemCanvas({
     const active = dragRef.current;
     if (active !== null) {
       dragRef.current = null;
+      resizedDuringDragRef.current = false;
       if (canvas.hasPointerCapture(active.pointerId)) {
         canvas.releasePointerCapture(active.pointerId);
       }
