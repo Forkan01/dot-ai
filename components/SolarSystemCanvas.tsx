@@ -45,11 +45,15 @@ export interface ObjectPropertyEditCommand {
 }
 
 /** All T15 scene editing actions are serialized by a revision number. */
-export type SceneEditorCommand =
-  | { readonly revision: number; readonly type: "add"; readonly shape: ShapeType }
-  | { readonly revision: number; readonly type: "delete"; readonly objectId: string }
-  | { readonly revision: number; readonly type: "move"; readonly objectId: string; readonly index: number }
-  | { readonly revision: number; readonly type: "select"; readonly objectId: string };
+export type SceneEditorAction =
+  | { readonly type: "add"; readonly shape: ShapeType }
+  | { readonly type: "delete"; readonly objectId: string }
+  | { readonly type: "move"; readonly objectId: string; readonly index: number }
+  | { readonly type: "select"; readonly objectId: string };
+
+export type SceneEditorCommand = SceneEditorAction & {
+  readonly revision: number;
+};
 
 interface SolarSystemCanvasProps {
   /** Preserve the T12 Move/Return Earth button behavior. */
@@ -407,8 +411,10 @@ export default function SolarSystemCanvas({
     if (sceneCommand === null || !canvas || !editor) return;
 
     const now = performance.now();
-    // Apply the last frame of an interrupted animation before editing.
-    if (transitionRef.current !== null) {
+    // A deletion must stop animating the removed object's orphaned dots.
+    // Addition, reordering, and list selection must not interrupt any
+    // existing property or scripted movement of the remaining objects.
+    if (sceneCommand.type === "delete" && transitionRef.current !== null) {
       updateDotTransition(transitionRef.current, now);
       transitionRef.current = null;
     }
@@ -475,10 +481,15 @@ export default function SolarSystemCanvas({
       );
     }
 
-    if (sceneCommand.type === "add") {
-      // Newly created groups start at their real target positions; the
-      // existing dots retain their live positions and IDs.
-      transitionRef.current = null;
+    if (sceneCommand.type === "delete") {
+      // Resume any remaining in-flight target positions after deletion,
+      // preserving the surviving dots' live positions and IDs.
+      transitionRef.current = beginDotTransition(
+        updated.groups.flatMap((group) => group.dots),
+        650,
+        now,
+        "ease-in-out"
+      );
     }
   }, [sceneCommand, onSceneChange, onSelectionChange, onPropertiesChange]);
 
