@@ -1,4 +1,5 @@
 import type { Dot } from "@/lib/dotEngine";
+import { applyEasing, type EasingType } from "@/lib/easing";
 
 export interface DotPosition {
   x: number;
@@ -6,7 +7,7 @@ export interface DotPosition {
 }
 
 /**
- * A single linear transition from captured start positions to captured targets.
+ * A timed transition from captured start positions to captured targets.
  * Times use one monotonic clock (for example requestAnimationFrame timestamps).
  */
 export interface DotTransition {
@@ -15,6 +16,7 @@ export interface DotTransition {
   readonly targets: readonly DotPosition[];
   readonly startTimeMs: number;
   readonly durationMs: number;
+  readonly easing: EasingType;
 }
 
 /**
@@ -24,7 +26,8 @@ export interface DotTransition {
 export function beginDotTransition(
   dots: Dot[],
   durationMs: number,
-  startTimeMs: number
+  startTimeMs: number,
+  easing: EasingType = "linear"
 ): DotTransition {
   if (!Number.isFinite(durationMs) || durationMs < 0) {
     throw new RangeError("Transition duration must be finite and non-negative");
@@ -42,6 +45,7 @@ export function beginDotTransition(
     })),
     startTimeMs,
     durationMs,
+    easing,
   };
 }
 
@@ -57,7 +61,7 @@ export function updateDotTransition(
     throw new RangeError("Transition timestamp must be finite");
   }
 
-  const { dots, starts, targets, startTimeMs, durationMs } = transition;
+  const { dots, starts, targets, startTimeMs, durationMs, easing } = transition;
   const elapsedMs = nowMs - startTimeMs;
   const complete = elapsedMs >= durationMs;
 
@@ -66,6 +70,8 @@ export function updateDotTransition(
     durationMs === 0
       ? (elapsedMs >= 0 ? 1 : 0)
       : Math.max(0, Math.min(1, elapsedMs / durationMs));
+
+  const easedProgress = applyEasing(progress, easing);
 
   for (let i = 0; i < dots.length; i++) {
     const start = starts[i];
@@ -76,8 +82,8 @@ export function updateDotTransition(
       dots[i].x = target.x;
       dots[i].y = target.y;
     } else {
-      dots[i].x = start.x + (target.x - start.x) * progress;
-      dots[i].y = start.y + (target.y - start.y) * progress;
+      dots[i].x = start.x + (target.x - start.x) * easedProgress;
+      dots[i].y = start.y + (target.y - start.y) * easedProgress;
     }
   }
 
