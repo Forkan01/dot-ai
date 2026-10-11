@@ -44,12 +44,13 @@ export default function DotWorkspace() {
   );
 
   const switchPreview = useCallback((next: PreviewMode) => {
+    if (next === activePreview) return;
     setActivePreview(next);
     setIsPlaying(false);
     setCurrentIndex(0);
     setTotalShapes(0);
     setSendCommand(null);
-  }, []);
+  }, [activePreview]);
 
   const earthPosition = earthMoved
     ? { x: 0.56, y: 0.35 }
