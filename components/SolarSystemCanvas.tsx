@@ -32,6 +32,8 @@ export default function SolarSystemCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<SolarSystemPreview | null>(null);
   const transitionRef = useRef<DotTransition | null>(null);
+  const earthX = earthPosition.x;
+  const earthY = earthPosition.y;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -118,8 +120,8 @@ export default function SolarSystemCanvas({
     const earth = preview.scene.objects.find((object) => object.id === "earth");
     if (
       earth &&
-      earth.position.x === earthPosition.x &&
-      earth.position.y === earthPosition.y
+      earth.position.x === earthX &&
+      earth.position.y === earthY
     ) {
       return;
     }
@@ -133,7 +135,7 @@ export default function SolarSystemCanvas({
     // Retarget Earth only. Both dot groups preserve live positions and IDs.
     const updated = movePreviewEarth(
       preview,
-      earthPosition,
+      { x: earthX, y: earthY },
       canvas.width,
       canvas.height
     );
@@ -145,7 +147,7 @@ export default function SolarSystemCanvas({
       now,
       "ease-in-out"
     );
-  }, [earthPosition.x, earthPosition.y]);
+  }, [earthX, earthY]);
 
   return (
     <canvas
