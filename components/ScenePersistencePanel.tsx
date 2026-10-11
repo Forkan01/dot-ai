@@ -94,8 +94,9 @@ export default function ScenePersistencePanel({
         </label>
       </div>
       <p className="mt-3 text-xs text-white/50">
-        Save or open scenes in this browser. Export a JSON file for a
-        separate backup. Nothing is saved automatically.
+        Save or open scenes and animation timelines in this browser.
+        Export a JSON project as a separate backup. Older DOT scene files
+        can still be imported. Nothing is saved automatically.
       </p>
       {fileError && (
         <p role="alert" className="mt-2 text-xs text-red-300">
