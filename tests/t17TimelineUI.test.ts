@@ -59,7 +59,8 @@ function renderTimeline(
 }
 
 function tagFor(html: string, label: string): string {
-  const tag = html.match(new RegExp('<(?:button|input|select)\b[^>]*aria-label="' + label + '"[^>]*>'))?.[0];
+  const tag = (html.match(/<(?:button|input|select)[^>]*>/g) ?? [])
+    .find((element) => element.includes('aria-label="' + label + '"'));
   expect(tag, `Expected accessible control: ${label}`).toBeDefined();
   return tag!;
 }
