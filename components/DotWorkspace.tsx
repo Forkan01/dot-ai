@@ -7,6 +7,7 @@ import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
 import SceneObjectList from "@/components/SceneObjectList";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
+  type SceneEditorAction,
   type SceneEditorCommand,
 } from "@/components/SolarSystemCanvas";
 import type { ShapeType } from "@/lib/dotEngine";
@@ -75,12 +76,12 @@ export default function DotWorkspace() {
   }, []);
 
   const issueSceneCommand = useCallback((
-    next: Omit<SceneEditorCommand, "revision">
+    next: SceneEditorAction
   ) => {
     setSceneCommand((previous) => ({
       ...next,
       revision: (previous?.revision ?? 0) + 1,
-    } as SceneEditorCommand));
+    }));
   }, []);
 
   const handleAddObject = useCallback((shape: ShapeType) => {
