@@ -23,18 +23,33 @@ import {
 } from "@/lib/previewPointerInteraction";
 import { renderSelectionOutline } from "@/lib/selectionOutline";
 import {
+  addEditableObject,
+  createEditableSceneFromPreview,
+  moveEditableObjectToIndex,
+  removeEditableObject,
+  type EditableScene,
+} from "@/lib/sceneEditor";
+import {
   createSolarSystemPreview,
   movePreviewEarth,
   resizeSolarSystemPreview,
   type SolarSystemPreview,
 } from "@/lib/solarSystemPreview";
-import type { ObjectPosition } from "@/lib/visualObjects";
+import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
+import type { ShapeType } from "@/lib/dotEngine";
 
 export interface ObjectPropertyEditCommand {
   readonly revision: number;
   readonly objectId: string;
   readonly changes: PreviewObjectPropertyChanges;
 }
+
+/** All T15 scene editing actions are serialized by a revision number. */
+export type SceneEditorCommand =
+  | { readonly revision: number; readonly type: "add"; readonly shape: ShapeType }
+  | { readonly revision: number; readonly type: "delete"; readonly objectId: string }
+  | { readonly revision: number; readonly type: "move"; readonly objectId: string; readonly index: number }
+  | { readonly revision: number; readonly type: "select"; readonly objectId: string };
 
 interface SolarSystemCanvasProps {
   /** Preserve the T12 Move/Return Earth button behavior. */
@@ -45,6 +60,10 @@ interface SolarSystemCanvasProps {
   readonly onPropertiesChange?: (properties: PreviewObjectProperties | null) => void;
   /** A revision-numbered edit avoids losing consecutive changes to one field. */
   readonly propertyEdit?: ObjectPropertyEditCommand | null;
+  /** Scene objects in their current draw order, for the parent layer inspector. */
+  readonly onSceneChange?: (objects: readonly VisualObject[]) => void;
+  /** Layer and toolbar actions from the workspace, or null before any edit. */
+  readonly sceneCommand?: SceneEditorCommand | null;
 }
 
 interface ActiveDrag {
@@ -61,15 +80,35 @@ export default function SolarSystemCanvas({
   onSelectionChange,
   onPropertiesChange,
   propertyEdit = null,
+  onSceneChange,
+  sceneCommand = null,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const previewRef = useRef<SolarSystemPreview | null>(null);
+  const previewRef = useRef<EditableScene | null>(null);
   const transitionRef = useRef<DotTransition | null>(null);
   const dragRef = useRef<ActiveDrag | null>(null);
   const resizedDuringDragRef = useRef(false);
   const selectedObjectRef = useRef<string | null>(null);
   const earthX = earthPosition.x;
   const earthY = earthPosition.y;
+
+  /** Adapt T12/T14 updates while keeping T15's monotonic identity counters. */
+  const retainEditorCounters = (
+    current: EditableScene,
+    updated: SolarSystemPreview
+  ): EditableScene => ({
+    ...current,
+    scene: updated.scene,
+    groups: updated.groups,
+  });
+
+  const publishSelection = (objectId: string | null, scene: EditableScene) => {
+    selectedObjectRef.current = objectId;
+    onSelectionChange?.(objectId);
+    onPropertiesChange?.(
+      objectId === null ? null : getPreviewObjectProperties(scene, objectId)
+    );
+  };
 
   const pointerPosition = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget;
@@ -126,11 +165,7 @@ export default function SolarSystemCanvas({
       event.currentTarget.height
     );
 
-    selectedObjectRef.current = session?.objectId ?? null;
-    onSelectionChange?.(selectedObjectRef.current);
-    onPropertiesChange?.(
-      session ? getPreviewObjectProperties(preview, session.objectId) : null
-    );
+    publishSelection(session?.objectId ?? null, preview);
     if (!session) return;
 
     // Stop a scripted movement at its current interpolated position.
@@ -163,7 +198,7 @@ export default function SolarSystemCanvas({
       event.currentTarget.width,
       event.currentTarget.height
     );
-    previewRef.current = updated;
+    previewRef.current = retainEditorCounters(preview, updated);
     onPropertiesChange?.(
       getPreviewObjectProperties(updated, active.session.objectId)
     );
@@ -197,7 +232,10 @@ export default function SolarSystemCanvas({
       canvas.height = height;
 
       if (previewRef.current === null) {
-        previewRef.current = createSolarSystemPreview(width, height);
+        previewRef.current = createEditableSceneFromPreview(
+          createSolarSystemPreview(width, height)
+        );
+        onSceneChange?.(previewRef.current.scene.objects);
         return;
       }
 
@@ -302,7 +340,7 @@ export default function SolarSystemCanvas({
       canvas.width,
       canvas.height
     );
-    previewRef.current = updated;
+    previewRef.current = retainEditorCounters(preview, updated);
 
     transitionRef.current = beginDotTransition(
       updated.groups.flatMap((group) => group.dots),
@@ -351,7 +389,7 @@ export default function SolarSystemCanvas({
     );
     if (updated === preview) return;
 
-    previewRef.current = updated;
+    previewRef.current = retainEditorCounters(preview, updated);
     transitionRef.current = beginDotTransition(
       updated.groups.flatMap((group) => group.dots),
       650,
@@ -362,6 +400,87 @@ export default function SolarSystemCanvas({
       getPreviewObjectProperties(updated, propertyEdit.objectId)
     );
   }, [propertyEdit, onPropertiesChange]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const editor = previewRef.current;
+    if (sceneCommand === null || !canvas || !editor) return;
+
+    const now = performance.now();
+    // Apply the last frame of an interrupted animation before editing.
+    if (transitionRef.current !== null) {
+      updateDotTransition(transitionRef.current, now);
+      transitionRef.current = null;
+    }
+
+    // A toolbar action should never allow a captured drag to continue moving
+    // an object using a now-stale scene or layer position.
+    if (dragRef.current !== null) {
+      const { pointerId } = dragRef.current;
+      dragRef.current = null;
+      resizedDuringDragRef.current = false;
+      if (canvas.hasPointerCapture(pointerId)) {
+        canvas.releasePointerCapture(pointerId);
+      }
+    }
+
+    let updated = editor;
+    let nextSelection = selectedObjectRef.current;
+
+    switch (sceneCommand.type) {
+      case "add": {
+        updated = addEditableObject(
+          editor,
+          { shape: sceneCommand.shape },
+          canvas.width,
+          canvas.height
+        );
+        nextSelection = updated.scene.objects[updated.scene.objects.length - 1].id;
+        break;
+      }
+      case "delete": {
+        updated = removeEditableObject(editor, sceneCommand.objectId);
+        if (nextSelection === sceneCommand.objectId) nextSelection = null;
+        break;
+      }
+      case "move": {
+        updated = moveEditableObjectToIndex(
+          editor,
+          sceneCommand.objectId,
+          sceneCommand.index
+        );
+        break;
+      }
+      case "select": {
+        if (!editor.scene.objects.some(
+          (object) => object.id === sceneCommand.objectId
+        )) {
+          return;
+        }
+        nextSelection = sceneCommand.objectId;
+        break;
+      }
+    }
+
+    previewRef.current = updated;
+    if (updated !== editor) {
+      onSceneChange?.(updated.scene.objects);
+    }
+
+    if (nextSelection !== selectedObjectRef.current) {
+      publishSelection(nextSelection, updated);
+    } else if (nextSelection !== null) {
+      onPropertiesChange?.(
+        getPreviewObjectProperties(updated, nextSelection)
+      );
+    }
+
+    if (sceneCommand.type === "add") {
+      // Newly created groups start at their real target positions; the
+      // existing dots retain their live positions and IDs.
+      transitionRef.current = null;
+    }
+  }, [sceneCommand, onSceneChange, onSelectionChange, onPropertiesChange]);
 
   return (
     <canvas
