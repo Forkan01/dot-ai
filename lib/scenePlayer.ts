@@ -5,6 +5,7 @@ import {
     type Dot,
     type ShapeType,
 } from "@/lib/dotEngine";
+import { matchDotsToTargets } from "@/lib/particleMatching";
 
 import type {
     Scene,
@@ -29,7 +30,10 @@ export function applySceneShape(
         height
     );
 
-    morphTo(dots, targets);
+    // Assign each generated target exactly once using current dot positions.
+    // Dot order, identity and appearance remain unchanged.
+    const matchedTargets = matchDotsToTargets(dots, targets);
+    morphTo(dots, matchedTargets);
 }
 
 export function updateDotAnimation(
