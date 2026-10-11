@@ -43,25 +43,27 @@ function listHtml(
 }
 
 describe("T15 object toolbar and scene layer inspector", () => {
-  it("offers four accessible shape-creation actions", () => {
+  it("offers five accessible primitive-creation actions", () => {
     const html = toolbarHtml();
 
     expect(html).toContain('aria-label="Object creation"');
+    expect(html).toContain('aria-label="Add Dot"');
     expect(html).toContain('aria-label="Add Circle"');
     expect(html).toContain('aria-label="Add Square"');
     expect(html).toContain('aria-label="Add Line"');
     expect(html).toContain('aria-label="Add Triangle"');
-    expect(html.match(/<button\b/g)).toHaveLength(4);
+    expect(html.match(/<button\b/g)).toHaveLength(5);
   });
 
   it("uses non-submit buttons so toolbar actions never submit a form", () => {
     const html = toolbarHtml();
-    expect(html.match(/type="button"/g)).toHaveLength(4);
+    expect(html.match(/type="button"/g)).toHaveLength(5);
   });
 
-  it("does not label a circular particle perimeter as a single Dot", () => {
+  it("labels a genuine single-particle Dot separately from Circle", () => {
     const html = toolbarHtml();
-    expect(html).not.toContain('aria-label="Add Dot"');
+    expect(html).toContain('aria-label="Add Dot"');
+    expect(html).toContain('aria-label="Add Circle"');
   });
 
   it("shows an accessible empty-layer state with no dangerous actions", () => {
