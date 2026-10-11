@@ -159,7 +159,10 @@ describe("T15 true single-Dot primitive", () => {
     );
     expect(grown.groups[0].dots[0].id).toBe(0);
     expect(editor.scene.objects[0].scale).toBe(0.35);
-    expect(editor).toMatchObject(snapshot);
+    expect(editor.scene).toEqual(snapshot.scene);
+    expect(editor.groups[0].dots[0]).toMatchObject({
+      id: 0, x: 400, y: 300,
+    });
   });
 
   it("hit-tests only near the Dot rather than inside an invisible circle", () => {
