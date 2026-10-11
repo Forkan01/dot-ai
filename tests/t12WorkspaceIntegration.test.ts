@@ -61,15 +61,17 @@ describe("T12 preview-to-workspace integration", () => {
     expect(html).not.toContain("Move Earth");
   });
 
-  it("exposes the new preview as its own accessible-hidden drawing canvas", () => {
+  it("exposes a separate interactive Sun/Earth drawing canvas", () => {
     const html = renderToStaticMarkup(
       createElement(SolarSystemCanvas, {
         earthPosition: { x: 0.72, y: 0.53 },
       })
     );
     expect(html).toContain("<canvas");
-    expect(html).toContain('aria-hidden="true"');
-    expect(html).toContain("pointer-events-none");
+    expect(html).toContain('aria-label="Interactive Sun and Earth canvas"');
+    expect(html).toContain("touch-none");
+    expect(html).not.toContain("pointer-events-none");
+    expect(html).not.toContain('aria-hidden="true"');
   });
 
   it("renders Sun and Earth together with separate object colors and 100 total dots", () => {
