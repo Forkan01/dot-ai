@@ -6,15 +6,24 @@ import ObjectCreationToolbar from "@/components/ObjectCreationToolbar";
 import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
 import SceneObjectList from "@/components/SceneObjectList";
 import ScenePersistencePanel from "@/components/ScenePersistencePanel";
+import SceneTimelinePanel from "@/components/SceneTimelinePanel";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
   type SceneEditorAction,
   type SceneEditorCommand,
   type ScenePersistenceAction,
   type ScenePersistenceCommand,
+  type SceneTimelineAction,
+  type SceneTimelineCommand,
 } from "@/components/SolarSystemCanvas";
 import type { ShapeType } from "@/lib/dotEngine";
 import type { VisualObject } from "@/lib/visualObjects";
+import type { EasingType } from "@/lib/easing";
+import { createSceneTimeline, type SceneTimeline } from "@/lib/sceneTimeline";
+import {
+  createTimelinePlaybackState,
+  type TimelinePlaybackState,
+} from "@/lib/timelinePlayback";
 import type {
   PreviewObjectProperties,
   PreviewObjectPropertyChanges,
@@ -45,6 +54,15 @@ export default function DotWorkspace() {
     useState<ScenePersistenceCommand | null>(null);
   const [hasSavedScene, setHasSavedScene] = useState(false);
   const [persistenceStatus, setPersistenceStatus] = useState<string | null>(null);
+  const [sceneTimeline, setSceneTimeline] = useState<SceneTimeline>(
+    () => createSceneTimeline(4000)
+  );
+  const [timelinePlayback, setTimelinePlayback] = useState<TimelinePlaybackState>(
+    () => createTimelinePlaybackState(createSceneTimeline(4000))
+  );
+  const [timelineCommand, setTimelineCommand] =
+    useState<SceneTimelineCommand | null>(null);
+  const [timelineStatus, setTimelineStatus] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -141,6 +159,53 @@ export default function DotWorkspace() {
     setHasSavedScene(saved);
   }, []);
 
+  const handleTimelineChange = useCallback((
+    nextTimeline: SceneTimeline,
+    nextPlayback: TimelinePlaybackState
+  ) => {
+    setSceneTimeline(nextTimeline);
+    setTimelinePlayback(nextPlayback);
+  }, []);
+
+  const handleTimelineStatus = useCallback((message: string) => {
+    setTimelineStatus(message);
+  }, []);
+
+  const issueTimelineCommand = useCallback((action: SceneTimelineAction) => {
+    setTimelineCommand((previous) => ({
+      ...action,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+  }, []);
+
+  const handleRecordKeyframe = useCallback((easing: EasingType) => {
+    if (selectedObjectId === null) return;
+    issueTimelineCommand({
+      type: "record", objectId: selectedObjectId, easing,
+    });
+  }, [selectedObjectId, issueTimelineCommand]);
+
+  const handleDeleteKeyframe = useCallback(() => {
+    if (selectedObjectId === null) return;
+    issueTimelineCommand({ type: "delete", objectId: selectedObjectId });
+  }, [selectedObjectId, issueTimelineCommand]);
+
+  const handleSeekTimeline = useCallback((timeMs: number) => {
+    issueTimelineCommand({ type: "seek", timeMs });
+  }, [issueTimelineCommand]);
+
+  const handlePlayTimeline = useCallback(() => {
+    issueTimelineCommand({ type: "play" });
+  }, [issueTimelineCommand]);
+
+  const handlePauseTimeline = useCallback(() => {
+    issueTimelineCommand({ type: "pause" });
+  }, [issueTimelineCommand]);
+
+  const handleResetTimeline = useCallback(() => {
+    issueTimelineCommand({ type: "reset" });
+  }, [issueTimelineCommand]);
+
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
   }, []);
@@ -171,6 +236,10 @@ export default function DotWorkspace() {
     setPersistenceCommand(null);
     setPersistenceStatus(null);
     setHasSavedScene(false);
+    setSceneTimeline(createSceneTimeline(4000));
+    setTimelinePlayback(createTimelinePlaybackState(createSceneTimeline(4000)));
+    setTimelineCommand(null);
+    setTimelineStatus(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -267,6 +336,9 @@ export default function DotWorkspace() {
           persistenceCommand={persistenceCommand}
           onPersistenceStatus={handlePersistenceStatus}
           onSavedSceneChange={handleSavedSceneChange}
+          timelineCommand={timelineCommand}
+          onTimelineChange={handleTimelineChange}
+          onTimelineStatus={handleTimelineStatus}
         />
       )}
 
@@ -280,6 +352,21 @@ export default function DotWorkspace() {
               onSelect={handleSelectObject}
               onDelete={handleDeleteObject}
               onMove={handleMoveObject}
+            />
+          </div>
+          <div className="border-t border-white/15 pt-4">
+            <SceneTimelinePanel
+              timeline={sceneTimeline}
+              timeMs={timelinePlayback.timeMs}
+              playing={timelinePlayback.playing}
+              selectedObjectId={selectedObjectId}
+              status={timelineStatus}
+              onRecord={handleRecordKeyframe}
+              onDelete={handleDeleteKeyframe}
+              onSeek={handleSeekTimeline}
+              onPlay={handlePlayTimeline}
+              onPause={handlePauseTimeline}
+              onReset={handleResetTimeline}
             />
           </div>
           <div className="border-t border-white/15 pt-4">
