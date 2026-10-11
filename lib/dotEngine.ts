@@ -105,44 +105,77 @@ export function createCircleTargets(
 
     return targets;
 }
+interface Point {
+    x: number;
+    y: number;
+}
+
+/**
+ * Sample a closed polygon at equal arc-length intervals, starting at
+ * vertices[0] and following the supplied vertex order.
+ */
+function sampleClosedPerimeter(
+    vertices: readonly Point[],
+    count: number
+): Point[] {
+    if (count <= 0 || vertices.length === 0) {
+        return [];
+    }
+
+    const lengths = vertices.map((point, index) => {
+        const next = vertices[(index + 1) % vertices.length];
+        return Math.hypot(next.x - point.x, next.y - point.y);
+    });
+    const perimeter = lengths.reduce((sum, length) => sum + length, 0);
+
+    if (perimeter === 0) {
+        return Array.from({ length: count }, () => ({ ...vertices[0] }));
+    }
+
+    const targets: Point[] = [];
+    let edgeIndex = 0;
+    let edgeStartDistance = 0;
+
+    for (let i = 0; i < count; i++) {
+        const distance = (i * perimeter) / count;
+
+        while (
+            edgeIndex < lengths.length - 1 &&
+            distance >= edgeStartDistance + lengths[edgeIndex]
+        ) {
+            edgeStartDistance += lengths[edgeIndex];
+            edgeIndex++;
+        }
+
+        const start = vertices[edgeIndex];
+        const end = vertices[(edgeIndex + 1) % vertices.length];
+        const edgeLength = lengths[edgeIndex];
+        const t = edgeLength === 0
+            ? 0
+            : (distance - edgeStartDistance) / edgeLength;
+
+        targets.push({
+            x: start.x + (end.x - start.x) * t,
+            y: start.y + (end.y - start.y) * t,
+        });
+    }
+
+    return targets;
+}
+
 export function createSquareTargets(
     count: number,
     centerX: number,
     centerY: number,
     size: number
 ): { x: number; y: number }[] {
-    const targets: { x: number; y: number }[] = [];
-
     const half = size / 2;
-
-    for (let i = 0; i < count; i++) {
-        const side = i % 4;
-        const position = Math.floor(i / 4);
-
-        const pointsPerSide = Math.ceil(count / 4);
-        const t = position / pointsPerSide;
-
-        let x = centerX;
-        let y = centerY;
-
-        if (side === 0) {
-            x = centerX - half + t * size;
-            y = centerY - half;
-        } else if (side === 1) {
-            x = centerX + half;
-            y = centerY - half + t * size;
-        } else if (side === 2) {
-            x = centerX + half - t * size;
-            y = centerY + half;
-        } else {
-            x = centerX - half;
-            y = centerY + half - t * size;
-        }
-
-        targets.push({ x, y });
-    }
-
-    return targets;
+    return sampleClosedPerimeter([
+        { x: centerX - half, y: centerY - half },
+        { x: centerX + half, y: centerY - half },
+        { x: centerX + half, y: centerY + half },
+        { x: centerX - half, y: centerY + half },
+    ], count);
 }
 
 export function morphTo(
@@ -178,43 +211,15 @@ export function createTriangleTargets(
     centerY: number,
     size: number
 ): { x: number; y: number }[] {
-    const targets: { x: number; y: number }[] = [];
-
     const height = size * Math.sqrt(3) / 2;
 
-    const points = [
-        {
-            x: centerX,
-            y: centerY - (2 / 3) * height,
-        },
-        {
-            x: centerX - size / 2,
-            y: centerY + (1 / 3) * height,
-        },
-        {
-            x: centerX + size / 2,
-            y: centerY + (1 / 3) * height,
-        },
-    ];
-
-    for (let i = 0; i < count; i++) {
-        const side = i % 3;
-        const position = Math.floor(i / 3);
-
-        const pointsPerSide = Math.ceil(count / 3);
-        const t = position / pointsPerSide;
-
-        const start = points[side];
-        const end = points[(side + 1) % 3];
-
-        targets.push({
-            x: start.x + (end.x - start.x) * t,
-            y: start.y + (end.y - start.y) * t,
-        });
-    }
-
-    return targets;
+    return sampleClosedPerimeter([
+        { x: centerX, y: centerY - (2 / 3) * height },
+        { x: centerX - size / 2, y: centerY + (1 / 3) * height },
+        { x: centerX + size / 2, y: centerY + (1 / 3) * height },
+    ], count);
 }
+
 export type ShapeType =
     | "circle"
     | "square"
