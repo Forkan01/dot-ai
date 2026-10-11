@@ -36,6 +36,7 @@ export type VisualObjectChanges = Partial<
 >;
 
 const supportedShapes: readonly ShapeType[] = [
+  "dot",
   "circle",
   "square",
   "line",
@@ -52,11 +53,25 @@ export function getDotPrimitiveRadius(
   height: number,
   baseRadius = 3
 ): number {
-  void scale;
-  void width;
-  void height;
-  void baseRadius;
-  throw new Error("T15 single-dot radius implementation pending");
+  if (
+    !Number.isFinite(scale) || scale <= 0 ||
+    !Number.isFinite(width) || width <= 0 ||
+    !Number.isFinite(height) || height <= 0 ||
+    !Number.isFinite(baseRadius) || baseRadius <= 0
+  ) {
+    throw new RangeError("Dot scale, viewport and radius must be positive and finite");
+  }
+
+  // Use the existing 800×600 design coordinate system so that the
+  // single-particle glyph scales like the other scene primitives.
+  // Four times the standard 3px particle makes a Dot visible without
+  // turning it into a circle of independently moving particles.
+  const radius =
+    baseRadius * 4 * scale * Math.min(width / 800, height / 600);
+  if (!Number.isFinite(radius) || radius <= 0) {
+    throw new RangeError("Computed Dot radius must be finite and positive");
+  }
+  return radius;
 }
 
 /** Construct and validate an independently identifiable visual object. */
