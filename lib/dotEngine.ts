@@ -86,12 +86,25 @@ export function createRandomTargets(
 
     return targets;
 }
+/**
+ * Particle generators require a non-negative, finite integer count.
+ * Zero is valid and produces an empty target array.
+ */
+function assertValidParticleCount(count: number): void {
+    if (!Number.isSafeInteger(count) || count < 0) {
+        throw new RangeError(
+            "Particle count must be a non-negative safe integer"
+        );
+    }
+}
+
 export function createCircleTargets(
     count: number,
     centerX: number,
     centerY: number,
     radius: number
 ): { x: number; y: number }[] {
+    assertValidParticleCount(count);
     const targets: { x: number; y: number }[] = [];
 
     for (let i = 0; i < count; i++) {
@@ -169,6 +182,7 @@ export function createSquareTargets(
     centerY: number,
     size: number
 ): { x: number; y: number }[] {
+    assertValidParticleCount(count);
     const half = size / 2;
     return sampleClosedPerimeter([
         { x: centerX - half, y: centerY - half },
@@ -192,6 +206,7 @@ export function createLineTargets(
     endX: number,
     endY: number
 ): { x: number; y: number }[] {
+    assertValidParticleCount(count);
     const targets: { x: number; y: number }[] = [];
 
     for (let i = 0; i < count; i++) {
@@ -211,6 +226,7 @@ export function createTriangleTargets(
     centerY: number,
     size: number
 ): { x: number; y: number }[] {
+    assertValidParticleCount(count);
     const height = size * Math.sqrt(3) / 2;
 
     return sampleClosedPerimeter([
