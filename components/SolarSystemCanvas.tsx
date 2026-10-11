@@ -23,6 +23,15 @@ import {
 } from "@/lib/previewPointerInteraction";
 import { renderSelectionOutline } from "@/lib/selectionOutline";
 import {
+  hasLocalScene,
+  loadSceneFromLocalStorage,
+  saveSceneToLocalStorage,
+} from "@/lib/sceneLocalStorage";
+import {
+  deserializeEditableScene,
+  serializeEditableScene,
+} from "@/lib/sceneSerialization";
+import {
   addEditableObject,
   createEditableSceneFromPreview,
   moveEditableObjectToIndex,
@@ -55,6 +64,17 @@ export type SceneEditorCommand = SceneEditorAction & {
   readonly revision: number;
 };
 
+/** Explicit T16 scene persistence actions; never persist automatically. */
+export type ScenePersistenceAction =
+  | { readonly type: "save" }
+  | { readonly type: "open" }
+  | { readonly type: "export" }
+  | { readonly type: "import"; readonly json: string };
+
+export type ScenePersistenceCommand = ScenePersistenceAction & {
+  readonly revision: number;
+};
+
 interface SolarSystemCanvasProps {
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
@@ -68,6 +88,10 @@ interface SolarSystemCanvasProps {
   readonly onSceneChange?: (objects: readonly VisualObject[]) => void;
   /** Layer and toolbar actions from the workspace, or null before any edit. */
   readonly sceneCommand?: SceneEditorCommand | null;
+  /** Separate revision-numbered commands from T15's editing actions. */
+  readonly persistenceCommand?: ScenePersistenceCommand | null;
+  readonly onPersistenceStatus?: (message: string) => void;
+  readonly onSavedSceneChange?: (saved: boolean) => void;
 }
 
 interface ActiveDrag {
@@ -98,6 +122,9 @@ export default function SolarSystemCanvas({
   propertyEdit = null,
   onSceneChange,
   sceneCommand = null,
+  persistenceCommand = null,
+  onPersistenceStatus,
+  onSavedSceneChange,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
@@ -245,6 +272,12 @@ export default function SolarSystemCanvas({
           createSolarSystemPreview(width, height)
         );
         onSceneChange?.(previewRef.current.scene.objects);
+        try {
+          onSavedSceneChange?.(hasLocalScene(window.localStorage));
+        } catch {
+          onSavedSceneChange?.(false);
+          onPersistenceStatus?.("Browser storage is unavailable. JSON files still work.");
+        }
         return;
       }
 
@@ -312,7 +345,7 @@ export default function SolarSystemCanvas({
       previewRef.current = null;
       selectedObjectRef.current = null;
     };
-  }, [onSceneChange]);
+  }, [onSceneChange, onSavedSceneChange, onPersistenceStatus]);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -496,6 +529,88 @@ export default function SolarSystemCanvas({
       );
     }
   }, [sceneCommand, onSceneChange, onPropertiesChange, publishSelection]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const current = previewRef.current;
+    if (persistenceCommand === null || !canvas || !current) return;
+
+    const width = canvas.width;
+    const height = canvas.height;
+
+    /** Replace the full canvas scene only after successful validation. */
+    const replaceScene = (next: EditableScene) => {
+      const active = dragRef.current;
+      if (active !== null && canvas.hasPointerCapture(active.pointerId)) {
+        canvas.releasePointerCapture(active.pointerId);
+      }
+      dragRef.current = null;
+      resizedDuringDragRef.current = false;
+      transitionRef.current = null;
+      previewRef.current = next;
+      onSceneChange?.(next.scene.objects);
+      publishSelection(null, next);
+    };
+
+    try {
+      switch (persistenceCommand.type) {
+        case "save": {
+          const json = serializeEditableScene(current, width, height);
+          saveSceneToLocalStorage(window.localStorage, json, width, height);
+          onSavedSceneChange?.(true);
+          onPersistenceStatus?.("Scene saved in this browser.");
+          break;
+        }
+        case "open": {
+          const restored = loadSceneFromLocalStorage(
+            window.localStorage, width, height
+          );
+          if (restored === null) {
+            onSavedSceneChange?.(false);
+            onPersistenceStatus?.("No saved scene found in this browser.");
+            return;
+          }
+          replaceScene(restored);
+          onSavedSceneChange?.(true);
+          onPersistenceStatus?.("Saved scene opened.");
+          break;
+        }
+        case "export": {
+          const json = serializeEditableScene(current, width, height);
+          const blob = new Blob([json], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          try {
+            const anchor = document.createElement("a");
+            anchor.href = url;
+            anchor.download = "dot-scene.json";
+            anchor.click();
+          } finally {
+            window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+          }
+          onPersistenceStatus?.("JSON export requested.");
+          break;
+        }
+        case "import": {
+          // Parse and validate before touching live dots, animation or selection.
+          const restored = deserializeEditableScene(
+            persistenceCommand.json, width, height
+          );
+          replaceScene(restored);
+          onPersistenceStatus?.("JSON scene imported. Save Scene to keep it in this browser.");
+          break;
+        }
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      onPersistenceStatus?.(`Scene action failed: ${message}`);
+    }
+  }, [
+    persistenceCommand,
+    onSceneChange,
+    onPersistenceStatus,
+    onSavedSceneChange,
+    publishSelection,
+  ]);
 
   return (
     <canvas
