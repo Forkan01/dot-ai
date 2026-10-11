@@ -1,3 +1,4 @@
+import type { Dot } from "@/lib/dotEngine";
 import {
   updateMultiObjectSceneObject,
 } from "@/lib/multiObjectScenes";
@@ -169,7 +170,7 @@ export function setPreviewObjectProperties(
   // Optimal matching preserves each dot's identity and avoids excess motion.
   // All assignments are computed before writing a single destination.
   const assignments = matchDotsToTargets(group.dots, targets);
-  group.dots.forEach((dot, index) => {
+  group.dots.forEach((dot: Dot, index: number) => {
     dot.targetX = assignments[index].x;
     dot.targetY = assignments[index].y;
   });
