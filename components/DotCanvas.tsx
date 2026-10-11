@@ -81,7 +81,8 @@ export default function DotCanvas({
       activeTransition = beginDotTransition(
         dots,
         shapeMorphScene.duration,
-        now
+        now,
+        "ease-in-out"
       );
     };
 
