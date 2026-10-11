@@ -167,7 +167,7 @@ describe("T13 canvas pointer integration", () => {
     const before = earth.dots.map((dot) => ({ ...dot }));
 
     const resizedMove = updatePreviewDrag(
-      preview, drag, { x: 328, y: 174 }, 400, 300
+      preview, drag, { x: 328, y: 189 }, 400, 300
     );
 
     expect(positionOf(resizedMove, "earth").x).toBeCloseTo(0.82, 10);
