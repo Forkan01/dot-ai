@@ -99,7 +99,8 @@ describe("T10 semantic object to dot animation integration", () => {
     expect(dots.map(({ id, x, y, radius, opacity }) => ({
       id, x, y, radius, opacity,
     }))).toEqual(initial);
-    expect(dots.map((dot) => dot.targetX)).toEqual([400, 400]);
+    // 90-degree rotation may leave tiny floating-point cosine residuals.
+    dots.forEach((dot) => expect(dot.targetX).toBeCloseTo(400, 8));
     expect(dots.map((dot) => dot.targetY).sort((a, b) => a - b))
       .toEqual([60, 540]);
   });
