@@ -237,6 +237,7 @@ export function createTriangleTargets(
 }
 
 export type ShapeType =
+    | "dot"
     | "circle"
     | "square"
     | "line"
@@ -264,6 +265,9 @@ export function createShapeTargets(
     const centerY = height / 2;
 
     switch (shape) {
+        case "dot":
+            throw new Error("T15 single-dot geometry implementation pending");
+
         case "circle":
             return createCircleTargets(
                 count,
