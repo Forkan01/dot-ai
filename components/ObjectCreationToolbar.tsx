@@ -7,6 +7,7 @@ export interface ObjectCreationToolbarProps {
 }
 
 const SHAPES: readonly { readonly shape: ShapeType; readonly label: string; readonly glyph: string }[] = [
+  { shape: "dot", label: "Dot", glyph: "●" },
   { shape: "circle", label: "Circle", glyph: "◯" },
   { shape: "square", label: "Square", glyph: "□" },
   { shape: "line", label: "Line", glyph: "╱" },
