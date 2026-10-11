@@ -170,11 +170,14 @@ export default function SolarSystemCanvas({
   const dragRef = useRef<ActiveDrag | null>(null);
   const resizedDuringDragRef = useRef(false);
   const selectedObjectRef = useRef<string | null>(null);
+  // Both refs start from the same duration; never read ref.current in render.
   const timelineRef = useRef<SceneTimeline>(
     createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS)
   );
   const playbackRef = useRef<TimelinePlaybackState>(
-    createTimelinePlaybackState(timelineRef.current)
+    createTimelinePlaybackState(
+      createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS)
+    )
   );
   const lastTimelinePublishRef = useRef(-Infinity);
   const publishTimeline = useCallback(() => {
