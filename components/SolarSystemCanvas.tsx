@@ -22,15 +22,14 @@ import {
   updatePreviewDrag,
 } from "@/lib/previewPointerInteraction";
 import { renderSelectionOutline } from "@/lib/selectionOutline";
+import { hasLocalScene } from "@/lib/sceneLocalStorage";
 import {
-  hasLocalScene,
-  loadSceneFromLocalStorage,
-  saveSceneToLocalStorage,
-} from "@/lib/sceneLocalStorage";
-import {
-  deserializeEditableScene,
-  serializeEditableScene,
-} from "@/lib/sceneSerialization";
+  deserializeSceneProject,
+  loadSceneProjectFromLocalStorage,
+  saveSceneProjectToLocalStorage,
+  serializeSceneProject,
+  type SceneProject,
+} from "@/lib/sceneProjectSerialization";
 import {
   addEditableObject,
   createEditableSceneFromPreview,
@@ -754,8 +753,11 @@ export default function SolarSystemCanvas({
     const width = canvas.width;
     const height = canvas.height;
 
-    /** Replace the full canvas scene only after successful validation. */
-    const replaceScene = (next: EditableScene) => {
+    /**
+     * Replace scene and animation as one validated project. The parser has
+     * already checked all tracks before any live object or dot is touched.
+     */
+    const replaceProject = (project: SceneProject) => {
       const active = dragRef.current;
       if (active !== null && canvas.hasPointerCapture(active.pointerId)) {
         canvas.releasePointerCapture(active.pointerId);
@@ -763,30 +765,35 @@ export default function SolarSystemCanvas({
       dragRef.current = null;
       resizedDuringDragRef.current = false;
       transitionRef.current = null;
-      previewRef.current = next;
-      // T16 JSON is a scene-only snapshot; never keep orphaned T17 tracks
-      // when a completely different scene has been imported or opened.
-      timelineRef.current = createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS);
-      playbackRef.current = createTimelinePlaybackState(timelineRef.current);
+      previewRef.current = project.editor;
+      timelineRef.current = project.timeline;
+      // Playback never auto-starts when opening user-authored files.
+      playbackRef.current = createTimelinePlaybackState(project.timeline);
       publishTimeline();
       onTimelineStatus?.(
-        "Timeline cleared for the opened scene. Animation file support is coming next."
+        project.legacy
+          ? "Legacy T16 scene opened with an empty timeline."
+          : "Scene and animation timeline restored."
       );
-      onSceneChange?.(next.scene.objects);
-      publishSelection(null, next);
+      onSceneChange?.(project.editor.scene.objects);
+      publishSelection(null, project.editor);
     };
 
     try {
       switch (persistenceCommand.type) {
         case "save": {
-          const json = serializeEditableScene(current, width, height);
-          saveSceneToLocalStorage(window.localStorage, json, width, height);
+          const json = serializeSceneProject(
+            current, timelineRef.current, width, height
+          );
+          saveSceneProjectToLocalStorage(
+            window.localStorage, json, width, height
+          );
           onSavedSceneChange?.(true);
-          onPersistenceStatus?.("Scene saved in this browser.");
+          onPersistenceStatus?.("Scene and timeline saved in this browser.");
           break;
         }
         case "open": {
-          const restored = loadSceneFromLocalStorage(
+          const restored = loadSceneProjectFromLocalStorage(
             window.localStorage, width, height
           );
           if (restored === null) {
@@ -794,33 +801,41 @@ export default function SolarSystemCanvas({
             onPersistenceStatus?.("No saved scene found in this browser.");
             return;
           }
-          replaceScene(restored);
+          replaceProject(restored);
           onSavedSceneChange?.(true);
-          onPersistenceStatus?.("Saved scene opened.");
+          onPersistenceStatus?.(
+            restored.legacy ? "Legacy scene opened." : "Saved project opened."
+          );
           break;
         }
         case "export": {
-          const json = serializeEditableScene(current, width, height);
+          const json = serializeSceneProject(
+            current, timelineRef.current, width, height
+          );
           const blob = new Blob([json], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           try {
             const anchor = document.createElement("a");
             anchor.href = url;
-            anchor.download = "dot-scene.json";
+            anchor.download = "dot-project.json";
             anchor.click();
           } finally {
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
           }
-          onPersistenceStatus?.("JSON export requested.");
+          onPersistenceStatus?.("Project JSON export requested.");
           break;
         }
         case "import": {
-          // Parse and validate before touching live dots, animation or selection.
-          const restored = deserializeEditableScene(
+          // Validate both the scene and all keyframes before replacing either.
+          const restored = deserializeSceneProject(
             persistenceCommand.json, width, height
           );
-          replaceScene(restored);
-          onPersistenceStatus?.("JSON scene imported. Save Scene to keep it in this browser.");
+          replaceProject(restored);
+          onPersistenceStatus?.(
+            restored.legacy
+              ? "Legacy scene imported. Save Scene to keep it in this browser."
+              : "Project imported. Save Scene to keep it in this browser."
+          );
           break;
         }
       }
