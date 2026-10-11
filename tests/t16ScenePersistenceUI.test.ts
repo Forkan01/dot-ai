@@ -72,13 +72,18 @@ describe("T16 scene save/open and import/export UI contract", () => {
 
   it("disables Open Scene when there is no browser-local scene", () => {
     const html = panel(false);
-    expect(html).toMatch(/aria-label="Open Scene"[^>]*disabled/);
+    const button = html.match(/<button\\b[^>]*aria-label="Open Scene"[^>]*>/)?.[0];
+    expect(button).toBeDefined();
+    // Check the real HTML boolean attribute, not Tailwind's "disabled:"
+    // variant inside a className.
+    expect(button).toMatch(/\\sdisabled(?:\\s|>|=)/);
   });
 
   it("enables Open Scene when a local snapshot exists", () => {
     const html = panel(true);
-    expect(html).toContain('aria-label="Open Scene"');
-    expect(html).not.toMatch(/aria-label="Open Scene"[^>]*disabled/);
+    const button = html.match(/<button\\b[^>]*aria-label="Open Scene"[^>]*>/)?.[0];
+    expect(button).toBeDefined();
+    expect(button).not.toMatch(/\\sdisabled(?:\\s|>|=)/);
   });
 
   it("reports explicit success or validation messages accessibly", () => {
