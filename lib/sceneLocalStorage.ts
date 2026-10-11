@@ -1,4 +1,5 @@
 import type { EditableScene } from "@/lib/sceneEditor";
+import { deserializeEditableScene } from "@/lib/sceneSerialization";
 
 /** Private, origin-scoped browser storage. Never accessed automatically. */
 export const DOT_SCENE_STORAGE_KEY = "dot-ai:scene:v1";
@@ -10,7 +11,7 @@ export interface SceneStorage {
 
 /**
  * Validate the entire document before writing. A failed save must never
- * overwrite a prior good snapshot.
+ * overwrite a prior good snapshot. The caller initiates this explicitly.
  */
 export function saveSceneToLocalStorage(
   storage: SceneStorage,
@@ -18,11 +19,8 @@ export function saveSceneToLocalStorage(
   width: number,
   height: number
 ): void {
-  void storage;
-  void json;
-  void width;
-  void height;
-  throw new Error("T16 local save implementation pending");
+  deserializeEditableScene(json, width, height);
+  storage.setItem(DOT_SCENE_STORAGE_KEY, json);
 }
 
 /** Safely load a complete scene, or null if none was saved. */
@@ -31,14 +29,12 @@ export function loadSceneFromLocalStorage(
   width: number,
   height: number
 ): EditableScene | null {
-  void storage;
-  void width;
-  void height;
-  throw new Error("T16 local open implementation pending");
+  const json = storage.getItem(DOT_SCENE_STORAGE_KEY);
+  if (json === null) return null;
+  return deserializeEditableScene(json, width, height);
 }
 
-/** Used only to enable/disable the explicit Open Scene action. */
+/** Read-only discovery for enabling or disabling the explicit Open action. */
 export function hasLocalScene(storage: Pick<SceneStorage, "getItem">): boolean {
-  void storage;
-  throw new Error("T16 saved-scene discovery implementation pending");
+  return storage.getItem(DOT_SCENE_STORAGE_KEY) !== null;
 }
