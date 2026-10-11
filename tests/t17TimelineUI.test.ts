@@ -59,7 +59,7 @@ function renderTimeline(
 }
 
 function tagFor(html: string, label: string): string {
-  const tag = html.match(new RegExp('<(?:button|input|select)\\b[^>]*aria-label="' + label + '"[^>]*>'))?.[0];
+  const tag = html.match(new RegExp('<(?:button|input|select)\b[^>]*aria-label="' + label + '"[^>]*>'))?.[0];
   expect(tag, `Expected accessible control: ${label}`).toBeDefined();
   return tag!;
 }
@@ -89,23 +89,23 @@ describe("T17 accessible scene timeline controls", () => {
   it("shows a clear empty selection state instead of recording an arbitrary object", () => {
     const html = renderTimeline(fixture(), null);
     expect(html).toContain("Select an object");
-    expect(tagFor(html, "Add Keyframe")).toMatch(/\\sdisabled(?:\\s|>|=)/);
+    expect(tagFor(html, "Add Keyframe")).toMatch(/\sdisabled(?:\s|>|=)/);
   });
 
   it("enables Add Keyframe with a selected object, using a real button", () => {
     const html = renderTimeline(fixture(), "sun", 1000);
     const button = tagFor(html, "Add Keyframe");
     expect(button).toContain('type="button"');
-    expect(button).not.toMatch(/\\sdisabled(?:\\s|>|=)/);
+    expect(button).not.toMatch(/\sdisabled(?:\s|>|=)/);
   });
 
   it("offers Delete Keyframe only when the selected object has a key at the playhead", () => {
     const existing = renderTimeline(fixture(), "sun", 1000);
     const missing = renderTimeline(fixture(), "sun", 750);
     const another = renderTimeline(fixture(), "earth", 1000);
-    expect(tagFor(existing, "Delete Keyframe")).not.toMatch(/\\sdisabled(?:\\s|>|=)/);
-    expect(tagFor(missing, "Delete Keyframe")).toMatch(/\\sdisabled(?:\\s|>|=)/);
-    expect(tagFor(another, "Delete Keyframe")).toMatch(/\\sdisabled(?:\\s|>|=)/);
+    expect(tagFor(existing, "Delete Keyframe")).not.toMatch(/\sdisabled(?:\s|>|=)/);
+    expect(tagFor(missing, "Delete Keyframe")).toMatch(/\sdisabled(?:\s|>|=)/);
+    expect(tagFor(another, "Delete Keyframe")).toMatch(/\sdisabled(?:\s|>|=)/);
   });
 
   it("shows a selectable easing mode for outgoing keyframe segments", () => {
@@ -146,7 +146,7 @@ describe("T17 accessible scene timeline controls", () => {
 
   it("disables Play for an empty timeline but allows a non-destructive scrub", () => {
     const html = renderTimeline(createSceneTimeline(2000), "sun", 0);
-    expect(tagFor(html, "Play timeline")).toMatch(/\\sdisabled(?:\\s|>|=)/);
+    expect(tagFor(html, "Play timeline")).toMatch(/\sdisabled(?:\s|>|=)/);
     expect(tagFor(html, "Timeline playhead")).toContain('type="range"');
   });
 
