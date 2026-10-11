@@ -220,6 +220,7 @@ export function addEditableObject(
   }
 
   const labelPrefix: Record<ShapeType, string> = {
+    dot: "Dot",
     circle: "Circle",
     square: "Square",
     line: "Line",
