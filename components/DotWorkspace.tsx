@@ -2,7 +2,14 @@
 
 import { useCallback, useEffect, useState } from "react";
 import DotCanvas from "@/components/DotCanvas";
-import SolarSystemCanvas from "@/components/SolarSystemCanvas";
+import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
+import SolarSystemCanvas, {
+  type ObjectPropertyEditCommand,
+} from "@/components/SolarSystemCanvas";
+import type {
+  PreviewObjectProperties,
+  PreviewObjectPropertyChanges,
+} from "@/lib/objectProperties";
 
 type PreviewMode = "morph" | "objects";
 
@@ -18,6 +25,10 @@ export default function DotWorkspace() {
   const [activePreview, setActivePreview] = useState<PreviewMode>("morph");
   const [earthMoved, setEarthMoved] = useState(false);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
+  const [selectedProperties, setSelectedProperties] =
+    useState<PreviewObjectProperties | null>(null);
+  const [propertyEdit, setPropertyEdit] =
+    useState<ObjectPropertyEditCommand | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -31,7 +42,25 @@ export default function DotWorkspace() {
 
   const handleSelectionChange = useCallback((id: string | null) => {
     setSelectedObjectId(id);
+    if (id === null) setSelectedProperties(null);
   }, []);
+
+  const handlePropertiesChange = useCallback((
+    properties: PreviewObjectProperties | null
+  ) => {
+    setSelectedProperties(properties);
+  }, []);
+
+  const handlePropertyEdit = useCallback((
+    changes: PreviewObjectPropertyChanges
+  ) => {
+    if (selectedObjectId === null) return;
+    setPropertyEdit((previous) => ({
+      revision: (previous?.revision ?? 0) + 1,
+      objectId: selectedObjectId,
+      changes,
+    }));
+  }, [selectedObjectId]);
 
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
@@ -56,6 +85,8 @@ export default function DotWorkspace() {
     setTotalShapes(0);
     setSendCommand(null);
     setSelectedObjectId(null);
+    setSelectedProperties(null);
+    setPropertyEdit(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -145,6 +176,15 @@ export default function DotWorkspace() {
         <SolarSystemCanvas
           earthPosition={earthPosition}
           onSelectionChange={handleSelectionChange}
+          onPropertiesChange={handlePropertiesChange}
+          propertyEdit={propertyEdit}
+        />
+      )}
+
+      {activePreview === "objects" && (
+        <ObjectPropertiesPanel
+          properties={selectedProperties}
+          onChange={handlePropertyEdit}
         />
       )}
 
