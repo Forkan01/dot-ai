@@ -11,6 +11,12 @@ import {
 import type { ObjectDragSession } from "@/lib/objectInteraction";
 import { renderMultiObjectScene } from "@/lib/multiObjectRenderer";
 import {
+  getPreviewObjectProperties,
+  setPreviewObjectProperties,
+  type PreviewObjectProperties,
+  type PreviewObjectPropertyChanges,
+} from "@/lib/objectProperties";
+import {
   beginPreviewDrag,
   clientPointToCanvas,
   updatePreviewDrag,
@@ -24,11 +30,21 @@ import {
 } from "@/lib/solarSystemPreview";
 import type { ObjectPosition } from "@/lib/visualObjects";
 
+export interface ObjectPropertyEditCommand {
+  readonly revision: number;
+  readonly objectId: string;
+  readonly changes: PreviewObjectPropertyChanges;
+}
+
 interface SolarSystemCanvasProps {
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
   /** Selection status is optional so existing T12 usages keep working. */
   readonly onSelectionChange?: (objectId: string | null) => void;
+  /** Notify the parent when dragging, selecting or scripted movement changes. */
+  readonly onPropertiesChange?: (properties: PreviewObjectProperties | null) => void;
+  /** A revision-numbered edit avoids losing consecutive changes to one field. */
+  readonly propertyEdit?: ObjectPropertyEditCommand | null;
 }
 
 interface ActiveDrag {
@@ -43,6 +59,8 @@ interface ActiveDrag {
 export default function SolarSystemCanvas({
   earthPosition,
   onSelectionChange,
+  onPropertiesChange,
+  propertyEdit = null,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<SolarSystemPreview | null>(null);
@@ -110,6 +128,9 @@ export default function SolarSystemCanvas({
 
     selectedObjectRef.current = session?.objectId ?? null;
     onSelectionChange?.(selectedObjectRef.current);
+    onPropertiesChange?.(
+      session ? getPreviewObjectProperties(preview, session.objectId) : null
+    );
     if (!session) return;
 
     // Stop a scripted movement at its current interpolated position.
@@ -135,12 +156,16 @@ export default function SolarSystemCanvas({
       transitionRef.current = null;
     }
 
-    previewRef.current = updatePreviewDrag(
+    const updated = updatePreviewDrag(
       preview,
       active.session,
       pointerPosition(event),
       event.currentTarget.width,
       event.currentTarget.height
+    );
+    previewRef.current = updated;
+    onPropertiesChange?.(
+      getPreviewObjectProperties(updated, active.session.objectId)
     );
   };
 
@@ -285,7 +310,58 @@ export default function SolarSystemCanvas({
       now,
       "ease-in-out"
     );
-  }, [earthX, earthY]);
+    if (selectedObjectRef.current === "earth") {
+      onPropertiesChange?.(getPreviewObjectProperties(updated, "earth"));
+    }
+  }, [earthX, earthY, onPropertiesChange]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const preview = previewRef.current;
+    if (
+      propertyEdit === null || !canvas || !preview ||
+      selectedObjectRef.current !== propertyEdit.objectId
+    ) {
+      return;
+    }
+
+    // Property editing takes precedence over a pointer drag.
+    // Otherwise the next move would overwrite X/Y from the original drag anchor.
+    const active = dragRef.current;
+    if (active !== null) {
+      dragRef.current = null;
+      resizedDuringDragRef.current = false;
+      if (canvas.hasPointerCapture(active.pointerId)) {
+        canvas.releasePointerCapture(active.pointerId);
+      }
+    }
+
+    const now = performance.now();
+    if (transitionRef.current !== null) {
+      updateDotTransition(transitionRef.current, now);
+      transitionRef.current = null;
+    }
+
+    const updated = setPreviewObjectProperties(
+      preview,
+      propertyEdit.objectId,
+      propertyEdit.changes,
+      canvas.width,
+      canvas.height
+    );
+    if (updated === preview) return;
+
+    previewRef.current = updated;
+    transitionRef.current = beginDotTransition(
+      updated.groups.flatMap((group) => group.dots),
+      650,
+      now,
+      "ease-in-out"
+    );
+    onPropertiesChange?.(
+      getPreviewObjectProperties(updated, propertyEdit.objectId)
+    );
+  }, [propertyEdit, onPropertiesChange]);
 
   return (
     <canvas
