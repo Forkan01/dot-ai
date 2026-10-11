@@ -183,9 +183,15 @@ describe("T15 true single-Dot primitive", () => {
     const moved = updatePreviewDrag(editor, drag, { x: 440, y: 330 }, W, H);
     expect(moved.scene.objects[0].position)
       .toEqual({ x: 0.55, y: 0.55 });
-    expect(moved.groups[0].dots[0]).toMatchObject({
-      id: 0, x: 440, y: 330, targetX: 440, targetY: 330,
-    });
+    // Canvas coordinates are floating-point results of normalized drag
+    // deltas. An error well below a pixel is not a visible jump.
+    const particle = moved.groups[0].dots[0];
+    expect(particle.id).toBe(0);
+    expect(particle.x).toBeCloseTo(440, 10);
+    expect(particle.y).toBeCloseTo(330, 10);
+    // A direct drag moves the actual dot and its target together.
+    expect(particle.targetX).toBe(particle.x);
+    expect(particle.targetY).toBe(particle.y);
   });
 
   it("property edits retarget the one Dot without teleporting live coordinates", () => {
