@@ -103,6 +103,9 @@ function hitsObject(
   const toleranceSquared = tolerance * tolerance;
 
   switch (object.shape) {
+    case "dot":
+      throw new Error("T15 single-dot hit testing implementation pending");
+
     case "circle": {
       const radius = 150 * scale;
       return Math.hypot(point.x, point.y) <= radius + tolerance;
