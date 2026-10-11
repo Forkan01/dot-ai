@@ -42,6 +42,23 @@ const supportedShapes: readonly ShapeType[] = [
   "triangle",
 ];
 
+/**
+ * Effective pixel radius of a true one-particle Dot, shared by the
+ * renderer, pointer hit-testing and selection highlight.
+ */
+export function getDotPrimitiveRadius(
+  scale: number,
+  width: number,
+  height: number,
+  baseRadius = 3
+): number {
+  void scale;
+  void width;
+  void height;
+  void baseRadius;
+  throw new Error("T15 single-dot radius implementation pending");
+}
+
 /** Construct and validate an independently identifiable visual object. */
 export function createVisualObject(input: VisualObjectInput): VisualObject {
   if (typeof input.id !== "string" || input.id.trim().length === 0) {
