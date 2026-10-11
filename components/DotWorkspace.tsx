@@ -5,10 +5,13 @@ import DotCanvas from "@/components/DotCanvas";
 import ObjectCreationToolbar from "@/components/ObjectCreationToolbar";
 import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
 import SceneObjectList from "@/components/SceneObjectList";
+import ScenePersistencePanel from "@/components/ScenePersistencePanel";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
   type SceneEditorAction,
   type SceneEditorCommand,
+  type ScenePersistenceAction,
+  type ScenePersistenceCommand,
 } from "@/components/SolarSystemCanvas";
 import type { ShapeType } from "@/lib/dotEngine";
 import type { VisualObject } from "@/lib/visualObjects";
@@ -38,6 +41,10 @@ export default function DotWorkspace() {
   const [sceneObjects, setSceneObjects] = useState<readonly VisualObject[]>([]);
   const [sceneCommand, setSceneCommand] =
     useState<SceneEditorCommand | null>(null);
+  const [persistenceCommand, setPersistenceCommand] =
+    useState<ScenePersistenceCommand | null>(null);
+  const [hasSavedScene, setHasSavedScene] = useState(false);
+  const [persistenceStatus, setPersistenceStatus] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -100,6 +107,40 @@ export default function DotWorkspace() {
     issueSceneCommand({ type: "move", objectId, index });
   }, [issueSceneCommand]);
 
+  /** A click or explicit file selection is the only way to request persistence. */
+  const issuePersistenceCommand = useCallback((
+    action: ScenePersistenceAction
+  ) => {
+    setPersistenceCommand((previous) => ({
+      ...action,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+  }, []);
+
+  const handleSaveScene = useCallback(() => {
+    issuePersistenceCommand({ type: "save" });
+  }, [issuePersistenceCommand]);
+
+  const handleOpenScene = useCallback(() => {
+    issuePersistenceCommand({ type: "open" });
+  }, [issuePersistenceCommand]);
+
+  const handleExportScene = useCallback(() => {
+    issuePersistenceCommand({ type: "export" });
+  }, [issuePersistenceCommand]);
+
+  const handleImportScene = useCallback((json: string) => {
+    issuePersistenceCommand({ type: "import", json });
+  }, [issuePersistenceCommand]);
+
+  const handlePersistenceStatus = useCallback((message: string) => {
+    setPersistenceStatus(message);
+  }, []);
+
+  const handleSavedSceneChange = useCallback((saved: boolean) => {
+    setHasSavedScene(saved);
+  }, []);
+
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
   }, []);
@@ -127,6 +168,9 @@ export default function DotWorkspace() {
     setPropertyEdit(null);
     setSceneObjects([]);
     setSceneCommand(null);
+    setPersistenceCommand(null);
+    setPersistenceStatus(null);
+    setHasSavedScene(false);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -220,6 +264,9 @@ export default function DotWorkspace() {
           propertyEdit={propertyEdit}
           onSceneChange={handleSceneChange}
           sceneCommand={sceneCommand}
+          persistenceCommand={persistenceCommand}
+          onPersistenceStatus={handlePersistenceStatus}
+          onSavedSceneChange={handleSavedSceneChange}
         />
       )}
 
@@ -233,6 +280,16 @@ export default function DotWorkspace() {
               onSelect={handleSelectObject}
               onDelete={handleDeleteObject}
               onMove={handleMoveObject}
+            />
+          </div>
+          <div className="border-t border-white/15 pt-4">
+            <ScenePersistencePanel
+              onSave={handleSaveScene}
+              onOpen={handleOpenScene}
+              onExport={handleExportScene}
+              onImport={handleImportScene}
+              hasSavedScene={hasSavedScene}
+              status={persistenceStatus}
             />
           </div>
         </aside>
