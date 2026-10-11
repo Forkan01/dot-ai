@@ -73,7 +73,7 @@ function makeContext() {
     globalAlpha: 0.37,
     clearRect: vi.fn(() => commands.push("clear")),
     beginPath: vi.fn(() => commands.push("begin")),
-    arc: vi.fn((x, y, radius, from, to) => {
+    arc: vi.fn((x: number, y: number, radius: number, from: number, to: number) => {
       commands.push("arc");
       lastArc = { x, y, radius, from, to };
     }),
@@ -193,7 +193,7 @@ describe("T12 Canvas 2D multi-object rendering", () => {
 
     renderMultiObjectScene(context, empty, [], 120, 80);
 
-    expect(context.clearRect).toHaveBeenExactlyOnceWith(0, 0, 120, 80);
+    expect(context.clearRect).toHaveBeenCalledExactlyOnceWith(0, 0, 120, 80);
     expect(painted).toEqual([]);
     expect(commands).toEqual(["clear"]);
   });
