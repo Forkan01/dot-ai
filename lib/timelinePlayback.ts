@@ -10,12 +10,37 @@ export interface TimelinePlaybackState {
   readonly lastTickMs: number | null;
 }
 
+function assertDuration(timeline: SceneTimeline): void {
+  if (!timeline || typeof timeline.durationMs !== "number" ||
+      !Number.isFinite(timeline.durationMs) || timeline.durationMs <= 0) {
+    throw new RangeError("Playback requires a positive finite timeline duration");
+  }
+}
+
+function assertFiniteTime(timeMs: number): void {
+  if (typeof timeMs !== "number" || !Number.isFinite(timeMs)) {
+    throw new RangeError("Playback clock must be finite");
+  }
+}
+
+function assertState(state: TimelinePlaybackState): void {
+  if (!state || typeof state !== "object" ||
+      typeof state.playing !== "boolean" ||
+      typeof state.timeMs !== "number" || !Number.isFinite(state.timeMs) ||
+      state.timeMs < 0 ||
+      (state.lastTickMs !== null &&
+       (typeof state.lastTickMs !== "number" || !Number.isFinite(state.lastTickMs))) ||
+      (state.playing && state.lastTickMs === null)) {
+    throw new RangeError("Playback state is malformed");
+  }
+}
+
 /** Initialize an idle playhead at 0ms. */
 export function createTimelinePlaybackState(
   timeline: SceneTimeline
 ): TimelinePlaybackState {
-  void timeline;
-  throw new Error("T17 playback creation implementation pending");
+  assertDuration(timeline);
+  return { timeMs: 0, playing: false, lastTickMs: null };
 }
 
 /** Start or resume playback at a known monotonic clock timestamp. */
@@ -24,18 +49,24 @@ export function playTimeline(
   timeline: SceneTimeline,
   nowMs: number
 ): TimelinePlaybackState {
-  void state;
-  void timeline;
-  void nowMs;
-  throw new Error("T17 playback start implementation pending");
+  assertDuration(timeline);
+  assertState(state);
+  assertFiniteTime(nowMs);
+  if (state.playing) return state;
+  return {
+    timeMs: state.timeMs >= timeline.durationMs ? 0 : state.timeMs,
+    playing: true,
+    lastTickMs: nowMs,
+  };
 }
 
 /** Pause playback without losing the current playhead time. */
 export function pauseTimeline(
   state: TimelinePlaybackState
 ): TimelinePlaybackState {
-  void state;
-  throw new Error("T17 playback pause implementation pending");
+  assertState(state);
+  if (!state.playing && state.lastTickMs === null) return state;
+  return { timeMs: state.timeMs, playing: false, lastTickMs: null };
 }
 
 /** Explicit seeking pauses playback and clamps to the duration. */
@@ -44,10 +75,14 @@ export function seekTimelinePlayback(
   timeline: SceneTimeline,
   timeMs: number
 ): TimelinePlaybackState {
-  void state;
-  void timeline;
-  void timeMs;
-  throw new Error("T17 playback seeking implementation pending");
+  assertDuration(timeline);
+  assertState(state);
+  assertFiniteTime(timeMs);
+  return {
+    timeMs: Math.max(0, Math.min(timeMs, timeline.durationMs)),
+    playing: false,
+    lastTickMs: null,
+  };
 }
 
 /** Advance by elapsed time, automatically stopping at the timeline end. */
@@ -56,8 +91,22 @@ export function advanceTimelinePlayback(
   timeline: SceneTimeline,
   nowMs: number
 ): TimelinePlaybackState {
-  void state;
-  void timeline;
-  void nowMs;
-  throw new Error("T17 playback advancing implementation pending");
+  assertDuration(timeline);
+  assertState(state);
+  assertFiniteTime(nowMs);
+  if (!state.playing) return state;
+
+  // A clock going backward must not rewind the animation or re-anchor time.
+  const delta = Math.max(0, nowMs - state.lastTickMs!);
+  const nextTimeMs = Math.min(timeline.durationMs, state.timeMs + delta);
+
+  if (nextTimeMs >= timeline.durationMs) {
+    return { timeMs: timeline.durationMs, playing: false, lastTickMs: null };
+  }
+
+  return {
+    timeMs: nextTimeMs,
+    playing: true,
+    lastTickMs: Math.max(state.lastTickMs!, nowMs),
+  };
 }
