@@ -30,9 +30,11 @@ export function parsePropertyInput(
 
   switch (field) {
     case "x":
+      if (value < 0 || value > 1) return null;
+      return { x: value };
     case "y":
       if (value < 0 || value > 1) return null;
-      return { [field]: value };
+      return { y: value };
     case "scale":
       if (value <= 0) return null;
       return { scale: value };
