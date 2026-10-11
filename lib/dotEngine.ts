@@ -266,7 +266,13 @@ export function createShapeTargets(
 
     switch (shape) {
         case "dot":
-            throw new Error("T15 single-dot geometry implementation pending");
+            // A semantic Dot is a single center point, never a circular
+            // perimeter sampled with one particle.
+            assertValidParticleCount(count);
+            if (count > 1) {
+                throw new RangeError("A Dot primitive may contain at most one particle");
+            }
+            return count === 0 ? [] : [{ x: centerX, y: centerY }];
 
         case "circle":
             return createCircleTargets(
