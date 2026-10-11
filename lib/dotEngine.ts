@@ -248,6 +248,18 @@ export function createShapeTargets(
     width: number,
     height: number
 ): { x: number; y: number }[] {
+    if (
+        !Number.isFinite(width) || width <= 0 ||
+        !Number.isFinite(height) || height <= 0
+    ) {
+        throw new RangeError("Canvas dimensions must be finite and positive");
+    }
+
+    // Preserve the original 800x600 layout and scale uniformly by the
+    // limiting dimension. All shapes stay centered without distortion.
+    const designWidth = 800;
+    const designHeight = 600;
+    const scale = Math.min(width / designWidth, height / designHeight);
     const centerX = width / 2;
     const centerY = height / 2;
 
@@ -257,7 +269,7 @@ export function createShapeTargets(
                 count,
                 centerX,
                 centerY,
-                150
+                150 * scale
             );
 
         case "square":
@@ -265,15 +277,15 @@ export function createShapeTargets(
                 count,
                 centerX,
                 centerY,
-                300
+                300 * scale
             );
 
         case "line":
             return createLineTargets(
                 count,
-                width * 0.2,
+                centerX - 240 * scale,
                 centerY,
-                width * 0.8,
+                centerX + 240 * scale,
                 centerY
             );
 
@@ -282,7 +294,7 @@ export function createShapeTargets(
                 count,
                 centerX,
                 centerY,
-                300
+                300 * scale
             );
     }
 }
