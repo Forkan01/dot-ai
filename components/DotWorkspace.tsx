@@ -2,10 +2,16 @@
 
 import { useCallback, useEffect, useState } from "react";
 import DotCanvas from "@/components/DotCanvas";
+import ObjectCreationToolbar from "@/components/ObjectCreationToolbar";
 import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
+import SceneObjectList from "@/components/SceneObjectList";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
+  type SceneEditorAction,
+  type SceneEditorCommand,
 } from "@/components/SolarSystemCanvas";
+import type { ShapeType } from "@/lib/dotEngine";
+import type { VisualObject } from "@/lib/visualObjects";
 import type {
   PreviewObjectProperties,
   PreviewObjectPropertyChanges,
@@ -29,6 +35,9 @@ export default function DotWorkspace() {
     useState<PreviewObjectProperties | null>(null);
   const [propertyEdit, setPropertyEdit] =
     useState<ObjectPropertyEditCommand | null>(null);
+  const [sceneObjects, setSceneObjects] = useState<readonly VisualObject[]>([]);
+  const [sceneCommand, setSceneCommand] =
+    useState<SceneEditorCommand | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -62,6 +71,35 @@ export default function DotWorkspace() {
     }));
   }, [selectedObjectId]);
 
+  const handleSceneChange = useCallback((objects: readonly VisualObject[]) => {
+    setSceneObjects(objects);
+  }, []);
+
+  const issueSceneCommand = useCallback((
+    next: SceneEditorAction
+  ) => {
+    setSceneCommand((previous) => ({
+      ...next,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+  }, []);
+
+  const handleAddObject = useCallback((shape: ShapeType) => {
+    issueSceneCommand({ type: "add", shape });
+  }, [issueSceneCommand]);
+
+  const handleSelectObject = useCallback((objectId: string) => {
+    issueSceneCommand({ type: "select", objectId });
+  }, [issueSceneCommand]);
+
+  const handleDeleteObject = useCallback((objectId: string) => {
+    issueSceneCommand({ type: "delete", objectId });
+  }, [issueSceneCommand]);
+
+  const handleMoveObject = useCallback((objectId: string, index: number) => {
+    issueSceneCommand({ type: "move", objectId, index });
+  }, [issueSceneCommand]);
+
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
   }, []);
@@ -87,6 +125,8 @@ export default function DotWorkspace() {
     setSelectedObjectId(null);
     setSelectedProperties(null);
     setPropertyEdit(null);
+    setSceneObjects([]);
+    setSceneCommand(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -178,7 +218,24 @@ export default function DotWorkspace() {
           onSelectionChange={handleSelectionChange}
           onPropertiesChange={handlePropertiesChange}
           propertyEdit={propertyEdit}
+          onSceneChange={handleSceneChange}
+          sceneCommand={sceneCommand}
         />
+      )}
+
+      {activePreview === "objects" && (
+        <aside className="absolute left-4 top-24 z-10 flex max-h-[calc(100vh-10rem)] w-[min(88vw,290px)] flex-col gap-5 overflow-y-auto rounded-2xl border border-white/15 bg-black/85 p-4 text-white shadow-xl backdrop-blur-md sm:left-6">
+          <ObjectCreationToolbar onAdd={handleAddObject} />
+          <div className="border-t border-white/15 pt-4">
+            <SceneObjectList
+              objects={sceneObjects}
+              selectedObjectId={selectedObjectId}
+              onSelect={handleSelectObject}
+              onDelete={handleDeleteObject}
+              onMove={handleMoveObject}
+            />
+          </div>
+        </aside>
       )}
 
       {activePreview === "objects" && (
@@ -319,7 +376,8 @@ export default function DotWorkspace() {
             type="button"
             aria-label={earthMoved ? "Return Earth to start" : "Move Earth"}
             onClick={() => setEarthMoved((moved) => !moved)}
-            className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium hover:bg-blue-500"
+            disabled={!sceneObjects.some((object) => object.id === "earth")}
+            className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-35"
           >
             {earthMoved ? "Return Earth" : "Move Earth"}
           </button>

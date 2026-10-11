@@ -237,6 +237,7 @@ export function createTriangleTargets(
 }
 
 export type ShapeType =
+    | "dot"
     | "circle"
     | "square"
     | "line"
@@ -264,6 +265,15 @@ export function createShapeTargets(
     const centerY = height / 2;
 
     switch (shape) {
+        case "dot":
+            // A semantic Dot is a single center point, never a circular
+            // perimeter sampled with one particle.
+            assertValidParticleCount(count);
+            if (count > 1) {
+                throw new RangeError("A Dot primitive may contain at most one particle");
+            }
+            return count === 0 ? [] : [{ x: centerX, y: centerY }];
+
         case "circle":
             return createCircleTargets(
                 count,

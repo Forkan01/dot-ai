@@ -3,7 +3,11 @@ import {
   updateMultiObjectSceneObject,
   type MultiObjectScene,
 } from "@/lib/multiObjectScenes";
-import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
+import {
+  getDotPrimitiveRadius,
+  type ObjectPosition,
+  type VisualObject,
+} from "@/lib/visualObjects";
 
 /** Pointer coordinates in canvas pixels (not normalized scene coordinates). */
 export interface CanvasPoint {
@@ -81,7 +85,7 @@ function distanceToSegmentSquared(
 /**
  * An object's primitive geometry is defined on the original 800x600 canvas
  * and scaled uniformly by T08/T10; inverse rotation keeps hit tests aligned
- * with rendered circles, squares, lines, and triangles.
+ * with rendered dots, circles, squares, lines, and triangles.
  */
 function hitsObject(
   object: VisualObject,
@@ -103,6 +107,12 @@ function hitsObject(
   const toleranceSquared = tolerance * tolerance;
 
   switch (object.shape) {
+    case "dot":
+      // A Dot's only geometry is its centered circular glyph. Respect its
+      // rendered radius plus the existing accessible pointer tolerance.
+      return Math.hypot(dx, dy) <=
+        getDotPrimitiveRadius(object.scale, width, height) + tolerance;
+
     case "circle": {
       const radius = 150 * scale;
       return Math.hypot(point.x, point.y) <= radius + tolerance;

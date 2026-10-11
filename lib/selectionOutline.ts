@@ -1,4 +1,5 @@
 import type { MultiObjectScene } from "@/lib/multiObjectScenes";
+import { getDotPrimitiveRadius } from "@/lib/visualObjects";
 
 /** Only the Canvas 2D operations needed for a non-destructive selection ring. */
 export type SelectionOutlineContext = Pick<
@@ -37,10 +38,12 @@ export function renderSelectionOutline(
   const object = scene.objects.find((entry) => entry.id === selectedObjectId);
   if (!object) return;
 
-  // Match the circle geometry currently used by the Sun/Earth preview.
-  // Other T13 primitives use a simple encompassing ring for selection.
+  // Preserve the legacy Sun/Earth outline geometry for existing shapes,
+  // but highlight a true Dot close to its actual one-particle glyph.
   const scale = Math.min(width / 800, height / 600);
-  const radius = 150 * object.scale * scale + 12;
+  const radius = object.shape === "dot"
+    ? getDotPrimitiveRadius(object.scale, width, height) + 12
+    : 150 * object.scale * scale + 12;
 
   context.save();
   try {
