@@ -158,6 +158,10 @@ export default function SceneTimelinePanel({
         Capture a pose with Add Keyframe. Seek to another time and move the
         object to record its next pose.
       </p>
+      <p className="mt-2 text-xs text-amber-200/70">
+        Animation tracks are currently session-only. The existing scene
+        Save/Export actions do not include keyframes yet.
+      </p>
       {status && (
         <p role="status" aria-live="polite" className="mt-2 text-xs text-blue-200">
           {status}
