@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
+import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent } from "react";
 
 import { createAnimationLoop } from "@/lib/animationLoop";
 import {
@@ -75,6 +75,18 @@ interface ActiveDrag {
   readonly session: ObjectDragSession;
 }
 
+/** Preserve T15's counters when T12–T14 produce an updated scene. */
+function retainEditorCounters(
+  current: EditableScene,
+  updated: SolarSystemPreview
+): EditableScene {
+  return {
+    ...current,
+    scene: updated.scene,
+    groups: updated.groups,
+  };
+}
+
 /**
  * A separate interactive preview canvas. The legacy Shape Morph Demo's
  * DotCanvas and its keyboard/playback behavior remain unchanged.
@@ -96,23 +108,16 @@ export default function SolarSystemCanvas({
   const earthX = earthPosition.x;
   const earthY = earthPosition.y;
 
-  /** Adapt T12/T14 updates while keeping T15's monotonic identity counters. */
-  const retainEditorCounters = (
-    current: EditableScene,
-    updated: SolarSystemPreview
-  ): EditableScene => ({
-    ...current,
-    scene: updated.scene,
-    groups: updated.groups,
-  });
-
-  const publishSelection = (objectId: string | null, scene: EditableScene) => {
+  const publishSelection = useCallback((
+    objectId: string | null,
+    scene: EditableScene
+  ) => {
     selectedObjectRef.current = objectId;
     onSelectionChange?.(objectId);
     onPropertiesChange?.(
       objectId === null ? null : getPreviewObjectProperties(scene, objectId)
     );
-  };
+  }, [onSelectionChange, onPropertiesChange]);
 
   const pointerPosition = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget;
@@ -307,7 +312,7 @@ export default function SolarSystemCanvas({
       previewRef.current = null;
       selectedObjectRef.current = null;
     };
-  }, []);
+  }, [onSceneChange]);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -315,11 +320,10 @@ export default function SolarSystemCanvas({
     if (!preview || !canvas) return;
 
     const earth = preview.scene.objects.find((object) => object.id === "earth");
-    if (
-      earth &&
+    if (!earth || (
       earth.position.x === earthX &&
       earth.position.y === earthY
-    ) {
+    )) {
       return;
     }
 
@@ -491,7 +495,7 @@ export default function SolarSystemCanvas({
         "ease-in-out"
       );
     }
-  }, [sceneCommand, onSceneChange, onSelectionChange, onPropertiesChange]);
+  }, [sceneCommand, onSceneChange, onPropertiesChange, publishSelection]);
 
   return (
     <canvas
