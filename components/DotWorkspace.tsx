@@ -2,6 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import DotCanvas from "@/components/DotCanvas";
+import SolarSystemCanvas from "@/components/SolarSystemCanvas";
+
+type PreviewMode = "morph" | "objects";
 
 export type PlayerCommand =
   | { type: "play" }
@@ -12,6 +15,8 @@ export type PlayerCommand =
   | { type: "last" };
 
 export default function DotWorkspace() {
+  const [activePreview, setActivePreview] = useState<PreviewMode>("morph");
+  const [earthMoved, setEarthMoved] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -38,6 +43,18 @@ export default function DotWorkspace() {
     []
   );
 
+  const switchPreview = useCallback((next: PreviewMode) => {
+    setActivePreview(next);
+    setIsPlaying(false);
+    setCurrentIndex(0);
+    setTotalShapes(0);
+    setSendCommand(null);
+  }, []);
+
+  const earthPosition = earthMoved
+    ? { x: 0.56, y: 0.35 }
+    : { x: 0.72, y: 0.53 };
+
   const progress =
     totalShapes > 0
       ? ((currentIndex + 1) / totalShapes) * 100
@@ -51,6 +68,8 @@ export default function DotWorkspace() {
   );
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (activePreview !== "morph") return;
+
       // Avoid triggering shortcuts while typing in an input.
       const target = event.target;
 
@@ -104,17 +123,44 @@ export default function DotWorkspace() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [command, currentIndex, isPlaying, totalShapes]);
+  }, [activePreview, command, currentIndex, isPlaying, totalShapes]);
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-black text-white">
-      <DotCanvas
-        onPlaybackChange={handlePlaybackChange}
-        onShapeChange={handleShapeChange}
-        onTotalShapesChange={handleTotalShapesChange}
-        onRegisterCommand={handleRegisterCommand}
-      />
+      {activePreview === "morph" ? (
+        <DotCanvas
+          onPlaybackChange={handlePlaybackChange}
+          onShapeChange={handleShapeChange}
+          onTotalShapesChange={handleTotalShapesChange}
+          onRegisterCommand={handleRegisterCommand}
+        />
+      ) : (
+        <SolarSystemCanvas earthPosition={earthPosition} />
+      )}
 
+      <nav
+        aria-label="DOT preview mode"
+        className="absolute left-1/2 top-6 z-20 flex -translate-x-1/2 gap-2 rounded-2xl border border-white/15 bg-black/75 p-2 shadow-xl backdrop-blur-md"
+      >
+        <button
+          type="button"
+          aria-pressed={activePreview === "morph"}
+          onClick={() => switchPreview("morph")}
+          className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${activePreview === "morph" ? "bg-blue-600 text-white" : "text-white/70 hover:bg-white/10"}`}
+        >
+          Shape Morph
+        </button>
+        <button
+          type="button"
+          aria-pressed={activePreview === "objects"}
+          onClick={() => switchPreview("objects")}
+          className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${activePreview === "objects" ? "bg-blue-600 text-white" : "text-white/70 hover:bg-white/10"}`}
+        >
+          Sun &amp; Earth
+        </button>
+      </nav>
+
+      {activePreview === "morph" ? (
       <section className="absolute bottom-6 left-1/2 z-10 w-[min(92%,560px)] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md">
         <div className="mb-4 flex items-center justify-between">
           <div>
@@ -196,6 +242,38 @@ export default function DotWorkspace() {
           Space: Play/Pause · ← →: Navigate · Home/End: First/Last
         </p>
       </section>
+      ) : (
+        <section className="absolute bottom-6 left-1/2 z-10 w-[min(92%,560px)] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md">
+          <div className="mb-4">
+            <h1 className="text-lg font-semibold">DOT AI</h1>
+            <p className="text-sm text-white/60">Multi-Object Scene Preview</p>
+          </div>
+
+          <div className="mb-4 grid grid-cols-2 gap-3 text-sm">
+            <div className="rounded-xl border border-amber-400/20 bg-amber-400/5 p-3">
+              <p className="font-medium text-amber-300">Sun</p>
+              <p className="text-white/60">64 independent dots</p>
+            </div>
+            <div className="rounded-xl border border-blue-400/20 bg-blue-400/5 p-3">
+              <p className="font-medium text-blue-300">Earth</p>
+              <p className="text-white/60">36 independent dots</p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            aria-label={earthMoved ? "Return Earth to start" : "Move Earth"}
+            onClick={() => setEarthMoved((moved) => !moved)}
+            className="w-full rounded-lg bg-blue-600 px-4 py-2 font-medium hover:bg-blue-500"
+          >
+            {earthMoved ? "Return Earth" : "Move Earth"}
+          </button>
+          <p className="mt-3 text-center text-xs text-white/50">
+            Earth moves independently; Sun keeps its own particles.
+            Resize your browser to test responsive positioning.
+          </p>
+        </section>
+      )}
     </main>
   );
 }
