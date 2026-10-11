@@ -6,6 +6,10 @@ import {
     type ShapeType,
 } from "@/lib/dotEngine";
 import { matchDotsToTargets } from "@/lib/particleMatching";
+import {
+    createVisualObjectTargets,
+    type VisualObject,
+} from "@/lib/visualObjects";
 
 import type {
     Scene,
@@ -32,6 +36,28 @@ export function applySceneShape(
 
     // Assign each generated target exactly once using current dot positions.
     // Dot order, identity and appearance remain unchanged.
+    const matchedTargets = matchDotsToTargets(dots, targets);
+    morphTo(dots, matchedTargets);
+}
+
+/**
+ * Assign particle targets for a semantic visual object using the same optimal
+ * matching as legacy shape scenes. Positions only change when the caller
+ * advances a DotTransition; dot identities and visual properties are preserved.
+ */
+export function applyVisualObject(
+    dots: Dot[],
+    object: VisualObject,
+    width: number,
+    height: number
+): void {
+    const targets = createVisualObjectTargets(
+        object,
+        dots.length,
+        width,
+        height
+    );
+
     const matchedTargets = matchDotsToTargets(dots, targets);
     morphTo(dots, matchedTargets);
 }
