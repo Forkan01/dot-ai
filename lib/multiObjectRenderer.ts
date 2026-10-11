@@ -3,6 +3,7 @@ import {
   type MultiObjectScene,
   type SceneDotGroup,
 } from "@/lib/multiObjectScenes";
+import { getDotPrimitiveRadius } from "@/lib/visualObjects";
 
 /**
  * Minimal Canvas 2D surface required by DOT's multi-object renderer.
@@ -101,9 +102,21 @@ export function renderMultiObjectScene(
         : undefined;
       const color = objectColor ?? style.defaultColor ?? "#FFFFFF";
 
+      // Only the one-particle Dot primitive scales its visible glyph.
+      // Legacy dots in circle/square/line/triangle groups keep their
+      // existing radius and rendering behavior.
+      const dotRadius = object.shape === "dot"
+        ? getDotPrimitiveRadius(object.scale, width, height)
+        : null;
       for (const dot of group.dots) {
         context.beginPath();
-        context.arc(dot.x, dot.y, dot.radius, 0, Math.PI * 2);
+        context.arc(
+          dot.x,
+          dot.y,
+          dotRadius ?? dot.radius,
+          0,
+          Math.PI * 2
+        );
         context.fillStyle = color;
         context.globalAlpha = dot.opacity;
         context.fill();
