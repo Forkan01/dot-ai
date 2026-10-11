@@ -195,12 +195,16 @@ export function addEditableObject(
     throw new RangeError("A new scene object must be specified");
   }
 
-  const dotCount = input.dotCount ?? DEFAULT_DOT_COUNT;
+  const dotCount = input.dotCount ??
+    (input.shape === "dot" ? 1 : DEFAULT_DOT_COUNT);
   if (
     !Number.isSafeInteger(dotCount) ||
-    dotCount < 1 || dotCount > MAX_DOT_COUNT
+    dotCount < 1 || dotCount > MAX_DOT_COUNT ||
+    (input.shape === "dot" && dotCount !== 1)
   ) {
-    throw new RangeError("New object dot budget must be between 1 and 256");
+    throw new RangeError(
+      "New objects require 1–256 particles; Dot requires exactly one"
+    );
   }
   if (
     editor.nextObjectSerial >= Number.MAX_SAFE_INTEGER ||
