@@ -3,10 +3,14 @@
 import { useEffect, useRef } from "react";
 import { createDots, type Dot } from "@/lib/dotEngine";
 import {
-  updateDotAnimation,
   applySceneShape,
   ScenePlayer,
 } from "@/lib/scenePlayer";
+import {
+  beginDotTransition,
+  updateDotTransition,
+  type DotTransition,
+} from "@/lib/dotTransition";
 import { shapeMorphScene } from "@/data/demos";
 import { DOT_COUNT } from "@/config/dot";
 import { createAnimationLoop } from "@/lib/animationLoop";
@@ -55,6 +59,31 @@ export default function DotCanvas({
     const player = new ScenePlayer(shapeMorphScene);
     callbacksRef.current.onTotalShapesChange(player.total());
     let dots: Dot[] = [];
+    let activeTransition: DotTransition | null = null;
+
+    // Capture the current position before changing targets, so manual
+    // navigation and resizing can smoothly interrupt an ongoing morph.
+    const transitionToShape = (index: number) => {
+      const now = performance.now();
+
+      if (activeTransition !== null) {
+        updateDotTransition(activeTransition, now);
+      }
+
+      applySceneShape(
+        dots,
+        shapeMorphScene,
+        index,
+        canvas.width,
+        canvas.height
+      );
+
+      activeTransition = beginDotTransition(
+        dots,
+        shapeMorphScene.duration,
+        now
+      );
+    };
 
     const resizeCanvas = () => {
       canvas.width = window.innerWidth;
@@ -68,13 +97,7 @@ export default function DotCanvas({
         );
       }
 
-      applySceneShape(
-        dots,
-        shapeMorphScene,
-        player.getCurrentShapeIndex(),
-        canvas.width,
-        canvas.height
-      );
+      transitionToShape(player.getCurrentShapeIndex());
     };
 
     const drawDots = () => {
@@ -91,18 +114,19 @@ export default function DotCanvas({
     };
 
     const animationLoop = createAnimationLoop(
-      (deltaTime) => updateDotAnimation(dots, deltaTime),
+      () => {
+        if (
+          activeTransition !== null &&
+          updateDotTransition(activeTransition, performance.now())
+        ) {
+          activeTransition = null;
+        }
+      },
       drawDots
     );
 
     const showShape = (index: number) => {
-      applySceneShape(
-        dots,
-        shapeMorphScene,
-        index,
-        canvas.width,
-        canvas.height
-      );
+      transitionToShape(index);
       callbacksRef.current.onShapeChange(index);
     };
 
