@@ -22,15 +22,14 @@ import {
   updatePreviewDrag,
 } from "@/lib/previewPointerInteraction";
 import { renderSelectionOutline } from "@/lib/selectionOutline";
+import { hasLocalScene } from "@/lib/sceneLocalStorage";
 import {
-  hasLocalScene,
-  loadSceneFromLocalStorage,
-  saveSceneToLocalStorage,
-} from "@/lib/sceneLocalStorage";
-import {
-  deserializeEditableScene,
-  serializeEditableScene,
-} from "@/lib/sceneSerialization";
+  deserializeSceneProject,
+  loadSceneProjectFromLocalStorage,
+  saveSceneProjectToLocalStorage,
+  serializeSceneProject,
+  type SceneProject,
+} from "@/lib/sceneProjectSerialization";
 import {
   addEditableObject,
   createEditableSceneFromPreview,
@@ -46,6 +45,22 @@ import {
 } from "@/lib/solarSystemPreview";
 import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
 import type { ShapeType } from "@/lib/dotEngine";
+import type { EasingType } from "@/lib/easing";
+import {
+  createSceneTimeline,
+  removeSceneKeyframe,
+  seekSceneTimeline,
+  setSceneKeyframe,
+  type SceneTimeline,
+} from "@/lib/sceneTimeline";
+import {
+  advanceTimelinePlayback,
+  createTimelinePlaybackState,
+  pauseTimeline,
+  playTimeline,
+  seekTimelinePlayback,
+  type TimelinePlaybackState,
+} from "@/lib/timelinePlayback";
 
 export interface ObjectPropertyEditCommand {
   readonly revision: number;
@@ -75,6 +90,20 @@ export type ScenePersistenceCommand = ScenePersistenceAction & {
   readonly revision: number;
 };
 
+export type SceneTimelineAction =
+  | { readonly type: "record"; readonly objectId: string; readonly easing: EasingType }
+  | { readonly type: "delete"; readonly objectId: string }
+  | { readonly type: "seek"; readonly timeMs: number }
+  | { readonly type: "play" }
+  | { readonly type: "pause" }
+  | { readonly type: "reset" };
+
+export type SceneTimelineCommand = SceneTimelineAction & {
+  readonly revision: number;
+};
+
+const DEFAULT_TIMELINE_DURATION_MS = 4000;
+
 interface SolarSystemCanvasProps {
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
@@ -92,6 +121,11 @@ interface SolarSystemCanvasProps {
   readonly persistenceCommand?: ScenePersistenceCommand | null;
   readonly onPersistenceStatus?: (message: string) => void;
   readonly onSavedSceneChange?: (saved: boolean) => void;
+  readonly timelineCommand?: SceneTimelineCommand | null;
+  readonly onTimelineChange?: (
+    timeline: SceneTimeline, playback: TimelinePlaybackState
+  ) => void;
+  readonly onTimelineStatus?: (message: string) => void;
 }
 
 interface ActiveDrag {
@@ -125,6 +159,9 @@ export default function SolarSystemCanvas({
   persistenceCommand = null,
   onPersistenceStatus,
   onSavedSceneChange,
+  timelineCommand = null,
+  onTimelineChange,
+  onTimelineStatus,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
@@ -132,6 +169,25 @@ export default function SolarSystemCanvas({
   const dragRef = useRef<ActiveDrag | null>(null);
   const resizedDuringDragRef = useRef(false);
   const selectedObjectRef = useRef<string | null>(null);
+  // Both refs start from the same duration; never read ref.current in render.
+  const timelineRef = useRef<SceneTimeline>(
+    createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS)
+  );
+  const playbackRef = useRef<TimelinePlaybackState>(
+    createTimelinePlaybackState(
+      createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS)
+    )
+  );
+  const lastTimelinePublishRef = useRef(-Infinity);
+  const publishTimeline = useCallback(() => {
+    onTimelineChange?.(timelineRef.current, playbackRef.current);
+  }, [onTimelineChange]);
+  const pauseForEditing = useCallback(() => {
+    if (playbackRef.current.playing) {
+      playbackRef.current = pauseTimeline(playbackRef.current);
+      publishTimeline();
+    }
+  }, [publishTimeline]);
   const earthX = earthPosition.x;
   const earthY = earthPosition.y;
 
@@ -204,6 +260,7 @@ export default function SolarSystemCanvas({
     publishSelection(session?.objectId ?? null, preview);
     if (!session) return;
 
+    pauseForEditing();
     // Stop a scripted movement at its current interpolated position.
     // Continuing the old transition would overwrite live dragged dots.
     if (transitionRef.current !== null) {
@@ -272,6 +329,7 @@ export default function SolarSystemCanvas({
           createSolarSystemPreview(width, height)
         );
         onSceneChange?.(previewRef.current.scene.objects);
+        publishTimeline();
         try {
           onSavedSceneChange?.(hasLocalScene(window.localStorage));
         } catch {
@@ -282,6 +340,15 @@ export default function SolarSystemCanvas({
       }
 
       resizeSolarSystemPreview(previewRef.current, width, height);
+      if (playbackRef.current.playing) {
+        // The playhead is authoritative during playback, even on resize.
+        transitionRef.current = null;
+        previewRef.current = seekSceneTimeline(
+          previewRef.current, timelineRef.current,
+          playbackRef.current.timeMs, width, height
+        );
+        return;
+      }
       if (dragRef.current !== null) {
         transitionRef.current = null;
         resizedDuringDragRef.current = true;
@@ -299,9 +366,34 @@ export default function SolarSystemCanvas({
 
     const loop = createAnimationLoop(
       () => {
+        const now = performance.now();
+        if (playbackRef.current.playing) {
+          const advanced = advanceTimelinePlayback(
+            playbackRef.current, timelineRef.current, now
+          );
+          playbackRef.current = advanced;
+          if (previewRef.current !== null) {
+            previewRef.current = seekSceneTimeline(
+              previewRef.current, timelineRef.current, advanced.timeMs,
+              canvas.width, canvas.height
+            );
+            // React controls do not need a 60fps re-render.
+            if (now - lastTimelinePublishRef.current >= 50 || !advanced.playing) {
+              lastTimelinePublishRef.current = now;
+              publishTimeline();
+              if (selectedObjectRef.current !== null) {
+                onPropertiesChange?.(
+                  getPreviewObjectProperties(
+                    previewRef.current, selectedObjectRef.current
+                  )
+                );
+              }
+            }
+          }
+        }
         if (
           transitionRef.current !== null &&
-          updateDotTransition(transitionRef.current, performance.now())
+          updateDotTransition(transitionRef.current, now)
         ) {
           transitionRef.current = null;
         }
@@ -345,7 +437,10 @@ export default function SolarSystemCanvas({
       previewRef.current = null;
       selectedObjectRef.current = null;
     };
-  }, [onSceneChange, onSavedSceneChange, onPersistenceStatus]);
+  }, [
+    onSceneChange, onSavedSceneChange, onPersistenceStatus,
+    onPropertiesChange, publishTimeline,
+  ]);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -370,6 +465,7 @@ export default function SolarSystemCanvas({
       }
     }
 
+    pauseForEditing();
     const now = performance.now();
     if (transitionRef.current !== null) {
       updateDotTransition(transitionRef.current, now);
@@ -392,7 +488,7 @@ export default function SolarSystemCanvas({
     if (selectedObjectRef.current === "earth") {
       onPropertiesChange?.(getPreviewObjectProperties(updated, "earth"));
     }
-  }, [earthX, earthY, onPropertiesChange]);
+  }, [earthX, earthY, onPropertiesChange, pauseForEditing]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -415,6 +511,7 @@ export default function SolarSystemCanvas({
       }
     }
 
+    pauseForEditing();
     const now = performance.now();
     if (transitionRef.current !== null) {
       updateDotTransition(transitionRef.current, now);
@@ -440,13 +537,16 @@ export default function SolarSystemCanvas({
     onPropertiesChange?.(
       getPreviewObjectProperties(updated, propertyEdit.objectId)
     );
-  }, [propertyEdit, onPropertiesChange]);
+  }, [propertyEdit, onPropertiesChange, pauseForEditing]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     const editor = previewRef.current;
     if (sceneCommand === null || !canvas || !editor) return;
 
+    if (sceneCommand.type === "delete" || sceneCommand.type === "add") {
+      pauseForEditing();
+    }
     const now = performance.now();
     // A deletion must stop animating the removed object's orphaned dots.
     // Addition, reordering, and list selection must not interrupt any
@@ -483,6 +583,17 @@ export default function SolarSystemCanvas({
       }
       case "delete": {
         updated = removeEditableObject(editor, sceneCommand.objectId);
+        if (timelineRef.current.tracks.some(
+          (track) => track.objectId === sceneCommand.objectId
+        )) {
+          timelineRef.current = {
+            ...timelineRef.current,
+            tracks: timelineRef.current.tracks.filter(
+              (track) => track.objectId !== sceneCommand.objectId
+            ),
+          };
+          publishTimeline();
+        }
         if (nextSelection === sceneCommand.objectId) nextSelection = null;
         break;
       }
@@ -528,7 +639,111 @@ export default function SolarSystemCanvas({
         "ease-in-out"
       );
     }
-  }, [sceneCommand, onSceneChange, onPropertiesChange, publishSelection]);
+  }, [
+    sceneCommand, onSceneChange, onPropertiesChange,
+    publishSelection, pauseForEditing, publishTimeline,
+  ]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const editor = previewRef.current;
+    if (timelineCommand === null || !canvas || !editor) return;
+
+    const stopDragAndTransition = () => {
+      const active = dragRef.current;
+      if (active !== null && canvas.hasPointerCapture(active.pointerId)) {
+        canvas.releasePointerCapture(active.pointerId);
+      }
+      dragRef.current = null;
+      resizedDuringDragRef.current = false;
+      transitionRef.current = null;
+    };
+
+    try {
+      switch (timelineCommand.type) {
+        case "record": {
+          if (!editor.scene.objects.some(
+            (object) => object.id === timelineCommand.objectId
+          )) throw new RangeError("Select an existing scene object");
+          pauseForEditing();
+          if (transitionRef.current !== null) {
+            updateDotTransition(transitionRef.current, performance.now());
+            transitionRef.current = null;
+          }
+          timelineRef.current = setSceneKeyframe(
+            timelineRef.current, previewRef.current!,
+            timelineCommand.objectId, playbackRef.current.timeMs,
+            timelineCommand.easing
+          );
+          onTimelineStatus?.("Keyframe recorded.");
+          break;
+        }
+        case "delete": {
+          pauseForEditing();
+          timelineRef.current = removeSceneKeyframe(
+            timelineRef.current, timelineCommand.objectId,
+            playbackRef.current.timeMs
+          );
+          onTimelineStatus?.("Keyframe deleted.");
+          break;
+        }
+        case "seek":
+        case "reset": {
+          stopDragAndTransition();
+          const desired = timelineCommand.type === "reset"
+            ? 0 : timelineCommand.timeMs;
+          const nextPlayback = seekTimelinePlayback(
+            playbackRef.current, timelineRef.current, desired
+          );
+          const next = seekSceneTimeline(
+            editor, timelineRef.current, nextPlayback.timeMs,
+            canvas.width, canvas.height
+          );
+          playbackRef.current = nextPlayback;
+          previewRef.current = next;
+          onSceneChange?.(next.scene.objects);
+          const selection = selectedObjectRef.current;
+          if (selection !== null) {
+            onPropertiesChange?.(getPreviewObjectProperties(next, selection));
+          }
+          if (timelineCommand.type === "reset") {
+            onTimelineStatus?.("Timeline reset to start.");
+          }
+          break;
+        }
+        case "play": {
+          stopDragAndTransition();
+          if (timelineRef.current.tracks.length === 0) return;
+          playbackRef.current = playTimeline(
+            playbackRef.current, timelineRef.current, performance.now()
+          );
+          const next = seekSceneTimeline(
+            editor, timelineRef.current, playbackRef.current.timeMs,
+            canvas.width, canvas.height
+          );
+          previewRef.current = next;
+          onSceneChange?.(next.scene.objects);
+          onTimelineStatus?.("Timeline playing.");
+          break;
+        }
+        case "pause": {
+          if (playbackRef.current.playing) {
+            // Preserve the most recent visible pose without advancing again.
+            playbackRef.current = pauseTimeline(playbackRef.current);
+          }
+          onTimelineStatus?.("Timeline paused.");
+          break;
+        }
+      }
+      publishTimeline();
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      onTimelineStatus?.(`Timeline action failed: ${message}`);
+    }
+  }, [
+    timelineCommand, pauseForEditing, publishTimeline,
+    onSceneChange, onPropertiesChange, onTimelineStatus,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -538,8 +753,11 @@ export default function SolarSystemCanvas({
     const width = canvas.width;
     const height = canvas.height;
 
-    /** Replace the full canvas scene only after successful validation. */
-    const replaceScene = (next: EditableScene) => {
+    /**
+     * Replace scene and animation as one validated project. The parser has
+     * already checked all tracks before any live object or dot is touched.
+     */
+    const replaceProject = (project: SceneProject) => {
       const active = dragRef.current;
       if (active !== null && canvas.hasPointerCapture(active.pointerId)) {
         canvas.releasePointerCapture(active.pointerId);
@@ -547,22 +765,35 @@ export default function SolarSystemCanvas({
       dragRef.current = null;
       resizedDuringDragRef.current = false;
       transitionRef.current = null;
-      previewRef.current = next;
-      onSceneChange?.(next.scene.objects);
-      publishSelection(null, next);
+      previewRef.current = project.editor;
+      timelineRef.current = project.timeline;
+      // Playback never auto-starts when opening user-authored files.
+      playbackRef.current = createTimelinePlaybackState(project.timeline);
+      publishTimeline();
+      onTimelineStatus?.(
+        project.legacy
+          ? "Legacy T16 scene opened with an empty timeline."
+          : "Scene and animation timeline restored."
+      );
+      onSceneChange?.(project.editor.scene.objects);
+      publishSelection(null, project.editor);
     };
 
     try {
       switch (persistenceCommand.type) {
         case "save": {
-          const json = serializeEditableScene(current, width, height);
-          saveSceneToLocalStorage(window.localStorage, json, width, height);
+          const json = serializeSceneProject(
+            current, timelineRef.current, width, height
+          );
+          saveSceneProjectToLocalStorage(
+            window.localStorage, json, width, height
+          );
           onSavedSceneChange?.(true);
-          onPersistenceStatus?.("Scene saved in this browser.");
+          onPersistenceStatus?.("Scene and timeline saved in this browser.");
           break;
         }
         case "open": {
-          const restored = loadSceneFromLocalStorage(
+          const restored = loadSceneProjectFromLocalStorage(
             window.localStorage, width, height
           );
           if (restored === null) {
@@ -570,33 +801,41 @@ export default function SolarSystemCanvas({
             onPersistenceStatus?.("No saved scene found in this browser.");
             return;
           }
-          replaceScene(restored);
+          replaceProject(restored);
           onSavedSceneChange?.(true);
-          onPersistenceStatus?.("Saved scene opened.");
+          onPersistenceStatus?.(
+            restored.legacy ? "Legacy scene opened." : "Saved project opened."
+          );
           break;
         }
         case "export": {
-          const json = serializeEditableScene(current, width, height);
+          const json = serializeSceneProject(
+            current, timelineRef.current, width, height
+          );
           const blob = new Blob([json], { type: "application/json" });
           const url = URL.createObjectURL(blob);
           try {
             const anchor = document.createElement("a");
             anchor.href = url;
-            anchor.download = "dot-scene.json";
+            anchor.download = "dot-project.json";
             anchor.click();
           } finally {
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
           }
-          onPersistenceStatus?.("JSON export requested.");
+          onPersistenceStatus?.("Project JSON export requested.");
           break;
         }
         case "import": {
-          // Parse and validate before touching live dots, animation or selection.
-          const restored = deserializeEditableScene(
+          // Validate both the scene and all keyframes before replacing either.
+          const restored = deserializeSceneProject(
             persistenceCommand.json, width, height
           );
-          replaceScene(restored);
-          onPersistenceStatus?.("JSON scene imported. Save Scene to keep it in this browser.");
+          replaceProject(restored);
+          onPersistenceStatus?.(
+            restored.legacy
+              ? "Legacy scene imported. Save Scene to keep it in this browser."
+              : "Project imported. Save Scene to keep it in this browser."
+          );
           break;
         }
       }
@@ -610,6 +849,8 @@ export default function SolarSystemCanvas({
     onPersistenceStatus,
     onSavedSceneChange,
     publishSelection,
+    publishTimeline,
+    onTimelineStatus,
   ]);
 
   return (
