@@ -16,6 +16,8 @@ export interface SceneSequencePanelProps {
   readonly timeMs: number;
   readonly playing: boolean;
   readonly status: string | null;
+  readonly selectedClipId: string | null;
+  readonly onSelectClip: (clipId: string | null) => void;
   readonly onAdd: (draft: Omit<SequenceClip, "id">) => void;
   readonly onUpdate: (
     clipId: string,
@@ -37,6 +39,8 @@ export default function SceneSequencePanel({
   timeMs,
   playing,
   status,
+  selectedClipId,
+  onSelectClip,
   onAdd,
   onUpdate,
   onDelete,
@@ -51,6 +55,8 @@ export default function SceneSequencePanel({
   void selectedObjectId;
   void timeMs;
   void playing;
+  void selectedClipId;
+  void onSelectClip;
   void onAdd;
   void onUpdate;
   void onDelete;
