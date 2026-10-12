@@ -18,7 +18,7 @@ const json = (script: string) => JSON.stringify({
   summary: "A proposed change", script,
 });
 
-describe("T20 RED — explicit AI proposal approval", () => {
+describe("T20 — explicit AI proposal approval", () => {
   it("prepares only a change summary without modifying the current scene", () => {
     const editor = createEditableSceneFromPreview(createSolarSystemPreview(W, H));
     const before = JSON.stringify(editor);
