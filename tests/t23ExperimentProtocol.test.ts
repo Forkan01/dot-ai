@@ -34,7 +34,7 @@ describe("T23-A RED — controlled, provider-independent study design", () => {
     expect(rejected).toHaveLength(4);
     expect(protocol.validatorCaseIds).toEqual(rejected.map((fixture) => fixture.id));
     expect(protocol.tasks).toHaveLength(16);
-    expect(protocol.tasks.every((task) => task.category !== "rejection")).toBe(true);
+    expect(protocol.tasks.map((task) => task.category)).not.toContain("rejection");
     expect(protocol.tasks.every((task) =>
       !protocol.validatorCaseIds.includes(task.caseId)
     )).toBe(true);
