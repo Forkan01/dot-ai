@@ -13,6 +13,10 @@ export interface AiProposalPanelProps {
   readonly onPreview: (response: string) => void;
   readonly onApprove: () => void;
   readonly onDiscard: () => void;
+  /** Generate is local-development opt-in only. Never auto-applies a plan. */
+  readonly onGenerate?: (prompt: string) => void;
+  readonly onCancel?: () => void;
+  readonly generating?: boolean;
   readonly proposal: AiPlanReview | null;
   readonly status: string | null;
 }
@@ -25,18 +29,21 @@ const SAMPLE_AI_RESPONSE = JSON.stringify({
 }, null, 2);
 
 /**
- * T20 review UI: users paste a simulated/model-produced plan to validate
- * and inspect the proposed edits. There is intentionally no AI API or
- * automatic execution; the canvas changes only on an explicit approval.
+ * T20/T21 review UI: request a local AI proposal or paste a plan manually.
+ * Neither mode executes commands before explicit human approval.
  */
 export default function AiProposalPanel({
   onPreview,
   onApprove,
   onDiscard,
+  onGenerate,
+  onCancel,
+  generating = false,
   proposal,
   status,
 }: AiProposalPanelProps) {
   const [response, setResponse] = useState("");
+  const [prompt, setPrompt] = useState("");
 
   const submitPreview = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,8 +51,13 @@ export default function AiProposalPanel({
   };
 
   const loadExample = () => {
-    if (proposal) onDiscard();
+    if (proposal || generating) onDiscard();
     setResponse(SAMPLE_AI_RESPONSE);
+  };
+
+  const submitGeneration = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!generating && prompt.trim()) onGenerate?.(prompt);
   };
 
   return (
@@ -54,9 +66,47 @@ export default function AiProposalPanel({
         AI plan review
       </h2>
       <p className="mb-3 text-xs text-white/60">
-        No AI API connected. Paste a DOT AI plan in JSON format, or load
-        the sample. Previewing only lists proposed changes; it does not
-        change the canvas.
+        No AI API connected by default. Local development opt-in only.
+        Generate a proposal from natural language, or paste a DOT AI plan.
+        Nothing changes on the canvas until you approve.
+      </p>
+      <form onSubmit={submitGeneration} className="mb-4">
+        <label htmlFor="dot-ai-natural-language" className="mb-1 block text-xs text-white/70">
+          Describe a DOT scene
+        </label>
+        <textarea
+          id="dot-ai-natural-language"
+          aria-label="Describe a DOT scene"
+          value={prompt}
+          maxLength={1000}
+          rows={3}
+          disabled={generating}
+          onChange={(event) => setPrompt(event.target.value)}
+          placeholder="Create three circles in a row"
+          className="w-full resize-y rounded-lg border border-white/20 bg-white/5 p-2 text-xs text-white outline-none placeholder:text-white/40 focus-visible:border-blue-400 disabled:opacity-60"
+        />
+        <div className="mt-2 flex gap-2">
+          <button
+            type="submit"
+            aria-label="Generate AI plan"
+            disabled={!prompt.trim() || generating || !onGenerate}
+            className="flex-1 rounded-lg bg-indigo-600 px-3 py-2 text-xs font-medium text-white hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            {generating ? "Generating…" : "Generate AI plan"}
+          </button>
+          {generating && (
+            <button
+              type="button"
+              onClick={() => (onCancel ?? onDiscard)()}
+              className="rounded-lg border border-white/20 px-3 py-2 text-xs text-white hover:bg-white/10"
+            >
+              Cancel request
+            </button>
+          )}
+        </div>
+        <p className="mt-2 text-xs text-white/50">
+          Requests are off unless explicitly enabled on the local server.
+        </p>
       </p>
       <form onSubmit={submitPreview}>
         <label htmlFor="dot-ai-plan-json" className="sr-only">
@@ -86,7 +136,7 @@ export default function AiProposalPanel({
           </button>
           <button
             type="submit"
-            disabled={!response.trim()}
+            disabled={!response.trim() || generating}
             className="rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-35"
           >
             Preview plan
@@ -124,7 +174,7 @@ export default function AiProposalPanel({
           type="button"
           aria-label="Approve AI plan"
           onClick={onApprove}
-          disabled={!proposal}
+          disabled={!proposal || generating}
           className="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-medium text-white hover:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-35"
         >
           Approve &amp; apply
@@ -133,7 +183,7 @@ export default function AiProposalPanel({
           type="button"
           aria-label="Discard AI plan"
           onClick={onDiscard}
-          disabled={!proposal}
+          disabled={!proposal && !generating}
           className="rounded-lg border border-white/20 px-3 py-2 text-xs text-white/80 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-35"
         >
           Discard plan
