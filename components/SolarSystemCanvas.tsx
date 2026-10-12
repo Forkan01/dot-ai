@@ -56,6 +56,12 @@ import {
 import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
 import type { ShapeType } from "@/lib/dotEngine";
 import { applyDotTextCommands, parseDotCommandScript } from "@/lib/textCommands";
+import {
+  prepareAiProposal,
+  confirmAiProposal,
+  type PendingAiProposal,
+} from "@/lib/aiPlanApproval";
+import type { DotAiPreview } from "@/lib/aiCommandAdapter";
 import type { EasingType } from "@/lib/easing";
 import {
   createSceneTimeline,
@@ -136,6 +142,19 @@ export interface TextCommandRequest {
   readonly script: string;
 }
 
+export type AiPlanAction =
+  | { readonly type: "preview"; readonly response: string }
+  | { readonly type: "approve" }
+  | { readonly type: "discard" };
+
+export type AiPlanCommand = AiPlanAction & { readonly revision: number };
+
+export interface AiPlanPreviewDetails {
+  readonly summary: string;
+  readonly script: string;
+  readonly changes: DotAiPreview["changes"];
+}
+
 const DEFAULT_TIMELINE_DURATION_MS = 4000;
 
 interface SolarSystemCanvasProps {
@@ -168,6 +187,9 @@ interface SolarSystemCanvasProps {
   readonly onSequenceSelectionChange?: (clipId: string | null) => void;
   readonly textCommandRequest?: TextCommandRequest | null;
   readonly onTextCommandStatus?: (message: string) => void;
+  readonly aiPlanCommand?: AiPlanCommand | null;
+  readonly onAiPlanPreview?: (proposal: AiPlanPreviewDetails | null) => void;
+  readonly onAiPlanStatus?: (message: string) => void;
 }
 
 interface ActiveDrag {
@@ -210,9 +232,13 @@ export default function SolarSystemCanvas({
   onSequenceSelectionChange,
   textCommandRequest = null,
   onTextCommandStatus,
+  aiPlanCommand = null,
+  onAiPlanPreview,
+  onAiPlanStatus,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
+  const pendingAiPlanRef = useRef<PendingAiProposal | null>(null);
   const transitionRef = useRef<DotTransition | null>(null);
   const dragRef = useRef<ActiveDrag | null>(null);
   const resizedDuringDragRef = useRef(false);
@@ -814,17 +840,16 @@ export default function SolarSystemCanvas({
     refreshSequenceBaseline, pruneSequenceForTracks,
   ]);
 
-  useEffect(() => {
+  /** All manual text and approved AI edits share the same T19 commit path. */
+  const commitTextScript = useCallback((script: string): number => {
     const canvas = canvasRef.current;
     const editor = previewRef.current;
-    if (textCommandRequest === null || !canvas || !editor) return;
+    if (!canvas || !editor) {
+      throw new RangeError("Scene canvas is not ready");
+    }
 
-    try {
-      const commands = parseDotCommandScript(textCommandRequest.script);
-      if (commands.length === 0) {
-        onTextCommandStatus?.("No commands to run.");
-        return;
-      }
+    const commands = parseDotCommandScript(script);
+    if (commands.length === 0) return 0;
 
       // Parse and execute on isolated dot copies before touching live state.
       // Even a late failing command cannot pause playback, break a drag, or
@@ -896,19 +921,82 @@ export default function SolarSystemCanvas({
         updated.groups.flatMap((group) => group.dots),
         650, now, "ease-in-out"
       );
+
+    return commands.length;
+  }, [
+    onSceneChange, pauseForEditing, publishSelection, publishTimeline,
+    pruneSequenceForTracks, refreshSequenceBaseline,
+  ]);
+
+  useEffect(() => {
+    if (textCommandRequest === null) return;
+    try {
+      const count = commitTextScript(textCommandRequest.script);
       onTextCommandStatus?.(
-        "Applied " + commands.length + " DOT command" +
-        (commands.length === 1 ? "." : "s.")
+        count === 0 ? "No commands to run."
+          : "Applied " + count + " DOT command" + (count === 1 ? "." : "s.")
       );
     } catch (error) {
       const message = error instanceof Error ? error.message : "Unknown error";
       onTextCommandStatus?.("DOT commands failed: " + message);
     }
-  }, [
-    textCommandRequest, onTextCommandStatus, onSceneChange,
-    pauseForEditing, publishSelection, publishTimeline,
-    pruneSequenceForTracks, refreshSequenceBaseline,
-  ]);
+  }, [textCommandRequest, commitTextScript, onTextCommandStatus]);
+
+  useEffect(() => {
+    if (aiPlanCommand === null) return;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+
+    if (!editor || !canvas) {
+      onAiPlanStatus?.("Scene canvas is not ready.");
+      return;
+    }
+
+    try {
+      if (aiPlanCommand.type === "preview") {
+        // Never pause playback or alter the canvas while previewing.
+        pendingAiPlanRef.current = null;
+        onAiPlanPreview?.(null);
+        const pending = prepareAiProposal(
+          editor, aiPlanCommand.response, canvas.width, canvas.height
+        );
+        pendingAiPlanRef.current = pending;
+        onAiPlanPreview?.({
+          summary: pending.summary,
+          script: pending.script,
+          changes: pending.changes,
+        });
+        onAiPlanStatus?.("Proposal ready. No changes applied.");
+      } else if (aiPlanCommand.type === "discard") {
+        pendingAiPlanRef.current = null;
+        onAiPlanPreview?.(null);
+        onAiPlanStatus?.("AI proposal discarded. No changes applied.");
+      } else {
+        const pending = pendingAiPlanRef.current;
+        if (pending === null) {
+          throw new RangeError("Preview an AI plan before approval");
+        }
+        // Check exact scene, counters, target geometry and viewport at the
+        // time of approval, then execute using the shared manual command path.
+        const script = confirmAiProposal(
+          editor, pending, canvas.width, canvas.height
+        );
+        const count = commitTextScript(script);
+        pendingAiPlanRef.current = null;
+        onAiPlanPreview?.(null);
+        onAiPlanStatus?.(
+          "Approved and applied " + count + " DOT command" +
+          (count === 1 ? "." : "s.")
+        );
+      }
+    } catch (error) {
+      // Fail closed. A stale or malformed plan is not available for approval.
+      pendingAiPlanRef.current = null;
+      onAiPlanPreview?.(null);
+      const message = error instanceof Error ? error.message : "Unknown error";
+      onAiPlanStatus?.("AI plan failed: " + message);
+    }
+  }, [aiPlanCommand, commitTextScript, onAiPlanPreview, onAiPlanStatus]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
