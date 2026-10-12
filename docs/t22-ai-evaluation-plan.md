@@ -65,6 +65,40 @@ score, which uses only cases with an expected accepted proposal. Rejection
 cases must *not* artificially increase the measured semantic generation
 score. An empty suite returns 0 for rates and null for mean intent.
 
+## T22-B frozen benchmark v1 (synthetic examples)
+
+The fixture catalog is `lib/aiBenchmark.ts`, published in code as
+`DOT_AI_BENCHMARK_VERSION = "dot-ai-benchmark-v1"`.
+`DOT_AI_BENCHMARK_V1` contains exactly 20 hand-annotated prompts and example
+responses with stable IDs and independent 800×600 starting scenes:
+
+- Creation: 4 cases, including dot, circle, square and triangle.
+- Transformation: 4 cases, including move, scale and rotation in degrees.
+- Deletion: 3 cases, including selective and complete object removal.
+- Composition: 3 cases, including multiple primitives and mixed edits.
+- Rejection: 4 cases (3 invalid-plan, 1 invalid-operation).
+- Semantic failure: 2 syntactically valid, executable, but wrong examples.
+
+Each accepted example is checked against the resulting scene, not the
+literal command string. Scale uses an explicitly bounded numeric tolerance;
+rotation uses modular 360-degree equivalence and a degree tolerance.
+Deleted and preserved objects are checked by stable IDs.
+
+To construct independent evaluation cases, call
+`createDotAiBenchmarkCases()`. To compare responses obtained from a
+separately controlled model experiment, supply an ID-to-text map to
+`createDotAiBenchmarkCases({ "<case-id>": "<provider-response>" })`.
+Unknown IDs and nontext replacements are rejected. The fixture catalog,
+oracle criteria and results do not include provider credentials or network
+calls.
+
+**Important:** The built-in synthetic reference set intentionally yields
+18 of 20 passing examples, 17 format-valid plans, 16 executable plans,
+and a mean accepted-case intent score of 0.875. These are known test
+expectations deliberately authored for the harness, **not an AI-model
+performance measurement**, and must never be presented as empirical model
+accuracy.
+
 ## Interpretation and limitations
 
 These are **deterministic fixture-based metrics**, not proof that the
@@ -101,6 +135,21 @@ local verification. Run:
     npm run build
     git status
 
-After GREEN verification, continue T22-B fixture construction and T22-C
-reporting, then submit a PR **to development**. Never modify `main` or
-merge without the repository owner's explicit approval.
+T22-A GREEN was locally verified: 578 of 578 tests passed across
+44 test files, ESLint, TypeScript and production build passed and the working
+tree was clean. T22-B RED was also confirmed: 16 expected failures and three
+incidental passes across 19 new tests.
+
+The T22-B implementation is now committed but still needs local GREEN checks:
+
+    git pull origin feature/t22-ai-evaluation-harness
+    npx vitest run tests/t22TransformAssertions.test.ts tests/t22Benchmark.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    git status
+
+Once the tests pass, continue with T22-C repeatable reporting, then submit
+the PR **to development**. Never modify `main` or merge without the
+repository owner's explicit approval.
