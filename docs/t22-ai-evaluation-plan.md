@@ -1,0 +1,99 @@
+# T22 — DOT AI Evaluation Harness (8-ECTS Project Work)
+
+## Goal
+
+Measure how reliably an AI model's proposed DOT command plan satisfies
+pre-annotated visual-scene tasks, using the existing T19 parser and T20
+non-destructive preview pipeline.
+
+**Core academic question:** Given a prompt and an initial DOT scene, can a
+model produce a format-valid, executable plan whose **resulting scene**
+matches explicit human-written expectations?
+
+This harness is **offline and provider-independent**. It evaluates supplied
+model response strings. It does not call OpenAI, need a key, apply commands
+to the live workspace, or implement an autonomous editing agent.
+
+## T22 milestones
+
+- **T22-A — Evaluator core (RED → GREEN):** parse/preview proposals
+  using T20, verify shape/position/identity assertions, distinguish invalid
+  schema from valid-but-unexecutable commands, and aggregate results.
+- **T22-B — Benchmark fixtures:** a versioned, readable dataset of prompt,
+  starting-scene, proposed response and expected scene effects, covering
+  create/move/delete, multi-step generation, malformed JSON, hostile output,
+  unknown IDs and incomplete semantics. All fixture expectations are curated.
+- **T22-C — Repeatable reports:** deterministic summary output (JSON
+  and/or CLI) with category-level breakdown, failing-case IDs and provenance
+  for a later academic evaluation. No network calls in unit tests.
+- **T22-D — Optional real-model comparison:** only after local API opt-in,
+  collect model-produced responses separately from this scoring code, retain
+  model/version/settings and annotate expected results. Provider costs and
+  reproducibility limitations must be disclosed.
+
+## Evaluation contract
+
+Each benchmark case contains:
+
+- A stable unique ID and natural-language prompt.
+- A full **source EditableScene** with its T20 particle/group state and
+  fixed viewport; evaluation must never mutate this input.
+- A **response string** in the existing \`dot-ai-plan\` JSON format.
+- An **expected outcome**:
+  - \`accept\`: explicit checks for added shape + normalized position,
+    moved ID + position, deleted/preserved ID, final object count, and/or
+    added/changed/removed counts.
+  - \`reject\`: the expected failure category, either \`invalid-plan\`
+    (bad envelope or T19 grammar) or \`invalid-operation\` (well-formed plan
+    that cannot be previewed against the source scene).
+
+The evaluator returns:
+
+- **Plan valid?** T20 JSON + command syntax accepted.
+- **Executable?** T20 scene dry run accepted, with no live mutation.
+- **Intent score:** fraction of explicit semantic assertions satisfied,
+  *only for cases expected to be accepted*; 0 for an accepted-target case
+  that fails parsing or preview, null for rejected-target cases.
+- **Case passed?** All accepted-target assertions match, or the requested
+  rejection category matches exactly.
+- **Suite summary:** case pass rate, plan validity rate, executable rate,
+  and average intent score over accepted-target cases. Empty denominators
+  do not become 100%.
+
+All rates use the **entire suite** as their denominator, except mean intent
+score, which uses only cases with an expected accepted proposal. Rejection
+cases must *not* artificially increase the measured semantic generation
+score. An empty suite returns 0 for rates and null for mean intent.
+
+## Interpretation and limitations
+
+These are **deterministic fixture-based metrics**, not proof that the
+model understands every natural-language instruction, produces good visual
+designs, or is safe in every setting. The assertions capture only outcomes
+explicitly written into a particular fixture. Human review remains required,
+and the existing T20 Preview → Approve → Apply workflow is unchanged.
+
+A high plan-validity score can coexist with low intent correctness: a
+syntactically valid command may generate the wrong shape or placement.
+Similarly, a plan can be valid but unexecutable against a particular scene,
+such as deleting a nonexistent ID. Rejection pass rates should be reported
+separately from accepted-task semantic performance.
+
+For later thesis-grade experiments, freeze fixture data, disclose inclusion
+criteria, label ambiguous prompts, record the AI provider/model/version and
+sampling parameters, compare against baselines, run multiple trials for
+stochastic models, and report confidence intervals. No claims about actual
+model quality can be made from mocked reference outputs alone.
+
+## Development workflow
+
+Branch: \`feature/t22-ai-evaluation-harness\`, based on \`development\`.
+
+The initial \`lib/aiEvaluation.ts\` functions intentionally throw T22 RED
+errors. Verify the failing tests before implementing the evaluator:
+
+    npx vitest run tests/t22AiEvaluation.test.ts tests/t22AiEvaluationSuite.test.ts
+
+Then implement the GREEN phase, run the complete suite, lint, type-check,
+build, and submit a PR **to development**. Never modify \`main\` or merge
+without the repository owner's explicit approval.
