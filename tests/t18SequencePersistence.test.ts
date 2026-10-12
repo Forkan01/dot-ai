@@ -20,7 +20,6 @@ import {
 import {
   createSceneTimeline,
   setSceneKeyframe,
-  type SceneTimeline,
 } from "@/lib/sceneTimeline";
 import {
   DOT_SEQUENCE_PROJECT_VERSION,
