@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# T22 generated offline evaluation reports (reproducible, not source files)
+/reports/t22/
