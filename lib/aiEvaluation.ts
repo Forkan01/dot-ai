@@ -108,7 +108,7 @@ function exactFields(
   optional: readonly string[] = []
 ): void {
   const allowed = new Set([...required, ...optional]);
-  if (required.some((key) => !Object.hasOwn(value, key)) ||
+  if (required.some((key) => !Object.prototype.hasOwnProperty.call(value, key)) ||
       Object.keys(value).some((key) => !allowed.has(key))) {
     throw new RangeError("Unexpected or missing benchmark fields");
   }
@@ -308,8 +308,8 @@ function checksForProposal(
   }
 ): DotAiEvaluationResult["checks"] {
   if (candidate.expected.outcome !== "accept") return [];
-  const before = new Map(candidate.editor.scene.objects.map((o) => [o.id, o]));
-  const after = new Map(proposed.scene.objects.map((o) => [o.id, o]));
+  const before = new Map(candidate.editor.scene.objects.map((o) => [o.id, o] as const));
+  const after = new Map(proposed.scene.objects.map((o) => [o.id, o] as const));
   const additions = proposed.scene.objects.filter((o) => !before.has(o.id));
   const matched = addedMatches(candidate.expected.assertions, additions);
 
