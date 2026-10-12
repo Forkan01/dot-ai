@@ -99,6 +99,7 @@ export default function AiProposalPanel({
           <h3 className="text-xs font-semibold text-blue-200">
             Proposed changes — not applied
           </h3>
+          <p className="text-xs text-white/70">No changes applied. Approve to update the canvas.</p>
           <p className="text-xs text-white/80">{proposal.summary}</p>
           <pre className="overflow-x-auto whitespace-pre-wrap break-words rounded-md bg-black/40 p-2 font-mono text-xs text-white/70">
             {proposal.script}
