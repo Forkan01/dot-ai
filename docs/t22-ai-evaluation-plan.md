@@ -126,6 +126,45 @@ T22-C RED was confirmed locally on October 12, 2026 with all **14 tests
 failing at intentional placeholders**. The GREEN implementation is committed
 to the feature branch and awaits local verification.
 
+## T22 offline report export
+
+Generate the complete `dot-ai-benchmark-v1` **synthetic reference** report
+with one command, without an API key or a running Next.js server:
+
+    npm run report:t22
+
+The exporter writes only:
+
+    reports/t22/dot-ai-evaluation-v1.json
+    reports/t22/dot-ai-evaluation-v1.md
+
+The generated folder is excluded by `.gitignore`. Reports are deterministic:
+repeat runs of an unchanged benchmark produce identical contents, with no
+generated timestamps, prompts, model response bodies or credentials.
+
+To choose a different output directory, such as a temporary academic archive:
+
+    npm run report:t22 -- --output-dir ./my-results
+
+The exporter loads T22 modules through Vite's local TypeScript loader already
+installed with Vitest. No provider request is made, and it does not change
+live scenes or the T20 manual approval path. The exporter produces **reference
+fixtures only**: external-model scores require a separately controlled run
+with complete provenance, and are not accepted by this command.
+
+Verify this additional exporter integration and all prior tests locally:
+
+    npx vitest run tests/t22ReportExporter.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    npm run report:t22
+    git status
+
+Expected automated suite after verification: 616 tests across 48 files.
+The local report artifacts should not appear in `git status`.
+
 ## Interpretation and limitations
 
 These are **deterministic fixture-based metrics**, not proof that the
@@ -157,7 +196,7 @@ Verified locally:
   TypeScript and production build passed.
 - T22-C reports RED: 14 intentional failures.
 
-T22-C GREEN has been committed. Verify before any pull request:
+T22-C GREEN was verified locally: 611/611 tests across 47 files, ESLint, TypeScript and build succeeded. The exporter and its end-to-end tests are now committed. Verify before any pull request:
 
     git pull origin feature/t22-ai-evaluation-harness
     npx vitest run tests/t22EvaluationReport.test.ts
