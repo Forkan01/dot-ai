@@ -217,6 +217,23 @@ describe("T21 RED — secure, bounded OpenAI Responses gateway", () => {
     await expect(generateOpenAiPlan(request, options)).rejects.toThrow();
   });
 
+  it("attaches an abort signal to the provider fetch", async () => {
+    const { fetcher, options } = mockGateway();
+    await generateOpenAiPlan(request, options);
+    const signal = fetcher.mock.calls[0][1]?.signal;
+    expect(signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("rejects invalid or unbounded timeout settings without a provider call", async () => {
+    const { fetcher, options } = mockGateway();
+    for (const timeoutMs of [0, -1, Infinity, 300001]) {
+      await expect(generateOpenAiPlan(
+        request, { ...options, timeoutMs }
+      )).rejects.toThrow();
+    }
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
   it("does not expose secret details if the provider fetch throws", async () => {
     const fetcher = vi.fn(async () => {
       throw new Error("Network unavailable, token " + SECRET);
