@@ -22,7 +22,7 @@ function solarEditor() {
   return createEditableSceneFromPreview(createSolarSystemPreview(W, H));
 }
 
-describe("T20 RED — provider-independent AI request construction", () => {
+describe("T20 — provider-independent AI request construction", () => {
   it("keeps provider instructions separate from the user's prompt", () => {
     const prompt = "Create a small circle in the center";
     const request = buildDotAiRequest(prompt, createEmptyEditableScene());
@@ -68,7 +68,7 @@ describe("T20 RED — provider-independent AI request construction", () => {
   });
 });
 
-describe("T20 RED — untrusted AI JSON output", () => {
+describe("T20 — untrusted AI JSON output", () => {
   it("parses a strict plan and reuses T19's parsed commands", () => {
     const plan = parseDotAiPlan(response(
       "add circle at 0.5 0.5\nmove sun to 0.3 0.4",
@@ -151,7 +151,7 @@ describe("T20 RED — untrusted AI JSON output", () => {
   });
 });
 
-describe("T20 RED — non-destructive plan preview", () => {
+describe("T20 — non-destructive plan preview", () => {
   it("dry-runs a new Dot while leaving the input editor unchanged", () => {
     const editor = createEmptyEditableScene();
     const before = JSON.stringify(editor);
