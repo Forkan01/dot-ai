@@ -99,6 +99,33 @@ expectations deliberately authored for the harness, **not an AI-model
 performance measurement**, and must never be presented as empirical model
 accuracy.
 
+## T22-C — report contract (RED phase)
+
+The next phase converts deterministic T22-A/B evaluations into publication-ready
+outputs without performing any model calls. The `lib/aiEvaluationReport.ts`
+interface defines:
+
+- `dot-ai-evaluation-report-v1` schema version plus the frozen benchmark
+  version, so independent experiment runs can be compared.
+- Explicit source provenance: `synthetic-reference` for built-in fixtures,
+  or `external-model` with a bounded model name and run ID.
+- A strict **complete 20-response requirement** for external-model reports.
+  Partially replaced fixture sets must never masquerade as empirical data.
+- Overall metrics, category metrics, and case-level failure classifications.
+- Stable JSON and human-readable Markdown containing no raw prompts, scripts,
+  secrets, generated timestamps or unbounded provider response bodies.
+- Human-readable warnings that reference fixtures are synthetic and are
+  **not** measurements of any real model's performance.
+
+Before implementing the report engine, verify the T22-C RED tests:
+
+    git pull origin feature/t22-ai-evaluation-harness
+    npx vitest run tests/t22EvaluationReport.test.ts
+
+The new functions currently throw explicit T22-C RED errors. After RED
+verification, implement the report, verify GREEN, then add an offline
+command-line export workflow if needed. Production AI use remains disabled.
+
 ## Interpretation and limitations
 
 These are **deterministic fixture-based metrics**, not proof that the
