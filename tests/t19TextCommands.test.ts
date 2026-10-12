@@ -231,4 +231,47 @@ describe("T19 RED — transactional DOT scene command executor", () => {
     );
     expect(result).toEqual(original);
   });
+
+  it("preserves the caller's scene and particles after successful edits", () => {
+    const original = createEditableSceneFromPreview(
+      createSolarSystemPreview(W, H)
+    );
+    const before = JSON.stringify(original);
+    const changed = applyDotTextCommands(original, parseDotCommandScript(
+      "move sun to 0.2 0.3\nadd dot at 0.5 0.5"
+    ), W, H);
+    expect(JSON.stringify(original)).toBe(before);
+    expect(changed.groups[0]).not.toBe(original.groups[0]);
+    expect(changed.groups[0].dots[0]).not.toBe(original.groups[0].dots[0]);
+    expect(changed.scene.objects).toHaveLength(3);
+  });
+
+  it("rejects malformed direct structured commands before changing anything", () => {
+    const original = createEmptyEditableScene();
+    const before = JSON.stringify(original);
+    const invalid = [
+      { type: "add", shape: "dot", position: { x: NaN, y: 0.5 } },
+      { type: "move", objectId: "dot-1", position: { x: 2, y: 0.5 } },
+      { type: "scale", objectId: "dot-1", scale: 0 },
+      { type: "rotate", objectId: "dot-1", rotationDegrees: Infinity },
+      { type: "delete", objectId: "dot-1", extra: "not allowed" },
+    ] as unknown as DotTextCommand[];
+    for (const command of invalid) {
+      expect(() => applyDotTextCommands(
+        original, [command], W, H
+      )).toThrow();
+    }
+    expect(JSON.stringify(original)).toBe(before);
+  });
+
+  it("rejects unbounded runtime command arrays", () => {
+    const commands = Array.from({ length: 33 }, () => ({
+      type: "add" as const, shape: "dot" as const,
+      position: { x: 0.5, y: 0.5 },
+    }));
+    expect(() => applyDotTextCommands(
+      createEmptyEditableScene(), commands, W, H
+    )).toThrow(/32/);
+  });
+
 });
