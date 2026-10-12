@@ -2,6 +2,7 @@ import type {
   DotAiBenchmarkCategory,
 } from "@/lib/aiBenchmark";
 import type {
+  DotAiEvaluationAssertion,
   DotAiEvaluationOutcome,
   DotAiEvaluationSummary,
   DotAiEvaluationResult,
@@ -47,7 +48,7 @@ export interface DotAiCaseReport {
   readonly planValid: boolean;
   readonly executable: boolean;
   readonly intentScore: number | null;
-  readonly failedChecks: readonly DotAiEvaluationResult["checks"][number]["kind"][];
+  readonly failedChecks: ReadonlyArray<DotAiEvaluationAssertion["kind"]>;
 }
 
 export interface DotAiEvaluationReport {
