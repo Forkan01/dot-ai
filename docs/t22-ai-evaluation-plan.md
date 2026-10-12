@@ -99,32 +99,32 @@ expectations deliberately authored for the harness, **not an AI-model
 performance measurement**, and must never be presented as empirical model
 accuracy.
 
-## T22-C — report contract (RED phase)
+## T22-C — deterministic evaluation reports (GREEN committed)
 
-The next phase converts deterministic T22-A/B evaluations into publication-ready
-outputs without performing any model calls. The `lib/aiEvaluationReport.ts`
-interface defines:
+The report generator `lib/aiEvaluationReport.ts` now creates publication-
+ready **Markdown** and machine-readable **JSON** from the existing T22
+evaluator. It performs no model calls, scene edits or user approvals.
 
-- `dot-ai-evaluation-report-v1` schema version plus the frozen benchmark
-  version, so independent experiment runs can be compared.
-- Explicit source provenance: `synthetic-reference` for built-in fixtures,
-  or `external-model` with a bounded model name and run ID.
-- A strict **complete 20-response requirement** for external-model reports.
-  Partially replaced fixture sets must never masquerade as empirical data.
-- Overall metrics, category metrics, and case-level failure classifications.
-- Stable JSON and human-readable Markdown containing no raw prompts, scripts,
-  secrets, generated timestamps or unbounded provider response bodies.
-- Human-readable warnings that reference fixtures are synthetic and are
-  **not** measurements of any real model's performance.
+- `dot-ai-evaluation-report-v1` identifies the report schema; the frozen
+  `dot-ai-benchmark-v1` identifies the evaluation fixture version.
+- `createDotAiEvaluationReport()` always labels its hand-authored source
+  results as `synthetic-reference`, not as empirical AI capability.
+- Externally supplied model responses are accepted only with explicit
+  `external-model` provenance (bounded model name and run ID), and only
+  when responses for **all 20 fixture IDs** are present. Missing responses,
+  unknown IDs and non-string responses are rejected.
+- Category summary, overall summary and case-level failure classifications
+  derive directly from `evaluateDotAiSuite`; accepted-case intent metrics
+  exclude rejection-only fixtures.
+- `serializeDotAiEvaluationJson(report)` exports pretty, stable JSON.
+  `formatDotAiEvaluationMarkdown(report)` exports a stable human-readable
+  comparison containing failing-case IDs and category breakdowns.
+- Outputs intentionally omit model response bodies, scripts, prompts,
+  credentials, ambient timestamps, and machine-specific paths.
 
-Before implementing the report engine, verify the T22-C RED tests:
-
-    git pull origin feature/t22-ai-evaluation-harness
-    npx vitest run tests/t22EvaluationReport.test.ts
-
-The new functions currently throw explicit T22-C RED errors. After RED
-verification, implement the report, verify GREEN, then add an offline
-command-line export workflow if needed. Production AI use remains disabled.
+T22-C RED was confirmed locally on October 12, 2026 with all **14 tests
+failing at intentional placeholders**. The GREEN implementation is committed
+to the feature branch and awaits local verification.
 
 ## Interpretation and limitations
 
@@ -150,33 +150,24 @@ model quality can be made from mocked reference outputs alone.
 
 Branch: `feature/t22-ai-evaluation-harness`, based on `development`.
 
-T22-A RED was verified locally on October 12, 2026: 24 expected test
-failures and one incidental passing assertion (the RED placeholder threw an
-error). T22-A GREEN implementation is now committed; its success still needs
-local verification. Run:
+Verified locally:
+- T22-A evaluator GREEN: 578/578 tests across 44 files, ESLint,
+  TypeScript and production build passed.
+- T22-B benchmark GREEN: 597/597 tests across 46 files, ESLint,
+  TypeScript and production build passed.
+- T22-C reports RED: 14 intentional failures.
 
-    npx vitest run tests/t22AiEvaluation.test.ts tests/t22AiEvaluationSuite.test.ts
-    npx vitest run
-    npm run lint
-    npx tsc --noEmit
-    npm run build
-    git status
-
-T22-A GREEN was locally verified: 578 of 578 tests passed across
-44 test files, ESLint, TypeScript and production build passed and the working
-tree was clean. T22-B RED was also confirmed: 16 expected failures and three
-incidental passes across 19 new tests.
-
-The T22-B implementation is now committed but still needs local GREEN checks:
+T22-C GREEN has been committed. Verify before any pull request:
 
     git pull origin feature/t22-ai-evaluation-harness
-    npx vitest run tests/t22TransformAssertions.test.ts tests/t22Benchmark.test.ts
+    npx vitest run tests/t22EvaluationReport.test.ts
     npx vitest run
     npm run lint
     npx tsc --noEmit
     npm run build
     git status
 
-Once the tests pass, continue with T22-C repeatable reporting, then submit
-the PR **to development**. Never modify `main` or merge without the
-repository owner's explicit approval.
+Expected after verification: 611 tests across 47 files. Once green, consider
+an optional offline CLI exporter and submit a PR **to development**.
+Never modify `main` or merge without the repository owner's explicit
+approval.
