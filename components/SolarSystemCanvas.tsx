@@ -400,6 +400,7 @@ export default function SolarSystemCanvas({
       event.currentTarget.height
     );
     previewRef.current = retainEditorCounters(preview, updated);
+    refreshSequenceBaseline(previewRef.current);
     onPropertiesChange?.(
       getPreviewObjectProperties(updated, active.session.objectId)
     );
@@ -436,8 +437,10 @@ export default function SolarSystemCanvas({
         previewRef.current = createEditableSceneFromPreview(
           createSolarSystemPreview(width, height)
         );
+        sequenceBaselineRef.current = previewRef.current.scene;
         onSceneChange?.(previewRef.current.scene.objects);
         publishTimeline();
+        publishSequence();
         try {
           onSavedSceneChange?.(hasLocalScene(window.localStorage));
         } catch {
@@ -448,6 +451,16 @@ export default function SolarSystemCanvas({
       }
 
       resizeSolarSystemPreview(previewRef.current, width, height);
+      if (sequencePlaybackRef.current.playing &&
+          sequenceBaselineRef.current !== null) {
+        transitionRef.current = null;
+        previewRef.current = seekSceneSequence(
+          previewRef.current, sequenceBaselineRef.current,
+          sequenceRef.current, timelineRef.current,
+          sequencePlaybackRef.current.timeMs, width, height
+        );
+        return;
+      }
       if (playbackRef.current.playing) {
         // The playhead is authoritative during playback, even on resize.
         transitionRef.current = null;
@@ -475,7 +488,33 @@ export default function SolarSystemCanvas({
     const loop = createAnimationLoop(
       () => {
         const now = performance.now();
-        if (playbackRef.current.playing) {
+        if (sequencePlaybackRef.current.playing &&
+            previewRef.current !== null &&
+            sequenceBaselineRef.current !== null) {
+          const advanced = advanceTimelinePlayback(
+            sequencePlaybackRef.current,
+            createSceneTimeline(sequenceRef.current.durationMs),
+            now
+          );
+          sequencePlaybackRef.current = advanced;
+          previewRef.current = seekSceneSequence(
+            previewRef.current, sequenceBaselineRef.current,
+            sequenceRef.current, timelineRef.current, advanced.timeMs,
+            canvas.width, canvas.height
+          );
+          if (now - lastSequencePublishRef.current >= 50 || !advanced.playing) {
+            lastSequencePublishRef.current = now;
+            publishSequence();
+            onSceneChange?.(previewRef.current.scene.objects);
+            if (selectedObjectRef.current !== null) {
+              onPropertiesChange?.(getPreviewObjectProperties(
+                previewRef.current, selectedObjectRef.current
+              ));
+            }
+          }
+        }
+        if (playbackRef.current.playing &&
+            !sequencePlaybackRef.current.playing) {
           const advanced = advanceTimelinePlayback(
             playbackRef.current, timelineRef.current, now
           );
@@ -544,10 +583,11 @@ export default function SolarSystemCanvas({
       transitionRef.current = null;
       previewRef.current = null;
       selectedObjectRef.current = null;
+      sequenceBaselineRef.current = null;
     };
   }, [
     onSceneChange, onSavedSceneChange, onPersistenceStatus,
-    onPropertiesChange, publishTimeline,
+    onPropertiesChange, publishTimeline, publishSequence,
   ]);
 
   useEffect(() => {
@@ -586,6 +626,7 @@ export default function SolarSystemCanvas({
       canvas.height
     );
     previewRef.current = retainEditorCounters(preview, updated);
+    refreshSequenceBaseline(previewRef.current);
 
     transitionRef.current = beginDotTransition(
       updated.groups.flatMap((group) => group.dots),
@@ -596,7 +637,10 @@ export default function SolarSystemCanvas({
     if (selectedObjectRef.current === "earth") {
       onPropertiesChange?.(getPreviewObjectProperties(updated, "earth"));
     }
-  }, [earthX, earthY, onPropertiesChange, pauseForEditing]);
+  }, [
+    earthX, earthY, onPropertiesChange,
+    pauseForEditing, refreshSequenceBaseline,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -636,6 +680,7 @@ export default function SolarSystemCanvas({
     if (updated === preview) return;
 
     previewRef.current = retainEditorCounters(preview, updated);
+    refreshSequenceBaseline(previewRef.current);
     transitionRef.current = beginDotTransition(
       updated.groups.flatMap((group) => group.dots),
       650,
@@ -645,7 +690,10 @@ export default function SolarSystemCanvas({
     onPropertiesChange?.(
       getPreviewObjectProperties(updated, propertyEdit.objectId)
     );
-  }, [propertyEdit, onPropertiesChange, pauseForEditing]);
+  }, [
+    propertyEdit, onPropertiesChange,
+    pauseForEditing, refreshSequenceBaseline,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -701,6 +749,7 @@ export default function SolarSystemCanvas({
             ),
           };
           publishTimeline();
+          pruneSequenceForTracks();
         }
         if (nextSelection === sceneCommand.objectId) nextSelection = null;
         break;
@@ -726,6 +775,7 @@ export default function SolarSystemCanvas({
 
     previewRef.current = updated;
     if (updated !== editor) {
+      refreshSequenceBaseline(updated);
       onSceneChange?.(updated.scene.objects);
     }
 
@@ -750,6 +800,7 @@ export default function SolarSystemCanvas({
   }, [
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
+    refreshSequenceBaseline, pruneSequenceForTracks,
   ]);
 
   useEffect(() => {
@@ -792,11 +843,13 @@ export default function SolarSystemCanvas({
             timelineRef.current, timelineCommand.objectId,
             playbackRef.current.timeMs
           );
+          pruneSequenceForTracks();
           onTimelineStatus?.("Keyframe deleted.");
           break;
         }
         case "seek":
         case "reset": {
+          pauseSequence();
           stopDragAndTransition();
           const desired = timelineCommand.type === "reset"
             ? 0 : timelineCommand.timeMs;
@@ -820,6 +873,7 @@ export default function SolarSystemCanvas({
           break;
         }
         case "play": {
+          pauseSequence();
           stopDragAndTransition();
           if (timelineRef.current.tracks.length === 0) return;
           playbackRef.current = playTimeline(
@@ -851,6 +905,7 @@ export default function SolarSystemCanvas({
   }, [
     timelineCommand, pauseForEditing, publishTimeline,
     onSceneChange, onPropertiesChange, onTimelineStatus,
+    pauseSequence, pruneSequenceForTracks,
   ]);
 
   useEffect(() => {
