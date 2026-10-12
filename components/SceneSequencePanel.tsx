@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import type { SceneSequence, SequenceClip } from "@/lib/sceneSequence";
 import type { SceneTimeline } from "@/lib/sceneTimeline";
 import type { VisualObject } from "@/lib/visualObjects";
@@ -96,7 +96,7 @@ function ClipFields({
 
   const changeNumber = (
     set: (value: number) => void
-  ) => (event: React.ChangeEvent<HTMLInputElement>) => {
+  ) => (event: ChangeEvent<HTMLInputElement>) => {
     set(Number(event.currentTarget.value));
   };
 
