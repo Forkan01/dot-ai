@@ -8,6 +8,7 @@ import SceneObjectList from "@/components/SceneObjectList";
 import ScenePersistencePanel from "@/components/ScenePersistencePanel";
 import SceneTimelinePanel from "@/components/SceneTimelinePanel";
 import SceneSequencePanel from "@/components/SceneSequencePanel";
+import TextCommandPanel from "@/components/TextCommandPanel";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
   type SceneEditorAction,
@@ -18,6 +19,7 @@ import SolarSystemCanvas, {
   type SceneTimelineCommand,
   type SceneSequenceAction,
   type SceneSequenceCommand,
+  type TextCommandRequest,
 } from "@/components/SolarSystemCanvas";
 import type { ShapeType } from "@/lib/dotEngine";
 import type { VisualObject } from "@/lib/visualObjects";
@@ -82,6 +84,9 @@ export default function DotWorkspace() {
   const [sequenceStatus, setSequenceStatus] = useState<string | null>(null);
   const [selectedSequenceClipId, setSelectedSequenceClipId] =
     useState<string | null>(null);
+  const [textCommandRequest, setTextCommandRequest] =
+    useState<TextCommandRequest | null>(null);
+  const [textCommandStatus, setTextCommandStatus] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -274,6 +279,18 @@ export default function DotWorkspace() {
     issueSequenceCommand({ type: "reset" });
   }, [issueSequenceCommand]);
 
+  const handleRunTextCommands = useCallback((script: string) => {
+    setTextCommandRequest((previous) => ({
+      revision: (previous?.revision ?? 0) + 1,
+      script,
+    }));
+    setTextCommandStatus(null);
+  }, []);
+
+  const handleTextCommandStatus = useCallback((message: string) => {
+    setTextCommandStatus(message);
+  }, []);
+
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
   }, []);
@@ -313,6 +330,8 @@ export default function DotWorkspace() {
     setSequenceCommand(null);
     setSequenceStatus(null);
     setSelectedSequenceClipId(null);
+    setTextCommandRequest(null);
+    setTextCommandStatus(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -416,12 +435,20 @@ export default function DotWorkspace() {
           onSequenceChange={handleSequenceChange}
           onSequenceStatus={handleSequenceStatus}
           onSequenceSelectionChange={setSelectedSequenceClipId}
+          textCommandRequest={textCommandRequest}
+          onTextCommandStatus={handleTextCommandStatus}
         />
       )}
 
       {activePreview === "objects" && (
         <aside className="absolute left-4 top-24 z-10 flex max-h-[calc(100vh-10rem)] w-[min(88vw,290px)] flex-col gap-5 overflow-y-auto rounded-2xl border border-white/15 bg-black/85 p-4 text-white shadow-xl backdrop-blur-md sm:left-6">
-          <ObjectCreationToolbar onAdd={handleAddObject} />
+          <TextCommandPanel
+            onRun={handleRunTextCommands}
+            status={textCommandStatus}
+          />
+          <div className="border-t border-white/15 pt-4">
+            <ObjectCreationToolbar onAdd={handleAddObject} />
+          </div>
           <div className="border-t border-white/15 pt-4">
             <SceneObjectList
               objects={sceneObjects}
