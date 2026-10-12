@@ -175,6 +175,34 @@ function validateAssertion(value: unknown): DotAiEvaluationAssertion {
       safePosition(assertion.position);
       safeTolerance(assertion.tolerance);
       break;
+    case "scaled":
+      exactFields(assertion, ["kind", "id", "scale"], ["tolerance"]);
+      if (typeof assertion.id !== "string" || !ID_PATTERN.test(assertion.id)) {
+        throw new RangeError("Invalid benchmark object ID");
+      }
+      if (typeof assertion.scale !== "number" ||
+        !Number.isFinite(assertion.scale) || assertion.scale <= 0) {
+        throw new RangeError("Invalid benchmark target scale");
+      }
+      safeTolerance(assertion.tolerance);
+      break;
+    case "rotated":
+      exactFields(assertion, ["kind", "id", "degrees"], ["toleranceDegrees"]);
+      if (typeof assertion.id !== "string" || !ID_PATTERN.test(assertion.id)) {
+        throw new RangeError("Invalid benchmark object ID");
+      }
+      if (typeof assertion.degrees !== "number" ||
+        !Number.isFinite(assertion.degrees)) {
+        throw new RangeError("Invalid benchmark rotation");
+      }
+      if (assertion.toleranceDegrees !== undefined &&
+        (typeof assertion.toleranceDegrees !== "number" ||
+          !Number.isFinite(assertion.toleranceDegrees) ||
+          assertion.toleranceDegrees < 0 ||
+          assertion.toleranceDegrees > 180)) {
+        throw new RangeError("Invalid benchmark rotation tolerance");
+      }
+      break;
     case "deleted":
     case "preserved":
       exactFields(assertion, ["kind", "id"]);
@@ -338,6 +366,28 @@ function checksForProposal(
           (old.position.x !== current.position.x ||
             old.position.y !== current.position.y) &&
           positionsMatch(current.position, assertion.position, assertion.tolerance);
+        break;
+      }
+      case "scaled": {
+        const old = before.get(assertion.id);
+        const current = after.get(assertion.id);
+        passed = old !== undefined && current !== undefined &&
+          old.scale !== current.scale &&
+          Math.abs(current.scale - assertion.scale) <=
+            (assertion.tolerance ?? 1e-10);
+        break;
+      }
+      case "rotated": {
+        const old = before.get(assertion.id);
+        const current = after.get(assertion.id);
+        if (old !== undefined && current !== undefined &&
+            old.rotation !== current.rotation) {
+          const degrees = current.rotation * (180 / Math.PI);
+          // Rotations are circular: 450° is visually identical to 90°.
+          const difference = ((degrees - assertion.degrees + 180) % 360 + 360) % 360 - 180;
+          passed = Math.abs(difference) <=
+            (assertion.toleranceDegrees ?? 1e-9);
+        }
         break;
       }
       case "deleted":
