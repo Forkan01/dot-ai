@@ -63,9 +63,27 @@ Successful JSON response (not automatically applied):
       "script": "add circle at 0.5 0.5"
     }
 
-The browser must send this exact envelope through T20's existing
-**Preview plan → Approve & apply** flow. The T20 safety checks re-evaluate
-the proposal against the current scene before committing any command.
+The browser receives the strict JSON envelope and routes it through
+T20's existing **Preview plan → Approve & apply** flow. The T20 checks
+re-evaluate the proposal against the current scene before committing commands.
+
+## UI usage
+
+In the Sun & Earth workspace, find **AI plan review**:
+
+1. Type a request into **Describe a DOT scene**, then select **Generate AI plan**.
+2. The client sends only the prompt and semantic scene objects to the local
+   `/api/ai/plan` endpoint. The provider key stays on the server.
+3. After the response is validated, DOT displays its proposed script and
+   object changes. It does **not** modify the canvas automatically.
+4. Select **Approve & apply** to commit, or **Discard plan** to keep the
+   current scene unchanged. **Cancel request** aborts an in-flight request.
+5. If an object, target, counter or viewport changed while the model was
+   generating, DOT rejects the stale result and asks you to generate again.
+
+When the endpoint is disabled, the natural-language form displays an error,
+but the existing **Use sample plan** and manual JSON **Preview plan** features
+continue working without any paid API request.
 
 ## Security limits and next work
 
@@ -76,7 +94,8 @@ the proposal against the current scene before committing any command.
 - The endpoint deliberately lacks production authentication, shared
   rate limiting, account quotas and abuse detection. It always rejects
   requests in production, even if the opt-in flag is set.
-- The workspace's natural-language prompt input is not connected in this
-  step; the integration will be tested separately after HTTP verification.
+- The workspace's natural-language prompt is connected, but model
+  generation is unavailable until explicitly enabled for local development.
+  Client requests can be canceled and stale generation results are rejected.
 - AI requests can incur provider charges. Use a spending limit on the
   corresponding OpenAI API project before enabling.
