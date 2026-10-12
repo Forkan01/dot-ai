@@ -21,7 +21,7 @@ function panel(overrides: Partial<AiProposalPanelProps> = {}): string {
   }));
 }
 
-describe("T20 RED — explicit proposal preview and approval UI", () => {
+describe("T20 — explicit proposal preview and approval UI", () => {
   it("labels local demo plan inputs clearly; no AI provider connection claimed", () => {
     const html = panel();
     expect(html).toContain('aria-label="AI plan review"');
