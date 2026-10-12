@@ -62,6 +62,7 @@ import {
   type PendingAiProposal,
 } from "@/lib/aiPlanApproval";
 import type { DotAiPreview } from "@/lib/aiCommandAdapter";
+import { requestLocalDotAiPlan } from "@/lib/aiClientPlan";
 import type { EasingType } from "@/lib/easing";
 import {
   createSceneTimeline,
@@ -144,6 +145,8 @@ export interface TextCommandRequest {
 
 export type AiPlanAction =
   | { readonly type: "preview"; readonly response: string }
+  | { readonly type: "generate"; readonly prompt: string }
+  | { readonly type: "cancel" }
   | { readonly type: "approve" }
   | { readonly type: "discard" };
 
@@ -190,6 +193,7 @@ interface SolarSystemCanvasProps {
   readonly aiPlanCommand?: AiPlanCommand | null;
   readonly onAiPlanPreview?: (proposal: AiPlanPreviewDetails | null) => void;
   readonly onAiPlanStatus?: (message: string) => void;
+  readonly onAiPlanGeneratingChange?: (generating: boolean) => void;
 }
 
 interface ActiveDrag {
@@ -235,10 +239,13 @@ export default function SolarSystemCanvas({
   aiPlanCommand = null,
   onAiPlanPreview,
   onAiPlanStatus,
+  onAiPlanGeneratingChange,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
   const pendingAiPlanRef = useRef<PendingAiProposal | null>(null);
+  const aiRequestAbortRef = useRef<AbortController | null>(null);
+  const aiRequestSerialRef = useRef(0);
   const transitionRef = useRef<DotTransition | null>(null);
   const dragRef = useRef<ActiveDrag | null>(null);
   const resizedDuringDragRef = useRef(false);
@@ -942,13 +949,108 @@ export default function SolarSystemCanvas({
     }
   }, [textCommandRequest, commitTextScript, onTextCommandStatus]);
 
+  // Exclude animated live x/y; semantic objects, target coordinates and
+  // allocation counters must remain exactly as they were when AI was asked.
+  const sourceFingerprint = useCallback((
+    editor: EditableScene, width: number, height: number
+  ): string => JSON.stringify({
+    width, height, scene: editor.scene,
+    nextObjectSerial: editor.nextObjectSerial,
+    nextDotId: editor.nextDotId,
+    targets: editor.groups.map((group) => ({
+      objectId: group.objectId,
+      dots: group.dots.map((dot) => ({
+        id: dot.id, targetX: dot.targetX, targetY: dot.targetY,
+      })),
+    })),
+  }), []);
+
+  // Later requests and explicit cancellation both invalidate late results.
+  const stopAiGeneration = useCallback(() => {
+    aiRequestSerialRef.current += 1;
+    aiRequestAbortRef.current?.abort();
+    aiRequestAbortRef.current = null;
+    onAiPlanGeneratingChange?.(false);
+  }, [onAiPlanGeneratingChange]);
+
+  useEffect(() => {
+    // Abort an outstanding network request when the canvas is unmounted.
+    return () => {
+      aiRequestSerialRef.current += 1;
+      aiRequestAbortRef.current?.abort();
+      aiRequestAbortRef.current = null;
+    };
+  }, []);
+
   useEffect(() => {
     if (aiPlanCommand === null) return;
     const editor = previewRef.current;
     const canvas = canvasRef.current;
 
     if (!editor || !canvas) {
+      stopAiGeneration();
       onAiPlanStatus?.("Scene canvas is not ready.");
+      return;
+    }
+
+    if (aiPlanCommand.type === "generate") {
+      stopAiGeneration();
+      pendingAiPlanRef.current = null;
+      onAiPlanPreview?.(null);
+      const controller = new AbortController();
+      aiRequestAbortRef.current = controller;
+      const serial = ++aiRequestSerialRef.current;
+      const snapshot = sourceFingerprint(editor, canvas.width, canvas.height);
+      onAiPlanGeneratingChange?.(true);
+      onAiPlanStatus?.("Generating AI proposal. No changes applied.");
+      const prompt = aiPlanCommand.prompt;
+      // Do not await this effect. It is an explicit user-initiated request.
+      void (async () => {
+        try {
+          const response = await requestLocalDotAiPlan(
+            prompt, editor.scene, { signal: controller.signal }
+          );
+          if (controller.signal.aborted || serial !== aiRequestSerialRef.current) return;
+          const live = previewRef.current;
+          const currentCanvas = canvasRef.current;
+          if (
+            !live || !currentCanvas ||
+            sourceFingerprint(live, currentCanvas.width, currentCanvas.height) !== snapshot
+          ) {
+            throw new RangeError("Scene changed during generation; generate again");
+          }
+          // Reuse T20's transactional dry-run and original human approval.
+          const pending = prepareAiProposal(
+            live, response, currentCanvas.width, currentCanvas.height
+          );
+          pendingAiPlanRef.current = pending;
+          onAiPlanPreview?.({
+            summary: pending.summary,
+            script: pending.script,
+            changes: pending.changes,
+          });
+          onAiPlanStatus?.("AI proposal ready. No changes applied. Review and approve.");
+        } catch (error) {
+          if (controller.signal.aborted || serial !== aiRequestSerialRef.current) return;
+          pendingAiPlanRef.current = null;
+          onAiPlanPreview?.(null);
+          const message = error instanceof Error ? error.message : "Unknown AI error";
+          onAiPlanStatus?.("AI proposal failed: " + message);
+        } finally {
+          if (serial === aiRequestSerialRef.current) {
+            aiRequestAbortRef.current = null;
+            onAiPlanGeneratingChange?.(false);
+          }
+        }
+      })();
+      return;
+    }
+
+    stopAiGeneration();
+    if (aiPlanCommand.type === "cancel") {
+      pendingAiPlanRef.current = null;
+      onAiPlanPreview?.(null);
+      onAiPlanStatus?.("AI request canceled. No changes applied.");
       return;
     }
 
@@ -976,8 +1078,7 @@ export default function SolarSystemCanvas({
         if (pending === null) {
           throw new RangeError("Preview an AI plan before approval");
         }
-        // Check exact scene, counters, target geometry and viewport at the
-        // time of approval, then execute using the shared manual command path.
+        // Re-check the scene and script on the exact approval action.
         const script = confirmAiProposal(
           editor, pending, canvas.width, canvas.height
         );
@@ -990,13 +1091,15 @@ export default function SolarSystemCanvas({
         );
       }
     } catch (error) {
-      // Fail closed. A stale or malformed plan is not available for approval.
       pendingAiPlanRef.current = null;
       onAiPlanPreview?.(null);
       const message = error instanceof Error ? error.message : "Unknown error";
       onAiPlanStatus?.("AI plan failed: " + message);
     }
-  }, [aiPlanCommand, commitTextScript, onAiPlanPreview, onAiPlanStatus]);
+  }, [
+    aiPlanCommand, commitTextScript, onAiPlanPreview, onAiPlanStatus,
+    onAiPlanGeneratingChange, sourceFingerprint, stopAiGeneration,
+  ]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
