@@ -34,8 +34,8 @@ describe("T20 — explicit proposal preview and approval UI", () => {
 
   it("disables approving or discarding when no plan is pending", () => {
     const html = panel();
-    expect(html).toMatch(/aria-label="Approve AI plan"[^>]*disabled/);
-    expect(html).toMatch(/aria-label="Discard AI plan"[^>]*disabled/);
+    expect(html).toMatch(/aria-label="Approve AI plan"[^>]*\sdisabled(?:=|\s|>)/);
+    expect(html).toMatch(/aria-label="Discard AI plan"[^>]*\sdisabled(?:=|\s|>)/);
     expect(html).toContain('role="status"');
     expect(html).toContain('aria-live="polite"');
   });
@@ -57,7 +57,7 @@ describe("T20 — explicit proposal preview and approval UI", () => {
     expect(html).toContain("move sun to 0.3 0.4");
     expect(html).toContain("dot-1");
     expect(html).toContain("No changes applied");
-    expect(html).not.toMatch(/aria-label="Approve AI plan"[^>]*disabled/);
+    expect(html).not.toMatch(/aria-label="Approve AI plan"[^>]*\sdisabled(?:=|\s|>)/);
   });
 
   it("keeps T19 command UI and legacy morph startup independent", () => {
