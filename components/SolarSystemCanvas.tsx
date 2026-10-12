@@ -55,6 +55,7 @@ import {
 } from "@/lib/solarSystemPreview";
 import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
 import type { ShapeType } from "@/lib/dotEngine";
+import { applyDotTextCommands, parseDotCommandScript } from "@/lib/textCommands";
 import type { EasingType } from "@/lib/easing";
 import {
   createSceneTimeline,
@@ -129,6 +130,12 @@ export type SceneSequenceCommand = SceneSequenceAction & {
   readonly revision: number;
 };
 
+/** Revision ensures that running the same script twice executes twice. */
+export interface TextCommandRequest {
+  readonly revision: number;
+  readonly script: string;
+}
+
 const DEFAULT_TIMELINE_DURATION_MS = 4000;
 
 interface SolarSystemCanvasProps {
@@ -159,6 +166,8 @@ interface SolarSystemCanvasProps {
   ) => void;
   readonly onSequenceStatus?: (message: string) => void;
   readonly onSequenceSelectionChange?: (clipId: string | null) => void;
+  readonly textCommandRequest?: TextCommandRequest | null;
+  readonly onTextCommandStatus?: (message: string) => void;
 }
 
 interface ActiveDrag {
@@ -199,6 +208,8 @@ export default function SolarSystemCanvas({
   onSequenceChange,
   onSequenceStatus,
   onSequenceSelectionChange,
+  textCommandRequest = null,
+  onTextCommandStatus,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
@@ -801,6 +812,102 @@ export default function SolarSystemCanvas({
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
     refreshSequenceBaseline, pruneSequenceForTracks,
+  ]);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const editor = previewRef.current;
+    if (textCommandRequest === null || !canvas || !editor) return;
+
+    try {
+      const commands = parseDotCommandScript(textCommandRequest.script);
+      if (commands.length === 0) {
+        onTextCommandStatus?.("No commands to run.");
+        return;
+      }
+
+      // Parse and execute on isolated dot copies before touching live state.
+      // Even a late failing command cannot pause playback, break a drag, or
+      // mutate targets in the actual scene.
+      const updated = applyDotTextCommands(
+        editor, commands, canvas.width, canvas.height
+      );
+
+      pauseForEditing();
+      const active = dragRef.current;
+      if (active !== null && canvas.hasPointerCapture(active.pointerId)) {
+        canvas.releasePointerCapture(active.pointerId);
+      }
+      dragRef.current = null;
+      resizedDuringDragRef.current = false;
+
+      const now = performance.now();
+      if (transitionRef.current !== null) {
+        // Capture the latest visible positions of dots before replacing
+        // old arrays with the editor's transactionally staged copies.
+        updateDotTransition(transitionRef.current, now);
+        transitionRef.current = null;
+        const liveById = new Map(editor.groups.flatMap((group) =>
+          group.dots.map((dot) => [dot.id, dot] as const)
+        ));
+        for (const group of updated.groups) {
+          for (const dot of group.dots) {
+            const live = liveById.get(dot.id);
+            if (live) {
+              dot.x = live.x;
+              dot.y = live.y;
+            }
+          }
+        }
+      }
+
+      previewRef.current = updated;
+      const validIds = new Set(updated.scene.objects.map((object) => object.id));
+
+      // Removing an animated object must prune its timeline and sequence
+      // references just like the regular scene-layer Delete action.
+      if (timelineRef.current.tracks.some(
+        (track) => !validIds.has(track.objectId)
+      )) {
+        timelineRef.current = {
+          ...timelineRef.current,
+          tracks: timelineRef.current.tracks.filter(
+            (track) => validIds.has(track.objectId)
+          ),
+        };
+        publishTimeline();
+        pruneSequenceForTracks();
+      }
+      refreshSequenceBaseline(updated);
+      onSceneChange?.(updated.scene.objects);
+
+      const previousIds = new Set(editor.scene.objects.map((object) => object.id));
+      const addedObjects = updated.scene.objects.filter(
+        (object) => !previousIds.has(object.id)
+      );
+      const previousSelection = selectedObjectRef.current;
+      const nextSelection = addedObjects.length > 0
+        ? addedObjects[addedObjects.length - 1].id
+        : previousSelection !== null && validIds.has(previousSelection)
+          ? previousSelection : null;
+      publishSelection(nextSelection, updated);
+
+      transitionRef.current = beginDotTransition(
+        updated.groups.flatMap((group) => group.dots),
+        650, now, "ease-in-out"
+      );
+      onTextCommandStatus?.(
+        "Applied " + commands.length + " DOT command" +
+        (commands.length === 1 ? "." : "s.")
+      );
+    } catch (error) {
+      const message = error instanceof Error ? error.message : "Unknown error";
+      onTextCommandStatus?.("DOT commands failed: " + message);
+    }
+  }, [
+    textCommandRequest, onTextCommandStatus, onSceneChange,
+    pauseForEditing, publishSelection, publishTimeline,
+    pruneSequenceForTracks, refreshSequenceBaseline,
   ]);
 
   useEffect(() => {
