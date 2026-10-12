@@ -257,7 +257,7 @@ export function formatDotAiEvaluationMarkdown(
 ): string {
   const provenance =
     report.provenance.kind === "synthetic-reference"
-      ? "Synthetic reference fixtures. These hand-authored examples are not a model performance measurement or measured accuracy."
+      ? "This is a synthetic reference run. These hand-authored examples are not a model performance measurement or measured accuracy."
       : "External model run: " + report.provenance.model +
         " (run ID: " + report.provenance.runId +
         "). Provenance is supplied by the experiment operator and is not independently verified.";
