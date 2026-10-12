@@ -65,14 +65,23 @@ Limits:
   tasks.
 - No API keys, provider fetch URLs or live-execution switches are accepted.
 
-Start with the RED tests:
+T23-A RED was confirmed locally on October 12, 2026: **12 intentional
+failures and 2 passing rejection tests** across 14 tests. The GREEN
+implementation was committed to the feature branch after this result.
 
-    git fetch origin
-    git switch --track origin/feature/t23-controlled-model-evaluation
+Verify GREEN on the same branch:
+
+    git pull origin feature/t23-controlled-model-evaluation
     npx vitest run tests/t23ExperimentProtocol.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    git status
 
-Tests must fail on the intentional RED function placeholder. Verify the
-RED result locally before implementing GREEN.
+Expected if no regressions: **630 tests across 49 files**. This estimate
+is based on the preceding 616-test baseline plus 14 T23-A tests;
+verification must still be performed locally.
 
 ## Next planned subphases
 
