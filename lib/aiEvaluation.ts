@@ -22,6 +22,18 @@ export type DotAiEvaluationAssertion =
       readonly position: ObjectPosition;
       readonly tolerance?: number;
     }
+  | {
+      readonly kind: "scaled";
+      readonly id: string;
+      readonly scale: number;
+      readonly tolerance?: number;
+    }
+  | {
+      readonly kind: "rotated";
+      readonly id: string;
+      readonly degrees: number;
+      readonly toleranceDegrees?: number;
+    }
   | { readonly kind: "deleted"; readonly id: string }
   | { readonly kind: "preserved"; readonly id: string }
   | { readonly kind: "object-count"; readonly count: number }
