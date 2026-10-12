@@ -34,12 +34,12 @@ import {
 } from "@/lib/sceneSequence";
 import type { MultiObjectScene } from "@/lib/multiObjectScenes";
 import {
-  deserializeSceneProject,
-  loadSceneProjectFromLocalStorage,
-  saveSceneProjectToLocalStorage,
-  serializeSceneProject,
-  type SceneProject,
-} from "@/lib/sceneProjectSerialization";
+  deserializeSequenceProject,
+  loadSequenceProjectFromLocalStorage,
+  saveSequenceProjectToLocalStorage,
+  serializeSequenceProject,
+  type LoadedSequenceProject,
+} from "@/lib/sceneSequencePersistence";
 import {
   addEditableObject,
   createEditableSceneFromPreview,
@@ -1045,10 +1045,10 @@ export default function SolarSystemCanvas({
     const height = canvas.height;
 
     /**
-     * Replace scene and animation as one validated project. The parser has
-     * already checked all tracks before any live object or dot is touched.
+     * Replace scene, source keyframes, baseline and sequence as a single
+     * validated snapshot. Old v1 files restore an empty choreography.
      */
-    const replaceProject = (project: SceneProject) => {
+    const replaceProject = (project: LoadedSequenceProject) => {
       const active = dragRef.current;
       if (active !== null && canvas.hasPointerCapture(active.pointerId)) {
         canvas.releasePointerCapture(active.pointerId);
@@ -1058,22 +1058,34 @@ export default function SolarSystemCanvas({
       transitionRef.current = null;
       previewRef.current = project.editor;
       timelineRef.current = project.timeline;
-      // Playback never auto-starts when opening user-authored files.
+      sequenceRef.current = project.sequence;
+      sequenceBaselineRef.current = project.baseline;
+      // Never automatically play an imported project.
       playbackRef.current = createTimelinePlaybackState(project.timeline);
-      // T17 project JSON does not contain T18 clip data. Opening a project
-      // replaces the scene; any session-only clips must be discarded.
-      sequenceRef.current = createSceneSequence(DEFAULT_TIMELINE_DURATION_MS);
       sequencePlaybackRef.current = createTimelinePlaybackState(
-        createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS)
+        createSceneTimeline(project.sequence.durationMs)
       );
-      sequenceBaselineRef.current = project.editor.scene;
-      nextSequenceClipSerialRef.current = 1;
+      // New clips must not collide with identifiers from an imported file.
+      const highestImportedSerial = project.sequence.clips.reduce(
+        (highest, clip) => {
+          const match = /^sequence-(\d+)$/.exec(clip.id);
+          if (!match) return highest;
+          const serial = Number(match[1]);
+          return Number.isSafeInteger(serial) && serial < Number.MAX_SAFE_INTEGER
+            ? Math.max(highest, serial) : highest;
+        }, 0
+      );
+      nextSequenceClipSerialRef.current = highestImportedSerial + 1;
       publishTimeline();
       publishSequence();
       onSequenceSelectionChange?.(null);
-      onSequenceStatus?.("Sequence cleared for opened T17 project.");
+      onSequenceStatus?.(
+        project.sourceVersion === "t18"
+          ? "Saved choreography and baseline restored."
+          : "Older project loaded with an empty sequence."
+      );
       onTimelineStatus?.(
-        project.legacy
+        project.sourceVersion === "t16"
           ? "Legacy T16 scene opened with an empty timeline."
           : "Scene and animation timeline restored."
       );
@@ -1084,22 +1096,22 @@ export default function SolarSystemCanvas({
     try {
       switch (persistenceCommand.type) {
         case "save": {
-          const json = serializeSceneProject(
-            current, timelineRef.current, width, height
+          const json = serializeSequenceProject(
+            current, timelineRef.current,
+            sequenceBaselineRef.current ?? current.scene,
+            sequenceRef.current, width, height
           );
-          saveSceneProjectToLocalStorage(
+          saveSequenceProjectToLocalStorage(
             window.localStorage, json, width, height
           );
           onSavedSceneChange?.(true);
           onPersistenceStatus?.(
-            sequenceRef.current.clips.length > 0
-              ? "Scene and T17 keyframes saved. T18 sequence clips are session-only."
-              : "Scene and timeline saved in this browser."
+            "Scene, keyframes and choreography saved in this browser."
           );
           break;
         }
         case "open": {
-          const restored = loadSceneProjectFromLocalStorage(
+          const restored = loadSequenceProjectFromLocalStorage(
             window.localStorage, width, height
           );
           if (restored === null) {
@@ -1110,13 +1122,17 @@ export default function SolarSystemCanvas({
           replaceProject(restored);
           onSavedSceneChange?.(true);
           onPersistenceStatus?.(
-            restored.legacy ? "Legacy scene opened." : "Saved project opened."
+            restored.sourceVersion === "t18"
+              ? "Saved choreography project opened."
+              : "Legacy project opened with an empty sequence."
           );
           break;
         }
         case "export": {
-          const json = serializeSceneProject(
-            current, timelineRef.current, width, height
+          const json = serializeSequenceProject(
+            current, timelineRef.current,
+            sequenceBaselineRef.current ?? current.scene,
+            sequenceRef.current, width, height
           );
           const blob = new Blob([json], { type: "application/json" });
           const url = URL.createObjectURL(blob);
@@ -1129,22 +1145,20 @@ export default function SolarSystemCanvas({
             window.setTimeout(() => URL.revokeObjectURL(url), 1000);
           }
           onPersistenceStatus?.(
-            sequenceRef.current.clips.length > 0
-              ? "T17 JSON exported; T18 sequence clips are not included yet."
-              : "Project JSON export requested."
+            "DOT v2 JSON exported with scene, keyframes and choreography."
           );
           break;
         }
         case "import": {
-          // Validate both the scene and all keyframes before replacing either.
-          const restored = deserializeSceneProject(
+          // Validate every section before changing live dots or playback.
+          const restored = deserializeSequenceProject(
             persistenceCommand.json, width, height
           );
           replaceProject(restored);
           onPersistenceStatus?.(
-            restored.legacy
-              ? "Legacy scene imported. Save Scene to keep it in this browser."
-              : "Project imported. Save Scene to keep it in this browser."
+            restored.sourceVersion === "t18"
+              ? "Choreography imported. Save Scene to keep it in this browser."
+              : "Legacy project imported. Save Scene to keep it in this browser."
           );
           break;
         }
