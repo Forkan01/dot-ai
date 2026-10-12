@@ -24,6 +24,16 @@ import {
 import { renderSelectionOutline } from "@/lib/selectionOutline";
 import { hasLocalScene } from "@/lib/sceneLocalStorage";
 import {
+  addSequenceClip,
+  createSceneSequence,
+  removeSequenceClip,
+  seekSceneSequence,
+  updateSequenceClip,
+  type SceneSequence,
+  type SequenceClip,
+} from "@/lib/sceneSequence";
+import type { MultiObjectScene } from "@/lib/multiObjectScenes";
+import {
   deserializeSceneProject,
   loadSceneProjectFromLocalStorage,
   saveSceneProjectToLocalStorage,
@@ -102,6 +112,23 @@ export type SceneTimelineCommand = SceneTimelineAction & {
   readonly revision: number;
 };
 
+export type SceneSequenceAction =
+  | { readonly type: "add"; readonly draft: Omit<SequenceClip, "id"> }
+  | {
+      readonly type: "update";
+      readonly clipId: string;
+      readonly changes: Partial<Omit<SequenceClip, "id">>;
+    }
+  | { readonly type: "delete"; readonly clipId: string }
+  | { readonly type: "seek"; readonly timeMs: number }
+  | { readonly type: "play" }
+  | { readonly type: "pause" }
+  | { readonly type: "reset" };
+
+export type SceneSequenceCommand = SceneSequenceAction & {
+  readonly revision: number;
+};
+
 const DEFAULT_TIMELINE_DURATION_MS = 4000;
 
 interface SolarSystemCanvasProps {
@@ -126,6 +153,12 @@ interface SolarSystemCanvasProps {
     timeline: SceneTimeline, playback: TimelinePlaybackState
   ) => void;
   readonly onTimelineStatus?: (message: string) => void;
+  readonly sequenceCommand?: SceneSequenceCommand | null;
+  readonly onSequenceChange?: (
+    sequence: SceneSequence, playback: TimelinePlaybackState
+  ) => void;
+  readonly onSequenceStatus?: (message: string) => void;
+  readonly onSequenceSelectionChange?: (clipId: string | null) => void;
 }
 
 interface ActiveDrag {
@@ -162,6 +195,10 @@ export default function SolarSystemCanvas({
   timelineCommand = null,
   onTimelineChange,
   onTimelineStatus,
+  sequenceCommand = null,
+  onSequenceChange,
+  onSequenceStatus,
+  onSequenceSelectionChange,
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
@@ -179,15 +216,86 @@ export default function SolarSystemCanvas({
     )
   );
   const lastTimelinePublishRef = useRef(-Infinity);
+  const sequenceRef = useRef<SceneSequence>(
+    createSceneSequence(DEFAULT_TIMELINE_DURATION_MS)
+  );
+  const sequencePlaybackRef = useRef<TimelinePlaybackState>(
+    createTimelinePlaybackState(
+      createSceneTimeline(DEFAULT_TIMELINE_DURATION_MS)
+    )
+  );
+  const sequenceBaselineRef = useRef<MultiObjectScene | null>(null);
+  const nextSequenceClipSerialRef = useRef(1);
+  const lastSequencePublishRef = useRef(-Infinity);
+
   const publishTimeline = useCallback(() => {
     onTimelineChange?.(timelineRef.current, playbackRef.current);
   }, [onTimelineChange]);
+  const publishSequence = useCallback(() => {
+    onSequenceChange?.(sequenceRef.current, sequencePlaybackRef.current);
+  }, [onSequenceChange]);
+
+  const pauseSequence = useCallback(() => {
+    if (sequencePlaybackRef.current.playing) {
+      sequencePlaybackRef.current = pauseTimeline(sequencePlaybackRef.current);
+      publishSequence();
+    }
+  }, [publishSequence]);
+
   const pauseForEditing = useCallback(() => {
     if (playbackRef.current.playing) {
       playbackRef.current = pauseTimeline(playbackRef.current);
       publishTimeline();
     }
-  }, [publishTimeline]);
+    pauseSequence();
+  }, [publishTimeline, pauseSequence]);
+
+  // A clip retains the initial pose of every animated object, regardless of
+  // which direction the user scrubs. Unanimated objects may still be edited.
+  const refreshSequenceBaseline = useCallback((editor: EditableScene) => {
+    const original = sequenceBaselineRef.current;
+    if (!original || sequenceRef.current.clips.length === 0) {
+      sequenceBaselineRef.current = editor.scene;
+      return;
+    }
+    const animatedIds = new Set(
+      sequenceRef.current.clips.flatMap((clip) => clip.objectIds)
+    );
+    const previousById = new Map(
+      original.objects.map((object) => [object.id, object])
+    );
+    sequenceBaselineRef.current = {
+      ...editor.scene,
+      objects: editor.scene.objects.map((object) =>
+        animatedIds.has(object.id)
+          ? previousById.get(object.id) ?? object
+          : object
+      ),
+    };
+  }, []);
+
+  const pruneSequenceForTracks = useCallback(() => {
+    const valid = new Set(timelineRef.current.tracks.map((t) => t.objectId));
+    const previous = sequenceRef.current;
+    const clips = previous.clips
+      .map((clip) => ({
+        ...clip,
+        objectIds: clip.objectIds.filter((id) => valid.has(id)),
+      }))
+      .filter((clip) => clip.objectIds.length > 0);
+    if (clips.length !== previous.clips.length ||
+        clips.some((clip, index) =>
+          clip.objectIds.length !== previous.clips[index].objectIds.length
+        )) {
+      pauseSequence();
+      sequenceRef.current = { ...previous, clips };
+      onSequenceSelectionChange?.(null);
+      publishSequence();
+      if (clips.length === 0 && previewRef.current) {
+        sequenceBaselineRef.current = previewRef.current.scene;
+      }
+    }
+  }, [pauseSequence, publishSequence, onSequenceSelectionChange]);
   const earthX = earthPosition.x;
   const earthY = earthPosition.y;
 
