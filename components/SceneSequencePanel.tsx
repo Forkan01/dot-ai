@@ -313,8 +313,8 @@ export default function SceneSequencePanel({
         onDelete={onDelete}
       />
       <p className="mt-3 text-xs text-white/50">
-        Sequence clips are currently session-only. T17 scene JSON does not yet
-        store choreography.
+        Save Scene now preserves sequence clips, their baseline, and T17
+        keyframes. Export JSON downloads a portable DOT project v2 backup.
       </p>
       {status && (
         <p role="status" aria-live="polite" className="mt-2 text-xs text-violet-200">
