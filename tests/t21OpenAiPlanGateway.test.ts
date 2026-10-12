@@ -43,7 +43,7 @@ function providerResponse(output: string = planJson()): Response {
 }
 
 function mockGateway(response = providerResponse()) {
-  const fetcher = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => response);
+  const fetcher = vi.fn<typeof fetch>().mockResolvedValue(response);
   const options: OpenAiGatewayOptions = {
     apiKey: SECRET,
     model,
