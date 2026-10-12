@@ -93,6 +93,7 @@ export default function DotWorkspace() {
   const [aiPlanCommand, setAiPlanCommand] = useState<AiPlanCommand | null>(null);
   const [aiProposal, setAiProposal] = useState<AiPlanReview | null>(null);
   const [aiPlanStatus, setAiPlanStatus] = useState<string | null>(null);
+  const [aiGenerating, setAiGenerating] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -314,6 +315,16 @@ export default function DotWorkspace() {
     issueAiPlanCommand({ type: "approve" });
   }, [issueAiPlanCommand]);
 
+  const handleGenerateAiPlan = useCallback((prompt: string) => {
+    setAiProposal(null);
+    setAiPlanStatus(null);
+    issueAiPlanCommand({ type: "generate", prompt });
+  }, [issueAiPlanCommand]);
+
+  const handleCancelAiPlan = useCallback(() => {
+    issueAiPlanCommand({ type: "cancel" });
+  }, [issueAiPlanCommand]);
+
   const handleDiscardAiPlan = useCallback(() => {
     issueAiPlanCommand({ type: "discard" });
   }, [issueAiPlanCommand]);
@@ -370,6 +381,7 @@ export default function DotWorkspace() {
     setAiPlanCommand(null);
     setAiProposal(null);
     setAiPlanStatus(null);
+    setAiGenerating(false);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -478,6 +490,7 @@ export default function DotWorkspace() {
           aiPlanCommand={aiPlanCommand}
           onAiPlanPreview={handleAiPlanPreview}
           onAiPlanStatus={handleAiPlanStatus}
+          onAiPlanGeneratingChange={setAiGenerating}
         />
       )}
 
@@ -492,6 +505,9 @@ export default function DotWorkspace() {
               onPreview={handlePreviewAiPlan}
               onApprove={handleApproveAiPlan}
               onDiscard={handleDiscardAiPlan}
+              onGenerate={handleGenerateAiPlan}
+              onCancel={handleCancelAiPlan}
+              generating={aiGenerating}
               proposal={aiProposal}
               status={aiPlanStatus}
             />
