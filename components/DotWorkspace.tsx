@@ -7,6 +7,7 @@ import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
 import SceneObjectList from "@/components/SceneObjectList";
 import ScenePersistencePanel from "@/components/ScenePersistencePanel";
 import SceneTimelinePanel from "@/components/SceneTimelinePanel";
+import SceneSequencePanel from "@/components/SceneSequencePanel";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
   type SceneEditorAction,
@@ -15,11 +16,18 @@ import SolarSystemCanvas, {
   type ScenePersistenceCommand,
   type SceneTimelineAction,
   type SceneTimelineCommand,
+  type SceneSequenceAction,
+  type SceneSequenceCommand,
 } from "@/components/SolarSystemCanvas";
 import type { ShapeType } from "@/lib/dotEngine";
 import type { VisualObject } from "@/lib/visualObjects";
 import type { EasingType } from "@/lib/easing";
 import { createSceneTimeline, type SceneTimeline } from "@/lib/sceneTimeline";
+import {
+  createSceneSequence,
+  type SceneSequence,
+  type SequenceClip,
+} from "@/lib/sceneSequence";
 import {
   createTimelinePlaybackState,
   type TimelinePlaybackState,
@@ -63,6 +71,17 @@ export default function DotWorkspace() {
   const [timelineCommand, setTimelineCommand] =
     useState<SceneTimelineCommand | null>(null);
   const [timelineStatus, setTimelineStatus] = useState<string | null>(null);
+  const [sceneSequence, setSceneSequence] = useState<SceneSequence>(
+    () => createSceneSequence(4000)
+  );
+  const [sequencePlayback, setSequencePlayback] = useState<TimelinePlaybackState>(
+    () => createTimelinePlaybackState(createSceneTimeline(4000))
+  );
+  const [sequenceCommand, setSequenceCommand] =
+    useState<SceneSequenceCommand | null>(null);
+  const [sequenceStatus, setSequenceStatus] = useState<string | null>(null);
+  const [selectedSequenceClipId, setSelectedSequenceClipId] =
+    useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -206,6 +225,55 @@ export default function DotWorkspace() {
     issueTimelineCommand({ type: "reset" });
   }, [issueTimelineCommand]);
 
+  const handleSequenceChange = useCallback((
+    nextSequence: SceneSequence,
+    nextPlayback: TimelinePlaybackState
+  ) => {
+    setSceneSequence(nextSequence);
+    setSequencePlayback(nextPlayback);
+  }, []);
+
+  const handleSequenceStatus = useCallback((status: string) => {
+    setSequenceStatus(status);
+  }, []);
+
+  const issueSequenceCommand = useCallback((action: SceneSequenceAction) => {
+    setSequenceCommand((previous) => ({
+      ...action,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+  }, []);
+
+  const handleAddSequenceClip = useCallback((draft: Omit<SequenceClip, "id">) => {
+    issueSequenceCommand({ type: "add", draft });
+  }, [issueSequenceCommand]);
+
+  const handleUpdateSequenceClip = useCallback((
+    clipId: string, changes: Partial<Omit<SequenceClip, "id">>
+  ) => {
+    issueSequenceCommand({ type: "update", clipId, changes });
+  }, [issueSequenceCommand]);
+
+  const handleDeleteSequenceClip = useCallback((clipId: string) => {
+    issueSequenceCommand({ type: "delete", clipId });
+  }, [issueSequenceCommand]);
+
+  const handleSeekSequence = useCallback((timeMs: number) => {
+    issueSequenceCommand({ type: "seek", timeMs });
+  }, [issueSequenceCommand]);
+
+  const handlePlaySequence = useCallback(() => {
+    issueSequenceCommand({ type: "play" });
+  }, [issueSequenceCommand]);
+
+  const handlePauseSequence = useCallback(() => {
+    issueSequenceCommand({ type: "pause" });
+  }, [issueSequenceCommand]);
+
+  const handleResetSequence = useCallback(() => {
+    issueSequenceCommand({ type: "reset" });
+  }, [issueSequenceCommand]);
+
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
   }, []);
@@ -240,6 +308,11 @@ export default function DotWorkspace() {
     setTimelinePlayback(createTimelinePlaybackState(createSceneTimeline(4000)));
     setTimelineCommand(null);
     setTimelineStatus(null);
+    setSceneSequence(createSceneSequence(4000));
+    setSequencePlayback(createTimelinePlaybackState(createSceneTimeline(4000)));
+    setSequenceCommand(null);
+    setSequenceStatus(null);
+    setSelectedSequenceClipId(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -339,6 +412,10 @@ export default function DotWorkspace() {
           timelineCommand={timelineCommand}
           onTimelineChange={handleTimelineChange}
           onTimelineStatus={handleTimelineStatus}
+          sequenceCommand={sequenceCommand}
+          onSequenceChange={handleSequenceChange}
+          onSequenceStatus={handleSequenceStatus}
+          onSequenceSelectionChange={setSelectedSequenceClipId}
         />
       )}
 
@@ -367,6 +444,26 @@ export default function DotWorkspace() {
               onPlay={handlePlayTimeline}
               onPause={handlePauseTimeline}
               onReset={handleResetTimeline}
+            />
+          </div>
+          <div className="border-t border-white/15 pt-4">
+            <SceneSequencePanel
+              sequence={sceneSequence}
+              timeline={sceneTimeline}
+              objects={sceneObjects}
+              selectedObjectId={selectedObjectId}
+              selectedClipId={selectedSequenceClipId}
+              onSelectClip={setSelectedSequenceClipId}
+              timeMs={sequencePlayback.timeMs}
+              playing={sequencePlayback.playing}
+              status={sequenceStatus}
+              onAdd={handleAddSequenceClip}
+              onUpdate={handleUpdateSequenceClip}
+              onDelete={handleDeleteSequenceClip}
+              onSeek={handleSeekSequence}
+              onPlay={handlePlaySequence}
+              onPause={handlePauseSequence}
+              onReset={handleResetSequence}
             />
           </div>
           <div className="border-t border-white/15 pt-4">
