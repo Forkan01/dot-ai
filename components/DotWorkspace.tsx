@@ -9,6 +9,7 @@ import ScenePersistencePanel from "@/components/ScenePersistencePanel";
 import SceneTimelinePanel from "@/components/SceneTimelinePanel";
 import SceneSequencePanel from "@/components/SceneSequencePanel";
 import TextCommandPanel from "@/components/TextCommandPanel";
+import AiProposalPanel, { type AiPlanReview } from "@/components/AiProposalPanel";
 import SolarSystemCanvas, {
   type ObjectPropertyEditCommand,
   type SceneEditorAction,
@@ -20,6 +21,8 @@ import SolarSystemCanvas, {
   type SceneSequenceAction,
   type SceneSequenceCommand,
   type TextCommandRequest,
+  type AiPlanAction,
+  type AiPlanCommand,
 } from "@/components/SolarSystemCanvas";
 import type { ShapeType } from "@/lib/dotEngine";
 import type { VisualObject } from "@/lib/visualObjects";
@@ -87,6 +90,9 @@ export default function DotWorkspace() {
   const [textCommandRequest, setTextCommandRequest] =
     useState<TextCommandRequest | null>(null);
   const [textCommandStatus, setTextCommandStatus] = useState<string | null>(null);
+  const [aiPlanCommand, setAiPlanCommand] = useState<AiPlanCommand | null>(null);
+  const [aiProposal, setAiProposal] = useState<AiPlanReview | null>(null);
+  const [aiPlanStatus, setAiPlanStatus] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [totalShapes, setTotalShapes] = useState(0);
@@ -291,6 +297,35 @@ export default function DotWorkspace() {
     setTextCommandStatus(message);
   }, []);
 
+  const issueAiPlanCommand = useCallback((action: AiPlanAction) => {
+    setAiPlanCommand((previous) => ({
+      ...action,
+      revision: (previous?.revision ?? 0) + 1,
+    }));
+  }, []);
+
+  const handlePreviewAiPlan = useCallback((response: string) => {
+    setAiProposal(null);
+    setAiPlanStatus(null);
+    issueAiPlanCommand({ type: "preview", response });
+  }, [issueAiPlanCommand]);
+
+  const handleApproveAiPlan = useCallback(() => {
+    issueAiPlanCommand({ type: "approve" });
+  }, [issueAiPlanCommand]);
+
+  const handleDiscardAiPlan = useCallback(() => {
+    issueAiPlanCommand({ type: "discard" });
+  }, [issueAiPlanCommand]);
+
+  const handleAiPlanPreview = useCallback((proposal: AiPlanReview | null) => {
+    setAiProposal(proposal);
+  }, []);
+
+  const handleAiPlanStatus = useCallback((message: string) => {
+    setAiPlanStatus(message);
+  }, []);
+
   const handleShapeChange = useCallback((index: number) => {
     setCurrentIndex(index);
   }, []);
@@ -332,6 +367,9 @@ export default function DotWorkspace() {
     setSelectedSequenceClipId(null);
     setTextCommandRequest(null);
     setTextCommandStatus(null);
+    setAiPlanCommand(null);
+    setAiProposal(null);
+    setAiPlanStatus(null);
   }, [activePreview]);
 
   const earthPosition = earthMoved
@@ -437,6 +475,9 @@ export default function DotWorkspace() {
           onSequenceSelectionChange={setSelectedSequenceClipId}
           textCommandRequest={textCommandRequest}
           onTextCommandStatus={handleTextCommandStatus}
+          aiPlanCommand={aiPlanCommand}
+          onAiPlanPreview={handleAiPlanPreview}
+          onAiPlanStatus={handleAiPlanStatus}
         />
       )}
 
@@ -446,6 +487,15 @@ export default function DotWorkspace() {
             onRun={handleRunTextCommands}
             status={textCommandStatus}
           />
+          <div className="border-t border-white/15 pt-4">
+            <AiProposalPanel
+              onPreview={handlePreviewAiPlan}
+              onApprove={handleApproveAiPlan}
+              onDiscard={handleDiscardAiPlan}
+              proposal={aiProposal}
+              status={aiPlanStatus}
+            />
+          </div>
           <div className="border-t border-white/15 pt-4">
             <ObjectCreationToolbar onAdd={handleAddObject} />
           </div>
