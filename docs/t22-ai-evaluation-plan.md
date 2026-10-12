@@ -38,13 +38,13 @@ Each benchmark case contains:
 - A stable unique ID and natural-language prompt.
 - A full **source EditableScene** with its T20 particle/group state and
   fixed viewport; evaluation must never mutate this input.
-- A **response string** in the existing \`dot-ai-plan\` JSON format.
+- A **response string** in the existing `dot-ai-plan` JSON format.
 - An **expected outcome**:
-  - \`accept\`: explicit checks for added shape + normalized position,
+  - `accept`: explicit checks for added shape + normalized position,
     moved ID + position, deleted/preserved ID, final object count, and/or
     added/changed/removed counts.
-  - \`reject\`: the expected failure category, either \`invalid-plan\`
-    (bad envelope or T19 grammar) or \`invalid-operation\` (well-formed plan
+  - `reject`: the expected failure category, either `invalid-plan`
+    (bad envelope or T19 grammar) or `invalid-operation` (well-formed plan
     that cannot be previewed against the source scene).
 
 The evaluator returns:
@@ -87,13 +87,20 @@ model quality can be made from mocked reference outputs alone.
 
 ## Development workflow
 
-Branch: \`feature/t22-ai-evaluation-harness\`, based on \`development\`.
+Branch: `feature/t22-ai-evaluation-harness`, based on `development`.
 
-The initial \`lib/aiEvaluation.ts\` functions intentionally throw T22 RED
-errors. Verify the failing tests before implementing the evaluator:
+T22-A RED was verified locally on October 12, 2026: 24 expected test
+failures and one incidental passing assertion (the RED placeholder threw an
+error). T22-A GREEN implementation is now committed; its success still needs
+local verification. Run:
 
     npx vitest run tests/t22AiEvaluation.test.ts tests/t22AiEvaluationSuite.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    git status
 
-Then implement the GREEN phase, run the complete suite, lint, type-check,
-build, and submit a PR **to development**. Never modify \`main\` or merge
-without the repository owner's explicit approval.
+After GREEN verification, continue T22-B fixture construction and T22-C
+reporting, then submit a PR **to development**. Never modify `main` or
+merge without the repository owner's explicit approval.
