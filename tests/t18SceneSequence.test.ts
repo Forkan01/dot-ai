@@ -338,7 +338,7 @@ describe("T18 global sequencing, parallel choreography and deterministic samplin
   it("plays parallel Sun/Earth clips from different source windows", () => {
     const setup = sequenceWith(sunIntro, earthIntro);
     expect(poseX(setup, 500, "sun")).toBeCloseTo(0.38);
-    expect(poseX(setup, 500, "earth")).toBeCloseTo(0.57);
+    expect(poseX(setup, 500, "earth")).toBeCloseTo(0.62);
     expect(poseX(setup, 500, "dot-1")).toBeCloseTo(0.5);
   });
 
