@@ -19,7 +19,7 @@ function run(script: string) {
   );
 }
 
-describe("T19 RED — deterministic Text-to-DOT parser", () => {
+describe("T19 — deterministic Text-to-DOT parser", () => {
   it("accepts an empty script, whitespace and full-line comments", () => {
     expect(parseDotCommandScript(" \n # demo\n\t\n# end")).toEqual([]);
   });
@@ -119,7 +119,7 @@ describe("T19 RED — deterministic Text-to-DOT parser", () => {
   });
 });
 
-describe("T19 RED — transactional DOT scene command executor", () => {
+describe("T19 — transactional DOT scene command executor", () => {
   it("adds a single-particle Dot with a stable object ID", () => {
     const scene = run("add dot at 0.25 0.75");
     expect(scene.scene.objects).toHaveLength(1);
