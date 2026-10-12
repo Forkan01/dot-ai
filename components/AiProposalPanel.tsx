@@ -107,7 +107,7 @@ export default function AiProposalPanel({
         <p className="mt-2 text-xs text-white/50">
           Requests are off unless explicitly enabled on the local server.
         </p>
-      </p>
+      </form>
       <form onSubmit={submitPreview}>
         <label htmlFor="dot-ai-plan-json" className="sr-only">
           AI plan JSON
