@@ -112,7 +112,7 @@ describe("T18 versioned sequence JSON and deterministic baseline round-trip", ()
       format: "dot-project", version: DOT_SEQUENCE_PROJECT_VERSION,
       scene: { format: "dot-scene", version: 1 },
       timeline: { durationMs: 4000 },
-      baseline: { id: "solar-system-scene" },
+      baseline: { id: "solar-system-preview" },
       sequence: { durationMs: 4000 },
     });
     expect((doc.sequence as SceneSequence).clips).toHaveLength(2);
