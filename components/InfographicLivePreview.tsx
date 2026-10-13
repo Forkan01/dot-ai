@@ -37,6 +37,11 @@ import {
 } from "@/lib/infographicDirectManipulation";
 import type { InfographicBoxV1 } from "@/lib/infographicScene";
 import {
+  infographicThemeRenderStyle,
+  resolveInfographicTheme,
+  type InfographicThemeId,
+} from "@/lib/infographicThemes";
+import {
   insertInfographicDiagram,
   type InfographicDiagramSpec,
 } from "@/lib/infographicDiagramRecipes";
@@ -57,6 +62,10 @@ export default function InfographicLivePreview(): JSX.Element {
   const [playing, setPlaying] = useState(false);
   const [viewport, setViewport] = useState(INITIAL_VIEWPORT);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [activeTheme, setActiveTheme] = useState<InfographicThemeId>("midnight");
+  const visualTheme = useMemo(
+    () => resolveInfographicTheme(activeTheme), [activeTheme]
+  );
   const [fileStatus, setFileStatus] = useState("Export JSON to keep your edits.");
   const [dragDraft, setDragDraft] = useState<{
     readonly nodeId: string;
@@ -205,10 +214,11 @@ export default function InfographicLivePreview(): JSX.Element {
     relationshipContext.clearRect(
       0, 0, frame.presentation.width, frame.presentation.height
     );
-    renderInfographicPresentation(relationshipContext, frame.presentation, {
-      linkStroke: "#9DB4D7", panelFill: "#26344A", opacity: 0.8,
-    });
-  }, [frame]);
+    renderInfographicPresentation(
+      relationshipContext, frame.presentation,
+      infographicThemeRenderStyle(visualTheme)
+    );
+  }, [frame, visualTheme]);
 
   // A single requestAnimationFrame loop owns playback. Seeking, pausing,
   // switching preview modes or unmounting cancels it deterministically.
@@ -265,7 +275,9 @@ export default function InfographicLivePreview(): JSX.Element {
 
   return (
     <section aria-label="Live DOT infographic demonstration"
-      className="absolute inset-0 overflow-hidden bg-black text-white">
+      data-infographic-theme={activeTheme}
+      style={{ backgroundColor: visualTheme.surface }}
+      className="absolute inset-0 overflow-hidden text-white">
       <canvas ref={particleCanvasRef}
         aria-label="DOT infographic particle canvas"
         className="pointer-events-none absolute inset-0 z-0 block h-full w-full" />
@@ -273,7 +285,7 @@ export default function InfographicLivePreview(): JSX.Element {
         aria-label="DOT infographic relationship canvas"
         className="pointer-events-none absolute inset-0 z-[1] block h-full w-full" />
       <div className="pointer-events-none absolute inset-0 z-[2]">
-        <InfographicOverlay presentation={frame.presentation} />
+        <InfographicOverlay presentation={frame.presentation} theme={visualTheme} />
       </div>
 
       {isEditorOpen && (
@@ -295,6 +307,8 @@ export default function InfographicLivePreview(): JSX.Element {
           onRedo={redo}
           onApplyLayout={applyLayoutPreset}
           onInsertDiagram={insertDiagram}
+          activeTheme={activeTheme}
+          onThemeChange={setActiveTheme}
         />
       )}
 
