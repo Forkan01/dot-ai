@@ -4,6 +4,8 @@ import type { JSX } from "react";
 import InfographicEditorPanel from "@/components/InfographicEditorPanel";
 import InfographicLayoutControls from "@/components/InfographicLayoutControls";
 import InfographicDiagramControls from "@/components/InfographicDiagramControls";
+import InfographicThemeControls from "@/components/InfographicThemeControls";
+import type { InfographicThemeId } from "@/lib/infographicThemes";
 import type { InfographicDiagramSpec } from "@/lib/infographicDiagramRecipes";
 import type { InfographicLayoutPreset } from "@/lib/infographicLayout";
 import type { MultiObjectScene } from "@/lib/multiObjectScenes";
@@ -25,10 +27,13 @@ export interface InfographicAuthoringWorkspaceProps {
   /** Optional for standalone users of the T24-F authoring component. */
   readonly onApplyLayout?: (preset: InfographicLayoutPreset) => void;
   readonly onInsertDiagram?: (spec: InfographicDiagramSpec) => void;
+  readonly activeTheme?: InfographicThemeId;
+  readonly onThemeChange?: (theme: InfographicThemeId) => void;
 }
 
 export default function InfographicAuthoringWorkspace({
-  history, scene, onAction, onUndo, onRedo, onApplyLayout, onInsertDiagram,
+  history, scene, onAction, onUndo, onRedo,
+  onApplyLayout, onInsertDiagram, activeTheme, onThemeChange,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -45,13 +50,19 @@ export default function InfographicAuthoringWorkspace({
         onUndo={onUndo}
         onRedo={onRedo}
       />
-      {(onApplyLayout || onInsertDiagram) && (
+      {(onApplyLayout || onInsertDiagram || (activeTheme && onThemeChange)) && (
         <div className="space-y-3 border border-white/15 bg-black/85 px-4 pb-4 text-white">
           {onApplyLayout && (
             <InfographicLayoutControls onApply={onApplyLayout} />
           )}
           {onInsertDiagram && (
             <InfographicDiagramControls onInsert={onInsertDiagram} />
+          )}
+          {activeTheme && onThemeChange && (
+            <InfographicThemeControls
+              activeTheme={activeTheme}
+              onChange={onThemeChange}
+            />
           )}
         </div>
       )}
