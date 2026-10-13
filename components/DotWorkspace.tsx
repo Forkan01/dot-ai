@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import DotCanvas from "@/components/DotCanvas";
+import InfographicLivePreview from "@/components/InfographicLivePreview";
 import ObjectCreationToolbar from "@/components/ObjectCreationToolbar";
 import ObjectPropertiesPanel from "@/components/ObjectPropertiesPanel";
 import SceneObjectList from "@/components/SceneObjectList";
@@ -42,7 +43,7 @@ import type {
   PreviewObjectPropertyChanges,
 } from "@/lib/objectProperties";
 
-type PreviewMode = "morph" | "objects";
+type PreviewMode = "morph" | "objects" | "infographic";
 
 export type PlayerCommand =
   | { type: "play" }
@@ -467,7 +468,7 @@ export default function DotWorkspace() {
           onTotalShapesChange={handleTotalShapesChange}
           onRegisterCommand={handleRegisterCommand}
         />
-      ) : (
+      ) : activePreview === "objects" ? (
         <SolarSystemCanvas
           earthPosition={earthPosition}
           onSelectionChange={handleSelectionChange}
@@ -492,6 +493,8 @@ export default function DotWorkspace() {
           onAiPlanStatus={handleAiPlanStatus}
           onAiPlanGeneratingChange={setAiGenerating}
         />
+      ) : (
+        <InfographicLivePreview />
       )}
 
       {activePreview === "objects" && (
@@ -581,7 +584,7 @@ export default function DotWorkspace() {
 
       <nav
         aria-label="DOT preview mode"
-        className="absolute left-1/2 top-6 z-20 flex -translate-x-1/2 gap-2 rounded-2xl border border-white/15 bg-black/75 p-2 shadow-xl backdrop-blur-md"
+        className="absolute left-1/2 top-6 z-20 flex w-[min(96vw,620px)] -translate-x-1/2 flex-wrap justify-center gap-2 rounded-2xl border border-white/15 bg-black/75 p-2 shadow-xl backdrop-blur-md"
       >
         <button
           type="button"
@@ -598,6 +601,14 @@ export default function DotWorkspace() {
           className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${activePreview === "objects" ? "bg-blue-600 text-white" : "text-white/70 hover:bg-white/10"}`}
         >
           Sun &amp; Earth
+        </button>
+        <button
+          type="button"
+          aria-pressed={activePreview === "infographic"}
+          onClick={() => switchPreview("infographic")}
+          className={`rounded-xl px-4 py-2 text-sm font-medium transition-colors ${activePreview === "infographic" ? "bg-blue-600 text-white" : "text-white/70 hover:bg-white/10"}`}
+        >
+          Infographic Demo
         </button>
       </nav>
 
@@ -683,7 +694,7 @@ export default function DotWorkspace() {
           Space: Play/Pause · ← →: Navigate · Home/End: First/Last
         </p>
       </section>
-      ) : (
+      ) : activePreview === "objects" ? (
         <section className="absolute bottom-6 left-1/2 z-10 w-[min(92%,560px)] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/75 p-4 shadow-xl backdrop-blur-md">
           <div className="mb-4">
             <h1 className="text-lg font-semibold">DOT AI</h1>
@@ -720,7 +731,7 @@ export default function DotWorkspace() {
             Click empty canvas to clear selection. The Move Earth button still works.
           </p>
         </section>
-      )}
+      ) : null}
     </main>
   );
 }
