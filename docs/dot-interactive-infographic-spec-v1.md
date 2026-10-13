@@ -1339,9 +1339,58 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicDiagramRecipes.test.ts tests/t24InfographicDiagramControls.test.ts
 ```
 
-Expected failures are intentional. Report actual RED counts,
-then implement GREEN and check targeted/full Vitest, ESLint,
-TypeScript, production build and Git status.
+**RED verified locally October 13, 2026:** 22 expected
+failures and 3 passing baseline tests across 25 tests / 2 files.
+All 17 compiler/insert tests hit the deliberate RED stubs. Five
+UI tests found the empty authoring controls. The existing
+read-only preview, two canvas surfaces, and offline baseline
+already passed their three UI tests.
+
+**GREEN implemented and committed; user-side checks pending:**
+
+- `lib/infographicDiagramRecipes.ts` validates bounded recipes,
+  checks all existing visual-object references, compiles the two
+  deterministic process-flow and comparison recipes as ordinary
+  validated v1 nodes/links, and allocates a collision-free ID
+  namespace for each insertion. Invalid inputs or v1 capacity
+  overflow cause an atomic rejection.
+- The established `applyInfographicEdit` now accepts an
+  `insert-diagram` payload. It validates the combined new nodes
+  and links in **one history snapshot** before committing, so
+  Undo/Redo removes or restores a complete generated diagram.
+- Process-flow steps become separately editable body text +
+  step panels with directed `flows-to` links; comparisons become
+  two editable concepts with group panels and `compares-with`
+  relation. All output is representable by the existing
+  `dot-infographic` v1 document, with no migration.
+- `InfographicDiagramControls` offers accessible kind, title,
+  multiline steps, and left/right inputs with a deliberate Insert
+  action. Both sets of inputs are available when their kind is
+  selected. Invalid submissions show a local status error, never
+  a provider request.
+- `InfographicAuthoringWorkspace` mounts controls only when
+  opened in `InfographicLivePreview`. The parent synchronously
+  validates insertion before setting React state so errors can
+  be displayed in the form. Existing particles, T17 motion,
+  drag/edit/Undo/Redo, layout presets, and JSON import/export
+  are left intact.
+
+Local GREEN verification:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicDiagramRecipes.test.ts tests/t24InfographicDiagramControls.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected **25/25 targeted** and **896/896 tests across
+74 files**, pending local confirmation. Do not classify GREEN
+until tests, typechecking and production build pass. If any
+error occurs, correct it only on the feature branch.
 
 **Projected after GREEN: 896 tests across 74 files**, not yet
 verified. After that, manually inspect layout, text readability,
