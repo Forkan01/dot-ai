@@ -1,17 +1,130 @@
-import type { InfographicPresentation } from "@/lib/infographicPresentation";
+import type { CSSProperties } from "react";
+import type {
+  InfographicPixelBox,
+  InfographicPresentation,
+  InfographicPresentationNode,
+} from "@/lib/infographicPresentation";
 
 /**
- * T24-C RED — read-only, accessible HTML presentation for infographic text.
- * The DOT particle canvas remains independent and is never cleared here.
- * Editing, timeline controls and AI approval are future incremental steps.
+ * T24-C — accessible, read-only HTML for a semantic infographic scene.
+ * Draw panels and links on a separate transparent Canvas2D layer if desired;
+ * this component renders text and object/relationship descriptions only.
+ * No AI requests, execution, particle drawing or editor mutations.
  */
 export interface InfographicOverlayProps {
   readonly presentation: InfographicPresentation;
 }
 
-/** RED: expose visual text in semantic HTML and relationships in reading order. */
-export default function InfographicOverlay(
-  _props: InfographicOverlayProps
-) {
-  return null;
+function pixelBox(box: InfographicPixelBox): CSSProperties {
+  return {
+    position: "absolute",
+    left: box.x + "px",
+    top: box.y + "px",
+    width: box.width + "px",
+    height: box.height + "px",
+    boxSizing: "border-box",
+    overflow: "hidden",
+  };
+}
+
+function descriptiveName(node: InfographicPresentationNode): string {
+  if (node.kind === "text") return node.text;
+  if (node.kind === "primitive-ref") return node.label;
+  return node.role + " panel";
+}
+
+function renderNode(node: InfographicPresentationNode) {
+  if (node.kind === "text") {
+    const style: CSSProperties = {
+      ...pixelBox(node.box),
+      margin: 0,
+      color: "#E9F2FF",
+      whiteSpace: "pre-wrap",
+      overflowWrap: "anywhere",
+      fontFamily: "inherit",
+    };
+    if (node.role === "heading") {
+      return <h2 key={node.id} data-node-id={node.id} data-role={node.role}
+        style={{ ...style, fontSize: "clamp(16px, 2vw, 32px)", fontWeight: 700 }}>
+        {node.text}
+      </h2>;
+    }
+    if (node.role === "body") {
+      return <p key={node.id} data-node-id={node.id} data-role={node.role}
+        style={{ ...style, fontSize: "clamp(12px, 1.3vw, 18px)" }}>
+        {node.text}
+      </p>;
+    }
+    return <small key={node.id} data-node-id={node.id} data-role={node.role}
+      style={{ ...style, fontSize: "clamp(11px, 1.1vw, 14px)" }}>
+      {node.text}
+    </small>;
+  }
+
+  if (node.kind === "panel") {
+    return <div key={node.id} data-node-id={node.id}
+      data-role={node.role} role="group"
+      aria-label={node.role.charAt(0).toUpperCase() + node.role.slice(1) + " panel"}
+      style={pixelBox(node.box)} />;
+  }
+
+  return <span key={node.id} data-node-id={node.id} data-role={node.role}
+    data-object-id={node.objectId} role="img"
+    aria-label={"DOT visual: " + node.label}
+    style={{
+      position: "absolute",
+      left: node.point.x + "px",
+      top: node.point.y + "px",
+      transform: "translate(-50%, -50%)",
+      color: "#E9F2FF",
+      fontSize: "12px",
+    }}>
+    {node.label}
+  </span>;
+}
+
+/**
+ * Semantic source order is preserved for keyboard/screen-reader traversal.
+ * Link descriptions are not color-dependent; React escapes every text value.
+ */
+export default function InfographicOverlay({
+  presentation,
+}: InfographicOverlayProps) {
+  const nodes = presentation.nodes;
+  const names = new Map(nodes.map((node) => [
+    node.id, descriptiveName(node),
+  ] as const));
+
+  return (
+    <section role="region" aria-label="Infographic explanation"
+      style={{
+        position: "relative",
+        width: presentation.width + "px",
+        height: presentation.height + "px",
+        pointerEvents: "none",
+      }}>
+      {nodes.length === 0
+        ? <p>No explanation content yet</p>
+        : nodes.map(renderNode)}
+      <ol aria-label="Concept relationships"
+        style={{
+          position: "absolute",
+          width: "1px",
+          height: "1px",
+          margin: 0,
+          padding: 0,
+          overflow: "hidden",
+          clipPath: "inset(50%)",
+          whiteSpace: "nowrap",
+        }}>
+        {presentation.links.map((link) => (
+          <li key={link.id} data-link-id={link.id}>
+            {names.get(link.from) ?? link.from}
+            {" " + link.relation + " "}
+            {names.get(link.to) ?? link.to}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
 }
