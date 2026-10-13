@@ -1017,15 +1017,61 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicDirectManipulation.test.ts tests/t24InfographicDirectHandles.test.ts
 ```
 
-The newly created functions intentionally throw and the handle overlay
-returns null. RED failures are expected; count the actual failures and
-passing baseline tests before GREEN. Once RED is confirmed, implement
-the pointer event lifecycle and test all old and new code.
+**RED confirmed locally October 13, 2026:** **19 intentionally failing**
+and **7 passing** tests across the 26-test, two-file checkpoint.
+The pure pointer geometry functions threw deliberate RED placeholders
+in 15 tests; four UI tests found the intentionally empty direct-handle
+overlay. Seven previous mode/canvas/offline/validation invariants
+already passed.
 
-Projected after GREEN, before local verification: **842 tests across
-69 files**. Run focused tests, full Vitest, ESLint, TypeScript,
-production build and Git status. Manually exercise mouse/touch pointer
-drag, resize, Undo/Redo and JSON persistence in a real browser.
+**GREEN implementation committed; local checks still pending:**
+
+- `lib/infographicDirectManipulation.ts` implements CSS-scaled
+  coordinate mapping, finite/positive validation, normalized box
+  movement with viewport clamping, southeast resize with a small
+  positive minimum, and a gesture snapshot. Object-linked
+  `primitive-ref` nodes cannot be dragged. A completed gesture
+  commits through exactly one existing validated T24-E `set-box`
+  action, rejecting stale boxes without overwriting newer edits.
+- `components/InfographicDirectHandles.tsx` renders labeled Move and
+  Resize handles for text/panel nodes only, with pointer capture for
+  mouse/touch/pen, explicit cancellation, touch-safe pointer gestures,
+  and selectable visual boundaries. It creates **zero canvases**.
+- `InfographicLivePreview` includes the handle surface **only when
+  the authoring panel is open**. During a gesture, it temporarily
+  projects the draft into both HTML text/selection and the existing
+  connector/panel presentation. The saved history remains unchanged
+  until pointer release; an aborted gesture discards the draft.
+- Successful drag/resize becomes one Undo entry and is serialized
+  by the unchanged T24-G JSON exporter. Sun/Earth DOT objects and
+  the existing 100 particles, T17 animation, AI gateway, and older
+  preview modes stay outside the editing operation.
+
+Run on the feature branch:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicDirectManipulation.test.ts tests/t24InfographicDirectHandles.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected if GREEN checks succeed: **26/26 targeted** and
+**842/842 tests across 69 files**; this remains a prediction
+until verified by the user's local run.
+
+After automated checks, run `npm run dev` and verify:
+open Infographic Demo → Edit infographic; drag the Move handle
+and southeast resize grip of an explanation and panel; verify the
+related connector follows during the gesture. Confirm one Undo
+reverts the drag, Redo reapplies it and Export/Import JSON
+preserves the normalized geometry. Try a mouse or touch pointer,
+and make sure the original two preview modes are unchanged.
+A clean browser check for the unrelated root hydration attribute
+warning remains open.
 
 All changes remain on `feature/t24-infographic-scene-spec`.
 Never merge into `development` or `main` without explicit approval.
