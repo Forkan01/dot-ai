@@ -18,6 +18,7 @@ export type InfographicEditAction =
   | { readonly type: "add-node"; readonly node: InfographicNodeV1 }
   | { readonly type: "edit-text"; readonly nodeId: string; readonly text: string }
   | { readonly type: "set-box"; readonly nodeId: string; readonly box: InfographicBoxV1 }
+  | { readonly type: "apply-layout"; readonly boxes: readonly { readonly nodeId: string; readonly box: InfographicBoxV1 }[] }
   | { readonly type: "remove-node"; readonly nodeId: string }
   | { readonly type: "add-link"; readonly link: InfographicLinkV1 }
   | { readonly type: "remove-link"; readonly linkId: string }
@@ -138,6 +139,38 @@ export function applyInfographicEdit(
       nodes = nodes.map((item) => item.id === action.nodeId
         ? { ...node, box: action.box }
         : item);
+      break;
+    }
+
+    case "apply-layout": {
+      // Apply the entire layout as ONE edit. Only existing text/panel boxes
+      // may change; IDs, semantic content, links and DOT references stay intact.
+      const editable = current.nodes.filter((item) =>
+        item.kind !== "primitive-ref"
+      );
+      if (!Array.isArray(action.boxes) ||
+          action.boxes.length !== editable.length) {
+        throw new RangeError("Invalid infographic layout box count");
+      }
+      const byId = new Map<string, InfographicBoxV1>();
+      const allowed = new Set(editable.map((item) => item.id));
+      for (const entry of action.boxes) {
+        if (!entry || !allowed.has(entry.nodeId) ||
+            byId.has(entry.nodeId)) {
+          throw new RangeError("Invalid or duplicate infographic layout node");
+        }
+        byId.set(entry.nodeId, entry.box);
+      }
+      nodes = current.nodes.map((item) =>
+        item.kind === "primitive-ref"
+          ? item
+          : { ...item, box: byId.get(item.id)! }
+      );
+      if (editable.every((item) =>
+        item.kind === "primitive-ref" ||
+          equalBox(item.box, byId.get(item.id)!))) {
+        return history;
+      }
       break;
     }
 
