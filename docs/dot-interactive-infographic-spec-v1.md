@@ -1075,3 +1075,103 @@ warning remains open.
 
 All changes remain on `feature/t24-infographic-scene-spec`.
 Never merge into `development` or `main` without explicit approval.
+
+
+
+## 18. T24-H final GREEN and T24-I semantic layout / typography (RED)
+
+**T24-H GREEN confirmed October 13, 2026:**
+- 26/26 focused tests passed across two direct-manipulation files.
+- Full suite **842/842 passed across 69 files**.
+- ESLint, TypeScript and optimized Next.js production build passed.
+- Working tree clean, local preview GET / returned HTTP 200.
+- The recurring root HTML hydration attribute mismatch with
+  an unexpected inline style persists; investigate separately with
+  an extension-free browser profile and a real UI manual test.
+  Passing tests do NOT yet establish hands-on mouse/touch UX quality.
+
+**T24-I goal:** move toward readable, reusable visual explanations
+after the initial editor, pointer, animations, and portable persistence
+are in place. Make *two deliberate semantic layout commands* plus
+a role-sensitive responsive typography scale.
+
+### I1 — Reusable, deterministic semantic layout commands
+
+New `lib/infographicLayout.ts` contracts:
+- `layoutInfographicLayer(layer, scene, preset, width, height)` with two
+  explicit presets: `explainer` and `vertical-steps`.
+- Strictly validate the original overlay against live DOT object IDs.
+  Return a deep-detached copy with normalized text/panel boxes positioned
+  by semantic role and stable source order. Preserve node/link IDs,
+  text content, roles, relationship direction, and primitive refs.
+  Do not move DOT objects or modify particle groups/T17 keyframes.
+- Keep all resulting boxes inside [0,1] and avoid overlapping the
+  default lesson's text boxes. On desktop, the explainer's reading
+  column should leave visual room for the animated Earth (x≈0.72).
+  On mobile portrait, vertical steps should provide a readable broad
+  text column rather than keeping desktop pixel positions.
+- `applyInfographicLayout(history, preset, scene, width, height)` makes
+  exactly one validated, undoable transaction for a layout action,
+  not one history item per box. A no-op repeat creates no history.
+  Preserve selection, respect bounded undo, clear redo after a
+  new branch edit, and reject invalid/unsupported inputs atomically.
+- Existing T24-G exported `dot-infographic` v1 remains unchanged:
+  *computed layout is stored through the existing node.box data*,
+  not by introducing unversioned schema fields.
+- Layouts are user-initiated transformations, never automatic
+  rewrites when playback/viewport changes. User drag changes
+  remain authoritative until the next explicit layout action.
+
+### I2 — Semantic typography without persistence changes
+
+New `lib/infographicTypography.ts` contract:
+- Pure role-first type scale: `heading` > `body` > `caption`.
+- Ensure legible sizes on compact mobile screens and moderate sizes
+  on desktop, positive line-height, readable heading weight.
+- Deterministic given role and viewport, no browser globals,
+  external font downloads, API calls, or HTML injection.
+- Integration should replace hard-coded sizes inside the DOM
+  infographic overlay. Typography is presentational only;
+  no schema changes or new data fields in the saved v1 envelope.
+- Actual text overflow and accessibility require visual smoke tests
+  at narrow and wide viewports after GREEN.
+
+### I3 — User-controlled layout selection
+
+New `components/InfographicLayoutControls.tsx` contract:
+- Accessible `Infographic layout presets` region offering explicit
+  `Apply explainer layout` and `Apply vertical steps layout` actions.
+- Keep it available only when the infographic editor is open.
+  Original preview read-only default, two existing DOT modes,
+  two canvases, Play/Pause/Seek, JSON file import/export and
+  primitive-reference motion remain unchanged.
+- Make clear that layout is an undoable action, not a live
+  AI interpretation or destructive reset of DOT objects.
+
+### RED checkpoint
+
+New T24-I contracts intentionally throw or render null.
+**29 new tests across three files:**
+- `tests/t24InfographicLayout.test.ts` — 15
+- `tests/t24InfographicTypography.test.ts` — 7
+- `tests/t24InfographicLayoutControls.test.ts` — 7
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicLayout.test.ts tests/t24InfographicTypography.test.ts tests/t24InfographicLayoutControls.test.ts
+```
+
+Report actual intentional RED failures and any unexpected errors.
+After the RED checkpoint, implement the commands and typography
+integration; then run targeted Vitest, full Vitest, ESLint,
+TypeScript, production build and Git status.
+
+Projected suite after GREEN: **871 tests across 72 files**,
+subject to local verification. Visual smoke test after GREEN:
+open Infographic Demo → Edit infographic → apply each layout,
+drag one element again, Undo/Redo once, and save/load JSON.
+Confirm the connector tracks Earth and text stays readable
+at 320×240 and a desktop-sized viewport.
+
+No merge or modifications to `development` or `main` without
+explicit user approval.
