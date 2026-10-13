@@ -425,11 +425,49 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicLiveFrame.test.ts tests/t24InfographicLiveWorkspace.test.ts
 ```
 
-The two new implementation entry points intentionally remain placeholders,
-and the third workspace tab is not yet added, producing expected RED
-failures. After RED confirmation, implement GREEN, then verify all tests,
-lint, TypeScript, build and Git status. Projected total after GREEN:
-**743 tests across 60 files**, subject to local evidence.
+**RED was confirmed locally on October 13, 2026:** all 20 new tests
+failed as expected; 12 sampled-frame tests reached the intentional
+placeholder, while the 8 workspace tests found the missing third tab
+or the empty preview placeholder. The Vite native-loader warning
+was non-blocking.
+
+**GREEN implemented and committed; local verification is pending.**
+The new `createInfographicLiveFrame` reuses DOT's 100-particle Sun/Earth
+preview, builds a strict 4000 ms T17 Earth transform timeline using
+`setSceneKeyframe`, and seeks actual particle positions with
+`seekSceneTimeline`. It projects T24 semantic connectors from the
+same sampled scene without allocating extra particles or executing AI.
+Every frame is independent and deterministic.
+
+`InfographicLivePreview` mounts two independent canvases (original DOT
+particle renderer and transparent panel/connector renderer), along with
+the accessible `InfographicOverlay` semantic DOM text. It displays
+Play/Pause, Reset, Seek, and the educational scope caveat. A
+`requestAnimationFrame` loop is cancelled when paused or unmounted;
+on resize, projection updates for both canvases. The existing
+`DotWorkspace` preserves its original default Shape Morph mode and
+existing Sun/Earth editing mode, and adds an optional third
+`Infographic Demo` tab. Neither previous mode changes its renderer,
+persistence format or AI approval workflow.
+
+Verify on `feature/t24-infographic-scene-spec`:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicLiveFrame.test.ts tests/t24InfographicLiveWorkspace.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected **20/20 T24-D tests** and **743 tests across 60 files**,
+subject to local verification. If typechecking, lint or build finds
+errors, fix on this feature branch before proceeding. The
+rendering demo is not an accurate astronomical or educational physics
+simulation, and this does not make arbitrary user-created infographic
+scenes editable yet.
 
 This is a live demonstration, **not yet a complete editable infographic
 workspace for arbitrary user projects**. Authoring/import, infographic save,
