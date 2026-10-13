@@ -1428,3 +1428,121 @@ git status
 ```
 
 The separate non-blocking Vite native-config warning remains.
+
+
+
+## 20. T24-J final GREEN and T24-K accessible presentation themes (RED)
+
+**T24-J GREEN confirmed locally October 13, 2026:**
+- Focused process-flow/comparison tests: **25/25 passed** across 2 files.
+- Entire suite: **896/896 passed** across 74 files.
+- ESLint, repaired TypeScript no-emit check, optimized production
+  build and clean/up-to-date Git feature branch passed.
+- The TS2339 diagnostic was a test-only discriminated-union
+  type-narrowing issue; it was fixed without changing production code.
+- Manual diagram UI, pointer interaction and visual evaluation remain
+  separately necessary before claiming end-to-end browser quality.
+- A root-HTML hydration style mismatch observed on older builds
+  remains a separate unresolved diagnostic; reproduce with browser
+  extensions disabled before identifying the cause.
+
+### T24-K — Named semantic infographic themes
+
+**Purpose:** introduce a reusable visual token system after editable
+layouts/diagram recipes, while retaining the original single DOT
+scene, accessible semantic overlay and particle/connector separation.
+
+The first milestone includes three theme choices:
+- **Midnight**: original dark demonstration appearance,
+  including black surface, `#26344A` panel fill,
+  `#9DB4D7` link stroke, and 0.8 Canvas2D overlay opacity
+- **Paper**: light, high-readability teaching surface
+- **High contrast**: stronger foreground, structure and connector
+  colors with accessible text/color distinctions
+
+#### K1 — Pure, validated theme tokens and contrast
+
+New `lib/infographicThemes.ts`:
+- Strict union IDs `midnight | paper | high-contrast`.
+- `resolveInfographicTheme(id)` returns independent deterministic
+  tokens for surface, heading/body/caption/object labels, panel fill,
+  connector stroke, and overlay opacity.
+- All colors are *opaque six-digit HEX*, explicitly bounded
+  against arbitrary CSS injection. Reject unknown IDs and unsafe
+  colors; never copy unchecked strings into HTML or Canvas2D style.
+- `infographicContrastRatio(foreground, background)` applies
+  standard WCAG relative luminance for RGB colors.
+- All semantic text and DOT reference labels should meet
+  at least **4.5:1** relative to the selected background.
+  Text atop theme panels must also pass **4.5:1**. Important
+  visible relationships should have at least **3:1** contrast
+  relative to the background. Contrast ratios are only a
+  baseline, not proof of a usable infographic.
+- `infographicThemeRenderStyle(tokens)` maps directly to the
+  existing `InfographicRenderStyle` with only its existing
+  `panelFill`, `linkStroke`, and `opacity` keys.
+- Keep theme computation offline and deterministic.
+
+#### K2 — Isolated live renderer styling
+
+After RED verification, connect the selected theme to:
+- Infographic Demo surface/background and read-only semantic
+  HTML heading, body, caption and DOT-reference labels
+- The **existing** relationship Canvas2D renderer's overlay
+  panel and connector colors only
+- Consistent contrast while the same DOT particles/scene/groups,
+  animation and keyframes remain unchanged
+
+Do not add a third canvas, touch particle colors/ownership,
+or mutate projected normalized boxes. A changed theme should
+produce visible color differences but leave semantic text,
+links, scene graphs and temporal behavior byte-for-byte equal.
+
+#### K3 — Accessible explicit theme chooser
+
+New `components/InfographicThemeControls.tsx`:
+- Accessible `Infographic appearance themes` section with
+  three named buttons and accurate `aria-pressed`.
+- Mounted **only when the Infographic Demo editor is open**;
+  the initial demo stays read-only with Midnight applied.
+- Theme is a local presentation setting, not an Undoable
+  scene operation: it changes no node/link data.
+- Because `dot-infographic` v1 strictly permits only the
+  pre-existing fields, theme selection is **session-only**
+  in T24-K. Exported JSON continues to preserve editable
+  content but does not persist theme choice. Do not imply
+  otherwise. A versioned document setting/migration is a
+  separate future milestone.
+- Keep Shape Morph, Sun & Earth, diagram templates,
+  layouts, drag handles, Undo/Redo and JSON export/import
+  unchanged.
+
+### T24-K RED checkpoint
+
+RED stubs intentionally throw or render null:
+
+- `lib/infographicThemes.ts` — three pure placeholder APIs
+- `components/InfographicThemeControls.tsx` — empty selector
+- `tests/t24InfographicThemes.test.ts` — **15 tests**
+- `tests/t24InfographicThemeControls.test.ts` — **9 tests**
+
+**Total: 24 new tests across 2 files.**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicThemes.test.ts tests/t24InfographicThemeControls.test.ts
+```
+
+Expected RED failures are intentional. Record exact results,
+then implement GREEN, follow with focused/full Vitest,
+ESLint, TypeScript, production build and clean Git status.
+Projected if all new tests pass: **920 tests across 76 files**,
+not verified yet.
+
+A later manual browser check should compare the three modes
+at wide and narrow viewports for legibility, selected appearance,
+correct scene/connector geometry, and original playback.
+Investigate the independent hydration warning without hiding it.
+
+Commit only on `feature/t24-infographic-scene-spec`.
+Never merge/update `development` or `main` without approval.
