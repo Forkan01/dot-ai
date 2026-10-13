@@ -747,13 +747,54 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicAuthoringFrame.test.ts tests/t24InfographicAuthoringWorkspace.test.ts
 ```
 
-The two new contract entry points intentionally throw; the authoring
-surface intentionally returns null, and the live-preview Edit action has
-not been mounted. Expected failures are intentional; count their actual
-results before implementing GREEN. Once RED is confirmed, implement
-GREEN and run full Vitest, ESLint, TypeScript, production build and Git
-status. Projected after GREEN: **797 tests across 65 files**, pending
-local verification.
+**RED confirmed locally on October 13, 2026:** 21 expected failures
+and 3 passing tests across two files. All 14 frame tests hit the
+intentional editable-seed placeholder; seven UI tests correctly found
+the not-yet-mounted editor and missing toggle. The other three UI
+tests passed because the legacy workspace and canvas invariants were
+already maintained.
+
+**GREEN committed; local verification pending.**
+
+- The existing T24-D lesson remains the single canonical source;
+  `createInfographicDemoLayer` strictly validates and deep-detaches a
+  fresh semantic seed. No duplicated default lesson content.
+- `createAuthoredInfographicFrame` delegates DOT's sampled
+  animation and 100 particle identities to T24-D, then projects the
+  user-authored semantic layer against that same sampled scene.
+- `InfographicAuthoringWorkspace` contains the verified T24-E editor
+  controls, isolated in a scrollable, independently interactive panel.
+- `InfographicLivePreview` adds an initially closed **Edit infographic**
+  toggle and local immutable editing history. Add/remove/edit, undo and
+  redo immediately change the semantic overlay, while the DOT
+  particle scene, separate canvases and Play/Pause/Seek remain intact.
+- The old Shape Morph and Sun/Earth modes and legacy saved project
+  formats are unchanged. No model or network calls and no persistent
+  browser file/Cloud storage were introduced. Edits remain local to
+  the live demo mount.
+
+Local GREEN verification:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAuthoringFrame.test.ts tests/t24InfographicAuthoringWorkspace.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected **24/24 T24-F tests** and **797/797 total tests across
+65 files** if no further regression is found. Both outcomes require
+actual local verification; do not mark GREEN until that run passes.
+
+Also launch `npm run dev` and inspect the Infographic Demo manually.
+Open the editor, change a heading using the text field, add a
+panel, adjust geometry, create a link, undo/redo, and seek/play.
+Confirm the explanation updates while Earth particles remain animated.
+Changes are not saved when the preview unmounts, so avoid using the
+demo for important work yet.
 
 All changes remain on `feature/t24-infographic-scene-spec`. No merge
 into `development` or `main` without explicit approval.
