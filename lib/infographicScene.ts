@@ -268,6 +268,19 @@ function cleanLayer(
   return { nodes, links };
 }
 
+
+/**
+ * Validate and independently copy the semantic overlay against live DOT
+ * object identities. Reuses the exact same strict rules as T24 persistence,
+ * so rendering cannot accidentally accept a second, weaker schema.
+ */
+export function validateDotInfographicLayerV1(
+  layer: DotInfographicLayerV1,
+  visualObjectIds: ReadonlySet<string>
+): DotInfographicLayerV1 {
+  return cleanLayer(layer, visualObjectIds);
+}
+
 /**
  * Copy the persisted document as JSON data after it has been validated by
  * the legacy sequence project loader. The historical storage shapes and dot
