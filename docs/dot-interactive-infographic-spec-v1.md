@@ -1533,11 +1533,68 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicThemes.test.ts tests/t24InfographicThemeControls.test.ts
 ```
 
-Expected RED failures are intentional. Record exact results,
-then implement GREEN, follow with focused/full Vitest,
-ESLint, TypeScript, production build and clean Git status.
-Projected if all new tests pass: **920 tests across 76 files**,
-not verified yet.
+**RED verified locally October 13, 2026:** **20 intentionally
+failing, 4 passing** tests across two files. Fourteen token/
+contrast tests reached intentional RED placeholders and six selector/
+default-preview tests found the intentionally unimplemented UI.
+Existing safety/compatibility checks accounted for the four passes.
+
+**GREEN implemented and committed; local verification is pending:**
+- `lib/infographicThemes.ts` defines deterministic, detached
+  Midnight / Paper / High contrast tokens with strict six-digit
+  HEX validation, WCAG relative-luminance contrast computation,
+  text-on-surface and text-on-panel checks at 4.5:1, connector
+  contrast at 3:1, and a safe mapper to the existing Canvas2D
+  `InfographicRenderStyle` keys. Midnight preserves the previous
+  black surface, panel fill `#26344A`, connector stroke
+  `#9DB4D7` and alpha `0.8`.
+- `InfographicThemeControls` renders three explicit accessible
+  theme buttons with accurate `aria-pressed`, accessible names
+  and a clear warning that the selection is session-only and
+  not saved in JSON.
+- `InfographicOverlay` accepts optional validated named theme
+  colors for heading/body/caption and primitive-ref labels.
+  No semantic data fields, node or link shapes, or DOT object
+  ownership are changed.
+- `InfographicLivePreview` retains the default Midnight theme,
+  paints its surface/background via selected token, and routes
+  panel/link colors only into the **existing** relationship
+  canvas. The particle canvas continues using its original
+  Sun/Earth colors. A change of theme rerenders presentation,
+  not DOT geometry or timeline animation.
+- `InfographicAuthoringWorkspace` mounts the selector **only**
+  within the opt-in editing sidebar. Shape Morph and Sun/Earth
+  preview modes remain isolated; the T24-G v1 JSON remains
+  exactly as before (theme not persisted). No network or AI
+  requests were introduced.
+
+Run GREEN verification locally:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicThemes.test.ts tests/t24InfographicThemeControls.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected **24/24 new tests** and **920/920 tests across
+76 files**, plus clean lint/typecheck/production build. These
+are projections and **not** locally confirmed until the user
+runs the above commands. Correct any diagnostic on the
+feature branch before marking full GREEN.
+
+Manual checks still required: open Infographic Demo → Edit infographic;
+switch Midnight → Paper → High contrast; verify the readable
+semantic text, caption, object label, connector and filled
+panel contrast. Scrub/play the animation without resetting any
+semantic edits, then export/import JSON to confirm content
+survives while a reloaded session defaults to Midnight.
+
+The recurring root HTML hydration warning remains a separate
+diagnostic and should be reproduced without browser extensions.
 
 A later manual browser check should compare the three modes
 at wide and narrow viewports for legibility, selected appearance,
