@@ -357,8 +357,23 @@ npm run build
 git status
 ```
 
-Expected **25/25 T24-C tests** and **723/723 total tests across 58 files**,
-subject to the actual local verification results.
+**Local verification (October 13, 2026):** 25/25 T24-C tests,
+723/723 tests across 58 files and ESLint passed; Git was clean.
+TypeScript found six errors in the same presentation validator: a point
+predicate unintentionally narrowed the box type so its width/height were
+no longer available. The production build was blocked by these same
+errors. A one-line typing correction was committed in `2b50d43`; **the
+repeated typecheck and build remain pending local confirmation**.
+
+After pulling the fix, rerun:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx tsc --noEmit
+npm run build
+npx vitest run tests/t24InfographicPresentation.test.ts tests/t24InfographicOverlay.test.ts
+git status
+```
 
 This adds reusable rendering and accessibility APIs, **not** a mounted
 infographic mode in the live workspace. The existing T12 renderer, T17/T18
