@@ -873,9 +873,66 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicPortableDemo.test.ts tests/t24InfographicFileControls.test.ts
 ```
 
-The two new implementations intentionally have RED placeholders.
-Expected failures are part of the checkpoint; count actual results
-before implementing GREEN. Projected after GREEN: **816 tests across
-67 files**, subject to local test, lint, TypeScript and build results.
+**RED confirmed locally October 13, 2026:** **17 intentionally failing**
+and 2 passing tests across the 19-test, two-file T24-G checkpoint.
+All 12 portable-document tests failed because the export function was
+still an explicit RED placeholder. Five of seven UI tests found the
+expected missing file controls; the other two legacy-mode/offline
+markup invariants passed.
+
+**GREEN implemented and committed; local tests/typecheck/build
+remain to be verified:**
+
+1. `createInfographicDemoProject(width,height)` is now the SINGLE shared
+   constructor for the existing DOT 100-particle source and its T17
+   timeline (Earth keyframes at 0, 2000 and 4000 ms), used by both the
+   live preview and the portable file exporter.
+2. `exportInfographicDemoJson` exports that complete T17 project in the
+   separate strict `dot-infographic` v1 envelope alongside the current
+   user-authored layer. No scrubbed pose is substituted for the source.
+3. `importInfographicDemoJson` strictly deserializes the whole document,
+   verifies an actual T17 source, and compares its nested raw source
+   against the canonical project at the SAVED viewport. Foreign scenes,
+   tracks, counters or particles are rejected rather than silently
+   discarded. Compatible saved files may be reopened at a different
+   viewport. The semantic layer is returned as a detached copy.
+4. `InfographicFileControls` provides an explicit local JSON download,
+   a JSON chooser with a size cap, visible export/import status and error
+   reporting, and browser-only APIs limited to user interactions.
+   Download object URLs are revoked.
+5. `InfographicLivePreview` mounts these controls alongside Edit
+   infographic and the existing timeline. Successful import validates
+   completely before replacing the editor state and resets the playhead
+   to 0; invalid imports leave current edits unchanged. No background
+   storage, network requests, AI calls or cloud synchronization were
+   added. Existing preview modes and renderers remain untouched.
+
+Run local GREEN checks:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicPortableDemo.test.ts tests/t24InfographicFileControls.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected if no regression: **19/19 T24-G tests**, **816/816 tests
+in 67 files**, clean lint/typecheck/build and Git status. This
+expectation is NOT a verified local outcome yet. Fix any reported issue
+on the feature branch first.
+
+Manual UI smoke test after checks: start `npm run dev`, open
+Infographic Demo → Edit infographic, change explanation text, select
+Export JSON, switch to another mode or reload, then Import JSON and
+check that the text returns. Play/scrub to verify particles and the
+explanatory connector remain synchronized. Try an incompatible file to
+verify a visible error without losing edits. The persistent JSON file,
+not local/browser storage, is the current continuity mechanism.
+
+The root HTML hydration mismatch reported earlier remains an
+independent browser diagnostic; it has not been resolved or suppressed.
 
 Do not merge into `development` or `main` without explicit approval.
