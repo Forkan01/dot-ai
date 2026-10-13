@@ -177,8 +177,15 @@ describe("T24-F RED — live user-authored semantic projection", () => {
     const narrow = project(changed.layer, 0, 320, 240);
     expect(wide.presentation.nodes.find((n) => n.id === "lesson-heading"))
       .toMatchObject({ box: { x: 40, y: 72, width: 560, height: 96 } });
-    expect(narrow.presentation.nodes.find((n) => n.id === "lesson-heading"))
-      .toMatchObject({ box: { x: 16, y: 28.799999999999997, width: 224, height: 38.4 } });
+    const mobileNode = narrow.presentation.nodes.find(
+      (n) => n.id === "lesson-heading"
+    );
+    expect(mobileNode).toMatchObject({ kind: "text", box: { x: 16, width: 224 } });
+    if (!mobileNode || mobileNode.kind !== "text") {
+      throw new Error("Missing mobile heading");
+    }
+    expect(mobileNode.box.y).toBeCloseTo(28.8, 8);
+    expect(mobileNode.box.height).toBeCloseTo(38.4, 8);
     expect(narrow.scene.objects.map((o) => o.id)).toEqual(["sun", "earth"]);
   });
 
