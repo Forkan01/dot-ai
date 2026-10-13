@@ -1399,3 +1399,32 @@ widths. Investigate the independent root HTML hydration warning.
 
 Work exclusively on `feature/t24-infographic-scene-spec`.
 Do not modify or merge `development` / `main` without approval.
+
+
+
+### T24-J GREEN local check — TypeScript test narrowing correction
+
+**October 13, 2026 user verification:**
+- Targeted T24-J: **25/25 tests passed** across two files.
+- Full suite: **896/896 tests passed** across 74 files.
+- ESLint passed; feature branch was clean after pulling.
+- TypeScript and production build were blocked by **seven TS2339**
+  diagnostics in `tests/t24InfographicDiagramRecipes.test.ts`:
+  filtered nodes used a generic `InfographicNodeV1` union type,
+  which also includes `primitive-ref` nodes without boxes.
+- Test-only fix: declare explicit `InfographicTextNodeV1`
+  type predicates on the three body-text filters used by
+  comparison/flow geometry assertions.
+- No changes to production diagram compiler, animation,
+  persistence format, runtime behaviour, or test expectations.
+- **Local TypeScript/build rerun pending**; do not mark full
+  T24-J GREEN until verified.
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx tsc --noEmit
+npm run build
+git status
+```
+
+The separate non-blocking Vite native-config warning remains.
