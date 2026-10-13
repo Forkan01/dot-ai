@@ -2,7 +2,7 @@ import {
   buildInfographicPresentation,
   type InfographicPresentation,
 } from "@/lib/infographicPresentation";
-import type { DotInfographicLayerV1 } from "@/lib/infographicScene";
+import { validateDotInfographicLayerV1, type DotInfographicLayerV1 } from "@/lib/infographicScene";
 import type { SceneDotGroup, MultiObjectScene } from "@/lib/multiObjectScenes";
 import { updateMultiObjectSceneObject } from "@/lib/multiObjectScenes";
 import { createEditableSceneFromPreview } from "@/lib/sceneEditor";
@@ -74,6 +74,17 @@ const INFOGRAPHIC_LAYER: DotInfographicLayerV1 = {
     },
   ],
 };
+
+/**
+ * T24-F: supply a strict deep-detached copy of the existing demonstration
+ * lesson as an editable seed. Keep one authoritative source of lesson data;
+ * never expose its mutable object identities to the authoring interface.
+ */
+export function createInfographicDemoLayer(): DotInfographicLayerV1 {
+  return validateDotInfographicLayerV1(
+    INFOGRAPHIC_LAYER, new Set(["sun", "earth"])
+  );
+}
 
 /**
  * Sample a complete fresh DOT scene at one playhead position. T17 seeking
