@@ -1161,13 +1161,53 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicLayout.test.ts tests/t24InfographicTypography.test.ts tests/t24InfographicLayoutControls.test.ts
 ```
 
-Report actual intentional RED failures and any unexpected errors.
-After the RED checkpoint, implement the commands and typography
-integration; then run targeted Vitest, full Vitest, ESLint,
-TypeScript, production build and Git status.
+**RED verified locally October 13, 2026:** 26 expected
+failures and 3 passing tests in the 29-test, three-file checkpoint.
+All 15 semantic layout tests, all 7 typography tests, and 4 layout
+control tests failed on deliberately unimplemented contracts.
+Three existing preview, canvas and offline invariants already passed.
 
-Projected suite after GREEN: **871 tests across 72 files**,
-subject to local verification. Visual smoke test after GREEN:
+**GREEN implementation committed; local verification is pending:**
+- `lib/infographicLayout.ts` validates and deep-copies semantic
+  content and applies deterministic role-sensitive arrangements
+  for `explainer` (narrow reading column) and `vertical-steps`
+  (broad stacked reading column). Presets preserve original node
+  order, identities, content, links and object-reference nodes.
+  The source DOT objects and T17 particle animation are not edited.
+- The established immutable T24-E editor now supports a single
+  restricted `apply-layout` edit action that replaces **only**
+  editable text/panel boxes after validating the complete layer.
+  It suppresses unchanged layouts and uses one bounded Undo step
+  for the entire new arrangement. Applying after Undo clears Redo.
+- `lib/infographicTypography.ts` provides a deterministic viewport-
+  aware text scale: heading > body > caption, minimum mobile sizes,
+  capped desktop sizes, weighted headings and positive line heights.
+  `InfographicOverlay` now applies this scale to the HTML text
+  instead of the old fixed CSS clamp strings.
+- `InfographicLayoutControls` provides explicit Explainer and
+  Vertical steps buttons. The authoring sidebar mounts these
+  actions only in the opt-in infographic editor. No new canvas,
+  automatic reflow on resize or persistence version was added;
+  the established T24-G JSON format stores final normalized boxes.
+
+Run local GREEN verification:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicLayout.test.ts tests/t24InfographicTypography.test.ts tests/t24InfographicLayoutControls.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected if no regression: **29/29 targeted tests** and
+**871/871 tests across 72 files**, plus clean lint, typecheck,
+build and git status. These are still unverified predictions;
+fix any reported issues on this feature branch before proceeding.
+
+Visual smoke test after GREEN:
 open Infographic Demo → Edit infographic → apply each layout,
 drag one element again, Undo/Redo once, and save/load JSON.
 Confirm the connector tracks Earth and text stays readable
