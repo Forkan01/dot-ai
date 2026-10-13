@@ -170,7 +170,8 @@ export function buildInfographicPresentation(
   return { width, height, nodes, links };
 }
 
-function presentationPoint(value: unknown): value is InfographicPixelPoint {
+// Boolean validator, not a narrowing predicate: pixel boxes also retain width/height.
+function presentationPoint(value: unknown): boolean {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
     return false;
   }
