@@ -27,6 +27,10 @@ import {
 } from "@/lib/infographicPortableDemo";
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
 import {
+  applyInfographicLayout,
+  type InfographicLayoutPreset,
+} from "@/lib/infographicLayout";
+import {
   commitInfographicPointerGesture,
   type InfographicPointer,
   type InfographicPointerGesture,
@@ -136,6 +140,14 @@ export default function InfographicLivePreview(): JSX.Element {
         throw error;
       }
     });
+  };
+
+  const applyLayoutPreset = (preset: InfographicLayoutPreset) => {
+    // Explicit, undoable layout command. Never rewrite boxes on resize/play.
+    setDragDraft(null);
+    setHistory((prior) => applyInfographicLayout(
+      prior, preset, frame.scene, viewport.width, viewport.height
+    ));
   };
 
   const exportJson = () => exportInfographicDemoJson(
@@ -267,6 +279,7 @@ export default function InfographicLivePreview(): JSX.Element {
           onAction={edit}
           onUndo={undo}
           onRedo={redo}
+          onApplyLayout={applyLayoutPreset}
         />
       )}
 
