@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { resolveInfographicTypography } from "@/lib/infographicTypography";
 import type {
   InfographicPixelBox,
   InfographicPresentation,
@@ -33,8 +34,13 @@ function descriptiveName(node: InfographicPresentationNode): string {
   return node.role + " panel";
 }
 
-function renderNode(node: InfographicPresentationNode) {
+function renderNode(
+  node: InfographicPresentationNode,
+  width: number,
+  height: number
+) {
   if (node.kind === "text") {
+    const typography = resolveInfographicTypography(node.role, width, height);
     const style: CSSProperties = {
       ...pixelBox(node.box),
       margin: 0,
@@ -42,21 +48,24 @@ function renderNode(node: InfographicPresentationNode) {
       whiteSpace: "pre-wrap",
       overflowWrap: "anywhere",
       fontFamily: "inherit",
+      fontSize: typography.fontSizePx + "px",
+      lineHeight: typography.lineHeightPx + "px",
+      fontWeight: typography.fontWeight,
     };
     if (node.role === "heading") {
       return <h2 key={node.id} data-node-id={node.id} data-role={node.role}
-        style={{ ...style, fontSize: "clamp(16px, 2vw, 32px)", fontWeight: 700 }}>
+        style={style}>
         {node.text}
       </h2>;
     }
     if (node.role === "body") {
       return <p key={node.id} data-node-id={node.id} data-role={node.role}
-        style={{ ...style, fontSize: "clamp(12px, 1.3vw, 18px)" }}>
+        style={style}>
         {node.text}
       </p>;
     }
     return <small key={node.id} data-node-id={node.id} data-role={node.role}
-      style={{ ...style, fontSize: "clamp(11px, 1.1vw, 14px)" }}>
+      style={style}>
       {node.text}
     </small>;
   }
@@ -105,7 +114,7 @@ export default function InfographicOverlay({
       }}>
       {nodes.length === 0
         ? <p>No explanation content yet</p>
-        : nodes.map(renderNode)}
+        : nodes.map((node) => renderNode(node, presentation.width, presentation.height))}
       <ol aria-label="Concept relationships"
         style={{
           position: "absolute",
