@@ -381,3 +381,59 @@ animation and T20/T21 AI approval flow are unchanged.
 
 All implementation remains on `feature/t24-infographic-scene-spec`.
 Do not merge into `development` or `main` before explicit approval.
+
+
+## 11. T24-D — opt-in live workspace demonstration (RED)
+
+**T24-C verified locally on October 13, 2026:** TypeScript, production build,
+ESLint and Git checks are clean; the 25 focused T24-C tests and the full
+723-test / 58-file suite passed. T24-C is reusable rendering infrastructure,
+not yet a live application preview.
+
+**T24-D design** introduces a separate read-only `Infographic Demo` mode.
+The existing `Shape Morph` and `Sun & Earth` modes retain their behavior;
+the initial preview remains `Shape Morph`.
+
+1. **Source:** reuse existing T12 Sun/Earth scene with 100 DOT particles.
+2. **Motion:** use a T17 Earth keyframe path (start → intermediate → start),
+   sampled at bounded millisecond times. This is an illustrative movement
+   demo, **not an orbital physics simulation**.
+3. **Projection:** calculate each frame's infographic primitive reference
+   and relationship anchors from the same T17 sampled scene.
+4. **Drawing:** maintain a dedicated DOT particle canvas and a separate
+   transparent relationship/panel canvas. The owner clears only its own
+   overlay between frames, then uses the T24-C non-clearing drawing API.
+5. **HTML:** layer the semantic `InfographicOverlay` with accessible
+   text and links. The overlays must not intercept pointer interactions.
+6. **Controls:** Play, Pause, Reset and timeline Seek. Stop and dispose of
+   animation loops when switching out of the demo mode.
+7. **Resize:** update both particle and infographic viewport projections
+   together; prevent loss of particle IDs, object ownership or coherence.
+
+T24-D RED contracts:
+- `lib/infographicLiveDemo.ts`: deterministic scene/particle/presentation
+  frame sampler backed by existing T12/T17 APIs.
+- `components/InfographicLivePreview.tsx`: read-only, layered, opt-in
+  workspace preview; the original modes are unaffected.
+- `tests/t24InfographicLiveFrame.test.ts`: 12 RED frame tests.
+- `tests/t24InfographicLiveWorkspace.test.ts`: 8 RED UI/integration tests.
+
+RED verification:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicLiveFrame.test.ts tests/t24InfographicLiveWorkspace.test.ts
+```
+
+The two new implementation entry points intentionally remain placeholders,
+and the third workspace tab is not yet added, producing expected RED
+failures. After RED confirmation, implement GREEN, then verify all tests,
+lint, TypeScript, build and Git status. Projected total after GREEN:
+**743 tests across 60 files**, subject to local evidence.
+
+This is a live demonstration, **not yet a complete editable infographic
+workspace for arbitrary user projects**. Authoring/import, infographic save,
+themes, advanced teaching steps, simulations and AI infographic planning
+are later milestones.
+
+Do not merge into `development` or `main` without explicit approval.
