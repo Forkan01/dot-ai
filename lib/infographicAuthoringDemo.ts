@@ -1,25 +1,36 @@
 import type { DotInfographicLayerV1 } from "@/lib/infographicScene";
-import type { InfographicLiveFrame } from "@/lib/infographicLiveDemo";
+import { buildInfographicPresentation } from "@/lib/infographicPresentation";
+import {
+  createInfographicDemoLayer,
+  createInfographicLiveFrame,
+  type InfographicLiveFrame,
+} from "@/lib/infographicLiveDemo";
 
 /**
- * T24-F RED — user-authored infographics projected onto the existing,
- * unchanged DOT particle/timeline demonstration.
- *
- * Editing does not generate new particle owners or override T17 poses.
- * The seed is a fresh semantic layer, never shared mutable state.
+ * T24-F — opt-in user-authored semantic layer over the original DOT animation.
+ * The supplied layer is strictly validated by buildInfographicPresentation.
+ * Only the semantic projection changes; source scenes and all particle groups
+ * remain those of the existing T17 sampled demonstration.
  */
 
-/** RED: return a detached, editable copy of the original lesson. */
+/** Create a deep-independent editable seed of the original lesson. */
 export function createEditableInfographicDemoLayer(): DotInfographicLayerV1 {
-  throw new Error("T24-F RED: create editable infographic demo layer");
+  return createInfographicDemoLayer();
 }
 
-/** RED: render a caller-authored semantic layer against the live T17 scene. */
+/**
+ * Sample DOT's actual existing scene and dots, then project the given authored
+ * semantic nodes and links against that exact same scene pose.
+ */
 export function createAuthoredInfographicFrame(
-  _timeMs: number,
-  _width: number,
-  _height: number,
-  _layer: DotInfographicLayerV1
+  timeMs: number,
+  width: number,
+  height: number,
+  layer: DotInfographicLayerV1
 ): InfographicLiveFrame {
-  throw new Error("T24-F RED: create authored infographic frame");
+  const sample = createInfographicLiveFrame(timeMs, width, height);
+  const presentation = buildInfographicPresentation(
+    layer, sample.scene, width, height
+  );
+  return { ...sample, presentation };
 }
