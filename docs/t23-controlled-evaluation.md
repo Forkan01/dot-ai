@@ -111,14 +111,21 @@ Safety and repeatability contract:
 - Never call a model, fetch a network endpoint, apply scenes, write files,
   or store credentials from this module by itself.
 
-T23-B RED adds 15 tests. Verify the intentional RED failures:
+T23-B RED was confirmed locally on October 13, 2026: **14 intentional
+failures and 1 incidental passing rejection test** across 15 tests.
+The GREEN collector implementation has now been committed and requires
+local verification.
 
     git pull origin feature/t23-controlled-model-evaluation
     npx vitest run tests/t23ExperimentCollector.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    git status
 
-After RED confirmation, implement GREEN, then run the full test suite,
-TypeScript, ESLint and production build. The expected full test count after
-GREEN is **645 tests across 50 files**.
+Expected GREEN suite: **645 tests across 50 files**. This has not yet
+been confirmed locally. No API credentials or model calls are required.
 
 A separate server-only, explicitly activated provider adapter can be added
 after the mock collector is verified. Real API requests may incur charges
