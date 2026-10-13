@@ -290,8 +290,61 @@ npm run build
 git status
 ```
 
-Expected: **21 new tests pass** and **698 tests in 56 files** total;
-the complete suite, lint, typecheck and build remain subject to your
-local verification.
+**T24 schema GREEN was verified locally on October 13, 2026:** all
+**21/21 new tests** and **698/698 tests across 56 files** passed;
+ESLint, TypeScript, production build and Git status were clean.
 
 No T24 work is merged into `development` or `main` until explicit approval.
+
+## 10. T24-C — read-only visual explanation renderer (RED)
+
+The semantic schema is now complete. Rendering is **additive** rather than a
+replacement for the particle engine:
+
+- `lib/infographicPresentation.ts` will project validated normalized text,
+  panel and primitive-reference nodes onto a caller-supplied viewport.
+- Each `primitive-ref` obtains its anchor from the **current**
+  `MultiObjectScene` object position. When the T17/T18 engine samples a new
+  animated pose, passing it into the projection will update the explanatory
+  link endpoints. No particle IDs or dot groups are changed.
+- `renderInfographicPresentation` will draw background panels and semantic
+  connector lines on a **separate transparent Canvas2D overlay**. It never
+  calls `clearRect`, paints DOT dots, reallocates particles, or changes source
+  animation data. It must preserve Canvas fill/stroke/alpha values.
+- `components/InfographicOverlay.tsx` will render semantic HTML text and
+  accessible object descriptions and relationships. Its DOM reading order
+  mirrors source node order, uses React escaping for plain-text content,
+  and has no event handlers/AI approval/automatic editing.
+- Source roles and geometry remain constrained to the existing v1 layer.
+  The presentation helper defends against invalid in-memory data before any
+  visual operations. Narrow viewport projections scale deterministically.
+- Layering model for a future integrated preview:
+  1. Existing `renderMultiObjectScene` draws DOT dots to its own canvas.
+  2. The infographic overlay canvas draws relationships and panels.
+  3. The accessible DOM overlay draws text and describes concept links.
+  An animation frame can re-project from the current source scene pose.
+- **Not part of this RED/GREEN slice:** mounting a new infographic mode into
+  `SolarSystemCanvas`, mouse/keyboard editor tools, real text wrapping/theme
+  authoring, physics simulations, inference, or paid model calls. Visual
+  integration into a live workspace follows the tested rendering APIs.
+
+This step has **25 new RED tests in 2 test files**, covering proportional
+projection, animation-aware references, deterministic order, invalid data,
+Canvas drawing isolation, context restoration, semantic HTML, XSS escaping,
+and narrow viewport behavior.
+
+Run after pulling the feature branch:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicPresentation.test.ts tests/t24InfographicOverlay.test.ts
+```
+
+The two new functions and HTML overlay intentionally have RED placeholders.
+Expected: intentional failures (negative validation tests may already pass).
+Upon RED confirmation, implement GREEN and run the full suite,
+`npm run lint`, `npx tsc --noEmit`, `npm run build` and `git status`.
+Projected full GREEN suite: **723 tests across 58 files**.
+
+All implementation remains on `feature/t24-infographic-scene-spec`.
+Do not merge into `development` or `main` before explicit approval.
