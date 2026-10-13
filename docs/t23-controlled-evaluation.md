@@ -79,21 +79,52 @@ Verify GREEN on the same branch:
     npm run build
     git status
 
-Expected if no regressions: **630 tests across 49 files**. This estimate
-is based on the preceding 616-test baseline plus 14 T23-A tests;
-verification must still be performed locally.
+T23-A GREEN was verified locally on October 13, 2026: **630 / 630 tests
+across 49 files**; ESLint, TypeScript, production build and Git status all
+passed. The feature branch was clean.
 
 ## Next planned subphases
 
-**T23-B — Controlled model collection**
+**T23-B — Controlled model collection (RED → GREEN)**
 
-Implement a separate, server-only, expressly opt-in provider adapter/runner
-with injected mock transport for tests, sequential and capped requests,
-timeouts, and no autonomous editing. Default is dry-run. Real API requests
-may incur costs and require explicit user activation, a securely configured
-key and an account-level budget limit. The T21 development-only gateway is
-for the UI; do not silently repurpose a public app route as a batch
-experiment API.
+New files: lib/aiExperimentCollector.ts and
+tests/t23ExperimentCollector.test.ts.
+
+The collection engine is provider-independent, accepts an injected provider
+callback, and **defaults to dry-run**. Merely providing a callback cannot
+trigger calls. The collect mode requires a separate explicit authorization
+flag. This authorization is a testable software guard, **not** approval by
+the repository owner for any real, billable API operation.
+
+Safety and repeatability contract:
+- Validate that a supplied study manifest exactly matches a freshly
+  reconstructed T23-A study before any provider call, including the
+  frozen 16-case generation population and 1–3 trial limit.
+- At most one request at a time, in deterministic trial-major order;
+  no automatic retries; stop after cancellation or timeout.
+- Validate per-request time limits and cap output size at 16,384 characters.
+  Invalid/nontext responses and provider exceptions get bounded failure
+  labels; upstream exception messages are not echoed.
+- Keep full received model text **in private in-memory storage** for later
+  T23-C scoring, not in JSON-stringifiable metadata. A deliberate accessor
+  retrieves a received sample by its exact ID.
+- Never call a model, fetch a network endpoint, apply scenes, write files,
+  or store credentials from this module by itself.
+
+T23-B RED adds 15 tests. Verify the intentional RED failures:
+
+    git pull origin feature/t23-controlled-model-evaluation
+    npx vitest run tests/t23ExperimentCollector.test.ts
+
+After RED confirmation, implement GREEN, then run the full test suite,
+TypeScript, ESLint and production build. The expected full test count after
+GREEN is **645 tests across 50 files**.
+
+A separate server-only, explicitly activated provider adapter can be added
+after the mock collector is verified. Real API requests may incur charges
+and require express user approval and a configured provider budget. The T21
+development-only gateway is for the UI; never repurpose a public route as a
+batch API.
 
 **T23-C — Empirical scoring/reporting**
 
