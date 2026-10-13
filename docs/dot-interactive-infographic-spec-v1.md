@@ -798,3 +798,84 @@ demo for important work yet.
 
 All changes remain on `feature/t24-infographic-scene-spec`. No merge
 into `development` or `main` without explicit approval.
+
+
+
+## 16. T24-F GREEN and T24-G portable demo JSON (RED)
+
+**T24-F verified locally October 13, 2026:** its 24 targeted tests
+passed. The full suite passed **797/797 tests across 65 files**;
+ESLint, TypeScript, production build and Git status were clean.
+The development server started and returned HTTP 200 for /.
+
+**Important separate issue:** a root HTML hydration-attribute warning
+still appeared. Its report referred to unexpected inline
+`style="transition-property: none; margin-right: 0px"` on the
+`<html>` element. The cause has not been established; verify in a clean,
+extensions-disabled browser session before treating it as a product
+defect or attempting suppression. Passing unit tests do not prove that
+the infographic's animations and editing experience were visually
+inspected.
+
+**T24-G scope:** explicit download and upload of the editable
+Infographic Demo as a standalone `dot-infographic` v1 JSON document,
+built from the real **T17** Sun/Earth source project and its three
+Earth keyframes. Semantic content is the edited T24-F layer; underlying
+T16 particle groups, monotonic counters and T17 timeline are preserved.
+
+The fixed demonstrator cannot safely replace its source scene with an
+arbitrary imported project, because the live preview would still sample
+its original Sun/Earth particles. Accordingly:
+
+- `exportInfographicDemoJson(layer,w,h)` should construct a canonical
+  T17 source project from the SAME T24-D preview/timeline inputs,
+  then use `serializeDotInfographicDocument` to write the separate
+  infographic envelope without changing earlier saved formats.
+- `importInfographicDemoJson(json,w,h)` should use the existing strict
+  infographic deserializer, validate that its nested T17 source matches
+  this specific demo (scene, particle data, counters and timeline),
+  and return only a detached compatible semantic layer.
+- **Do not silently ignore or replace foreign imported scene/animation
+  data.** Reject foreign T16/T17/T18 or differently keyed DOT sources
+  as incompatible with this demo. General-purpose project loading
+  remains a later milestone with its own full scene-mount lifecycle.
+- Support document files originating at a different viewport by
+  comparing against the canonical demo saved at the file's source
+  viewport, not by blindly assuming all imports came from 800×600.
+- Import must be atomic; a rejected file cannot overwrite the local
+  editor's unsaved changes. No automatic storage, network, AI requests,
+  or cloud synchronization.
+- `InfographicFileControls` should expose a clear Export JSON button,
+  a labeled JSON file chooser, a status region and user-visible errors.
+  Use browser download/upload APIs only in direct user interactions,
+  with an upload size cap and no server-side or provider calls. Any
+  object URL created for a download must be revoked.
+- The controls belong only to the opt-in Infographic Demo, not to
+  legacy Shape Morph or Sun/Earth screens. Keep the two DOT/connector
+  canvases and playback unchanged.
+
+**T24-G RED files:**
+- `lib/infographicPortableDemo.ts`: strict export/import function
+  contracts with deliberate RED placeholders.
+- `components/InfographicFileControls.tsx`: accessible explicit
+  browser file control contract with a deliberate empty component.
+- `tests/t24InfographicPortableDemo.test.ts`: 12 tests for exact
+  full T17/particle data, edited layer, cross-viewport import, strict
+  foreign-project rejection and offline semantics.
+- `tests/t24InfographicFileControls.test.ts`: 7 tests for
+  download/upload buttons, status, opt-in preview, existing canvas
+  isolation and network-free markup.
+
+**RED checkpoint — 19 new tests:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicPortableDemo.test.ts tests/t24InfographicFileControls.test.ts
+```
+
+The two new implementations intentionally have RED placeholders.
+Expected failures are part of the checkpoint; count actual results
+before implementing GREEN. Projected after GREEN: **816 tests across
+67 files**, subject to local test, lint, TypeScript and build results.
+
+Do not merge into `development` or `main` without explicit approval.
