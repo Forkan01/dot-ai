@@ -36,6 +36,10 @@ import {
   type InfographicPointerGesture,
 } from "@/lib/infographicDirectManipulation";
 import type { InfographicBoxV1 } from "@/lib/infographicScene";
+import {
+  insertInfographicDiagram,
+  type InfographicDiagramSpec,
+} from "@/lib/infographicDiagramRecipes";
 
 const INITIAL_VIEWPORT = { width: 800, height: 600 };
 
@@ -147,6 +151,14 @@ export default function InfographicLivePreview(): JSX.Element {
     setDragDraft(null);
     setHistory((prior) => applyInfographicLayout(
       prior, preset, frame.scene, viewport.width, viewport.height
+    ));
+  };
+
+  const insertDiagram = (spec: InfographicDiagramSpec) => {
+    // Atomic T24-E insertion: the entire new diagram shares one Undo entry.
+    setDragDraft(null);
+    setHistory((prior) => insertInfographicDiagram(
+      prior, spec, frame.scene, viewport.width, viewport.height
     ));
   };
 
@@ -280,6 +292,7 @@ export default function InfographicLivePreview(): JSX.Element {
           onUndo={undo}
           onRedo={redo}
           onApplyLayout={applyLayoutPreset}
+          onInsertDiagram={insertDiagram}
         />
       )}
 
