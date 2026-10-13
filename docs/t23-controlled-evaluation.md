@@ -124,8 +124,10 @@ local verification.
     npm run build
     git status
 
-Expected GREEN suite: **645 tests across 50 files**. This has not yet
-been confirmed locally. No API credentials or model calls are required.
+T23-B GREEN was verified locally on October 13, 2026: **645/645
+tests across 50 files**, TypeScript and production build passed, ESLint was
+clean following the timeout-declaration fix, and Git status was clean.
+No API credentials or live-model calls were required.
 
 A separate server-only, explicitly activated provider adapter can be added
 after the mock collector is verified. Real API requests may incur charges
@@ -133,14 +135,52 @@ and require express user approval and a configured provider budget. The T21
 development-only gateway is for the UI; never repurpose a public route as a
 batch API.
 
-**T23-C — Empirical scoring/reporting**
+**T23-C — Collected-response scoring and reporting (RED → GREEN)**
 
-Compare each of the 16 true generative responses with its sealed frozen
-oracle via T22. Treat malformed responses and generation failures as
-separate failure classes. Keep denominators transparent. Report the four
-offline validator checks separately. Generate reproducible local JSON and
-Markdown with clear model provenance, trial labels and limitations.
-Do not label mixed synthetic/reference results as real-model measurements.
+Files: lib/aiExperimentScoring.ts, tests/t23ExperimentScoring.test.ts,
+tests/t23ExperimentReporting.test.ts. The first implementation is
+intentionally RED.
+
+Use the 16 generation fixtures and their isolated T22 assertions as
+the evaluation oracle, with one fresh scene per (case ID, trial).
+Never include the four synthetic rejection tests in any model-generation
+success-rate denominator; report them only under a separate
+synthetic-validator-regression section.
+
+Treat outcomes distinctly:
+- Dry-run: zero attempted, zero responses, no claimed accuracy percentage.
+- Provider errors, timeout and cancellation: count as attempted collection
+  failures, but cannot be scored as if a scene response existed.
+- Invalid/oversize/nontext callback output: collection failure.
+- Received but malformed JSON/plan: T22 valid=false, executable=false,
+  scene correctness=false; counted as a scored attempt.
+- Well-formed plan but incorrect scene: T22 validity/executability recorded
+  separately from intent correctness and full pass/fail.
+- Unattempted tasks: skipped, tracked as coverage gap, never quietly given
+  reference model responses.
+
+Report precise denominators: attempted pass rate = passes / attempts
+(null when attempts = 0), plan validity and executability rates =
+passes / received text (null when received = 0), mean assertion/intent
+fraction among scored responses, and coverage = attempted / planned.
+Use per-category and per-trial summaries. These results are not directly
+comparable to a fully completed run when collection is incomplete.
+
+The raw provider strings from T23-B are accessible only for in-memory
+T22 scoring and must **not** be in serialized JSON or Markdown. Separate
+synthetic validation results remain explicitly labeled. The provenance
+of an injected provider is always **unverified** at this stage, because
+the callback might be a mock. Do not claim independent real-model accuracy.
+
+The RED phase adds **16 tests** across 2 test files. Verify it locally:
+
+    git pull origin feature/t23-controlled-model-evaluation
+    npx vitest run tests/t23ExperimentScoring.test.ts tests/t23ExperimentReporting.test.ts
+
+The expected initial RED results are intentional failures in the three
+placeholder functions. After confirmation, implement GREEN and verify
+**661 tests across 52 files**, ESLint, TypeScript, build and clean Git status.
+No paid model request or API key is needed.
 
 **T23-D — Experimental analysis**
 
