@@ -88,14 +88,6 @@ export function createInfographicDemoLayer(): DotInfographicLayerV1 {
 }
 
 /**
- * Sample a complete fresh DOT scene at one playhead position. T17 seeking
- * preserves Sun dots and stable group IDs, while the Earth particle geometry
- * and infographic primitive-reference anchor use the same sampled pose.
- *
- * A fresh scene per call prevents hidden mutation of prior frame snapshots.
- * No network access, browser globals or model calls are involved.
- */
-/**
  * The canonical T17 teaching project: one complete source for live sampling
  * and portable T24-G export. No saved file is ever generated from a scrubbed
  * pose, so the original 100 particles and three Earth keyframes survive.
@@ -129,6 +121,14 @@ export function createInfographicDemoProject(
   return { editor: source, timeline };
 }
 
+/**
+ * Sample a complete fresh DOT scene at one playhead position. T17 seeking
+ * preserves Sun dots and stable group IDs, while the Earth particle geometry
+ * and infographic primitive-reference anchor use the same sampled pose.
+ *
+ * A fresh scene per call prevents hidden mutation of prior frame snapshots.
+ * No network access, browser globals or model calls are involved.
+ */
 export function createInfographicLiveFrame(
   timeMs: number,
   width: number,
