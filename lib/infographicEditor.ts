@@ -19,6 +19,7 @@ export type InfographicEditAction =
   | { readonly type: "edit-text"; readonly nodeId: string; readonly text: string }
   | { readonly type: "set-box"; readonly nodeId: string; readonly box: InfographicBoxV1 }
   | { readonly type: "apply-layout"; readonly boxes: readonly { readonly nodeId: string; readonly box: InfographicBoxV1 }[] }
+  | { readonly type: "insert-diagram"; readonly nodes: readonly InfographicNodeV1[]; readonly links: readonly InfographicLinkV1[] }
   | { readonly type: "remove-node"; readonly nodeId: string }
   | { readonly type: "add-link"; readonly link: InfographicLinkV1 }
   | { readonly type: "remove-link"; readonly linkId: string }
@@ -170,6 +171,18 @@ export function applyInfographicEdit(
         equalBox(item.box, byId.get(item.id)!))) {
         return history;
       }
+      break;
+    }
+
+    case "insert-diagram": {
+      // Generated diagrams are ONE atomic edit: either every node and
+      // relationship validates or the original editor history is untouched.
+      if (!Array.isArray(action.nodes) || action.nodes.length === 0 ||
+          !Array.isArray(action.links)) {
+        throw new RangeError("Invalid infographic diagram insertion payload");
+      }
+      nodes = [...nodes, ...action.nodes];
+      links = [...links, ...action.links];
       break;
     }
 
