@@ -1,0 +1,252 @@
+# DOT Interactive Infographic Specification v1
+
+Status: **T24 design contract** (October 13, 2026). This is a proposed,
+backward-compatible extension, not yet implemented or rendered. The first
+increment targets safe, structured, editable scene semantics. Later T24+
+increments add layout, typography, renderer, animation integration, AI planning,
+interactive simulations and adaptive teaching.
+
+## 1. Product goal
+
+DOT should explain complex concepts as **accurate, editable, interactive visual
+models**, not as flat AI-generated pictures. A topic becomes a semantic scene
+with identifiable objects, explanatory text, meaningful relationships, and
+step-by-step presentation. User review and correction are fundamental.
+
+The long-term learning loop is:
+
+1. Parse the intended concept and learner goal.
+2. Construct a machine-readable explanation plan with semantic entities.
+3. Lay out meaningful text, diagrams, data and relationships.
+4. Render DOT primitives and accessible text as a coherent infographic.
+5. Animate teaching steps on a deterministic timeline.
+6. Let the learner interact; simulate only explicitly defined models.
+7. Validate output and allow human editing, correction and provenance review.
+8. Adapt the explanation to feedback without silently changing source truth.
+
+**The T24 first slice does not implement all eight steps.** In particular,
+no LLM calls, simulations, layout algorithm or runtime visual effects are
+authorized by this specification alone.
+
+## 2. Current system review (on development after T23 merge)
+
+| Subsystem | Actual existing contract | T24 integration constraint |
+| --- | --- | --- |
+| Primitives | lib/dotEngine.ts: dot, circle, square, line, triangle; Dot has stable numeric ID and live/target positions | Do not rename shapes or change particle identity and matching |
+| Semantic object | lib/visualObjects.ts: VisualObject has ID, shape, optional label, normalized center, positive scale, rotation in radians | Existing scene objects remain valid unchanged; text is NOT shoehorned into a ShapeType |
+| Scene | lib/multiObjectScenes.ts: MultiObjectScene contains ordered VisualObject[]; each object owns exactly one SceneDotGroup | New infographic nodes must not require fake particle groups |
+| Editor | lib/sceneEditor.ts: EditableScene combines scene, groups and monotonic ID counters; copy-on-write edits | Infographic node IDs have a separate namespace; legacy counters remain untouched |
+| Renderer | lib/multiObjectRenderer.ts: Canvas2D renders individual dots in display order; validates ownership; no scene mutation | A later layered renderer will paint semantic content separately, with deterministic z-order and accessible representation |
+| T16 save/load | lib/sceneSerialization.ts: strict dot-scene v1 schema, unknown keys rejected; viewport + particles + counters | Never add fields to v1 scene objects or change this parser's acceptance rules |
+| T17 project | lib/sceneProjectSerialization.ts: strict dot-project v1 containing T16 scene + timeline | Preserve accepted project files byte-for-byte at source-envelope level when wrapped |
+| T18 project | lib/sceneSequencePersistence.ts: dot-project v2 adds baseline + clips; reader also imports T16/T17 | Infographic wrapper must preserve existing timeline, baseline and sequence; do not discard v2 data |
+| Motion | lib/sceneTimeline.ts: fixed object IDs and transform keyframes; lib/sceneSequence.ts: clips over timeline ranges; lib/dotTransition.ts: timed particle transitions | Initial infographic layer is static; later text/relationship animation requires explicit new tracks, not reinterpretation of existing ones |
+| AI | lib/aiCommandAdapter.ts: dot-ai-plan v1 with strict JSON + T19 textual commands and explicit approval from lib/aiPlanApproval.ts | Do not add undocumented commands to T19 or allow the model to mutate an infographic without preview/approval |
+| Research | T22/T23 evaluation and protocol use frozen semantic shape operations | Keep T22/T23 benchmarks and their semantics unchanged |
+
+Legacy shape playback via types/scene.ts and lib/scenePlayer.ts remains
+separate from the multi-object editor. SolarSystemCanvas.tsx is the active
+editable particle-based preview; DotCanvas.tsx is a legacy shape demo.
+
+## 3. Versioning and migration strategy
+
+Introduce an **opt-in standalone wrapper** named
+\`{"format":"dot-infographic","version":1}\`, instead of modifying
+\`dot-scene\` v1 or \`dot-project\` v1/v2. Top-level fields:
+
+- \`format\`: exact string \`dot-infographic\`.
+- \`version\`: integer \`1\`.
+- \`baseProject\`: an **unaltered** validated T16 scene, T17 project, or T18
+  sequence project JSON object. T24 must use
+  \`deserializeSequenceProject(JSON.stringify(baseProject), width, height)\`
+  for source validation and restoration rather than duplicate validators.
+- \`infographic\`: a separate semantic layer with \`nodes\` and \`links\`.
+
+New loader and exporter are separate functions. Existing T16/T17/T18 loaders
+must still reject unfamiliar top-level formats instead of silently ignoring
+infographic data. The T24 loader should import all three existing base formats.
+
+This is an additive format: **T24 does not automatically migrate or overwrite
+previous saves.** Explicit export into \`dot-infographic\` is required.
+No existing storage key or UI behavior is changed in this slice.
+
+## 4. Semantic layer v1 (initial implementation target)
+
+Define a discriminated union with stable string IDs. \`nodes\` order determines
+overlay paint order; \`links\` follow nodes. Node IDs are separate from legacy
+scene object IDs. References are validated against their own namespace.
+
+### Node types
+
+**Text node:**
+
+\`\`\`json
+{
+  "id": "lesson-title",
+  "kind": "text",
+  "text": "How does an electric circuit work?",
+  "role": "heading",
+  "box": { "x": 0.08, "y": 0.07, "width": 0.84, "height": 0.14 }
+}
+\`\`\`
+
+Roles: \`heading\`, \`body\`, \`caption\`. Text is plain Unicode and semantic,
+not raw HTML or CSS. A later typography system maps roles to theme tokens.
+
+**Panel node:**
+
+\`\`\`json
+{
+  "id": "step-one",
+  "kind": "panel",
+  "role": "step",
+  "box": { "x": 0.08, "y": 0.27, "width": 0.38, "height": 0.55 }
+}
+\`\`\`
+
+Roles: \`group\`, \`step\`, \`callout\`. A panel is a visual container, not yet
+an implicit parent of text or primitive objects. Explicit grouping is planned.
+
+**Existing primitive reference:**
+
+\`\`\`json
+{
+  "id": "bulb-illustration",
+  "kind": "primitive-ref",
+  "role": "illustration",
+  "objectId": "bulb-1"
+}
+\`\`\`
+
+Roles: \`illustration\`, \`example\`. The referenced ID must exist in
+\`baseProject.scene.scene.objects\` (all supported T16/T17/T18 documents
+share a nested saved scene). Referencing an object **does not** reallocate,
+duplicate or change its particle group, dot IDs, position, or animation.
+
+### Directed relationship links
+
+\`\`\`json
+{
+  "id": "explain-circuit",
+  "from": "lesson-title",
+  "to": "bulb-illustration",
+  "relation": "explains"
+}
+\`\`\`
+
+Relations: \`explains\`, \`flows-to\`, \`causes\`, \`compares-with\`.
+Both endpoints resolve to existing **infographic node IDs**, including
+primitive-ref nodes. Directly linking to raw particle IDs is not allowed.
+A self-link or duplicate link ID is invalid. Valid links record semantic
+relationships only; geometry/routing is a future renderer step.
+
+### Coordinate, identity and safety rules
+
+- Position and dimensions use normalized 0..1 canvas coordinates, top-left
+  origin. \`x\`, \`y\` must be finite and >=0; width/height finite and >0;
+  each rectangle must fit inside 0..1, allowing small floating tolerance
+  only if explicitly defined by tests. V1 does not auto-clip or reflow.
+- IDs use \`^[A-Za-z][A-Za-z0-9_-]{0,63}$\`; unique within their kind's
+  collection, and node IDs unique across all node kinds.
+- Maximum 128 semantic nodes, 256 links, 2,048 UTF-16 code units per text,
+  2,000,000 characters for a serialized wrapper. Reject unknown fields,
+  unsupported node kinds, unbounded strings, duplicate IDs, dangling links
+  and unknown legacy object references.
+- The nested legacy document is independently validated with T18's importer.
+  Do not mutate input or leak partially constructed scene state on failure.
+- Do not store prompts, model output, JS commands, arbitrary styles, remote
+  asset URLs or executable expressions in this schema v1.
+- Text should eventually have keyboard-selection semantics and an accessible
+  reading order independent of Canvas rendering; the node array is the v1
+  deterministic reading order.
+
+## 5. Example minimal portable document
+
+\`\`\`json
+{
+  "format": "dot-infographic",
+  "version": 1,
+  "baseProject": {
+    "format": "dot-scene",
+    "version": 1,
+    "viewport": { "width": 800, "height": 600 },
+    "scene": { "id": "empty", "name": "Explanation", "objects": [] },
+    "groups": [],
+    "nextObjectSerial": 1,
+    "nextDotId": 0
+  },
+  "infographic": {
+    "nodes": [
+      {
+        "id": "title",
+        "kind": "text",
+        "text": "Electric circuits",
+        "role": "heading",
+        "box": { "x": 0.08, "y": 0.08, "width": 0.84, "height": 0.12 }
+      },
+      {
+        "id": "step1",
+        "kind": "panel",
+        "role": "step",
+        "box": { "x": 0.08, "y": 0.25, "width": 0.84, "height": 0.55 }
+      }
+    ],
+    "links": [{ "id": "link1", "from": "title", "to": "step1", "relation": "explains" }]
+  }
+}
+\`\`\`
+
+## 6. Proposed implementation interfaces
+
+T24-A introduces \`lib/infographicScene.ts\` with these exports:
+
+- \`DotInfographicLayerV1\` and the discriminated node/link types.
+- \`serializeDotInfographicDocument(baseProjectJson, layer, width, height):
+  string\`: validates source using the existing T18 importer, then the
+  semantic layer, returning deterministic canonical JSON.
+- \`deserializeDotInfographicDocument(json, width, height):
+  LoadedDotInfographicDocument\`: strict bounded parser, validates all
+  inputs atomically, delegates restoring the legacy editor/timeline/sequence
+  to existing T18 code, returns a deep independent layer.
+- The returned loaded document includes \`base\` (T18
+  \`LoadedSequenceProject\`), \`layer\` and \`sourceFormat\`
+  (\`"t16" | "t17" | "t18"\`). T24 format has its own \`format/version\`.
+
+Validation is **necessary but not sufficient** for visual correctness.
+Future renderer, layout and interaction subphases must add dedicated tests.
+
+## 7. T24 development plan
+
+**T24-A — specification and RED contract (current):** review the existing
+interfaces, commit this document, add a provider-free schema skeleton and
+RED tests for v1 serialization, strict validation, references and migration.
+No changes to existing modules, no runtime rendering.
+
+**T24-B — GREEN schema and backwards compatibility:** implement the two
+functions, independently validate nested legacy project, enforce all caps,
+unknown-field rejection and atomic/no-mutation behavior. Prove T16/T17/T18
+documents round-trip without changing underlying dot IDs or animations.
+
+**T24-C — infographic presentation renderer:** add a read-only Canvas/DOM
+layer that draws panels/text/relationships with accessible DOM text and
+deterministic reading order. Keep existing particle painting unchanged.
+Add visual-regression snapshots and narrow viewport tests.
+
+**T24-D — editorial interactions:** select/reposition text, edit copy,
+inspect relationships and preserve undo/redo/project ownership. Do not
+auto-execute AI-proposed edits.
+
+Subsequent phases will add diagram components, layout constraints,
+typography themes, scene choreography, explainable interactions,
+simulation state machines, AI infographic planning and visual validation.
+
+## 8. Acceptance gates
+
+- New tests fail in RED, then pass in GREEN.
+- Existing 677-test / 54-file T23-verified baseline remains green.
+- \`npm run lint\`, \`npx tsc --noEmit\`, \`npm run build\` pass.
+- Old strict parsers still reject unknown v1 fields and remain unchanged.
+- Same source project and v1 infographic layer yield identical canonical
+  output; malformed documents never partially alter live scenes.
+- No app changes, external requests, API charges, or merge without approval.
+- Feature branch targets \`development\`, not \`main\`.
