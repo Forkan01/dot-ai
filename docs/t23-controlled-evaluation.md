@@ -201,14 +201,59 @@ Verify GREEN locally on the T23 feature branch:
     npm run build
     git status
 
-Expected GREEN suite: **661 tests across 52 files**, subject to local
-confirmation. T23-C does not make provider/API requests and needs no key.
+T23-C GREEN was verified locally on October 13, 2026:
+**661/661 tests across 52 files**, ESLint, TypeScript, production build,
+and Git status all clean. No API key or paid model call was used.
 
-**T23-D — Experimental analysis**
+**T23-D — Experimental analysis and research limitations (RED → GREEN)**
 
-Compare controlled runs and repeat trials, inspect qualitative failures,
-document uncertain or ambiguous prompt labels, and produce material suitable
-for the 8-ECTS Project Work and potential Bachelor Thesis evaluation.
+Files: lib/aiExperimentAnalysis.ts,
+tests/t23ExperimentAnalysis.test.ts, tests/t23ExperimentComparison.test.ts.
+The first implementation is intentionally RED.
+
+This phase interprets **collected-output evaluations**, never runs an API.
+It recalculates T23-C scores from the authenticated in-memory collection;
+no external model identity is independently established.
+
+The experimental analysis must provide:
+- A failure taxonomy with a strict, exhaustive nine-way partition:
+  passed, invalid-plan, invalid-operation, semantic-miss, provider-error,
+  invalid-response, timed-out, cancelled, skipped. The counts sum to
+  planned experiment slots, not just received outputs.
+- Per-case repeated-trial consistency: no-evidence, single-trial,
+  incomplete, consistent-pass, consistent-fail, mixed. A single observation
+  never establishes reproducibility; interrupted or failed collections
+  must not be labelled consistent.
+- Strict research readiness flags: attempted all, received all,
+  has repeat trials, identity verification, and whether a verified model
+  accuracy claim is supported. Identity verification remains **false**
+  for injected providers, even when the mock is named like a real model.
+- Explicit warnings for a small hand-authored benchmark, unverified
+  provider identity, no model responses, gaps in attempts, missing
+  responses, and only one trial.
+- Optional **paired comparison** using the same frozen case IDs and
+  trial indices, without treating missing responses as failures or
+  filling them from references. Show both pass, left-only, right-only,
+  neither pass and unscored counts. Do not claim statistically significant
+  superiority from tiny, unverified benchmark runs.
+- Deterministic metadata-only JSON and academically framed Markdown
+  describing results, limitations and the need to review annotation
+  ambiguity. Never export prompts, model output strings or credentials.
+
+T23-D RED adds **16 tests across 2 test files**:
+
+    git pull origin feature/t23-controlled-model-evaluation
+    npx vitest run tests/t23ExperimentAnalysis.test.ts tests/t23ExperimentComparison.test.ts
+
+Expected RED: intentional failures from four placeholder functions.
+After locally verified RED, implement GREEN and run full verification.
+Projected GREEN total: **677 tests across 54 files**, subject to local
+checks. Neither RED nor GREEN requires provider credentials or real calls.
+
+A separate explicitly authorized **live-model collection protocol** with
+billing controls, provider metadata capture and independent evidence will
+be needed before describing measured results as verified external-model
+performance. Do not silently turn mock benchmarks into actual evidence.
 
 ## Branch policy
 
