@@ -38,7 +38,7 @@ authorized by this specification alone.
 | Editor | lib/sceneEditor.ts: EditableScene combines scene, groups and monotonic ID counters; copy-on-write edits | Infographic node IDs have a separate namespace; legacy counters remain untouched |
 | Renderer | lib/multiObjectRenderer.ts: Canvas2D renders individual dots in display order; validates ownership; no scene mutation | A later layered renderer will paint semantic content separately, with deterministic z-order and accessible representation |
 | T16 save/load | lib/sceneSerialization.ts: strict dot-scene v1 schema, unknown keys rejected; viewport + particles + counters | Never add fields to v1 scene objects or change this parser's acceptance rules |
-| T17 project | lib/sceneProjectSerialization.ts: strict dot-project v1 containing T16 scene + timeline | Preserve accepted project files byte-for-byte at source-envelope level when wrapped |
+| T17 project | lib/sceneProjectSerialization.ts: strict dot-project v1 containing T16 scene + timeline | Preserve all supported scene/project fields and values when wrapped (JSON whitespace is not preserved) |
 | T18 project | lib/sceneSequencePersistence.ts: dot-project v2 adds baseline + clips; reader also imports T16/T17 | Infographic wrapper must preserve existing timeline, baseline and sequence; do not discard v2 data |
 | Motion | lib/sceneTimeline.ts: fixed object IDs and transform keyframes; lib/sceneSequence.ts: clips over timeline ranges; lib/dotTransition.ts: timed particle transitions | Initial infographic layer is static; later text/relationship animation requires explicit new tracks, not reinterpretation of existing ones |
 | AI | lib/aiCommandAdapter.ts: dot-ai-plan v1 with strict JSON + T19 textual commands and explicit approval from lib/aiPlanApproval.ts | Do not add undocumented commands to T19 or allow the model to mutate an infographic without preview/approval |
@@ -250,3 +250,30 @@ simulation state machines, AI infographic planning and visual validation.
   output; malformed documents never partially alter live scenes.
 - No app changes, external requests, API charges, or merge without approval.
 - Feature branch targets \`development\`, not \`main\`.
+
+
+## 9. T24-A RED test checkpoint
+
+The contract is recorded in \`lib/infographicScene.ts\` and the two
+tests files \`tests/t24InfographicEnvelope.test.ts\` and
+\`tests/t24InfographicValidation.test.ts\`. Both serializer functions
+intentionally throw before the GREEN implementation.
+
+Run locally on the dedicated feature branch:
+
+\`\`\`powershell
+git fetch origin
+git switch development
+git pull origin development
+git switch --track origin/feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicEnvelope.test.ts tests/t24InfographicValidation.test.ts
+\`\`\`
+
+The 21 new tests deliberately exercise unimplemented functions and should
+produce RED failures. Report the actual count rather than assuming every
+negative-path test must fail. Once RED is confirmed, implement GREEN and run
+\`npx vitest run\`, \`npm run lint\`, \`npx tsc --noEmit\`,
+\`npm run build\`, \`git status\`. Projected baseline after GREEN:
+**698 tests in 56 files**, subject to local verification.
+
+No T24 work is merged into \`development\` or \`main\` until explicit approval.
