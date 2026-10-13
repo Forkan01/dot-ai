@@ -86,16 +86,24 @@ describe("T24-E RED — accessible infographic authoring panel", () => {
   });
 
   it("disables Undo/Redo when there is no history, and enables only applicable actions", () => {
+    // Inspect the HTML boolean attribute, not a Tailwind class such as
+    // "disabled:opacity-40", which exists even on enabled buttons.
+    function hasDisabledAttribute(html: string, label: string): boolean {
+      const tag = html.match(/<button\\b[^>]*>/g)
+        ?.find((value) => value.includes('aria-label="' + label + '"'));
+      if (!tag) throw new Error("Missing button: " + label);
+      return /(?:^|\\s)disabled(?:=(?:""|"disabled"))?(?=\\s|>)/.test(tag);
+    }
+
     const initial = markup();
-    expect(initial).toMatch(/aria-label="Undo infographic edit"[^>]*disabled/);
-    expect(initial).toMatch(/aria-label="Redo infographic edit"[^>]*disabled/);
+    expect(hasDisabledAttribute(initial, "Undo infographic edit")).toBe(true);
+    expect(hasDisabledAttribute(initial, "Redo infographic edit")).toBe(true);
+
     const changed = markup({
       ...history(), past: [layer], future: [layer],
     });
-    expect(changed).toContain('aria-label="Undo infographic edit"');
-    expect(changed).toContain('aria-label="Redo infographic edit"');
-    expect(changed).not.toMatch(/aria-label="Undo infographic edit"[^>]*disabled/);
-    expect(changed).not.toMatch(/aria-label="Redo infographic edit"[^>]*disabled/);
+    expect(hasDisabledAttribute(changed, "Undo infographic edit")).toBe(false);
+    expect(hasDisabledAttribute(changed, "Redo infographic edit")).toBe(false);
   });
 
   it("shows an empty-state explanation when there are no semantic nodes", () => {
