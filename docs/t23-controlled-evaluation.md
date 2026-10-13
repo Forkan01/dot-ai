@@ -172,15 +172,37 @@ synthetic validation results remain explicitly labeled. The provenance
 of an injected provider is always **unverified** at this stage, because
 the callback might be a mock. Do not claim independent real-model accuracy.
 
-The RED phase adds **16 tests** across 2 test files. Verify it locally:
+T23-C RED was confirmed locally on October 13, 2026:
+**15 intentional failures, 1 passing rejection test** across two files.
+The GREEN implementation is now committed and pending local verification.
+
+GREEN provides:
+- Input consistency checks: frozen T23-A protocol, aligned sample IDs,
+  counts, statuses, private in-memory response text and correct ordering.
+- Fresh per-trial T22 source scenes and its immutable semantic assertions.
+- Scoring only received model text; provider failures are unscored, while
+  received but invalid DOT plans are scored as incorrect scene plans.
+- Honest denominators: attempts/planned coverage, passes/attempts,
+  valid/received, executable/received, and mean assertion score/received.
+- Five generative category slices and independent trial slices.
+- Explicitly separate four synthetic validator regression results.
+- Versioned, deterministic JSON and academic Markdown with no raw model
+  output, prompts, original scene data, credentials or timestamps.
+- Unverified provider provenance: mock collection does not prove a real-model
+  evaluation; further reproducibility controls are required for research use.
+
+Verify GREEN locally on the T23 feature branch:
 
     git pull origin feature/t23-controlled-model-evaluation
     npx vitest run tests/t23ExperimentScoring.test.ts tests/t23ExperimentReporting.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    git status
 
-The expected initial RED results are intentional failures in the three
-placeholder functions. After confirmation, implement GREEN and verify
-**661 tests across 52 files**, ESLint, TypeScript, build and clean Git status.
-No paid model request or API key is needed.
+Expected GREEN suite: **661 tests across 52 files**, subject to local
+confirmation. T23-C does not make provider/API requests and needs no key.
 
 **T23-D — Experimental analysis**
 
