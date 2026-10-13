@@ -95,11 +95,6 @@ export function createInfographicDemoLayer(): DotInfographicLayerV1 {
  * A fresh scene per call prevents hidden mutation of prior frame snapshots.
  * No network access, browser globals or model calls are involved.
  */
-export function createInfographicLiveFrame(
-  timeMs: number,
-  width: number,
-  height: number
-): InfographicLiveFrame {
 /**
  * The canonical T17 teaching project: one complete source for live sampling
  * and portable T24-G export. No saved file is ever generated from a scrubbed
@@ -134,6 +129,11 @@ export function createInfographicDemoProject(
   return { editor: source, timeline };
 }
 
+export function createInfographicLiveFrame(
+  timeMs: number,
+  width: number,
+  height: number
+): InfographicLiveFrame {
   if (!Number.isFinite(timeMs) ||
       timeMs < 0 || timeMs > DOT_INFOGRAPHIC_DEMO_DURATION_MS) {
     throw new RangeError("Infographic playhead time is out of range");
