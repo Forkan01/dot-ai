@@ -1215,3 +1215,36 @@ at 320×240 and a desktop-sized viewport.
 
 No merge or modifications to `development` or `main` without
 explicit user approval.
+
+
+### T24-I GREEN local checkpoint — TypeScript test correction
+
+**October 13, 2026 user verification:**
+- T24-I targeted: **29/29 tests passed** across 3 files.
+- Full suite: **871/871 tests passed** across 72 files.
+- ESLint passed, local Git working tree clean, development server
+  responded HTTP 200 for the root page.
+- The first `npx tsc --noEmit` and `npm run build` did **not**
+  pass. Both were blocked by the same TS2367 diagnostic in
+  `tests/t24InfographicLayout.test.ts`, line 63:
+  a `node.kind === "primitive-ref"` check after `boxNodes` had
+  already narrowed `node.kind` to `"text" | "panel"`.
+- Test-only fix committed: remove the redundant, unreachable
+  conditional inside the normalized box assertion loop. No
+  production logic, test coverage or user-facing behavior changed.
+- The production build and typecheck are **pending local rerun**,
+  not verified complete.
+
+Rerun:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx tsc --noEmit
+npm run build
+git status
+```
+
+The root HTML hydration warning is still open. Its presence does
+not explain the TS2367 compiler error. Check it separately in a
+browser session with all extensions disabled before attributing
+it to the application.
