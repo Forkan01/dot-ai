@@ -628,3 +628,46 @@ them on this feature branch before further integration.
 
 All code remains on `feature/t24-infographic-scene-spec`; never merge to
 `development` or `main` without explicit approval.
+
+
+## 14. T24-E local GREEN checkpoint and disabled-attribute test correction
+
+**Local verification October 13, 2026, before targeted correction:**
+29/30 T24-E tests passed; **772/773 tests** passed in the full
+63-file suite. The immutable editing tests (17) and persistence
+tests (4) all passed; the other 8 editor UI tests passed. ESLint,
+TypeScript, Next.js production build and Git working-tree checks
+all passed.
+
+**Single remaining issue:** the Undo/Redo UI test used the regex
+`/aria-label="Undo infographic edit"[^>]*disabled/`, which also
+matched the CSS utility class `disabled:opacity-40` on enabled
+buttons. It did not establish that the actual HTML boolean
+`disabled` attribute existed. The component's logic correctly
+uses `disabled={history.past.length === 0}` and
+`disabled={history.future.length === 0}`.
+
+**Test-only correction committed:** extract the opening button tag by
+its accessible label, then test for the HTML boolean attribute using
+an attribute-boundary-aware pattern. The new predicate was sanity
+checked separately with representative enabled and disabled button
+markup; it correctly distinguishes the two. No application rendering,
+editing logic, DOT particles or persistence behavior changed.
+
+**A full local GREEN re-run is still required:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicEditorUI.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected: **773/773 tests across 63 files**, subject to
+verification. The next step after GREEN is mounting the validated
+editor panel into an opt-in live infographic authoring mode.
+
+No changes have been merged into `development` or `main`.
