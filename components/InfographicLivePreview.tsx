@@ -2,6 +2,18 @@
 
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import InfographicOverlay from "@/components/InfographicOverlay";
+import InfographicAuthoringWorkspace from "@/components/InfographicAuthoringWorkspace";
+import {
+  createAuthoredInfographicFrame,
+  createEditableInfographicDemoLayer,
+} from "@/lib/infographicAuthoringDemo";
+import {
+  applyInfographicEdit,
+  createInfographicEditor,
+  redoInfographicEdit,
+  undoInfographicEdit,
+  type InfographicEditAction,
+} from "@/lib/infographicEditor";
 import {
   createInfographicLiveFrame,
   DOT_INFOGRAPHIC_DEMO_DURATION_MS,
@@ -12,9 +24,9 @@ import { renderInfographicPresentation } from "@/lib/infographicPresentation";
 const INITIAL_VIEWPORT = { width: 800, height: 600 };
 
 /**
- * T24-D — an opt-in explanation demonstrating a common source of truth for
- * animated DOT particles, relationship geometry and accessible semantic text.
- * It is intentionally read-only and never calls AI or accesses scene storage.
+ * T24-F — an opt-in editable explanation demonstrating one source of truth
+ * for DOT particles, relationship geometry and accessible semantic text.
+ * Edits are local to this mounted demo and make no AI or storage requests.
  */
 export default function InfographicLivePreview(): JSX.Element {
   const particleCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -23,6 +35,11 @@ export default function InfographicLivePreview(): JSX.Element {
   const [timeMs, setTimeMs] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [viewport, setViewport] = useState(INITIAL_VIEWPORT);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [history, setHistory] = useState(() => createInfographicEditor(
+    createEditableInfographicDemoLayer(),
+    createInfographicLiveFrame(0, INITIAL_VIEWPORT.width, INITIAL_VIEWPORT.height).scene
+  ));
 
   // Keep server markup and first client render identical for hydration.
   // Subsequent browser resizing updates BOTH rendering layers together.
@@ -45,9 +62,23 @@ export default function InfographicLivePreview(): JSX.Element {
   }, []);
 
   const frame = useMemo(
-    () => createInfographicLiveFrame(timeMs, viewport.width, viewport.height),
-    [timeMs, viewport]
+    () => createAuthoredInfographicFrame(
+      timeMs, viewport.width, viewport.height, history.layer
+    ),
+    [timeMs, viewport, history.layer]
   );
+
+  const edit = (action: InfographicEditAction) => {
+    setHistory((prior) => applyInfographicEdit(prior, action, frame.scene));
+  };
+
+  const undo = () => {
+    setHistory((prior) => undoInfographicEdit(prior, frame.scene));
+  };
+
+  const redo = () => {
+    setHistory((prior) => redoInfographicEdit(prior, frame.scene));
+  };
 
   // Frame presentation and particle geometry are derived from this SAME
   // sampled frame. Clear only the dedicated relationship canvas.
@@ -142,12 +173,34 @@ export default function InfographicLivePreview(): JSX.Element {
         <InfographicOverlay presentation={frame.presentation} />
       </div>
 
+      {isEditorOpen && (
+        <InfographicAuthoringWorkspace
+          history={history}
+          scene={frame.scene}
+          onAction={edit}
+          onUndo={undo}
+          onRedo={redo}
+        />
+      )}
+
       <div className="absolute bottom-6 left-1/2 z-10 w-[min(94vw,580px)] -translate-x-1/2 rounded-2xl border border-white/20 bg-black/85 p-4 shadow-xl backdrop-blur-md">
         <h1 className="text-lg font-semibold">DOT AI — Infographic Demo</h1>
         <p className="mt-1 text-xs text-white/70">
           DOT particles and their explanations share one keyframe timeline.
           This is not an orbital physics simulation.
         </p>
+        <div className="mt-3 flex items-center justify-between gap-3">
+          <button
+            type="button"
+            aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
+            aria-expanded={isEditorOpen}
+            onClick={() => setIsEditorOpen((open) => !open)}
+            className="rounded-lg border border-blue-400/50 px-3 py-2 text-sm text-blue-200 hover:bg-blue-500/20"
+          >
+            {isEditorOpen ? "Close editor" : "Edit infographic"}
+          </button>
+          <span className="text-xs text-white/60">Edits last for this demo session only.</span>
+        </div>
         <div className="mt-4 flex items-center gap-3">
           <button type="button"
             aria-label={playing
