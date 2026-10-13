@@ -167,8 +167,7 @@ export function applyInfographicEdit(
           : { ...item, box: byId.get(item.id)! }
       );
       if (editable.every((item) =>
-        item.kind === "primitive-ref" ||
-          equalBox(item.box, byId.get(item.id)!))) {
+        equalBox(item.box, byId.get(item.id)!))) {
         return history;
       }
       break;
