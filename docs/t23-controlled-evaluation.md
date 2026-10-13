@@ -240,15 +240,35 @@ The experimental analysis must provide:
   describing results, limitations and the need to review annotation
   ambiguity. Never export prompts, model output strings or credentials.
 
-T23-D RED adds **16 tests across 2 test files**:
+T23-D RED was verified locally on October 13, 2026:
+**15 intentional failures and 1 passing rejection test**, across 16
+tests in two test files. The GREEN functions have now been implemented
+on the feature branch; they have **not yet been verified locally**.
+
+The completed GREEN functions are:
+- `analyzeDotAiExperiment`: strict T23-C rescoring, nine-way failure
+  classification, sixteen stable case summaries, per-trial consistency,
+  source limitations, and conservative evidence flags.
+- `compareDotAiExperiments`: exact aligned (case ID, trial) pairing.
+  Only pairs with two received/scored responses enter comparison metrics.
+  No model winner or significance claim is produced.
+- `serializeDotAiAnalysisJson`: deterministic metadata-only JSON.
+- `formatDotAiAnalysisMarkdown`: descriptive academic research analysis,
+  tables, caveats, and explicit mock-versus-real evidence distinction.
+
+Verify GREEN locally:
 
     git pull origin feature/t23-controlled-model-evaluation
     npx vitest run tests/t23ExperimentAnalysis.test.ts tests/t23ExperimentComparison.test.ts
+    npx vitest run
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    git status
 
-Expected RED: intentional failures from four placeholder functions.
-After locally verified RED, implement GREEN and run full verification.
-Projected GREEN total: **677 tests across 54 files**, subject to local
-checks. Neither RED nor GREEN requires provider credentials or real calls.
+Expected full suite: **677 tests across 54 files**, subject to local
+confirmation. Neither RED nor GREEN requires provider credentials or real
+model calls. A clean suite does not constitute real-model evaluation.
 
 A separate explicitly authorized **live-model collection protocol** with
 billing controls, provider metadata capture and independent evidence will
