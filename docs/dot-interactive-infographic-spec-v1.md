@@ -254,26 +254,44 @@ simulation state machines, AI infographic planning and visual validation.
 
 ## 9. T24-A RED test checkpoint
 
-The contract is recorded in `lib/infographicScene.ts` and the two
-tests files `tests/t24InfographicEnvelope.test.ts` and
-`tests/t24InfographicValidation.test.ts`. Both serializer functions
-intentionally throw before the GREEN implementation.
+The contract is recorded in `lib/infographicScene.ts` and two
+test files: `tests/t24InfographicEnvelope.test.ts` and
+`tests/t24InfographicValidation.test.ts`.
 
-Run locally on the dedicated feature branch:
+**RED verified locally on October 13, 2026:** 20 intentionally failing
+tests and one passing test, across two files. The failures originated from
+the two explicit RED placeholders. This confirmed the tests exercised
+unimplemented behavior, not an unexpected regression.
+
+**GREEN code now committed; local verification still required.**
+The new code provides:
+- Opt-in `dot-infographic` v1 envelope preserving nested T16/T17/T18
+  projects without modifying any of their original parsers.
+- Delegation to `deserializeSequenceProject` to validate and restore
+  existing source scenes, timelines, baselines, and clips.
+- Distinct semantic text, panel and primitive-ref nodes with stable IDs,
+  normalized canvas boxes, strict roles, and valid legacy object references.
+- Directed link validation, unique IDs, no dangling endpoints or self-links.
+- Bounds for 128 nodes, 256 links, 2048 characters of text, and 2,000,000
+  characters of saved data. Unknown fields and malformed geometry fail
+  before a serialized document or restored model is returned.
+- Deterministic serialization, independently copied overlay data, and
+  no provider calls, paid APIs, automatic edits, or rendering changes.
+
+Run locally on `feature/t24-infographic-scene-spec`:
 
 ```powershell
-git fetch origin
-git switch development
-git pull origin development
-git switch --track origin/feature/t24-infographic-scene-spec
+git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicEnvelope.test.ts tests/t24InfographicValidation.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
 ```
 
-The 21 new tests deliberately exercise unimplemented functions and should
-produce RED failures. Report the actual count rather than assuming every
-negative-path test must fail. Once RED is confirmed, implement GREEN and run
-`npx vitest run`, `npm run lint`, `npx tsc --noEmit`,
-`npm run build`, `git status`. Projected baseline after GREEN:
-**698 tests in 56 files**, subject to local verification.
+Expected: **21 new tests pass** and **698 tests in 56 files** total;
+the complete suite, lint, typecheck and build remain subject to your
+local verification.
 
 No T24 work is merged into `development` or `main` until explicit approval.
