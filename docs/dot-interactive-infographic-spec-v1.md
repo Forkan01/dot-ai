@@ -1248,3 +1248,105 @@ The root HTML hydration warning is still open. Its presence does
 not explain the TS2367 compiler error. Check it separately in a
 browser session with all extensions disabled before attributing
 it to the application.
+
+
+
+## 19. T24-I final GREEN and T24-J reusable semantic diagrams (RED)
+
+**T24-I final GREEN verified locally October 13, 2026:**
+- 29/29 targeted tests passed across three new files.
+- Full suite **871/871 tests passed across 72 files**.
+- ESLint passed, the corrected `npx tsc --noEmit` completed with
+  no errors, the optimized Next.js production build completed, and
+  `git status` showed a clean, up-to-date feature branch.
+- The TS2367 issue in a test file was corrected without modifying
+  production code. Layout presets and typography are now an
+  automated GREEN milestone.
+- Hands-on browser visual validation remains pending, as does
+  investigation of the recurring root-HTML hydration-style warning.
+  Passing tests do not demonstrate excellent visual quality.
+
+### T24-J — Reusable semantic diagram recipes
+
+**Goal:** Move from individual text/panel editing toward composable,
+student-friendly flow and comparison diagrams, then ultimately
+toward AI-planned *structured*, editable visual explanations.
+This is a safe additive slice, not yet an AI generator or a new
+persistence version.
+
+**J1 — Pure diagram recipe compilation**
+
+New `lib/infographicDiagramRecipes.ts` contract:
+- Recipe discriminated union:
+  - `process-flow`: title and an ordered sequence of steps
+  - `comparison`: title, left concept, right concept
+- Compiler `compileInfographicDiagram(layer, spec, scene, width, height)`
+  validates content, live DOT object refs, bounded input and geometry.
+  It deep-copies and appends a deterministic diagram using ONLY the
+  existing `text` / `panel` / `link` node shapes and v1 relations:
+  `flows-to` for ordered steps and `compares-with` for comparison.
+- Process steps use individually editable body text, step panels and
+  directed links. Comparisons produce individually editable concepts,
+  group panels and a semantic comparison link.
+- Allocate deterministic collision-free node/link IDs on each insert;
+  never overwrite or mutate the existing explanation, relationships,
+  primitive refs, DOT objects or their particles.
+- Keep generated normalized boxes within the viewport; comparison
+  should arrange horizontally for landscape and vertically for mobile.
+  Even at small viewports, geometry must be valid. Real text-fitting
+  and layout collision detection need separate visual evaluation.
+- Reject empty/invalid text, unsupported recipe kinds, unsafe or
+  oversized recipes and v1 node/link capacity overflow atomically.
+  Do not fetch resources or send model requests.
+- Return a valid v1 `DotInfographicLayerV1` with no recipe metadata
+  embedded in the persisted JSON.
+
+**J2 — One undoable insert transaction**
+
+New `insertInfographicDiagram(history, spec, scene, width, height)`:
+- Compile against the latest validated scene and history.
+- Commit all new nodes and links as ONE immutable T24-E undo item;
+  no partial insertion or orphaned links.
+- Existing selection remains valid; the new action clears Redo.
+  Undo/Redo should remove/restore the entire generated diagram.
+- The user can subsequently edit texts, relationships and boxes
+  with existing T24-E/H controls and round-trip through T24-G JSON
+  without any schema migration.
+- T16/T17/T18 source data, 100 demo particle identities and T17
+  keyframe motion must remain unchanged.
+
+**J3 — Explicit authoring UI**
+
+New `components/InfographicDiagramControls.tsx` contract:
+- Accessible labelled form with a diagram-kind chooser,
+  a title field, process steps, left/right comparison concepts,
+  and a clear **Insert diagram** action.
+- Only mount in the opt-in Infographic Demo authoring sidebar.
+  No default preview changes, new canvas, AI calls, provider costs
+  or implicit import/export.
+- The existing animation, direct manipulation, layout presets,
+  saving, undo/redo and read-only initial state all remain intact.
+
+**T24-J RED checkpoint: 25 new tests across two files**
+- `tests/t24InfographicDiagramRecipes.test.ts` — 17
+- `tests/t24InfographicDiagramControls.test.ts` — 8
+
+The two new compiler functions deliberately throw RED exceptions;
+the new UI component deliberately renders null.
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicDiagramRecipes.test.ts tests/t24InfographicDiagramControls.test.ts
+```
+
+Expected failures are intentional. Report actual RED counts,
+then implement GREEN and check targeted/full Vitest, ESLint,
+TypeScript, production build and Git status.
+
+**Projected after GREEN: 896 tests across 74 files**, not yet
+verified. After that, manually inspect layout, text readability,
+input focus, Undo/Redo and JSON persistence at narrow and desktop
+widths. Investigate the independent root HTML hydration warning.
+
+Work exclusively on `feature/t24-infographic-scene-spec`.
+Do not modify or merge `development` / `main` without approval.
