@@ -3,6 +3,8 @@
 import type { JSX } from "react";
 import InfographicEditorPanel from "@/components/InfographicEditorPanel";
 import InfographicLayoutControls from "@/components/InfographicLayoutControls";
+import InfographicDiagramControls from "@/components/InfographicDiagramControls";
+import type { InfographicDiagramSpec } from "@/lib/infographicDiagramRecipes";
 import type { InfographicLayoutPreset } from "@/lib/infographicLayout";
 import type { MultiObjectScene } from "@/lib/multiObjectScenes";
 import type {
@@ -22,10 +24,11 @@ export interface InfographicAuthoringWorkspaceProps {
   readonly onRedo: () => void;
   /** Optional for standalone users of the T24-F authoring component. */
   readonly onApplyLayout?: (preset: InfographicLayoutPreset) => void;
+  readonly onInsertDiagram?: (spec: InfographicDiagramSpec) => void;
 }
 
 export default function InfographicAuthoringWorkspace({
-  history, scene, onAction, onUndo, onRedo, onApplyLayout,
+  history, scene, onAction, onUndo, onRedo, onApplyLayout, onInsertDiagram,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -42,9 +45,14 @@ export default function InfographicAuthoringWorkspace({
         onUndo={onUndo}
         onRedo={onRedo}
       />
-      {onApplyLayout && (
-        <div className="border border-white/15 bg-black/85 px-4 pb-4 text-white">
-          <InfographicLayoutControls onApply={onApplyLayout} />
+      {(onApplyLayout || onInsertDiagram) && (
+        <div className="space-y-3 border border-white/15 bg-black/85 px-4 pb-4 text-white">
+          {onApplyLayout && (
+            <InfographicLayoutControls onApply={onApplyLayout} />
+          )}
+          {onInsertDiagram && (
+            <InfographicDiagramControls onInsert={onInsertDiagram} />
+          )}
         </div>
       )}
     </aside>
