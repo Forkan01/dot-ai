@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import { resolveInfographicTypography } from "@/lib/infographicTypography";
+import { resolveInfographicTheme, type InfographicThemeTokens } from "@/lib/infographicThemes";
 import type {
   InfographicPixelBox,
   InfographicPresentation,
@@ -14,6 +15,8 @@ import type {
  */
 export interface InfographicOverlayProps {
   readonly presentation: InfographicPresentation;
+  /** Optional presentation-only colors; the semantic scene stays unmodified. */
+  readonly theme?: InfographicThemeTokens;
 }
 
 function pixelBox(box: InfographicPixelBox): CSSProperties {
@@ -37,14 +40,15 @@ function descriptiveName(node: InfographicPresentationNode): string {
 function renderNode(
   node: InfographicPresentationNode,
   width: number,
-  height: number
+  height: number,
+  theme: InfographicThemeTokens
 ) {
   if (node.kind === "text") {
     const typography = resolveInfographicTypography(node.role, width, height);
     const style: CSSProperties = {
       ...pixelBox(node.box),
       margin: 0,
-      color: "#E9F2FF",
+      color: theme[node.role],
       whiteSpace: "pre-wrap",
       overflowWrap: "anywhere",
       fontFamily: "inherit",
@@ -85,7 +89,7 @@ function renderNode(
       left: node.point.x + "px",
       top: node.point.y + "px",
       transform: "translate(-50%, -50%)",
-      color: "#E9F2FF",
+      color: theme.objectLabel,
       fontSize: "12px",
     }}>
     {node.label}
@@ -97,7 +101,7 @@ function renderNode(
  * Link descriptions are not color-dependent; React escapes every text value.
  */
 export default function InfographicOverlay({
-  presentation,
+  presentation, theme = resolveInfographicTheme("midnight"),
 }: InfographicOverlayProps) {
   const nodes = presentation.nodes;
   const names = new Map(nodes.map((node) => [
@@ -114,7 +118,7 @@ export default function InfographicOverlay({
       }}>
       {nodes.length === 0
         ? <p>No explanation content yet</p>
-        : nodes.map((node) => renderNode(node, presentation.width, presentation.height))}
+        : nodes.map((node) => renderNode(node, presentation.width, presentation.height, theme))}
       <ol aria-label="Concept relationships"
         style={{
           position: "absolute",
