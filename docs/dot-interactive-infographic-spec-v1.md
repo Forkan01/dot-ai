@@ -936,3 +936,96 @@ The root HTML hydration mismatch reported earlier remains an
 independent browser diagnostic; it has not been resolved or suppressed.
 
 Do not merge into `development` or `main` without explicit approval.
+
+
+
+## 17. T24-G GREEN verification and T24-H direct manipulation (RED)
+
+**T24-G fully verified on October 13, 2026:**
+- 19/19 focused tests passed across two test files.
+- **816/816 full-suite tests passed across 67 files**.
+- ESLint, TypeScript, optimized production build, and Git working tree passed.
+- Development server ran and served `GET /` with HTTP 200.
+- A persistent React hydration-attribute warning on the root `<html>`
+  still needs extension-disabled browser reproduction and proper diagnosis;
+  neither hide it nor assume its cause. This warning is distinct from
+  the GREEN automated test result.
+- `npx run dev` and `nmp run dev` failed only due to command spelling;
+  `npm run dev` launched successfully.
+
+### T24-H — Direct manipulation of infographic geometry
+
+**Scope:** make editable semantic text boxes and panels move and resize
+directly using mouse, touch or pen pointer events, while retaining the
+existing numeric editing controls and all T24-G file persistence.
+
+**Architecture and invariants:**
+
+1. Introduce an independent, pure `infographicDirectManipulation`
+   geometry/gesture layer. It maps CSS-scaled viewport pointer
+   coordinates into infographic pixel coordinates, snapshots original
+   normalized box position/size and clamps move/resize to [0,1].
+2. Only text and panel nodes with normalized boxes may be moved or
+   resized. A `primitive-ref` is anchored to a moving DOT object and
+   must NOT be dragged or resized by the infographic editor.
+3. A live pointer move provides a **temporary preview** of box geometry
+   and its related semantic connector without changing T24-E history.
+   A completed pointer gesture commits at most ONE immutable `set-box`
+   edit, using existing whole-layer validation and undo/redo.
+   A cancelled gesture discards the preview; stale edits must not
+   overwrite newer semantic updates.
+4. The editable handle surface is a distinct DOM layer in the
+   Infographic Demo, only while the editor is open. Provide visually
+   apparent Move and Resize handles, accessible names, pointer-capture
+   lifecycle, cancellation, and touch support (`touch-action: none`).
+   Do not insert a third canvas or steal pointer events from the
+   side panel, toolbar or playback buttons.
+5. Transform/persistence integrity: semantic edits update normalized
+   node boxes and relationship anchor projections only. T17
+   motion, Sun/Earth objects, particle count (100), object ownership
+   and existing stable particle IDs remain unchanged.
+6. Normalized boxes exported with T24-G JSON must reload with the same
+   geometry; no automatic provider, storage or network side effects.
+7. Default Shape Morph / Sun & Earth preview modes, the initial
+   read-only Infographic Demo, existing REST gateway and legacy
+   persistence formats remain exactly as before.
+8. Keyboard-accessible numeric controls remain the robust fallback;
+   pointer handles should not be the sole way to manipulate content.
+   More advanced handles, snapping, multi-selection and draggable
+   DOT primitive transforms belong to later milestones.
+
+**T24-H RED contracts:**
+
+- `lib/infographicDirectManipulation.ts`: browser coordinate projection,
+  begin, preview and commit a semantic pointer gesture (four deliberate
+  RED placeholders); 16 tests.
+- `components/InfographicDirectHandles.tsx`: isolated opt-in handle
+  surface with selection and temporary preview/commit callbacks
+  (deliberate empty RED component); 10 tests.
+- `tests/t24InfographicDirectManipulation.test.ts` validates geometry,
+  edges, resize minima, invalid targets, atomic commit, undo/redo,
+  stale gestures, persistence, DOT IDs and offline safety.
+- `tests/t24InfographicDirectHandles.test.ts` checks opt-in visibility,
+  accessible handles for text/panels, forbidden primitive dragging,
+  projected pixel coordinates, independent layers, and retained
+  playback/save controls.
+
+**RED verification (26 new tests):**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicDirectManipulation.test.ts tests/t24InfographicDirectHandles.test.ts
+```
+
+The newly created functions intentionally throw and the handle overlay
+returns null. RED failures are expected; count the actual failures and
+passing baseline tests before GREEN. Once RED is confirmed, implement
+the pointer event lifecycle and test all old and new code.
+
+Projected after GREEN, before local verification: **842 tests across
+69 files**. Run focused tests, full Vitest, ESLint, TypeScript,
+production build and Git status. Manually exercise mouse/touch pointer
+drag, resize, Undo/Redo and JSON persistence in a real browser.
+
+All changes remain on `feature/t24-infographic-scene-spec`.
+Never merge into `development` or `main` without explicit approval.
