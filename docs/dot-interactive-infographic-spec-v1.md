@@ -475,3 +475,49 @@ themes, advanced teaching steps, simulations and AI infographic planning
 are later milestones.
 
 Do not merge into `development` or `main` without explicit approval.
+
+
+## 12. T24-D GREEN verification and browser hydration observation
+
+**Windows verification confirmed October 13, 2026:**
+
+- T24-D focused: **20/20 tests passed** across 2 files.
+- Full suite: **743/743 tests passed** across 60 files.
+- ESLint: passed.
+- TypeScript: `npx tsc --noEmit` passed.
+- Next.js 16.3.5 production build: passed, routes `/` and `/api/ai/plan`.
+- Git: `feature/t24-infographic-scene-spec` up to date and clean.
+- Development server: started successfully, `GET /` returned HTTP 200.
+- The previous Vite `configLoader: 'native'` warning remains nonfatal.
+
+**Browser diagnostic pending:** while loading `/` with `next dev`,
+React reported a hydration-attribute mismatch on the **root `<html>`**:
+the DOM carried `style="transition-property: none; margin-right: 0px"`
+that did not match the React-rendered attributes. Inspection of
+`app/layout.tsx` confirms the app does **not** render that inline
+style, and `InfographicLivePreview` reads the browser viewport inside
+a post-mount `useEffect`, not during its initial render. This makes
+an extension or another pre-hydration DOM modifier a plausible cause,
+but **the cause has not been established**.
+
+Diagnosis before changing code:
+1. Test `http://localhost:3000` in a clean/Incognito browser session
+   with extensions disabled (some extensions may explicitly run in Incognito).
+2. Reload and check DevTools and the server console for the same
+   `<html>` style mismatch.
+3. If it disappears in the clean browser, isolate the extension/profile
+   behavior; do not change DOT's SSR markup to work around that local
+   mutation.
+4. If it persists without extensions, compare View Source versus the
+   live root DOM and investigate any script modifying `document.documentElement`
+   before hydration. Capture the full console trace.
+5. Independently inspect the `Infographic Demo` mode: press Play,
+   scrub and Reset, verify Earth dots and the explanation connector
+   move together, then return to both legacy modes. Automated tests
+   alone are not sufficient for visual validation.
+
+Do **not** blanket-add `suppressHydrationWarning`: it masks an
+unresolved mismatch and does not repair underlying DOM state.
+
+T24 remains on its feature branch. No merge into `development` or
+`main` without explicit approval.
