@@ -13,7 +13,7 @@ import {
 } from "@/lib/infographicEditor";
 import type { DotInfographicLayerV1 } from "@/lib/infographicScene";
 import { exportInfographicDemoJson, importInfographicDemoJson } from "@/lib/infographicPortableDemo";
-import { createAuthoredInfographicFrame } from "@/lib/infographicAuthoringDemo";
+import { createAuthoredInfographicFrame, createEditableInfographicDemoLayer } from "@/lib/infographicAuthoringDemo";
 import { createInfographicLiveFrame } from "@/lib/infographicLiveDemo";
 
 const W = 800;
@@ -187,12 +187,7 @@ describe("T24-H RED — direct semantic pointer geometry", () => {
 
   it("can export, import and reopen the new geometry without modifying DOT object IDs", () => {
     const source = createInfographicEditor(
-      createAuthoredInfographicFrame(0, W, H,
-        // Use a canonical demo layer for the portable file fixture.
-        // The pointer geometry below still uses the identical T24-E contract.
-        createEditableLayer()
-      ).presentation.nodes.length ? createEditableLayer() : createEditableLayer(),
-      scene()
+      createEditableInfographicDemoLayer(), scene()
     );
     const heading = source.layer.nodes.find((n) => n.id === "lesson-heading");
     if (!heading || heading.kind !== "text") throw new Error("Missing lesson heading");
@@ -222,5 +217,3 @@ describe("T24-H RED — direct semantic pointer geometry", () => {
   });
 });
 
-// This is the existing editable demo seed, not a fabricated scene.
-import { createEditableInfographicDemoLayer as createEditableLayer } from "@/lib/infographicAuthoringDemo";
