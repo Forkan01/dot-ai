@@ -588,15 +588,43 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicEditor.test.ts tests/t24InfographicEditorUI.test.ts tests/t24InfographicEditorPersistence.test.ts
 ```
 
-The editor functions deliberately throw and the panel deliberately returns
-null. Failures are expected. Report actual RED outcomes rather than
-assuming all 30 must fail. Once RED is verified, implement GREEN without
-modifying existing particle renderer, animation semantics, AI gateway,
-strict legacy loaders or existing workspace modes.
+**RED verified locally October 13, 2026:** **30/30 intentionally failing**
+tests in 3 files: 17 editor-state, 9 accessible authoring-panel, and 4
+edited-document preservation tests. The 21 state/persistence failures
+reached the deliberate editor placeholder; the 9 panel failures
+identified its empty markup. Vite's native-config warning is nonfatal.
 
-Projected after GREEN: **773 tests across 63 files** (subject to local
-verification); then run full Vitest, ESLint, TypeScript, production build
-and Git status.
+**GREEN implementation committed; local verification pending:**
+- `lib/infographicEditor.ts` now uses the same strict T24 layer validator
+  as persistence and presentation. It exposes immutable add, edit, remove,
+  select and link operations, no-op suppression, atomic rejection of bad
+  data, and 32-entry undo/redo histories.
+- `components/InfographicEditorPanel.tsx` now renders explicit accessible
+  add/select/edit/delete controls, validated text/box updates, a DOT
+  primitive-reference selector, relationship creation/removal, and
+  disabled-state-aware Undo/Redo.
+- Existing `dot-infographic` v1 serializer/importer are reused for
+  the portable edited state. Neither strict legacy loaders, particle
+  ownership, T17/T18 animation, model gateway nor the live demo changed.
+- This phase provides the editing APIs and the **standalone panel**;
+  mounting that panel into a live user-editable viewport and connecting
+  save/export controls is the following integration increment.
+
+Verify the 30 new tests and existing suite on the feature branch:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicEditor.test.ts tests/t24InfographicEditorUI.test.ts tests/t24InfographicEditorPersistence.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected after GREEN: **773 tests across 63 files**, subject to local
+verification. If the tests, TypeScript or build expose issues, correct
+them on this feature branch before further integration.
 
 All code remains on `feature/t24-infographic-scene-spec`; never merge to
 `development` or `main` without explicit approval.
