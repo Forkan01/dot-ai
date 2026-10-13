@@ -51,36 +51,36 @@ editable particle-based preview; DotCanvas.tsx is a legacy shape demo.
 ## 3. Versioning and migration strategy
 
 Introduce an **opt-in standalone wrapper** named
-\`{"format":"dot-infographic","version":1}\`, instead of modifying
-\`dot-scene\` v1 or \`dot-project\` v1/v2. Top-level fields:
+`{"format":"dot-infographic","version":1}`, instead of modifying
+`dot-scene` v1 or `dot-project` v1/v2. Top-level fields:
 
-- \`format\`: exact string \`dot-infographic\`.
-- \`version\`: integer \`1\`.
-- \`baseProject\`: an **unaltered** validated T16 scene, T17 project, or T18
+- `format`: exact string `dot-infographic`.
+- `version`: integer `1`.
+- `baseProject`: an **unaltered** validated T16 scene, T17 project, or T18
   sequence project JSON object. T24 must use
-  \`deserializeSequenceProject(JSON.stringify(baseProject), width, height)\`
+  `deserializeSequenceProject(JSON.stringify(baseProject), width, height)`
   for source validation and restoration rather than duplicate validators.
-- \`infographic\`: a separate semantic layer with \`nodes\` and \`links\`.
+- `infographic`: a separate semantic layer with `nodes` and `links`.
 
 New loader and exporter are separate functions. Existing T16/T17/T18 loaders
 must still reject unfamiliar top-level formats instead of silently ignoring
 infographic data. The T24 loader should import all three existing base formats.
 
 This is an additive format: **T24 does not automatically migrate or overwrite
-previous saves.** Explicit export into \`dot-infographic\` is required.
+previous saves.** Explicit export into `dot-infographic` is required.
 No existing storage key or UI behavior is changed in this slice.
 
 ## 4. Semantic layer v1 (initial implementation target)
 
-Define a discriminated union with stable string IDs. \`nodes\` order determines
-overlay paint order; \`links\` follow nodes. Node IDs are separate from legacy
+Define a discriminated union with stable string IDs. `nodes` order determines
+overlay paint order; `links` follow nodes. Node IDs are separate from legacy
 scene object IDs. References are validated against their own namespace.
 
 ### Node types
 
 **Text node:**
 
-\`\`\`json
+```json
 {
   "id": "lesson-title",
   "kind": "text",
@@ -88,53 +88,53 @@ scene object IDs. References are validated against their own namespace.
   "role": "heading",
   "box": { "x": 0.08, "y": 0.07, "width": 0.84, "height": 0.14 }
 }
-\`\`\`
+```
 
-Roles: \`heading\`, \`body\`, \`caption\`. Text is plain Unicode and semantic,
+Roles: `heading`, `body`, `caption`. Text is plain Unicode and semantic,
 not raw HTML or CSS. A later typography system maps roles to theme tokens.
 
 **Panel node:**
 
-\`\`\`json
+```json
 {
   "id": "step-one",
   "kind": "panel",
   "role": "step",
   "box": { "x": 0.08, "y": 0.27, "width": 0.38, "height": 0.55 }
 }
-\`\`\`
+```
 
-Roles: \`group\`, \`step\`, \`callout\`. A panel is a visual container, not yet
+Roles: `group`, `step`, `callout`. A panel is a visual container, not yet
 an implicit parent of text or primitive objects. Explicit grouping is planned.
 
 **Existing primitive reference:**
 
-\`\`\`json
+```json
 {
   "id": "bulb-illustration",
   "kind": "primitive-ref",
   "role": "illustration",
   "objectId": "bulb-1"
 }
-\`\`\`
+```
 
-Roles: \`illustration\`, \`example\`. The referenced ID must exist in
-\`baseProject.scene.scene.objects\` (all supported T16/T17/T18 documents
+Roles: `illustration`, `example`. The referenced ID must exist in
+`baseProject.scene.scene.objects` (all supported T16/T17/T18 documents
 share a nested saved scene). Referencing an object **does not** reallocate,
 duplicate or change its particle group, dot IDs, position, or animation.
 
 ### Directed relationship links
 
-\`\`\`json
+```json
 {
   "id": "explain-circuit",
   "from": "lesson-title",
   "to": "bulb-illustration",
   "relation": "explains"
 }
-\`\`\`
+```
 
-Relations: \`explains\`, \`flows-to\`, \`causes\`, \`compares-with\`.
+Relations: `explains`, `flows-to`, `causes`, `compares-with`.
 Both endpoints resolve to existing **infographic node IDs**, including
 primitive-ref nodes. Directly linking to raw particle IDs is not allowed.
 A self-link or duplicate link ID is invalid. Valid links record semantic
@@ -143,10 +143,10 @@ relationships only; geometry/routing is a future renderer step.
 ### Coordinate, identity and safety rules
 
 - Position and dimensions use normalized 0..1 canvas coordinates, top-left
-  origin. \`x\`, \`y\` must be finite and >=0; width/height finite and >0;
+  origin. `x`, `y` must be finite and >=0; width/height finite and >0;
   each rectangle must fit inside 0..1, allowing small floating tolerance
   only if explicitly defined by tests. V1 does not auto-clip or reflow.
-- IDs use \`^[A-Za-z][A-Za-z0-9_-]{0,63}$\`; unique within their kind's
+- IDs use `^[A-Za-z][A-Za-z0-9_-]{0,63}$`; unique within their kind's
   collection, and node IDs unique across all node kinds.
 - Maximum 128 semantic nodes, 256 links, 2,048 UTF-16 code units per text,
   2,000,000 characters for a serialized wrapper. Reject unknown fields,
@@ -162,7 +162,7 @@ relationships only; geometry/routing is a future renderer step.
 
 ## 5. Example minimal portable document
 
-\`\`\`json
+```json
 {
   "format": "dot-infographic",
   "version": 1,
@@ -194,23 +194,23 @@ relationships only; geometry/routing is a future renderer step.
     "links": [{ "id": "link1", "from": "title", "to": "step1", "relation": "explains" }]
   }
 }
-\`\`\`
+```
 
 ## 6. Proposed implementation interfaces
 
-T24-A introduces \`lib/infographicScene.ts\` with these exports:
+T24-A introduces `lib/infographicScene.ts` with these exports:
 
-- \`DotInfographicLayerV1\` and the discriminated node/link types.
-- \`serializeDotInfographicDocument(baseProjectJson, layer, width, height):
-  string\`: validates source using the existing T18 importer, then the
+- `DotInfographicLayerV1` and the discriminated node/link types.
+- `serializeDotInfographicDocument(baseProjectJson, layer, width, height):
+  string`: validates source using the existing T18 importer, then the
   semantic layer, returning deterministic canonical JSON.
-- \`deserializeDotInfographicDocument(json, width, height):
-  LoadedDotInfographicDocument\`: strict bounded parser, validates all
+- `deserializeDotInfographicDocument(json, width, height):
+  LoadedDotInfographicDocument`: strict bounded parser, validates all
   inputs atomically, delegates restoring the legacy editor/timeline/sequence
   to existing T18 code, returns a deep independent layer.
-- The returned loaded document includes \`base\` (T18
-  \`LoadedSequenceProject\`), \`layer\` and \`sourceFormat\`
-  (\`"t16" | "t17" | "t18"\`). T24 format has its own \`format/version\`.
+- The returned loaded document includes `base` (T18
+  `LoadedSequenceProject`), `layer` and `sourceFormat`
+  (`"t16" | "t17" | "t18"`). T24 format has its own `format/version`.
 
 Validation is **necessary but not sufficient** for visual correctness.
 Future renderer, layout and interaction subphases must add dedicated tests.
@@ -244,36 +244,36 @@ simulation state machines, AI infographic planning and visual validation.
 
 - New tests fail in RED, then pass in GREEN.
 - Existing 677-test / 54-file T23-verified baseline remains green.
-- \`npm run lint\`, \`npx tsc --noEmit\`, \`npm run build\` pass.
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` pass.
 - Old strict parsers still reject unknown v1 fields and remain unchanged.
 - Same source project and v1 infographic layer yield identical canonical
   output; malformed documents never partially alter live scenes.
 - No app changes, external requests, API charges, or merge without approval.
-- Feature branch targets \`development\`, not \`main\`.
+- Feature branch targets `development`, not `main`.
 
 
 ## 9. T24-A RED test checkpoint
 
-The contract is recorded in \`lib/infographicScene.ts\` and the two
-tests files \`tests/t24InfographicEnvelope.test.ts\` and
-\`tests/t24InfographicValidation.test.ts\`. Both serializer functions
+The contract is recorded in `lib/infographicScene.ts` and the two
+tests files `tests/t24InfographicEnvelope.test.ts` and
+`tests/t24InfographicValidation.test.ts`. Both serializer functions
 intentionally throw before the GREEN implementation.
 
 Run locally on the dedicated feature branch:
 
-\`\`\`powershell
+```powershell
 git fetch origin
 git switch development
 git pull origin development
 git switch --track origin/feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicEnvelope.test.ts tests/t24InfographicValidation.test.ts
-\`\`\`
+```
 
 The 21 new tests deliberately exercise unimplemented functions and should
 produce RED failures. Report the actual count rather than assuming every
 negative-path test must fail. Once RED is confirmed, implement GREEN and run
-\`npx vitest run\`, \`npm run lint\`, \`npx tsc --noEmit\`,
-\`npm run build\`, \`git status\`. Projected baseline after GREEN:
+`npx vitest run`, `npm run lint`, `npx tsc --noEmit`,
+`npm run build`, `git status`. Projected baseline after GREEN:
 **698 tests in 56 files**, subject to local verification.
 
-No T24 work is merged into \`development\` or \`main\` until explicit approval.
+No T24 work is merged into `development` or `main` until explicit approval.
