@@ -136,11 +136,6 @@ export function applyInfographicLayout(
     type: "apply-layout",
     boxes: arranged.nodes
       .filter((node) => node.kind !== "primitive-ref")
-      .map((node) => {
-        if (node.kind === "primitive-ref") {
-          throw new RangeError("Primitive reference has no layout box");
-        }
-        return { nodeId: node.id, box: node.box };
-      }),
+      .map((node) => ({ nodeId: node.id, box: node.box })),
   }, scene);
 }
