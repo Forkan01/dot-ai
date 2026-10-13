@@ -42,6 +42,12 @@ export default function InfographicEditorPanel({
   const [relation, setRelation] =
     useState<InfographicLinkV1["relation"]>("explains");
   const [referenceId, setReferenceId] = useState(scene.objects[0]?.id ?? "");
+  const effectiveReferenceId = scene.objects.some((obj) => obj.id === referenceId)
+    ? referenceId : (scene.objects[0]?.id ?? "");
+  const effectiveSource = ids.has(source) ? source : (nodes[0]?.id ?? "");
+  const effectiveTarget = ids.has(target) && target !== effectiveSource
+    ? target
+    : (nodes.find((node) => node.id !== effectiveSource)?.id ?? "");
 
   const addText = () => {
     onAction({
@@ -65,12 +71,12 @@ export default function InfographicEditorPanel({
   };
 
   const addReference = () => {
-    if (!scene.objects.some((obj) => obj.id === referenceId)) return;
+    if (!scene.objects.some((obj) => obj.id === effectiveReferenceId)) return;
     onAction({
       type: "add-node",
       node: {
         id: nextId("ref", ids), kind: "primitive-ref",
-        role: "illustration", objectId: referenceId,
+        role: "illustration", objectId: effectiveReferenceId,
       },
     });
   };
@@ -93,12 +99,13 @@ export default function InfographicEditorPanel({
   };
 
   const addLink = () => {
-    if (!ids.has(source) || !ids.has(target) || source === target) return;
+    if (!ids.has(effectiveSource) || !ids.has(effectiveTarget) ||
+        effectiveSource === effectiveTarget) return;
     onAction({
       type: "add-link",
       link: {
         id: nextId("link", new Set(links.map((link) => link.id))),
-        from: source, to: target, relation,
+        from: effectiveSource, to: effectiveTarget, relation,
       },
     });
   };
@@ -128,8 +135,7 @@ export default function InfographicEditorPanel({
         <label htmlFor="infographic-object-reference">DOT object</label>
         <select id="infographic-object-reference"
           aria-label="Infographic DOT object"
-          value={scene.objects.some((obj) => obj.id === referenceId)
-            ? referenceId : (scene.objects[0]?.id ?? "")}
+          value={effectiveReferenceId}
           onChange={(event) => setReferenceId(event.currentTarget.value)}
           className="min-w-0 flex-1 rounded border border-white/20 bg-neutral-900 p-2">
           {scene.objects.map((object) => (
@@ -199,7 +205,7 @@ export default function InfographicEditorPanel({
           {selected.kind === "text" && (
             <label className="block space-y-1 text-xs">
               <span>Explanation text</span>
-              <textarea key={selected.id} rows={3}
+              <textarea key={selected.id + "-" + selected.text} rows={3}
                 aria-label="Edit selected infographic text"
                 defaultValue={selected.text}
                 maxLength={2048}
@@ -223,7 +229,7 @@ export default function InfographicEditorPanel({
                       (field === "x" ? "X" : field === "y" ? "Y"
                         : field === "width" ? "Width" : "Height")}
                     min={0} max={1} step={0.01}
-                    key={selected.id + "-" + field}
+                    key={selected.id + "-" + field + "-" + selected.box[field]}
                     defaultValue={selected.box[field]}
                     onBlur={(event) =>
                       updateBox(selected.box, field, event.currentTarget.value)}
@@ -241,7 +247,7 @@ export default function InfographicEditorPanel({
           <label className="space-y-1 text-xs">
             <span>From</span>
             <select aria-label="Infographic link source"
-              value={ids.has(source) ? source : (nodes[0]?.id ?? "")}
+              value={effectiveSource}
               onChange={(event) => setSource(event.currentTarget.value)}
               className="w-full rounded border border-white/20 bg-neutral-900 p-2">
               {nodes.map((node) => (
@@ -252,7 +258,7 @@ export default function InfographicEditorPanel({
           <label className="space-y-1 text-xs">
             <span>To</span>
             <select aria-label="Infographic link target"
-              value={ids.has(target) ? target : (nodes[1]?.id ?? "")}
+              value={effectiveTarget}
               onChange={(event) => setTarget(event.currentTarget.value)}
               className="w-full rounded border border-white/20 bg-neutral-900 p-2">
               {nodes.map((node) => (
