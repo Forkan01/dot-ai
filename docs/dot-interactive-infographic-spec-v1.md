@@ -328,23 +328,41 @@ replacement for the particle engine:
   authoring, physics simulations, inference, or paid model calls. Visual
   integration into a live workspace follows the tested rendering APIs.
 
-This step has **25 new RED tests in 2 test files**, covering proportional
-projection, animation-aware references, deterministic order, invalid data,
-Canvas drawing isolation, context restoration, semantic HTML, XSS escaping,
-and narrow viewport behavior.
+**RED verified locally on October 13, 2026:** all **25 tests in 2 test
+files failed intentionally**, each reaching an explicit T24-C RED placeholder.
+No unexpected application exceptions were reported.
 
-Run after pulling the feature branch:
+**GREEN committed and awaiting local verification.** The implementation adds
+`validateDotInfographicLayerV1` in the schema module so that presentation
+projection and serialization share the same strict validation rules.
+`buildInfographicPresentation` revalidates the current T10 multi-object
+scene, projects semantic boxes to viewport pixels and resolves named
+primitive-ref anchors from the **current** scene transforms.
+`renderInfographicPresentation` prevalidates pixel geometry and colors,
+draws only panels and semantic connectors, leaves the DOT particle canvas
+untouched, and restores Canvas state even if a draw throws.
+`InfographicOverlay` outputs React-escaped accessible text, labeled panels
+and DOT object descriptions, with the semantic relationship list following
+all nodes in reading order. Rendering is read-only and offline.
+
+Verify GREEN on `feature/t24-infographic-scene-spec`:
 
 ```powershell
 git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicPresentation.test.ts tests/t24InfographicOverlay.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
 ```
 
-The two new functions and HTML overlay intentionally have RED placeholders.
-Expected: intentional failures (negative validation tests may already pass).
-Upon RED confirmation, implement GREEN and run the full suite,
-`npm run lint`, `npx tsc --noEmit`, `npm run build` and `git status`.
-Projected full GREEN suite: **723 tests across 58 files**.
+Expected **25/25 T24-C tests** and **723/723 total tests across 58 files**,
+subject to the actual local verification results.
+
+This adds reusable rendering and accessibility APIs, **not** a mounted
+infographic mode in the live workspace. The existing T12 renderer, T17/T18
+animation and T20/T21 AI approval flow are unchanged.
 
 All implementation remains on `feature/t24-infographic-scene-spec`.
 Do not merge into `development` or `main` before explicit approval.
