@@ -60,7 +60,6 @@ describe("T24-I RED — semantic responsive infographic layouts", () => {
       for (const [w, h] of [[320, 240], [390, 844], [800, 600], [1440, 900]]) {
         const out = arrange(preset, w, h);
         for (const node of boxNodes(out)) {
-          if (node.kind === "primitive-ref") continue;
           expect(node.box.x).toBeGreaterThanOrEqual(0);
           expect(node.box.y).toBeGreaterThanOrEqual(0);
           expect(node.box.width).toBeGreaterThan(0);
