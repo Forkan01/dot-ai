@@ -5,11 +5,12 @@ import {
 import { validateDotInfographicLayerV1, type DotInfographicLayerV1 } from "@/lib/infographicScene";
 import type { SceneDotGroup, MultiObjectScene } from "@/lib/multiObjectScenes";
 import { updateMultiObjectSceneObject } from "@/lib/multiObjectScenes";
-import { createEditableSceneFromPreview } from "@/lib/sceneEditor";
+import { createEditableSceneFromPreview, type EditableScene } from "@/lib/sceneEditor";
 import {
   createSceneTimeline,
   seekSceneTimeline,
   setSceneKeyframe,
+  type SceneTimeline,
 } from "@/lib/sceneTimeline";
 import { createSolarSystemPreview } from "@/lib/solarSystemPreview";
 
@@ -99,10 +100,15 @@ export function createInfographicLiveFrame(
   width: number,
   height: number
 ): InfographicLiveFrame {
-  if (!Number.isFinite(timeMs) ||
-      timeMs < 0 || timeMs > DOT_INFOGRAPHIC_DEMO_DURATION_MS) {
-    throw new RangeError("Infographic playhead time is out of range");
-  }
+/**
+ * The canonical T17 teaching project: one complete source for live sampling
+ * and portable T24-G export. No saved file is ever generated from a scrubbed
+ * pose, so the original 100 particles and three Earth keyframes survive.
+ */
+export function createInfographicDemoProject(
+  width: number,
+  height: number
+): { readonly editor: EditableScene; readonly timeline: SceneTimeline } {
   if (!Number.isFinite(width) || width <= 0 ||
       !Number.isFinite(height) || height <= 0) {
     throw new RangeError("Infographic viewport must be finite and positive");
@@ -125,7 +131,15 @@ export function createInfographicLiveFrame(
     timeline, source, "earth", DOT_INFOGRAPHIC_DEMO_DURATION_MS
   );
 
-  const sampled = seekSceneTimeline(source, timeline, timeMs, width, height);
+  return { editor: source, timeline };
+}
+
+  if (!Number.isFinite(timeMs) ||
+      timeMs < 0 || timeMs > DOT_INFOGRAPHIC_DEMO_DURATION_MS) {
+    throw new RangeError("Infographic playhead time is out of range");
+  }
+  const { editor, timeline } = createInfographicDemoProject(width, height);
+  const sampled = seekSceneTimeline(editor, timeline, timeMs, width, height);
   return {
     timeMs,
     scene: sampled.scene,
