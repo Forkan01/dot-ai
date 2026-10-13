@@ -89,10 +89,10 @@ describe("T24-E RED — accessible infographic authoring panel", () => {
     // Inspect the HTML boolean attribute, not a Tailwind class such as
     // "disabled:opacity-40", which exists even on enabled buttons.
     function hasDisabledAttribute(html: string, label: string): boolean {
-      const tag = html.match(/<button\\b[^>]*>/g)
+      const tag = html.match(/<button\b[^>]*>/g)
         ?.find((value) => value.includes('aria-label="' + label + '"'));
       if (!tag) throw new Error("Missing button: " + label);
-      return /(?:^|\\s)disabled(?:=(?:""|"disabled"))?(?=\\s|>)/.test(tag);
+      return /(?:^|\s)disabled(?:=(?:""|"disabled"))?(?=\s|>)/.test(tag);
     }
 
     const initial = markup();
