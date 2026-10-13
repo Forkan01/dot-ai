@@ -16,7 +16,7 @@ import {
 } from "@/lib/infographicEditor";
 import { exportInfographicDemoJson, importInfographicDemoJson } from "@/lib/infographicPortableDemo";
 import { buildInfographicPresentation } from "@/lib/infographicPresentation";
-import type { DotInfographicLayerV1 } from "@/lib/infographicScene";
+import type { DotInfographicLayerV1, InfographicTextNodeV1 } from "@/lib/infographicScene";
 
 const W = 800;
 const H = 600;
@@ -91,9 +91,11 @@ describe("T24-J RED — reusable, editable semantic diagram recipes", () => {
 
   it("arranges comparisons side-by-side on desktop and stacked on portrait screens", () => {
     const desktop = generated(compile(comparison, 960, 540)).nodes
-      .filter((node) => node.kind === "text" && node.role === "body");
+      .filter((node): node is InfographicTextNodeV1 =>
+        node.kind === "text" && node.role === "body");
     const portrait = generated(compile(comparison, 390, 844)).nodes
-      .filter((node) => node.kind === "text" && node.role === "body");
+      .filter((node): node is InfographicTextNodeV1 =>
+        node.kind === "text" && node.role === "body");
     expect(desktop).toHaveLength(2);
     expect(portrait).toHaveLength(2);
     expect(desktop[0].box.x).toBeLessThan(desktop[1].box.x);
@@ -119,7 +121,8 @@ describe("T24-J RED — reusable, editable semantic diagram recipes", () => {
 
   it("does not overlap the generated flow step text boxes", () => {
     const steps = generated(compile()).nodes.filter(
-      (node) => node.kind === "text" && node.role === "body"
+      (node): node is InfographicTextNodeV1 =>
+        node.kind === "text" && node.role === "body"
     );
     for (let i = 1; i < steps.length; i++) {
       expect(steps[i - 1].box.y + steps[i - 1].box.height)
