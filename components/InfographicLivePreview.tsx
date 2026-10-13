@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import InfographicOverlay from "@/components/InfographicOverlay";
 import InfographicAuthoringWorkspace from "@/components/InfographicAuthoringWorkspace";
+import InfographicFileControls from "@/components/InfographicFileControls";
 import {
   createAuthoredInfographicFrame,
   createEditableInfographicDemoLayer,
@@ -19,6 +20,10 @@ import {
   DOT_INFOGRAPHIC_DEMO_DURATION_MS,
 } from "@/lib/infographicLiveDemo";
 import { renderMultiObjectScene } from "@/lib/multiObjectRenderer";
+import {
+  exportInfographicDemoJson,
+  importInfographicDemoJson,
+} from "@/lib/infographicPortableDemo";
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
 
 const INITIAL_VIEWPORT = { width: 800, height: 600 };
@@ -26,7 +31,8 @@ const INITIAL_VIEWPORT = { width: 800, height: 600 };
 /**
  * T24-F — an opt-in editable explanation demonstrating one source of truth
  * for DOT particles, relationship geometry and accessible semantic text.
- * Edits are local to this mounted demo and make no AI or storage requests.
+ * Edits are local until the user explicitly exports/imports a complete T17
+ * infographic JSON file. No AI, cloud or automatic storage is used.
  */
 export default function InfographicLivePreview(): JSX.Element {
   const particleCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -36,6 +42,7 @@ export default function InfographicLivePreview(): JSX.Element {
   const [playing, setPlaying] = useState(false);
   const [viewport, setViewport] = useState(INITIAL_VIEWPORT);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
+  const [fileStatus, setFileStatus] = useState("Export JSON to keep your edits.");
   const [history, setHistory] = useState(() => createInfographicEditor(
     createEditableInfographicDemoLayer(),
     createInfographicLiveFrame(0, INITIAL_VIEWPORT.width, INITIAL_VIEWPORT.height).scene
@@ -78,6 +85,24 @@ export default function InfographicLivePreview(): JSX.Element {
 
   const redo = () => {
     setHistory((prior) => redoInfographicEdit(prior, frame.scene));
+  };
+
+  const exportJson = () => exportInfographicDemoJson(
+    history.layer, viewport.width, viewport.height
+  );
+
+  const importJson = (json: string) => {
+    // Strict validation is completed before any live state can change.
+    // A foreign project is rejected rather than losing its DOT animation.
+    const layer = importInfographicDemoJson(
+      json, viewport.width, viewport.height
+    );
+    const restored = createInfographicEditor(layer, frame.scene);
+    setPlaying(false);
+    timeRef.current = 0;
+    setTimeMs(0);
+    setHistory(restored);
+    setFileStatus("Imported infographic ready for editing.");
   };
 
   // Frame presentation and particle geometry are derived from this SAME
@@ -199,7 +224,14 @@ export default function InfographicLivePreview(): JSX.Element {
           >
             {isEditorOpen ? "Close editor" : "Edit infographic"}
           </button>
-          <span className="text-xs text-white/60">Edits last for this demo session only.</span>
+          <span className="text-xs text-white/60">Export JSON to keep edits beyond this session.</span>
+        </div>
+        <div className="mt-3">
+          <InfographicFileControls
+            exportJson={exportJson}
+            importJson={importJson}
+            status={fileStatus}
+          />
         </div>
         <div className="mt-4 flex items-center gap-3">
           <button type="button"
