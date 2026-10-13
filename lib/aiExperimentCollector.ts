@@ -146,7 +146,7 @@ function collectSingle(
   return new Promise<ProviderOutcome>((resolve) => {
     const requestController = new AbortController();
     let settled = false;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
+    let timeout: ReturnType<typeof setTimeout> | undefined = undefined;
 
     const complete = (outcome: ProviderOutcome): void => {
       if (settled) return;
