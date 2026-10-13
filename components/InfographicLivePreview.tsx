@@ -155,11 +155,13 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const insertDiagram = (spec: InfographicDiagramSpec) => {
-    // Atomic T24-E insertion: the entire new diagram shares one Undo entry.
+    // Synchronous validation lets the form catch and show invalid-recipe
+    // errors rather than throwing later in React's queued state updater.
+    const updated = insertInfographicDiagram(
+      history, spec, frame.scene, viewport.width, viewport.height
+    );
     setDragDraft(null);
-    setHistory((prior) => insertInfographicDiagram(
-      prior, spec, frame.scene, viewport.width, viewport.height
-    ));
+    setHistory(updated);
   };
 
   const exportJson = () => exportInfographicDemoJson(
