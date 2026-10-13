@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import InfographicOverlay from "@/components/InfographicOverlay";
 import InfographicAuthoringWorkspace from "@/components/InfographicAuthoringWorkspace";
+import InfographicDirectHandles from "@/components/InfographicDirectHandles";
 import InfographicFileControls from "@/components/InfographicFileControls";
 import {
   createAuthoredInfographicFrame,
@@ -25,6 +26,12 @@ import {
   importInfographicDemoJson,
 } from "@/lib/infographicPortableDemo";
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
+import {
+  commitInfographicPointerGesture,
+  type InfographicPointer,
+  type InfographicPointerGesture,
+} from "@/lib/infographicDirectManipulation";
+import type { InfographicBoxV1 } from "@/lib/infographicScene";
 
 const INITIAL_VIEWPORT = { width: 800, height: 600 };
 
@@ -43,6 +50,10 @@ export default function InfographicLivePreview(): JSX.Element {
   const [viewport, setViewport] = useState(INITIAL_VIEWPORT);
   const [isEditorOpen, setIsEditorOpen] = useState(false);
   const [fileStatus, setFileStatus] = useState("Export JSON to keep your edits.");
+  const [dragDraft, setDragDraft] = useState<{
+    readonly nodeId: string;
+    readonly box: InfographicBoxV1;
+  } | null>(null);
   const [history, setHistory] = useState(() => createInfographicEditor(
     createEditableInfographicDemoLayer(),
     createInfographicLiveFrame(0, INITIAL_VIEWPORT.width, INITIAL_VIEWPORT.height).scene
@@ -68,23 +79,63 @@ export default function InfographicLivePreview(): JSX.Element {
     };
   }, []);
 
+  // Temporary drag geometry updates BOTH the visible semantic text and the
+  // connector canvas. History is unaffected until the pointer is released.
+  const visibleLayer = useMemo(() => dragDraft ? {
+    ...history.layer,
+    nodes: history.layer.nodes.map((node) =>
+      node.id === dragDraft.nodeId && node.kind !== "primitive-ref"
+        ? { ...node, box: dragDraft.box }
+        : node
+    ),
+  } : history.layer, [history.layer, dragDraft]);
+
   const frame = useMemo(
     () => createAuthoredInfographicFrame(
-      timeMs, viewport.width, viewport.height, history.layer
+      timeMs, viewport.width, viewport.height, visibleLayer
     ),
-    [timeMs, viewport, history.layer]
+    [timeMs, viewport, visibleLayer]
   );
 
   const edit = (action: InfographicEditAction) => {
+    setDragDraft(null);
     setHistory((prior) => applyInfographicEdit(prior, action, frame.scene));
   };
 
   const undo = () => {
+    setDragDraft(null);
     setHistory((prior) => undoInfographicEdit(prior, frame.scene));
   };
 
   const redo = () => {
+    setDragDraft(null);
     setHistory((prior) => redoInfographicEdit(prior, frame.scene));
+  };
+
+  const selectDirectNode = (nodeId: string) => {
+    setHistory((prior) => applyInfographicEdit(
+      prior, { type: "select-node", nodeId }, frame.scene
+    ));
+  };
+
+  const commitDirectGesture = (
+    gesture: InfographicPointerGesture,
+    point: InfographicPointer
+  ) => {
+    setDragDraft(null);
+    setHistory((prior) => {
+      try {
+        return commitInfographicPointerGesture(
+          prior, gesture, point, frame.scene
+        );
+      } catch (error) {
+        // An intervening edit may invalidate a captured pointer session.
+        // Discard only that stale gesture; never overwrite newer work.
+        if (error instanceof RangeError &&
+            /stale/i.test(error.message)) return prior;
+        throw error;
+      }
+    });
   };
 
   const exportJson = () => exportInfographicDemoJson(
@@ -101,6 +152,7 @@ export default function InfographicLivePreview(): JSX.Element {
     setPlaying(false);
     timeRef.current = 0;
     setTimeMs(0);
+    setDragDraft(null);
     setHistory(restored);
     setFileStatus("Imported infographic ready for editing.");
   };
@@ -199,6 +251,16 @@ export default function InfographicLivePreview(): JSX.Element {
       </div>
 
       {isEditorOpen && (
+        <InfographicDirectHandles
+          history={history}
+          presentation={frame.presentation}
+          onSelect={selectDirectNode}
+          onPreview={setDragDraft}
+          onCommit={commitDirectGesture}
+        />
+      )}
+
+      {isEditorOpen && (
         <InfographicAuthoringWorkspace
           history={history}
           scene={frame.scene}
@@ -219,7 +281,10 @@ export default function InfographicLivePreview(): JSX.Element {
             type="button"
             aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
             aria-expanded={isEditorOpen}
-            onClick={() => setIsEditorOpen((open) => !open)}
+            onClick={() => {
+              setDragDraft(null);
+              setIsEditorOpen((open) => !open);
+            }}
             className="rounded-lg border border-blue-400/50 px-3 py-2 text-sm text-blue-200 hover:bg-blue-500/20"
           >
             {isEditorOpen ? "Close editor" : "Edit infographic"}
