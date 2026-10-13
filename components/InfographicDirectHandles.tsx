@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useEffect,
   useRef,
   type JSX,
   type PointerEvent as ReactPointerEvent,
@@ -48,6 +49,25 @@ export default function InfographicDirectHandles({
 }: InfographicDirectHandlesProps): JSX.Element {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef<CapturedGesture | null>(null);
+
+  // Geometry changed elsewhere (undo, delete, import, viewport resize):
+  // invalidate any captured pointer instead of leaving a stale drag draft.
+  useEffect(() => {
+    const active = activeRef.current;
+    if (!active) return;
+    const node = history.layer.nodes.find((item) =>
+      item.id === active.gesture.nodeId
+    );
+    const old = active.gesture.originalBox;
+    if (!node || node.kind === "primitive-ref" ||
+        node.box.x !== old.x || node.box.y !== old.y ||
+        node.box.width !== old.width || node.box.height !== old.height ||
+        active.gesture.width !== presentation.width ||
+        active.gesture.height !== presentation.height) {
+      activeRef.current = null;
+      onPreview(null);
+    }
+  }, [history.layer, presentation.width, presentation.height, onPreview]);
 
   const eventPoint = (event: ReactPointerEvent<HTMLButtonElement>) => {
     const surface = surfaceRef.current;
