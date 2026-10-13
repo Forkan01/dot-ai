@@ -1,7 +1,6 @@
 import {
   DOT_AI_BENCHMARK_VERSION,
   createDotAiBenchmarkCases,
-  type DotAiBenchmarkCategory,
 } from "@/lib/aiBenchmark";
 import {
   getDotAiCollectedResponse,
