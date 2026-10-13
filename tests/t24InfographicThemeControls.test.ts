@@ -35,7 +35,8 @@ describe("T24-K RED — explicit infographic theme authoring controls", () => {
     const html = chooser("paper");
     expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(html.match(/aria-pressed="false"/g)).toHaveLength(2);
-    expect(html).toMatch(/data-theme-id="paper"[^>]*aria-pressed="true"/);
+    const paperButton = html.match(/<button[^>]*data-theme-id="paper"[^>]*>/)?.[0];
+    expect(paperButton).toContain('aria-pressed="true"');
   });
 
   it("uses explicit non-submit buttons, never automatic theme mutation", () => {
