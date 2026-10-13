@@ -521,3 +521,82 @@ unresolved mismatch and does not repair underlying DOM state.
 
 T24 remains on its feature branch. No merge into `development` or
 `main` without explicit approval.
+
+
+## 13. T24-E — semantic infographic authoring (RED)
+
+T24-D's **743/743 automated tests in 60 files**, ESLint, TypeScript and
+production build are confirmed GREEN. A root HTML hydration attribute
+warning was observed in the user's browser session; clean-profile browser
+diagnosis and a visual inspection of the live demo remain open and should
+not be misrepresented as completed.
+
+**Architecture decision:** make the infographic semantic layer independently
+editable before wiring it into the running demo. This avoids conflating
+a user-authored infographic with the hard-coded T24-D teaching example.
+
+### E1 — immutable semantic editor with bounded history
+
+The new `lib/infographicEditor.ts` defines operations on the existing
+`DotInfographicLayerV1` only:
+- Add text, panel or primitive-reference nodes with caller-supplied stable IDs
+- Modify plain text or normalized position/size of a text or panel node
+- Select/clear selection without changing edit history
+- Add or delete semantic links, and delete a node with incident links
+- Validate the whole proposed layer using T24's strict schema rules and
+  the **current** DOT scene object IDs before accepting an edit
+- Undo and redo immutable semantic snapshots with a **32-entry** history cap
+- No changes to source DOT objects, dot ownership, animation or base-project
+  data; no model requests or automatic persistence
+
+Action selection is deliberately not an editable step. A no-op mutation
+should not create a history entry; an edit after Undo discards the Redo
+branch. Invalid edits must leave the prior state unchanged.
+
+### E2 — accessible authoring controls
+
+The new `components/InfographicEditorPanel.tsx` defines an explicit
+user-driven authoring surface:
+- Add text or panel buttons; accessible node selection list
+- Editable plain-text field and normalized geometry fields
+- Explicit relationship source, target and type selection
+- Remove/select/undo/redo actions with correct disabled states
+- React text escaping, no implicit API calls or editing of DOT particles
+
+This **first RED checkpoint does not yet mount the panel** into the
+live workspace. After the pure editor and panel pass GREEN, the next
+small integration slice can connect them to an editable infographic
+viewport and its separate persistence actions.
+
+### E3 — explicit portable save/export
+
+Existing `serializeDotInfographicDocument` and
+`deserializeDotInfographicDocument` provide the versioned
+`dot-infographic` envelope, preserving nested T16/T17/T18 content.
+T24-E must export the currently edited/undone semantic layer, and
+import without discarding DOT particle IDs, T18 baselines or clips.
+No older save format, storage key or editor should silently change.
+
+**New RED tests:** `tests/t24InfographicEditor.test.ts` (17),
+`tests/t24InfographicEditorUI.test.ts` (9), and
+`tests/t24InfographicEditorPersistence.test.ts` (4): **30 new tests**.
+
+Run RED locally:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicEditor.test.ts tests/t24InfographicEditorUI.test.ts tests/t24InfographicEditorPersistence.test.ts
+```
+
+The editor functions deliberately throw and the panel deliberately returns
+null. Failures are expected. Report actual RED outcomes rather than
+assuming all 30 must fail. Once RED is verified, implement GREEN without
+modifying existing particle renderer, animation semantics, AI gateway,
+strict legacy loaders or existing workspace modes.
+
+Projected after GREEN: **773 tests across 63 files** (subject to local
+verification); then run full Vitest, ESLint, TypeScript, production build
+and Git status.
+
+All code remains on `feature/t24-infographic-scene-spec`; never merge to
+`development` or `main` without explicit approval.
