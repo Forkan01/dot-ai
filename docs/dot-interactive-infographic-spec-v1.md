@@ -671,3 +671,89 @@ verification. The next step after GREEN is mounting the validated
 editor panel into an opt-in live infographic authoring mode.
 
 No changes have been merged into `development` or `main`.
+
+
+
+## 15. T24-E final GREEN and T24-F live authoring integration (RED)
+
+**T24-E final GREEN, verified locally October 13, 2026:**
+- 9/9 targeted authoring-panel tests passed after the HTML-attribute fix.
+- Full suite: **773/773 tests, 63/63 test files passed**.
+- ESLint, `npx tsc --noEmit`, Next.js production build all passed.
+- Git branch `feature/t24-infographic-scene-spec` was clean and current.
+- A nonfatal Vite native-loader warning remains. Browser-only hydration
+  warning and live visual inspection were previously open; do not silently
+  classify them as resolved.
+
+**T24-F objective:** mount the verified T24-E editor into the opt-in
+Infographic Demo and project user-authored changes over the same T17
+animated scene. This remains a **demo-specific, browser-session-local
+authoring surface**; it does not yet replace the actual general-purpose
+DOT scene editor.
+
+### F1 — Detachable demo seed and authored live frames
+
+New `lib/infographicAuthoringDemo.ts` contract:
+- `createEditableInfographicDemoLayer()`: return an independent, strict
+  semantic copy of the T24-D teaching overlay, with no shared mutation.
+- `createAuthoredInfographicFrame(t,w,h,layer)`: sample the existing
+  T17 Sun/Earth scene/100 particles without changing that scene and overlay
+  an explicitly passed semantic layer (validated against current DOT IDs).
+- On text/panel edits, the projected text and geometry must change.
+- On link edits, the connector endpoints must follow the SAME sampled
+  Earth location as the underlying DOT particle group.
+- Undo/redo, removal, resize and stale-reference rejection must work
+  without mutating any original source frame or legacy document.
+- A frame generated from the default semantic seed must equal the previous
+  T24-D frame at the same time/viewport.
+
+### F2 — Opt-in editing controls next to the live preview
+
+New `components/InfographicAuthoringWorkspace.tsx` contract:
+- Accessible labeled authoring region with the existing validated
+  `InfographicEditorPanel`, its selection and history controls.
+- Real pointer interaction only in the panel; DOT particles, transparent
+  connectors and explanatory text remain non-interactive layers.
+- Compact-screen panel scroll support, readable controls and no extra canvas.
+
+The live `InfographicLivePreview` should add an explicit
+**Edit infographic** / **Close editor** toggle. The editor is closed
+on initial render to preserve T24-D default behavior. When opened,
+the existing `applyInfographicEdit`, `undoInfographicEdit` and
+`redoInfographicEdit` should update local history. The visible
+text/panels/connectors must be projected from that history's layer, not
+the old hard-coded default. Keep Play/Pause/Reset/Seek and canvas
+lifecycles unchanged; leave `DotWorkspace`'s original two preview modes
+untouched. No AI provider calls.
+
+**Intentional boundary:** This integration does not yet persist the
+editor state across route changes, tab reloads, or switching preview
+modes. Browser file import/export and persistence controls can be added
+only in a later, separately verified slice. Warn before losing user edits
+in a subsequent UX pass. It is not yet direct dragging/shape authoring.
+
+**24 new RED tests across two files:**
+- `tests/t24InfographicAuthoringFrame.test.ts`: 14 tests for seeded
+  scenes, semantic changes, animation-aware relationships, 100 stable
+  DOT IDs, undo/redo, mobile layout, invalid references and offline safety.
+- `tests/t24InfographicAuthoringWorkspace.test.ts`: 10 tests for
+  toggle visibility, legacy preview default, editor accessibility,
+  controls, independent pointer/scroll behavior and safe rendering.
+
+RED checkpoint:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAuthoringFrame.test.ts tests/t24InfographicAuthoringWorkspace.test.ts
+```
+
+The two new contract entry points intentionally throw; the authoring
+surface intentionally returns null, and the live-preview Edit action has
+not been mounted. Expected failures are intentional; count their actual
+results before implementing GREEN. Once RED is confirmed, implement
+GREEN and run full Vitest, ESLint, TypeScript, production build and Git
+status. Projected after GREEN: **797 tests across 65 files**, pending
+local verification.
+
+All changes remain on `feature/t24-infographic-scene-spec`. No merge
+into `development` or `main` without explicit approval.
