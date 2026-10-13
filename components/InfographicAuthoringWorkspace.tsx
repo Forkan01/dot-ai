@@ -2,6 +2,8 @@
 
 import type { JSX } from "react";
 import InfographicEditorPanel from "@/components/InfographicEditorPanel";
+import InfographicLayoutControls from "@/components/InfographicLayoutControls";
+import type { InfographicLayoutPreset } from "@/lib/infographicLayout";
 import type { MultiObjectScene } from "@/lib/multiObjectScenes";
 import type {
   InfographicEditAction,
@@ -18,10 +20,12 @@ export interface InfographicAuthoringWorkspaceProps {
   readonly onAction: (action: InfographicEditAction) => void;
   readonly onUndo: () => void;
   readonly onRedo: () => void;
+  /** Optional for standalone users of the T24-F authoring component. */
+  readonly onApplyLayout?: (preset: InfographicLayoutPreset) => void;
 }
 
 export default function InfographicAuthoringWorkspace({
-  history, scene, onAction, onUndo, onRedo,
+  history, scene, onAction, onUndo, onRedo, onApplyLayout,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -38,6 +42,11 @@ export default function InfographicAuthoringWorkspace({
         onUndo={onUndo}
         onRedo={onRedo}
       />
+      {onApplyLayout && (
+        <div className="border border-white/15 bg-black/85 px-4 pb-4 text-white">
+          <InfographicLayoutControls onApply={onApplyLayout} />
+        </div>
+      )}
     </aside>
   );
 }
