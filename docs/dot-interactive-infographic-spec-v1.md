@@ -1717,11 +1717,82 @@ git pull origin feature/t24-infographic-scene-spec
 npx vitest run tests/t24InfographicAiPlanning.test.ts tests/t24InfographicAiReviewPanel.test.ts
 ```
 
-Record the actual passing/failing counts. Only after that,
-implement GREEN. Projected if all new tests pass:
-**947 tests across 78 files** (the previous checkpoint
-was 920 tests across 76 files). These values are not
-verified until local execution.
+**RED verified locally October 14, 2026:** **21 expected
+failures and 6 passing tests** across the 27 new tests in two
+files. Thirteen adapter tests reached the deliberate unimplemented
+functions; eight UI tests found the null review panel. The six
+previous invalid-input and read-only/offline safety checks passed.
+
+**GREEN implementation committed — local verification pending:**
+- `lib/infographicAiPlanning.ts` builds a static, separate system
+  instruction and a bounded allowlisted user/semantic context.
+  Neither particles, timeline buffers, credentials nor local
+  secrets are included. No provider or network request occurs.
+- `parseInfographicAiPlan` accepts only the strict version 1
+  `dot-infographic-ai-plan` envelope and the established
+  T24-J `process-flow` / `comparison` recipes. It rejects
+  additional fields, executable scripts, auto-approval flags,
+  malformed JSON, invalid plain text and oversized content.
+  Recipe limits are checked through the existing diagram
+  compiler, not an untrusted arbitrary command interpreter.
+- `previewInfographicAiPlan` compiles a detached validated
+  infographic with explicit added node/link IDs and snapshots
+  the source layer. It never mutates T24-E history.
+- `approveInfographicAiPreview` checks the source snapshot
+  against the current layer, recomputes the entire preview,
+  rejects a forged or altered proposal, and commits all newly
+  generated semantic nodes/links through exactly ONE existing
+  T24-J undoable insertion.
+- `InfographicAiReviewPanel` provides an accessible offline
+  JSON textarea, explicit Preview, Approve and Discard buttons,
+  review of the summary/title/new node and link counts, escaped
+  status messages, and disabled approval buttons before a
+  valid preview. Input changes discard the previous preview.
+- `InfographicLivePreview` mounts this panel only inside the
+  opt-in authoring sidebar. The live preview projects the
+  proposed semantic layer and relationship canvas while
+  pending, but editor history, Undo/Redo and exported JSON
+  retain *only* committed content. Approving updates history;
+  discarding, editing, importing or closing the editor
+  removes the pending preview. Existing DOT particles and
+  animated references are left unchanged.
+- The provider integration is **not** wired in this milestone.
+  It is an offline, safe *paste → preview → approve/discard*
+  pipeline. Producing model-authored plans through the
+  existing T20/T21 gateway will need another explicitly
+  scoped milestone.
+
+**Run local GREEN verification:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAiPlanning.test.ts tests/t24InfographicAiReviewPanel.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected, but **not yet verified**: **27/27 T24-L targeted**
+and **947/947 total tests across 78 files**, with passing
+lint, TypeScript, optimized build and a clean working tree.
+Diagnose and fix any failure on this feature branch before
+calling T24-L fully GREEN.
+
+Manual browser test after automated checks: paste a versioned
+JSON `process-flow`/`comparison` plan, click Preview and
+confirm new projected diagrams and links are visible while
+Export JSON is unchanged; click Discard and see the preview
+disappear; preview again then Approve and verify one Undo
+removes the diagram, Redo restores it, and Export/Import
+saves the approved result. Try malformed JSON, stale edits,
+responsive widths and theme switching; verify original T17
+playback and primitive DOT identities remain untouched.
+
+The separate hydration warning and manual visual readability
+review remain open.
+
 
 After GREEN run focused tests, full Vitest, ESLint,
 `npx tsc --noEmit`, optimized production build and
