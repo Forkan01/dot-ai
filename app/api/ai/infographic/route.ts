@@ -15,9 +15,22 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request): Promise<Response> {
+  const enabled = process.env.DOT_INFOGRAPHIC_AI_LOCAL_ENABLED === "true";
+  const isDevelopment = process.env.NODE_ENV === "development";
+  // Fail closed even while the T24-M HTTP handler remains a RED stub.
+  // No disabled or production request may reach unimplemented code.
+  if (!enabled || !isDevelopment) {
+    return Response.json(
+      { error: "Local infographic AI planning is disabled" },
+      { status: 403, headers: {
+        "Cache-Control": "no-store",
+        "X-Content-Type-Options": "nosniff",
+      } }
+    );
+  }
   return handleInfographicAiHttpRequest(request, {
-    enabled: process.env.DOT_INFOGRAPHIC_AI_LOCAL_ENABLED === "true",
-    isDevelopment: process.env.NODE_ENV === "development",
+    enabled,
+    isDevelopment,
     apiKey: process.env.OPENAI_API_KEY,
     model: process.env.OPENAI_MODEL || "gpt-4o-mini",
   });
