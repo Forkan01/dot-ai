@@ -13,6 +13,10 @@ export interface InfographicAiReviewPanelProps {
   readonly onPreview: (json: string) => void;
   readonly onApprove: () => void;
   readonly onDiscard: () => void;
+  /** T24-M: optional localhost-only Generate UI; absent means offline mode. */
+  readonly onGenerate?: (prompt: string) => void;
+  readonly onCancel?: () => void;
+  readonly generating?: boolean;
 }
 
 export default function InfographicAiReviewPanel({
