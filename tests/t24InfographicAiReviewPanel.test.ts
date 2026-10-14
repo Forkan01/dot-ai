@@ -47,8 +47,10 @@ describe("T24-L RED — user-reviewed, offline infographic AI proposals", () => 
     const html = markup();
     const approve = html.match(/<button[^>]*aria-label="Approve infographic AI plan"[^>]*>/)?.[0];
     const discard = html.match(/<button[^>]*aria-label="Discard infographic AI plan"[^>]*>/)?.[0];
-    expect(approve).toContain("disabled");
-    expect(discard).toContain("disabled");
+    // Match the HTML boolean attribute, not Tailwind classes such as
+    // disabled:opacity-40, which remain on enabled buttons.
+    expect(approve).toMatch(/\sdisabled(?:=|(?=\s|>))/);
+    expect(discard).toMatch(/\sdisabled(?:=|(?=\s|>))/);
   });
 
   it("shows the proposed summary, title and new node/link counts before approval", () => {
@@ -65,8 +67,8 @@ describe("T24-L RED — user-reviewed, offline infographic AI proposals", () => 
     const discard = html.match(/<button[^>]*aria-label="Discard infographic AI plan"[^>]*>/)?.[0];
     expect(approve).toBeDefined();
     expect(discard).toBeDefined();
-    expect(approve).not.toContain("disabled");
-    expect(discard).not.toContain("disabled");
+    expect(approve).not.toMatch(/\sdisabled(?:=|(?=\s|>))/);
+    expect(discard).not.toMatch(/\sdisabled(?:=|(?=\s|>))/);
   });
 
   it("tells the user this first slice has no model connection or paid API call", () => {
