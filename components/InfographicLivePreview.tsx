@@ -37,6 +37,10 @@ import {
 } from "@/lib/infographicDirectManipulation";
 import type { InfographicBoxV1 } from "@/lib/infographicScene";
 import {
+  createInfographicAiGenerationSession,
+  type InfographicAiGenerationSession,
+} from "@/lib/infographicAiGenerationSession";
+import {
   approveInfographicAiPreview,
   parseInfographicAiPlan,
   previewInfographicAiPlan,
@@ -75,6 +79,8 @@ export default function InfographicLivePreview(): JSX.Element {
   const [fileStatus, setFileStatus] = useState("Export JSON to keep your edits.");
   const [pendingAi, setPendingAi] = useState<InfographicAiPreview | null>(null);
   const [aiStatus, setAiStatus] = useState("Paste a plan to preview; approval is always explicit.");
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const aiGenerationRef = useRef<InfographicAiGenerationSession | null>(null);
   const [dragDraft, setDragDraft] = useState<{
     readonly nodeId: string;
     readonly box: InfographicBoxV1;
@@ -126,6 +132,71 @@ export default function InfographicLivePreview(): JSX.Element {
     ),
     [timeMs, viewport, visibleLayer]
   );
+
+  // Async results always use the current committed history and viewport,
+  // never an outdated frame or React render closure.
+  const latestAiContext = useRef({
+    history, scene: frame.scene, width: viewport.width, height: viewport.height,
+  });
+  useEffect(() => {
+    latestAiContext.current = {
+      history, scene: frame.scene, width: viewport.width, height: viewport.height,
+    };
+  }, [history, frame.scene, viewport.width, viewport.height]);
+
+  useEffect(() => {
+    const session = createInfographicAiGenerationSession({
+      currentRevision: () => {
+        const context = latestAiContext.current;
+        return JSON.stringify({
+          layer: context.history.layer, width: context.width, height: context.height,
+        });
+      },
+      onProposal: (json) => {
+        const context = latestAiContext.current;
+        const plan = parseInfographicAiPlan(json);
+        // The generated model result enters only the existing T24-L preview.
+        const draft = previewInfographicAiPlan(
+          plan, context.history, context.scene, context.width, context.height
+        );
+        setDragDraft(null);
+        setPendingAi(draft);
+      },
+      onStatus: (status) => {
+        setAiGenerating(status === "generating");
+        if (status === "ready") {
+          setAiStatus("Generated proposal ready for explicit approval or discard.");
+        } else if (status === "canceled") {
+          setAiStatus("AI generation canceled; no changes were saved.");
+        } else if (status === "error") {
+          setAiStatus("Infographic AI request failed or local generation is unavailable.");
+        } else {
+          setAiStatus("Generating infographic proposal…");
+        }
+      },
+    });
+    aiGenerationRef.current = session;
+    return () => {
+      session.dispose();
+      aiGenerationRef.current = null;
+    };
+  }, []);
+
+  const cancelAiGeneration = () => {
+    aiGenerationRef.current?.cancel();
+  };
+
+  const generateAiPlan = (prompt: string) => {
+    const active = aiGenerationRef.current;
+    if (!active) return;
+    setPendingAi(null);
+    setDragDraft(null);
+    // Failed requests become safe status messages, never raw provider errors.
+    void active.generate(prompt, frame.scene, history.layer).catch(() => {
+      setAiGenerating(false);
+      setAiStatus("Infographic AI generation could not be started.");
+    });
+  };
 
   const edit = (action: InfographicEditAction) => {
     setPendingAi(null);
