@@ -1603,3 +1603,133 @@ Investigate the independent hydration warning without hiding it.
 
 Commit only on `feature/t24-infographic-scene-spec`.
 Never merge/update `development` or `main` without approval.
+
+
+
+## 21. T24-K final GREEN and T24-L AI infographic planning (RED)
+
+### T24-K completed automated verification
+
+**October 14, 2026:**
+- New theme focused tests: **24/24** passed across 2 files.
+- Full suite: **920/920** tests passed across 76 files.
+- ESLint and `npx tsc --noEmit` completed without errors.
+- The Next.js 16.3.5 production build completed successfully.
+- Working tree was clean on the permitted feature branch, and
+  `npm run dev` served `GET /` with HTTP 200.
+- The Vite native-config warning is non-blocking.
+- Manual visual validation (especially readability, theme
+  switching, browser pointer editing) is not yet reported done.
+  The earlier root `<html>` hydration mismatch is still an open
+  browser investigation, not proved fixed by the server log.
+
+### T24-L — AI-to-semantic-infographic proposal and explicit approval
+
+**Goal:** build a secure, provider-independent first slice that
+turns **untrusted AI-proposed JSON** into a meaningful, editable
+infographic proposal using the existing T24-J compiler. It must
+never execute arbitrary model output, mutate DOT particles or
+silently commit a change.
+
+**Important scope:** T24-L v1 does **not** call the external AI
+provider. Its UI permits pasting model-generated JSON for
+review. The existing T20/T21 AI service currently produces
+`dot-ai-plan` **DOT text commands**, not infographic diagram
+proposals. A separate future gateway/API-contract update is
+required to generate the infographic-plan schema end to end;
+do not imply that the provider integration is already wired.
+
+#### L1 — Static instructions, minimal semantic context
+
+New `lib/infographicAiPlanning.ts` contracts:
+- `buildInfographicAiRequest(userPrompt, layer, scene)` returns
+  the same provider-neutral `DotAiRequest` shape as T20:
+  static system instructions and a separately serialized
+  user-context message. No prompt text may become instructions.
+- Allowlist the current scene's **object IDs** and bounded
+  infographic semantic metadata. Do not send particle groups,
+  animation buffers, credentials, local file paths, API keys or
+  other unneeded project internals.
+- Reject invalid/blank/overlong prompts or oversized contexts.
+  The model is instructed to produce ONLY the defined
+  `dot-infographic-ai-plan` version 1 envelope; no execution,
+  automatic approval, code, network access or new DOT owners.
+
+#### L2 — Strict untrusted response parsing
+
+- `parseInfographicAiPlan(json)` accepts exactly one
+  versioned object with keys `format`, `version`, `summary`,
+  and `diagram`:
+  `{"format":"dot-infographic-ai-plan","version":1,
+    "summary":"...","diagram":{"kind":"process-flow",...}}`.
+- The diagram uses precisely the already-validated
+  `process-flow` or `comparison` recipe shapes of T24-J.
+  Reject extra keys at any nesting level, missing fields,
+  code scripts, autoApply flags, unknown actions, malformed
+  JSON, Markdown wrappers and oversized text.
+- Retain a detached, immutable-by-convention plan; never
+  execute a string or trust an output merely because it
+  came from a model.
+
+#### L3 — Read-only preview and approval gate
+
+- `previewInfographicAiPlan(plan, history, scene, width, height)`
+  recompiles through T24-J into a separately validated layer,
+  returns the explicit node/link IDs being added, and snapshots
+  the original semantic layer. It must not change history,
+  selection, animation, existing scene or JSON.
+- `approveInfographicAiPreview(preview, history, scene,
+  width, height)` requires a separate, explicit call. It
+  rejects stale history and forged/tampered preview content,
+  then reuses `insertInfographicDiagram` for **one** bounded,
+  undoable and redoable transaction.
+- Existing T24-G export/import saves the approved result in
+  the unchanged v1 infographic envelope. Proposal metadata
+  never leaks into v1 JSON.
+
+#### L4 — Explicit offline review interface
+
+New `components/InfographicAiReviewPanel.tsx` contract:
+- Clearly labeled AI-plan JSON textarea and **Preview**
+  action for a *pasted* structured proposal.
+- Before approval, show summary, diagram title, and
+  proposed node/link counts. Separate **Approve** and
+  **Discard** buttons stay disabled with no pending preview.
+- Status/error text must be escaped and accessible. Explain
+  the workflow is offline and approval is required: no
+  paid API call occurs in this milestone.
+- Only mount in the opt-in Infographic Demo authoring panel;
+  the default read-only Infographic Demo and legacy preview
+  modes remain unchanged.
+- Do not add canvases or alter T17 dot groups, keyframes,
+  object IDs, color themes or the original AI command flow.
+
+### RED verification — 27 tests across two files
+
+New functions and component intentionally **throw / return null**.
+This is a strict RED checkpoint, not a failed build.
+
+- `tests/t24InfographicAiPlanning.test.ts` — 17 tests
+- `tests/t24InfographicAiReviewPanel.test.ts` — 10 tests
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAiPlanning.test.ts tests/t24InfographicAiReviewPanel.test.ts
+```
+
+Record the actual passing/failing counts. Only after that,
+implement GREEN. Projected if all new tests pass:
+**947 tests across 78 files** (the previous checkpoint
+was 920 tests across 76 files). These values are not
+verified until local execution.
+
+After GREEN run focused tests, full Vitest, ESLint,
+`npx tsc --noEmit`, optimized production build and
+`git status`. Manually check pasted plan Preview →
+Approve/Discard, Undo/Redo, JSON persistence, validation
+feedback and preserved T17 animation.
+
+No direct external API integration or provider expense is
+authorized by this RED phase. Commit only to
+`feature/t24-infographic-scene-spec`. Never modify
+`development` or `main` without explicit user approval.
