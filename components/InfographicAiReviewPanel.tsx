@@ -72,7 +72,7 @@ export default function InfographicAiReviewPanel({
           className="space-y-1 rounded border border-cyan-300/40 bg-cyan-950/30 p-3 text-xs">
           <p className="font-semibold">Proposed: {pending.plan.summary}</p>
           <p>Diagram: {pending.plan.diagram.title}</p>
-          <p>{pending.addedNodeIds.length} nodes, {pending.addedLinkIds.length} links</p>
+          <p>{pending.addedNodeIds.length} {pending.addedNodeIds.length === 1 ? "node" : "nodes"}, {pending.addedLinkIds.length} {pending.addedLinkIds.length === 1 ? "link" : "links"}</p>
           <p>Preview only — the editor history is unchanged until approval.</p>
         </div>
       )}
