@@ -2038,3 +2038,117 @@ authorized manual provider testing, bind strictly to
 `127.0.0.1`; the current state is disabled by default.
 The existing browser hydration warning and visual UX
 validation are still independent open tasks.
+
+
+
+## 23. T24-M backend GREEN confirmed and T24-M UI/client RED
+
+**October 14, 2026 — backend fully GREEN:**
+- Focused local server/provider tests: **28/28** passed in two files.
+- Full regression: **975/975 tests across 80 files**.
+- ESLint, `npx tsc --noEmit`, optimized Next.js 16.3.5
+  production build and clean Git status passed.
+- The compiled production routes include
+  `/api/ai/infographic` and legacy `/api/ai/plan`.
+- Current production route remains disabled by default;
+  API keys and local-development flags are not configured
+  through tests. The Vite config-loader notice is non-blocking.
+- Live browser API/UX verification is **not** complete, and
+  the root HTML hydration warning needs separate triage.
+
+### T24-M UI/client — natural-language Generate → Preview → Approve (RED)
+
+With the server gateway already implemented, the final T24-M
+slice enables the *user-initiated browser request* to that
+gateway while retaining T24-L's strict approval boundary,
+offline paste-JSON review, and all existing scenes.
+
+**N1 — Safe browser transport**:
+- New `lib/infographicAiClient.ts` defines
+  `requestLocalInfographicAiPlan(prompt, scene, layer, options)`.
+- Client POSTs exclusively to the fixed relative
+  `/api/ai/infographic` path. Only the prompt, validated
+  allowlisted semantic scene and infographic v1 layer
+  may be sent to the local server.
+- Strip particle targets/dot groups/ID counters, secrets
+  and arbitrary fields from caller objects. Never expose
+  API keys, model settings or trusted system instructions.
+- Set JSON Content-Type, same-origin credentials,
+  no-store cache, redirect error, optional AbortSignal.
+- Validate the response as a bounded strict T24-L plan
+  (not executable DOT commands); return only canonical JSON,
+  never automatically approve or modify the scene.
+- Reject disabled HTTP 403 safely. Bound input/output,
+  handle cancellation without leaking server response
+  bodies or network error text; do not call the provider
+  directly from the client.
+
+**N2 — Latest-request-wins generation session**:
+- New `lib/infographicAiGenerationSession.ts` provides an
+  API independent of React and the model:
+  `createInfographicAiGenerationSession(options)` returns
+  `generate(prompt, scene, layer)`, `cancel()`, `dispose()`.
+- Uses AbortController per request. Starting a new request
+  aborts and supersedes the previous one.
+- A returned plan is delivered ONLY to a review/preview
+  callback if it is the newest request, the source-revision
+  getter is unchanged, and the session has not been canceled
+  or disposed. Stale, aborted, or edited-scene results are
+  never inserted or even offered for approval.
+- Expose sanitized generating/ready/canceled/error states
+  to the UI. Never leak provider errors, call approval,
+  overwrite user edits, change T17 particles or persist
+  anything. Dispose on unmount and invalidate on edits,
+  imports or closing the editor.
+
+**N3 — Optional Generate/Cancel authoring UI**:
+- Add optional `onGenerate(prompt)`, `onCancel()` and
+  `generating` props to the existing
+  `InfographicAiReviewPanel` without changing the prior
+  T24-L offline user interface when absent.
+- When enabled, show a labeled natural-language prompt,
+  explicit Generate button (disabled for blank prompts),
+  progress state and Cancel while generating.
+- A generated result must flow into the existing
+  `previewInfographicAiPlan` and change review state
+  only; the Approve button remains disabled until a valid
+  preview. No automatic insertion, mutation or paid call
+  on page load/render. Show safe disabled/unavailable
+  status when the server flag is off.
+- Only mount within the open Infographic Demo authoring
+  sidebar; do not change the Shape Morph or Sun/Earth mode.
+  The default build still issues zero provider requests.
+- The server stays disabled by default. No real requests,
+  API keys, charges or enabling operations are part of
+  this RED checkpoint.
+
+### RED tests and next local verification
+
+Three new test files, **28 tests total**:
+- `tests/t24InfographicAiClient.test.ts` — **13**
+- `tests/t24InfographicAiGenerationSession.test.ts` — **7**
+- `tests/t24InfographicAiGenerateControls.test.ts` — **8**
+
+The client transport and session APIs intentionally throw;
+the optional Generate UI remains an unimplemented contract.
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAiClient.test.ts tests/t24InfographicAiGenerationSession.test.ts tests/t24InfographicAiGenerateControls.test.ts
+```
+
+Expect some RED failures; record the actual pass/fail
+counts before implementing GREEN. If all 28 new tests
+pass, the projected full suite will be **1003 tests
+across 83 files**. These are NOT verified yet.
+
+After GREEN rerun focused/full Vitest, ESLint, TypeScript,
+production build and clean Git status, then manually test
+Generate → Preview → Approve/Discard and cancel/stale
+requests in a **127.0.0.1-only** development session.
+The public/LAN server must never be used for locally
+opted-in paid generation.
+
+Commit only to `feature/t24-infographic-scene-spec`.
+Do not modify `development` or `main` without explicit
+user approval.
