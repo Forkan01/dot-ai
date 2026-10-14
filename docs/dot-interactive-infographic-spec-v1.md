@@ -1964,3 +1964,77 @@ responses, and production route rejection.
 
 Work **only** on `feature/t24-infographic-scene-spec`.
 Do not merge to `development` or `main` without approval.
+
+
+
+### T24-M RED verification and backend GREEN implementation
+
+**October 14, 2026 RED checkpoint:** 28 focused tests were run:
+**21 failed and 7 passed**. The intended gateway RED
+placeholders caused the provider failures. **Important
+test bug discovered:** `tests/t24InfographicAiHttp.test.ts`
+had defined `const URL = "..."`, accidentally shadowing
+the global `URL` constructor. Thirteen HTTP checks
+therefore failed at test setup instead of reaching the
+RED handler. Corrected the test helper to `ENDPOINT`
+without changing any product behavior or assertions.
+
+**Backend GREEN committed; user verification pending:**
+- `lib/openAiInfographicGateway.ts` now independently
+  implements the OpenAI Responses gateway with an
+  infographic-only strict structured-output schema
+  (process flow or comparison), separate system/user roles,
+  pinned provider endpoint, server-only Bearer credentials,
+  bounded timeouts, size checks, disabled provider storage,
+  omitted cookies, no cache/redirects/tools, explicit
+  response shape checks and strict reuse of T24-L plan
+  validation. No scene changes or provider errors are
+  exposed to the client.
+- `lib/infographicAiHttp.ts` now implements a fail-closed
+  development-only HTTP boundary with required local
+  opt-in, loopback/same-origin host and header checks,
+  JSON POST only, bounded streaming request size,
+  server-side credentials, exact request-field allowlists,
+  validated T10 scene objects and T24 semantic layer,
+  sanitized server-generated system instruction, and
+  revalidation even for injected mock provider plans.
+  Returns only a verified proposal with no-store,
+  Vary:Origin and nosniff response headers.
+- `app/api/ai/infographic/route.ts` remains disabled by
+  default and cannot invoke the implementation in
+  production. The separate old `/api/ai/plan` command
+  handler is unchanged.
+- No API configuration was changed; no actual model
+  requests or charges were made. All tests inject
+  fake provider/fetch functions.
+- **This completes only the backend T24-M GREEN slice.**
+  An optional Generate button, request cancellation, stale
+  response defenses and showing model proposals in T24-L
+  Preview/Approve UI should be implemented separately
+  *after* verifying the server gates. T24-L's offline
+  paste → preview → approve workflow remains intact.
+
+**Run local backend GREEN verification:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24OpenAiInfographicGateway.test.ts tests/t24InfographicAiHttp.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected **28/28 new tests** and **975/975 total tests
+across 80 files**, but these counts are *not yet locally
+verified*. If any check fails, fix only on
+`feature/t24-infographic-scene-spec`.
+
+**Safety reminder:** Do not turn on
+`DOT_INFOGRAPHIC_AI_LOCAL_ENABLED` on a normal
+LAN-bound `next dev` instance. For any later locally
+authorized manual provider testing, bind strictly to
+`127.0.0.1`; the current state is disabled by default.
+The existing browser hydration warning and visual UX
+validation are still independent open tasks.
