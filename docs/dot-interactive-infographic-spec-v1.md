@@ -2152,3 +2152,84 @@ opted-in paid generation.
 Commit only to `feature/t24-infographic-scene-spec`.
 Do not modify `development` or `main` without explicit
 user approval.
+
+
+
+### T24-M client RED verified and GREEN implementation submitted
+
+**October 14, 2026 client RED:** 28 new focused tests,
+**18 intentionally failed and 10 passed** in 3 files:
+- Safe browser transport: 6 RED, 7 already passing.
+- Cancellation/revision session: 7 RED, 0 passing.
+- Generate/Cancel review controls: 5 RED, 3 passing.
+- An independently identified case-sensitive test assertion
+  searched for lowercase `offline` but the existing UI
+  spelled `Offline`. The test now normalizes HTML casing;
+  production copy and previous offline behavior remain intact.
+
+**T24-M client GREEN implemented, not yet locally verified:**
+- `lib/infographicAiClient.ts` sends an allowlisted, validated
+  semantic scene and infographic v1 layer to the **fixed
+  relative** `/api/ai/infographic` URL, exclusively as JSON.
+  No provider URL, Bearer token, API key, model settings,
+  animation buffers, particle counters or arbitrary caller
+  properties are sent. Payload/response sizes are bounded.
+  A validated plan is returned as canonical JSON; no edits
+  or approvals happen in the transport.
+- `lib/infographicAiGenerationSession.ts` uses a separate
+  AbortController and monotonic request serial for every
+  generation. Newer requests supersede and abort older ones.
+  Only a non-aborted, latest response for the **current**
+  scene/viewport revision can reach `onProposal`. Cancel,
+  dispose, stale revision and provider rejection cannot
+  make an AI diagram appear for approval. Only sanitized
+  status categories are exposed.
+- `InfographicAiReviewPanel` retains its offline paste-JSON
+  workflow when no generation callback is provided.
+  Optionally it renders an accessible natural-language
+  prompt and explicit Generate/Cancel buttons. Blank prompts
+  cannot trigger generation; while generating, progress is
+  shown and approval stays disabled until a valid proposal.
+- `InfographicAuthoringWorkspace` passes generation callbacks
+  only into the opt-in authoring sidebar.
+- `InfographicLivePreview` creates and disposes one generation
+  session per mount, tracks the latest committed semantic
+  layer and viewport to reject stale async results, and
+  routes successful generated JSON **only** into the existing
+  T24-L noncommitting preview. Editing, Undo/Redo, layout
+  changes, diagram insertion, direct manipulation, importing,
+  manual plan preview, approval/discard or closing the editor
+  invalidates in-flight generation. Applying any plan still
+  requires the explicit existing Approve button.
+- Neither the T17 particle/timeline data, T24-G JSON format,
+  existing T20/T21 AI command endpoint, existing T24-M
+  server security checks, nor default-disabled configuration
+  was changed. No live API calls or charges were made.
+
+**Required local GREEN verification:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAiClient.test.ts tests/t24InfographicAiGenerationSession.test.ts tests/t24InfographicAiGenerateControls.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected **28/28 new tests** and **1003/1003 total tests
+across 83 files**, subject to local confirmation. Do not
+claim final GREEN until the full verification passes; fix
+any errors only on the feature branch.
+
+**Manual checks remain important:** with local AI endpoint
+disabled, Generate should display a safe unavailable/error
+status and leave history unchanged. Paste-JSON Preview →
+Discard or Approve should continue working. After explicit
+local-only opt-in and binding the dev server to
+`127.0.0.1`, test Generate → Preview → Approve/Discard,
+Cancel, out-of-order responses, edits during generation,
+Undo/Redo, persistence and unchanged motion. Do not put
+API keys in client JS or enable a LAN/public endpoint.
+The old hydration warning/UX review remain separately open.
