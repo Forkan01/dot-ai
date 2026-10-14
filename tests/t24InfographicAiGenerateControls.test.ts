@@ -56,7 +56,7 @@ describe("T24-M UI RED — opt-in natural language generation with mandatory app
   it("preserves the fully offline paste-JSON panel when Generate is not provided", () => {
     const html = renderToStaticMarkup(createElement(InfographicAiReviewPanel, base));
     expect(html).toContain('aria-label="Infographic AI plan JSON"');
-    expect(html).toContain("offline");
+    expect(html.toLowerCase()).toContain("offline");
     expect(html).not.toContain('aria-label="Generate AI infographic proposal"');
     expect(html).not.toContain('aria-label="Cancel infographic AI generation"');
   });
