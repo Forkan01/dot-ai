@@ -4,7 +4,7 @@ import { createEditableInfographicDemoLayer, createAuthoredInfographicFrame } fr
 import type { generateOpenAiInfographicPlan } from "@/lib/openAiInfographicGateway";
 import type { LocalInfographicAiDependencies } from "@/lib/infographicAiHttp";
 
-const URL = "http://127.0.0.1:3000/api/ai/infographic";
+const ENDPOINT = "http://127.0.0.1:3000/api/ai/infographic";
 const SECRET = "sk-t24m-secret-not-for-client";
 const scene = createAuthoredInfographicFrame(0, 800, 600, createEditableInfographicDemoLayer()).scene;
 const infographic = createEditableInfographicDemoLayer();
@@ -35,7 +35,7 @@ function request(
     readonly forwardedProto?: string;
   } = {}
 ): Request {
-  const endpoint = options.url ?? URL;
+  const endpoint = options.url ?? ENDPOINT;
   return new Request(endpoint, {
     method: options.method ?? "POST",
     headers: {
@@ -97,7 +97,7 @@ describe("T24-M RED — locked-down localhost infographic AI HTTP gateway", () =
 
   it("requires JSON POST rather than GET, form or text submissions", async () => {
     const { settings, generate } = fakeDependencies();
-    const get = new Request(URL, { method: "GET", headers: { origin: "http://127.0.0.1:3000" } });
+    const get = new Request(ENDPOINT, { method: "GET", headers: { origin: "http://127.0.0.1:3000" } });
     expect((await result(get, settings)).status).toBe(405);
     expect((await result(request(undefined, { mime: "text/plain" }), settings)).status).toBe(415);
     expect(generate).not.toHaveBeenCalled();
