@@ -199,24 +199,28 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const edit = (action: InfographicEditAction) => {
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => applyInfographicEdit(prior, action, frame.scene));
   };
 
   const undo = () => {
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => undoInfographicEdit(prior, frame.scene));
   };
 
   const redo = () => {
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => redoInfographicEdit(prior, frame.scene));
   };
 
   const selectDirectNode = (nodeId: string) => {
+    cancelAiGeneration();
     setPendingAi(null);
     setHistory((prior) => applyInfographicEdit(
       prior, { type: "select-node", nodeId }, frame.scene
@@ -227,6 +231,7 @@ export default function InfographicLivePreview(): JSX.Element {
     gesture: InfographicPointerGesture,
     point: InfographicPointer
   ) => {
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => {
@@ -246,6 +251,7 @@ export default function InfographicLivePreview(): JSX.Element {
 
   const applyLayoutPreset = (preset: InfographicLayoutPreset) => {
     // Explicit, undoable layout command. Never rewrite boxes on resize/play.
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => applyInfographicLayout(
@@ -259,12 +265,14 @@ export default function InfographicLivePreview(): JSX.Element {
     const updated = insertInfographicDiagram(
       history, spec, frame.scene, viewport.width, viewport.height
     );
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setHistory(updated);
   };
 
   const previewAiPlan = (json: string) => {
+    cancelAiGeneration();
     const validated = parseInfographicAiPlan(json);
     const draft = previewInfographicAiPlan(
       validated, history, frame.scene, viewport.width, viewport.height
@@ -275,6 +283,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const approveAiPlan = () => {
+    cancelAiGeneration();
     if (!pendingAi) throw new RangeError("No pending AI proposal to approve");
     // Validate synchronously. A stale/tampered preview is never committed.
     const approved = approveInfographicAiPreview(
@@ -287,6 +296,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const discardAiPlan = () => {
+    cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
     setAiStatus("AI proposal discarded; no changes were saved.");
@@ -303,6 +313,7 @@ export default function InfographicLivePreview(): JSX.Element {
       json, viewport.width, viewport.height
     );
     const restored = createInfographicEditor(layer, frame.scene);
+    cancelAiGeneration();
     setPlaying(false);
     timeRef.current = 0;
     setTimeMs(0);
@@ -434,6 +445,9 @@ export default function InfographicLivePreview(): JSX.Element {
           onAiPreview={previewAiPlan}
           onAiApprove={approveAiPlan}
           onAiDiscard={discardAiPlan}
+          onAiGenerate={generateAiPlan}
+          onAiCancel={cancelAiGeneration}
+          aiGenerating={aiGenerating}
         />
       )}
 
@@ -449,6 +463,7 @@ export default function InfographicLivePreview(): JSX.Element {
             aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
             aria-expanded={isEditorOpen}
             onClick={() => {
+              cancelAiGeneration();
               setDragDraft(null);
               setPendingAi(null);
               setIsEditorOpen((open) => !open);
