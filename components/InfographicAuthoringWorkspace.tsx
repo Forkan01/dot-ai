@@ -36,12 +36,16 @@ export interface InfographicAuthoringWorkspaceProps {
   readonly onAiPreview?: (json: string) => void;
   readonly onAiApprove?: () => void;
   readonly onAiDiscard?: () => void;
+  readonly onAiGenerate?: (prompt: string) => void;
+  readonly onAiCancel?: () => void;
+  readonly aiGenerating?: boolean;
 }
 
 export default function InfographicAuthoringWorkspace({
   history, scene, onAction, onUndo, onRedo,
   onApplyLayout, onInsertDiagram, activeTheme, onThemeChange,
   aiPending, aiStatus, onAiPreview, onAiApprove, onAiDiscard,
+  onAiGenerate, onAiCancel, aiGenerating,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -80,6 +84,9 @@ export default function InfographicAuthoringWorkspace({
               onPreview={onAiPreview}
               onApprove={onAiApprove}
               onDiscard={onAiDiscard}
+              onGenerate={onAiGenerate}
+              onCancel={onAiCancel}
+              generating={aiGenerating}
             />
           )}
         </div>
