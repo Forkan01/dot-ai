@@ -2233,3 +2233,145 @@ Cancel, out-of-order responses, edits during generation,
 Undo/Redo, persistence and unchanged motion. Do not put
 API keys in client JS or enable a LAN/public endpoint.
 The old hydration warning/UX review remain separately open.
+
+
+
+## 24. T24-M final automated GREEN and T24-N visual quality audit (RED)
+
+### T24-M client + backend verified GREEN
+
+**October 14, 2026 — local verification confirmed:**
+- T24-M client targeted tests: **28/28 passed** in 3 files.
+- Entire DOT suite: **1,003/1,003 passed across 83 files**.
+- ESLint, `npx tsc --noEmit`, optimized Next.js 16.3.5
+  production build, and clean/up-to-date feature branch passed.
+- Both `/api/ai/infographic` and `/api/ai/plan` compile.
+- Default-disabled local infographic provider endpoint remains
+  unchanged. No live provider or paid API call was verified
+  by the automated test suite.
+- The user reported completing local browser smoke testing.
+  Do not infer that this establishes visual quality across all
+  viewports, full live-provider correctness, or that the
+  earlier root HTML hydration warning is fixed.
+- The Vite native config-loader warning is non-blocking.
+
+### T24-N — Visual diagnostics, not a manual design editor
+
+**Product goal:** Infographics should be readable and coherent
+when DOT AI generates them. Valid semantic JSON and valid
+normalized coordinates are necessary but not sufficient:
+boxes may overlap, text can clip inside legally sized boxes,
+a DOT illustration can move outside the visible viewport, and
+relationships can be poorly projected. Detect these issues
+before adding autonomous composition and visual repair.
+
+**Initial scope:** pure, deterministic, read-only audit of
+the existing `InfographicPresentation` projected from the
+strict T24 v1 semantic layer. This checkpoint intentionally
+**does not** change DOT particles, animation, semantic
+nodes, boxes, links, theme tokens, saved JSON format,
+Undo/Redo, provider contracts or camera/DOM state.
+
+#### N1 — Projected geometry and visual collision checks
+
+New `lib/infographicVisualAudit.ts`:
+- `auditInfographicVisualQuality(presentation)` returns
+  `{width,height,ok,issues}`.
+- Each issue has stable `code`, `severity`
+  (`error` or `warning`), `nodeIds` in source order,
+  optional `linkId` and a short message.
+- Codes and intended behavior:
+  - `box-outside-viewport`: any text/panel box crossing
+    the projected canvas boundary (error)
+  - `primitive-outside-viewport`: moving DOT-object
+    reference point outside the visible canvas (warning)
+  - `text-overlap`: actual positive-area overlap between
+    **two semantic text boxes** (error); mere edge contact
+    is valid
+  - `text-overflow-risk`: clear risk that text will need
+    more lines/height than its projected box (warning)
+  - `link-outside-viewport`: a connector endpoint outside
+    its projected canvas (error)
+  - `link-degenerate`: coincident link endpoints despite
+    two distinct semantic node IDs (warning)
+- **Intentional background layering is not a defect.**
+  Text inside its containing panel, panel-on-panel
+  grouping and a relationship crossing a panel must
+  not produce text-overlap findings.
+- Reject NaN/Infinity geometry and non-positive
+  viewports, rather than treating them as passable.
+  Do not mutate, clamp, repair, or hide problematic
+  source geometry.
+
+#### N2 — Responsive typography risk estimator
+
+- Use the existing
+  `resolveInfographicTypography(role,width,height)`
+  for actual configured font size and line height.
+- Estimate multi-line wrapping from the available pixel
+  width and text length/word boundaries with a
+  deterministic, conservative rule.
+- The output `text-overflow-risk` is explicitly an
+  **estimate**, not an actual font-measurement result.
+  It must flag obviously long copy in tiny boxes and
+  avoid claiming risk for clearly short copy in large
+  boxes. Browser font metrics, word wrapping,
+  dynamic font loading and accessible zoom require
+  a separate real visual/browser check.
+- Unlike geometry errors, text clipping risks carry
+  `severity:"warning"`. `ok` is true only when the
+  report has no error **or** warning issues. A report
+  should describe findings rather than automatically
+  rewrite explanations.
+
+#### N3 — Same-scene desktop/mobile audit
+
+- `auditInfographicVisualsAcrossViewports(layer,scene,viewports)`
+  projects the SAME validated semantic layer through
+  the existing T24-C presentation builder at requested
+  widths/heights, returning ordered per-viewport
+  reports and an aggregate `ok`.
+- Sample viewports include mobile portrait (390×844),
+  compact mobile landscape (320×240), and desktop
+  (1280×720).
+- Reject empty/nonfinite/invalid viewport selections.
+- Preserve the original scene and all T17 DOT object IDs,
+  groups, keyframes, presentation links and animation
+  sampling; no reflow, edits, paints, external libraries,
+  network calls or browser globals inside the audit.
+- Tests cover empty layers, valid process flows,
+  comparisons, seeded lessons, intentional collisions,
+  long-copy clipping risks and animated Earth poses.
+
+### T24-N RED checkpoint — 24 new tests
+
+- `tests/t24InfographicVisualAudit.test.ts`:
+  **15 tests** (bounding, collisions, text clipping
+  estimate, anchor/connector checks, stability).
+- `tests/t24InfographicVisualAuditIntegration.test.ts`:
+  **9 tests** (responsive composition, existing T24-J
+  recipes, animation invariance, offline independence).
+- `lib/infographicVisualAudit.ts` contains 2 intentional
+  RED placeholder functions; this is a test-first
+  checkpoint, **not** the GREEN implementation.
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicVisualAudit.test.ts tests/t24InfographicVisualAuditIntegration.test.ts
+```
+
+Record actual RED failures/passes. Implement the audit
+only after RED confirmation. Projected full suite after
+24 additional passing tests: **1,027 tests across
+85 files**; these numbers are not verified yet.
+
+After GREEN run focused/full Vitest, lint, TypeScript
+and optimized production build, inspect `git status`,
+and manually review the real rendered infographics in
+mobile and desktop browsers. Browser screenshot/DOM
+verification and a separate hydration diagnostic remain
+future quality gates; never claim these are solved by a
+headless deterministic audit.
+
+Stay on `feature/t24-infographic-scene-spec`. Do
+not alter `development` or `main` without permission.
