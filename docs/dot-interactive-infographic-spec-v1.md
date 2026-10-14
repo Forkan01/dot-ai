@@ -1838,3 +1838,129 @@ Expected after the test correction: 27/27 targeted and
 output confirms it. The previous successful lint,
 typecheck and build do not require rerunning for this
 test-assertion-only change.
+
+
+
+## 22. T24-L verified GREEN and T24-M local model provider integration (RED)
+
+### T24-L final automated GREEN — October 14, 2026
+
+- `27/27` targeted AI planning/review tests passed in two files.
+- Full automated suite: **947/947 passed across 78 files**.
+- ESLint, TypeScript and optimized Next.js build passed in the preceding
+  T24-L production-code check. The subsequent test-assertion-only
+  correction was verified by a clean 947-test full run.
+- `git status` clean and up to date on
+  `feature/t24-infographic-scene-spec`.
+- `npm run dev` started; `GET /` returned HTTP 200.
+- The non-blocking Vite config-loader warning and earlier browser
+  HTML hydration mismatch remain separate tasks.
+- This verifies the *offline* parse/preview/approve workflow, not a
+  production-ready public AI endpoint or manually tested final visual UX.
+
+### T24-M — Separate, opt-in local live infographic AI generation
+
+**Goal:** add secure server-side *generation of T24-L plans* via
+the OpenAI Responses API, without changing the T20/T21
+`dot-ai-plan` text-command pipeline or the T24-L mandatory
+human approval boundary. This first RED slice specifies the
+server gateway and HTTP handler; the client-side Generate
+button can be integrated only after these pass GREEN.
+
+#### M1 — Model gateway with a separate structured output schema
+
+New `lib/openAiInfographicGateway.ts`:
+- `generateOpenAiInfographicPlan(request, options)` accepts a
+  previously constructed `DotAiRequest` containing static
+  instructions and separately serialized user context, plus
+  server-only `OpenAiGatewayOptions`.
+- POST only to the pinned
+  `https://api.openai.com/v1/responses` endpoint, with the
+  API key **only** in the Bearer authorization header.
+- Use the strict `json_schema` response format for exactly the
+  `dot-infographic-ai-plan` envelope and bounded
+  `process-flow`/`comparison` variant shapes, not scripts,
+  arbitrary tools or autoApply commands.
+- Set `store:false`, bounded output tokens and timeout,
+  `cache:no-store`, `redirect:error` and
+  `credentials:omit`. Do not enable tools.
+- Enforce upper bounds on input, responses and provider
+  configuration. Reject incomplete/refused/multiple messages,
+  malformed provider JSON, invalid plans and upstream errors
+  without leaking credentials, upstream raw text or stack traces.
+- Reuse `parseInfographicAiPlan` for a detached validated
+  proposal. Never execute a scene edit or mutate DOT particles.
+
+#### M2 — Local-only HTTP security boundary
+
+New `lib/infographicAiHttp.ts`:
+- `handleInfographicAiHttpRequest(request, dependencies)` is a
+  separately injectable, mock-tested POST handler.
+- Reject unless `enabled` **and** `isDevelopment`; reject
+  public/LAN/HTTPS hosts, missing/mismatched Origin, forwarded
+  host/protocol mismatches, cross-site fetches and wrong paths.
+- Accept only a bounded JSON envelope with
+  `{"prompt": "...", "scene": {...}, "infographic": {...}}`.
+  Reject client-supplied system instructions, provider names,
+  credentials, executions, auto-approval flags and extra fields.
+- Validate the scene and infographic with existing T10/T24
+  validators, including live primitive object references,
+  before building a new T24-L allowlisted AI request.
+- Treat an injected mock provider as untrusted and revalidate
+  its plan before returning JSON. Set
+  `Cache-Control:no-store`, `Vary:Origin` and `nosniff`.
+- Return only the semantic AI plan envelope. No scene edits,
+  Undo history changes, exports or automatic approval.
+
+#### M3 — Dedicated disabled-by-default Next.js route
+
+New `app/api/ai/infographic/route.ts`:
+- Uses the independent local-only flag
+  `DOT_INFOGRAPHIC_AI_LOCAL_ENABLED=true`, alongside
+  `NODE_ENV=development`. API credentials and model
+  remain server-only: `OPENAI_API_KEY` and `OPENAI_MODEL`.
+- This is **not** an authorization mechanism suitable for
+  public hosting. Before any opt-in local use, bind Next.js
+  only to loopback:
+  `npm run dev -- --hostname 127.0.0.1`.
+- No real API requests or spending are initiated by these
+  RED tests; tests inject fake `fetch` and `generate`.
+- Never modify the previous `/api/ai/plan` route or enable
+  either local flag automatically. Real public deployment
+  needs proper authentication, persistent rate limiting,
+  account budgets, audit logs and a separate threat review.
+- This route intentionally has an unimplemented RED handler
+  until user RED verification and GREEN implementation.
+- Client-side natural-language generation UI, request
+  cancellation and stale-response protection are a subsequent
+  part of T24-M after the server gate is verified; T24-L
+  paste/preview/approve/discard remains available meanwhile.
+
+### T24-M RED test checkpoint
+
+**28 new tests across two files:**
+- `tests/t24OpenAiInfographicGateway.test.ts` — **14**
+- `tests/t24InfographicAiHttp.test.ts` — **14**
+
+The two new gateway functions deliberately throw T24-M RED
+exceptions; expected failing tests are **intentional**.
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24OpenAiInfographicGateway.test.ts tests/t24InfographicAiHttp.test.ts
+```
+
+Record actual RED failures and passes before implementing
+GREEN. Do not set the new environment flag or API key for
+RED tests. The eventual projected suite if all 28 tests
+pass is **975/975 across 80 files**, subject to local
+verification and any additions from the client integration.
+
+After GREEN, run focused tests, full Vitest, ESLint,
+`npx tsc --noEmit`, Next.js production build and
+`git status`. Independently verify localhost disabled
+by default, browser approval, no secrets in requests/
+responses, and production route rejection.
+
+Work **only** on `feature/t24-infographic-scene-spec`.
+Do not merge to `development` or `main` without approval.
