@@ -6,11 +6,9 @@ import {
 } from "@/lib/infographicAiClient";
 
 /**
- * T24-M UI RED — a stale-response guard independent of React and providers.
- * A completed request is delivered ONLY if it is the latest request,
- * its source revision still matches, and the session is not disposed.
- *
- * Invalidation/abort must NEVER alter the editor history or trigger approval.
+ * T24-M — browser request lifecycle, independent of React and the provider.
+ * A new request supersedes the prior one; cancel/dispose invalidates callbacks
+ * even for transports that ignore the AbortSignal.
  */
 export interface InfographicAiGenerationSession {
   readonly generate: (
@@ -33,8 +31,62 @@ export interface InfographicAiGenerationOptions {
 }
 
 export function createInfographicAiGenerationSession(
-  _options: InfographicAiGenerationOptions
+  options: InfographicAiGenerationOptions
 ): InfographicAiGenerationSession {
-  void requestLocalInfographicAiPlan;
-  throw new Error("T24-M UI RED: create guarded infographic generation session");
+  const transport = options.request ?? requestLocalInfographicAiPlan;
+  let serial = 0;
+  let controller: AbortController | null = null;
+  let disposed = false;
+
+  const cancel = () => {
+    if (disposed) return;
+    serial += 1;
+    const active = controller;
+    controller = null;
+    if (active) {
+      active.abort();
+      options.onStatus("canceled");
+    }
+  };
+
+  return {
+    async generate(prompt, scene, layer) {
+      if (disposed) throw new Error("Infographic AI generation session disposed");
+      if (controller) controller.abort();
+      const revision = options.currentRevision();
+      const currentSerial = ++serial;
+      const active = new AbortController();
+      controller = active;
+      options.onStatus("generating");
+
+      try {
+        const response = await transport(prompt, scene, layer, {
+          signal: active.signal,
+        });
+        // Revision and request identity are checked after *every* asynchronous
+        // boundary. A late or aborted result can never be shown for approval.
+        if (disposed || serial !== currentSerial || active.signal.aborted) return;
+        controller = null;
+        if (options.currentRevision() !== revision) {
+          options.onStatus("canceled");
+          return;
+        }
+        options.onProposal(response);
+        options.onStatus("ready");
+      } catch {
+        if (disposed || serial !== currentSerial || active.signal.aborted) return;
+        controller = null;
+        // Provider failures are reported by category only, never raw messages.
+        options.onStatus("error");
+      }
+    },
+    cancel,
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      serial += 1;
+      controller?.abort();
+      controller = null;
+    },
+  };
 }
