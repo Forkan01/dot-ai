@@ -37,6 +37,12 @@ import {
 } from "@/lib/infographicDirectManipulation";
 import type { InfographicBoxV1 } from "@/lib/infographicScene";
 import {
+  approveInfographicAiPreview,
+  parseInfographicAiPlan,
+  previewInfographicAiPlan,
+  type InfographicAiPreview,
+} from "@/lib/infographicAiPlanning";
+import {
   infographicThemeRenderStyle,
   resolveInfographicTheme,
   type InfographicThemeId,
@@ -67,6 +73,8 @@ export default function InfographicLivePreview(): JSX.Element {
     () => resolveInfographicTheme(activeTheme), [activeTheme]
   );
   const [fileStatus, setFileStatus] = useState("Export JSON to keep your edits.");
+  const [pendingAi, setPendingAi] = useState<InfographicAiPreview | null>(null);
+  const [aiStatus, setAiStatus] = useState("Paste a plan to preview; approval is always explicit.");
   const [dragDraft, setDragDraft] = useState<{
     readonly nodeId: string;
     readonly box: InfographicBoxV1;
@@ -98,14 +106,19 @@ export default function InfographicLivePreview(): JSX.Element {
 
   // Temporary drag geometry updates BOTH the visible semantic text and the
   // connector canvas. History is unaffected until the pointer is released.
-  const visibleLayer = useMemo(() => dragDraft ? {
-    ...history.layer,
-    nodes: history.layer.nodes.map((node) =>
-      node.id === dragDraft.nodeId && node.kind !== "primitive-ref"
-        ? { ...node, box: dragDraft.box }
-        : node
-    ),
-  } : history.layer, [history.layer, dragDraft]);
+  const visibleLayer = useMemo(() => {
+    // A pending AI proposal is visible to review but never enters saved
+    // history, Undo/Redo or T24-G export until explicitly approved.
+    const base = pendingAi?.proposedLayer ?? history.layer;
+    return dragDraft ? {
+      ...base,
+      nodes: base.nodes.map((node) =>
+        node.id === dragDraft.nodeId && node.kind !== "primitive-ref"
+          ? { ...node, box: dragDraft.box }
+          : node
+      ),
+    } : base;
+  }, [history.layer, pendingAi, dragDraft]);
 
   const frame = useMemo(
     () => createAuthoredInfographicFrame(
@@ -115,21 +128,25 @@ export default function InfographicLivePreview(): JSX.Element {
   );
 
   const edit = (action: InfographicEditAction) => {
+    setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => applyInfographicEdit(prior, action, frame.scene));
   };
 
   const undo = () => {
+    setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => undoInfographicEdit(prior, frame.scene));
   };
 
   const redo = () => {
+    setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => redoInfographicEdit(prior, frame.scene));
   };
 
   const selectDirectNode = (nodeId: string) => {
+    setPendingAi(null);
     setHistory((prior) => applyInfographicEdit(
       prior, { type: "select-node", nodeId }, frame.scene
     ));
@@ -139,6 +156,7 @@ export default function InfographicLivePreview(): JSX.Element {
     gesture: InfographicPointerGesture,
     point: InfographicPointer
   ) => {
+    setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => {
       try {
@@ -157,6 +175,7 @@ export default function InfographicLivePreview(): JSX.Element {
 
   const applyLayoutPreset = (preset: InfographicLayoutPreset) => {
     // Explicit, undoable layout command. Never rewrite boxes on resize/play.
+    setPendingAi(null);
     setDragDraft(null);
     setHistory((prior) => applyInfographicLayout(
       prior, preset, frame.scene, viewport.width, viewport.height
@@ -169,8 +188,37 @@ export default function InfographicLivePreview(): JSX.Element {
     const updated = insertInfographicDiagram(
       history, spec, frame.scene, viewport.width, viewport.height
     );
+    setPendingAi(null);
     setDragDraft(null);
     setHistory(updated);
+  };
+
+  const previewAiPlan = (json: string) => {
+    const validated = parseInfographicAiPlan(json);
+    const draft = previewInfographicAiPlan(
+      validated, history, frame.scene, viewport.width, viewport.height
+    );
+    setDragDraft(null);
+    setPendingAi(draft);
+    setAiStatus("Proposal preview only — approve or discard to continue.");
+  };
+
+  const approveAiPlan = () => {
+    if (!pendingAi) throw new RangeError("No pending AI proposal to approve");
+    // Validate synchronously. A stale/tampered preview is never committed.
+    const approved = approveInfographicAiPreview(
+      pendingAi, history, frame.scene, viewport.width, viewport.height
+    );
+    setDragDraft(null);
+    setHistory(approved);
+    setPendingAi(null);
+    setAiStatus("Infographic diagram approved and added as one Undo step.");
+  };
+
+  const discardAiPlan = () => {
+    setPendingAi(null);
+    setDragDraft(null);
+    setAiStatus("AI proposal discarded; no changes were saved.");
   };
 
   const exportJson = () => exportInfographicDemoJson(
@@ -188,6 +236,7 @@ export default function InfographicLivePreview(): JSX.Element {
     timeRef.current = 0;
     setTimeMs(0);
     setDragDraft(null);
+    setPendingAi(null);
     setHistory(restored);
     setFileStatus("Imported infographic ready for editing.");
   };
@@ -288,7 +337,7 @@ export default function InfographicLivePreview(): JSX.Element {
         <InfographicOverlay presentation={frame.presentation} theme={visualTheme} />
       </div>
 
-      {isEditorOpen && (
+      {isEditorOpen && !pendingAi && (
         <InfographicDirectHandles
           history={history}
           presentation={frame.presentation}
@@ -309,6 +358,11 @@ export default function InfographicLivePreview(): JSX.Element {
           onInsertDiagram={insertDiagram}
           activeTheme={activeTheme}
           onThemeChange={setActiveTheme}
+          aiPending={pendingAi}
+          aiStatus={aiStatus}
+          onAiPreview={previewAiPlan}
+          onAiApprove={approveAiPlan}
+          onAiDiscard={discardAiPlan}
         />
       )}
 
@@ -325,6 +379,7 @@ export default function InfographicLivePreview(): JSX.Element {
             aria-expanded={isEditorOpen}
             onClick={() => {
               setDragDraft(null);
+              setPendingAi(null);
               setIsEditorOpen((open) => !open);
             }}
             className="rounded-lg border border-blue-400/50 px-3 py-2 text-sm text-blue-200 hover:bg-blue-500/20"
