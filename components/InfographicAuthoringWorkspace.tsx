@@ -5,6 +5,8 @@ import InfographicEditorPanel from "@/components/InfographicEditorPanel";
 import InfographicLayoutControls from "@/components/InfographicLayoutControls";
 import InfographicDiagramControls from "@/components/InfographicDiagramControls";
 import InfographicThemeControls from "@/components/InfographicThemeControls";
+import InfographicAiReviewPanel from "@/components/InfographicAiReviewPanel";
+import type { InfographicAiPreview } from "@/lib/infographicAiPlanning";
 import type { InfographicThemeId } from "@/lib/infographicThemes";
 import type { InfographicDiagramSpec } from "@/lib/infographicDiagramRecipes";
 import type { InfographicLayoutPreset } from "@/lib/infographicLayout";
@@ -29,11 +31,17 @@ export interface InfographicAuthoringWorkspaceProps {
   readonly onInsertDiagram?: (spec: InfographicDiagramSpec) => void;
   readonly activeTheme?: InfographicThemeId;
   readonly onThemeChange?: (theme: InfographicThemeId) => void;
+  readonly aiPending?: InfographicAiPreview | null;
+  readonly aiStatus?: string;
+  readonly onAiPreview?: (json: string) => void;
+  readonly onAiApprove?: () => void;
+  readonly onAiDiscard?: () => void;
 }
 
 export default function InfographicAuthoringWorkspace({
   history, scene, onAction, onUndo, onRedo,
   onApplyLayout, onInsertDiagram, activeTheme, onThemeChange,
+  aiPending, aiStatus, onAiPreview, onAiApprove, onAiDiscard,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -50,7 +58,8 @@ export default function InfographicAuthoringWorkspace({
         onUndo={onUndo}
         onRedo={onRedo}
       />
-      {(onApplyLayout || onInsertDiagram || (activeTheme && onThemeChange)) && (
+      {(onApplyLayout || onInsertDiagram || (activeTheme && onThemeChange) ||
+        (onAiPreview && onAiApprove && onAiDiscard)) && (
         <div className="space-y-3 border border-white/15 bg-black/85 px-4 pb-4 text-white">
           {onApplyLayout && (
             <InfographicLayoutControls onApply={onApplyLayout} />
@@ -62,6 +71,15 @@ export default function InfographicAuthoringWorkspace({
             <InfographicThemeControls
               activeTheme={activeTheme}
               onChange={onThemeChange}
+            />
+          )}
+          {onAiPreview && onAiApprove && onAiDiscard && (
+            <InfographicAiReviewPanel
+              pending={aiPending ?? null}
+              status={aiStatus ?? ""}
+              onPreview={onAiPreview}
+              onApprove={onAiApprove}
+              onDiscard={onAiDiscard}
             />
           )}
         </div>
