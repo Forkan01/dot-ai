@@ -1804,3 +1804,37 @@ No direct external API integration or provider expense is
 authorized by this RED phase. Commit only to
 `feature/t24-infographic-scene-spec`. Never modify
 `development` or `main` without explicit user approval.
+
+
+### T24-L GREEN local verification — HTML disabled-attribute assertion
+
+**October 14, 2026 local run:** T24-L targeted: **26/27 passed**;
+full suite: **946/947 passed across 78 files**. ESLint,
+`npx tsc --noEmit`, Next.js production build and clean Git
+status all passed.
+
+The single failing assertion was in
+`tests/t24InfographicAiReviewPanel.test.ts` and was
+**test-only**. A React button was enabled (no `disabled`
+HTML attribute), but Tailwind classes such as
+`disabled:cursor-not-allowed` include the string `disabled`.
+The old assertion mistakenly prohibited that substring.
+Corrected both positive and negative assertions to check
+the actual HTML boolean attribute with a boundary-aware
+regular expression. No application, AI/approval or DOT
+animation logic changed.
+
+**The final GREEN test rerun remains unverified.** Execute:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicAiPlanning.test.ts tests/t24InfographicAiReviewPanel.test.ts
+npx vitest run
+git status
+```
+
+Expected after the test correction: 27/27 targeted and
+947/947 total tests, but do not claim success until local
+output confirms it. The previous successful lint,
+typecheck and build do not require rerunning for this
+test-assertion-only change.
