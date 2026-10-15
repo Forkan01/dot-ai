@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import InfographicAuthoringWorkspace from "@/components/InfographicAuthoringWorkspace";
 import InfographicLivePreview from "@/components/InfographicLivePreview";
+import InfographicVisualReviewPanel from "@/components/InfographicVisualReviewPanel";
 import DotWorkspace from "@/components/DotWorkspace";
 import {
   createEditableInfographicDemoLayer,
@@ -125,6 +126,15 @@ describe("T24-Q RED — safe opt-in repair authoring integration", () => {
       result.onAiPreview, result.onAiApprove, result.onAiDiscard,
     ]) expect(callback).not.toHaveBeenCalled();
     expect(result.history.past).toEqual([]);
+  });
+
+  it("labels quality warnings on an unapproved repair without implying an AI proposal was saved", () => {
+    const html = renderToStaticMarkup(createElement(InfographicVisualReviewPanel, {
+      current: repair.after, source: "repair-proposal",
+    })).toLowerCase();
+    expect(html).toContain("unapproved layout repair proposal");
+    expect(html).toContain("not the saved infographic");
+    expect(html).not.toContain("unapproved ai proposal");
   });
 
   it("does not create extra canvas elements inside the sidebar", () => {
