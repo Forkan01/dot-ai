@@ -3077,3 +3077,70 @@ separate AI review, accessible focus and actual text fit.
 The older hydration warning remains unresolved.
 Do not modify or merge `development` or `main` without
 explicit user approval.
+
+
+
+### T24-Q verification: 1,100 tests GREEN; two React lint errors fixed in source
+
+**October 15, 2026 local results at `63d8d64`:**
+- Focused T24-Q review tests **28/28 passed** (15 panel,
+  13 integration).
+- Full DOT suite **1,100/1,100 passed across 91 files**.
+- `npx tsc --noEmit` passed.
+- Next.js 16.3.5 optimized production build passed.
+- Feature branch and remote were synchronized; working tree clean.
+- **ESLint failed with two React rules**, both in
+  `components/InfographicLivePreview.tsx`:
+  `react-hooks/refs` at line 135, reading
+  `repairTimeRef.current` during render; and
+  `react-hooks/set-state-in-effect` at line 171,
+  synchronously clearing repair state in a useEffect.
+- Existing Vite native-config-loader warning was
+  non-blocking and did not cause either error.
+
+**Corrective implementation committed (local verification pending):**
+- Pending repair and its sampled animation time are now
+  a single React state value `InfographicRepairPreviewRevision`.
+  Render no longer reads `repairTimeRef.current`.
+- A pure `currentInfographicRepairPreview` guard in
+  `lib/infographicLayoutRepair.ts` checks layer snapshot,
+  *sampled DOT scene snapshot*, exact viewport dimensions
+  and playback time; invalid proposals return `null`.
+- The live preview uses a memoized sampled scene only
+  while a repair is pending. This prevents showing stale
+  proposals or allowing stale Apply after changed scenes,
+  edits, resizes or animation samples.
+- Removed the effect that synchronously invoked
+  `setPendingRepair(null)`. Actual viewport resize
+  callbacks explicitly discard the pending proposal,
+  so returning to a previous size cannot resurrect it.
+  Other existing UI event handlers still invalidate
+  stale pending repair actions.
+- Added **4 focused regression tests** for valid
+  source/scene/time, changing time, changed layer,
+  changed viewport, changed DOT scene, determinism,
+  source immutability and offline operation.
+- The old T24-P `approveInfographicLayoutRepair` still
+  recomputes and validates before any one-step Undo
+  history commit. The AI route remains default-disabled.
+- No `development` or `main` changes.
+
+**Run locally — the source review is not a substitute for ESLint:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npm run lint
+npx vitest run tests/t24InfographicLayoutRepair.test.ts tests/t24InfographicRepairReviewPanel.test.ts tests/t24InfographicRepairReviewIntegration.test.ts
+npx vitest run
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected if all checks pass: **1,104/1,104 tests across
+91 files**, clean ESLint, TypeScript, production build
+and Git status. These totals are *targets* pending local
+verification and must not be marked GREEN until observed.
+Then manually verify the actual browser preview and
+responsive repair lifecycle. The older hydration warning
+remains a separate issue.
