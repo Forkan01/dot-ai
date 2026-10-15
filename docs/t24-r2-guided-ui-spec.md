@@ -1,6 +1,6 @@
 # T24-R2 — Guided Explanation Learner UI (RED Contract)
 
-Status: **RED authoring/specification only**, October 15, 2026. R1 guide engine is GREEN (1,124/1,124 tests across 92 files). R2 adds a human-facing, explicit, local teaching mode without changing any existing persistence or AI behavior.
+Status: **GREEN implementation committed; local verification pending**, October 15, 2026. R1 guide engine is GREEN (1,124/1,124 tests across 92 files). R2 adds a human-facing, explicit, local teaching mode without changing any existing persistence or AI behavior.
 
 ## Goal and sample behavior
 
@@ -62,3 +62,34 @@ RED may include passing legacy-preservation assertions; do not mislabel the enti
 - Vite native loader warning is nonblocking and separate from this feature.
 
 Work only on `feature/t24-infographic-scene-spec`. Do not merge or change `main` or `development` without explicit approval.
+
+
+## October 15, 2026 — RED observed; source implementation committed
+
+**Actual R2 RED result:** 26 focused tests ran, **19 intentionally failed / 7 passed**. Panel placeholder returned no HTML; demo template placeholder threw; live preview was not yet integrated. The Vite native config loader warning was nonblocking.
+
+**Implemented for local GREEN verification:**
+- A source-compatible offline demo guide with exactly three manual teaching steps. The factory checks the original DOT semantic nodes, roles, text, primitive reference and link identities; it refuses incompatible/foreign lessons. Normalized layout box edits are allowed while meaning is unchanged.
+- A keyboard-native guide component containing current step title, narration, numeric progress and accessible First / Previous / Next / Last / Exit buttons. First/Previous and Next/Last are disabled appropriately. Rendering never invokes callbacks; React escapes displayed teaching text.
+- An opt-in Start guide action on the read-only Infographic Demo. A transient guide session stores one committed source snapshot and active step. It is not persisted in T24-G export or editor history.
+- The guide projects only selected semantic nodes/links onto the SAME already-sampled T17 DOT scene; canvas relationship rendering and accessible DOM overlay use the same projected view. Particle playback stays independent.
+- Focus IDs are applied only to visible DOM semantic objects, via visible outlines and optional data attributes. No particle owner, scene transform, keyframe, or new canvas.
+- Opening the editor, editing, undo/redo, import, AI proposal/approval, layout/diagram and repair commands clear the transient session. A rejected import or AI preview does not discard the guide before validation succeeds.
+- Local compatiblity guide creation is memoized by committed source and viewport; it is not recreated on every particle animation frame.
+- Six additional overlay focus regression tests check reveal, link presence, source reading order, no extra canvas and no provider calls.
+
+**Verification required on the user's workstation (do not mark GREEN until observed):**
+
+\`\`\`powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuideControls.test.ts tests/t24InfographicGuidedUiIntegration.test.ts tests/t24InfographicGuideOverlay.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+\`\`\`
+
+Expected totals if all new tests pass with no other changes: **32/32 R2 tests across three files**, **1,156/1,156 full tests across 95 files**. These are *targets*, not verified counts.
+
+After GREEN automated checks, manually test Start → Next → Previous → Last → First → Exit, screen-reader narration, focus indicators, two canvases, DOT Play/Seek while guide remains active, imported/edited content, and narrow-mobile responsive behavior. No merge to \`main\` or \`development\` without user approval.
