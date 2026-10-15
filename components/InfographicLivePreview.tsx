@@ -437,12 +437,12 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const insertDiagram = (spec: InfographicDiagramSpec) => {
-    setGuideSession(null);
     // Synchronous validation lets the form catch and show invalid-recipe
     // errors rather than throwing later in React's queued state updater.
     const updated = insertInfographicDiagram(
       history, spec, frame.scene, viewport.width, viewport.height
     );
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -451,27 +451,27 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const previewAiPlan = (json: string) => {
-    setGuideSession(null);
-    invalidateRepair();
-    cancelAiGeneration();
     const validated = parseInfographicAiPlan(json);
     const draft = previewInfographicAiPlan(
       validated, history, frame.scene, viewport.width, viewport.height
     );
+    setGuideSession(null);
+    invalidateRepair();
+    cancelAiGeneration();
     setDragDraft(null);
     setPendingAi(draft);
     setAiStatus("Proposal preview only — approve or discard to continue.");
   };
 
   const approveAiPlan = () => {
-    setGuideSession(null);
-    invalidateRepair();
-    cancelAiGeneration();
     if (!pendingAi) throw new RangeError("No pending AI proposal to approve");
     // Validate synchronously. A stale/tampered preview is never committed.
     const approved = approveInfographicAiPreview(
       pendingAi, history, frame.scene, viewport.width, viewport.height
     );
+    setGuideSession(null);
+    invalidateRepair();
+    cancelAiGeneration();
     setDragDraft(null);
     setHistory(approved);
     setPendingAi(null);
@@ -492,13 +492,13 @@ export default function InfographicLivePreview(): JSX.Element {
   );
 
   const importJson = (json: string) => {
-    setGuideSession(null);
     // Strict validation is completed before any live state can change.
     // A foreign project is rejected rather than losing its DOT animation.
     const layer = importInfographicDemoJson(
       json, viewport.width, viewport.height
     );
     const restored = createInfographicEditor(layer, frame.scene);
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPlaying(false);
