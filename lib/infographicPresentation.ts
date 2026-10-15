@@ -180,7 +180,7 @@ function presentationPoint(value: unknown): boolean {
 }
 
 /** Check all rendering data before painting any pixels. */
-function validatePresentation(presentation: InfographicPresentation): void {
+export function validateInfographicPresentation(presentation: InfographicPresentation): void {
   if (!presentation || typeof presentation !== "object" ||
       Array.isArray(presentation)) {
     throw new RangeError("Invalid infographic presentation");
@@ -237,7 +237,7 @@ function validatePresentation(presentation: InfographicPresentation): void {
   }
 }
 
-function validateRenderStyle(style: InfographicRenderStyle): void {
+export function validateInfographicRenderStyle(style: InfographicRenderStyle): void {
   if (!style || typeof style !== "object" || Array.isArray(style)) {
     throw new RangeError("Invalid infographic render style");
   }
@@ -262,8 +262,8 @@ export function renderInfographicPresentation(
   presentation: InfographicPresentation,
   style: InfographicRenderStyle = {}
 ): void {
-  validatePresentation(presentation);
-  validateRenderStyle(style);
+  validateInfographicPresentation(presentation);
+  validateInfographicRenderStyle(style);
 
   const oldFill = context.fillStyle;
   const oldStroke = context.strokeStyle;
