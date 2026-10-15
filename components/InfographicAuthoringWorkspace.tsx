@@ -7,6 +7,7 @@ import InfographicDiagramControls from "@/components/InfographicDiagramControls"
 import InfographicThemeControls from "@/components/InfographicThemeControls";
 import InfographicAiReviewPanel from "@/components/InfographicAiReviewPanel";
 import InfographicVisualReviewPanel from "@/components/InfographicVisualReviewPanel";
+import InfographicRepairReviewPanel from "@/components/InfographicRepairReviewPanel";
 import type { InfographicAiPreview } from "@/lib/infographicAiPlanning";
 import type { InfographicLayoutRepairProposal } from "@/lib/infographicLayoutRepair";
 import type { InfographicVisualAuditReport, InfographicVisualMultiViewportReport } from "@/lib/infographicVisualAudit";
@@ -61,6 +62,8 @@ export default function InfographicAuthoringWorkspace({
   aiPending, aiStatus, onAiPreview, onAiApprove, onAiDiscard,
   onAiGenerate, onAiCancel, aiGenerating,
   visualAudit, visualResponsive, visualSource,
+  repairPending, repairStatus, onRepairSuggest, onRepairApply, onRepairDiscard,
+  repairDisabled,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -104,6 +107,18 @@ export default function InfographicAuthoringWorkspace({
               generating={aiGenerating}
             />
           )}
+        </div>
+      )}
+      {onRepairSuggest && onRepairApply && onRepairDiscard && (
+        <div className="border border-white/15 bg-black/85 px-4 pb-4 text-white">
+          <InfographicRepairReviewPanel
+            pending={repairPending ?? null}
+            status={repairStatus ?? "Select Suggest repair to preview possible layout improvements."}
+            onSuggest={onRepairSuggest}
+            onApply={onRepairApply}
+            onDiscard={onRepairDiscard}
+            disabled={repairDisabled}
+          />
         </div>
       )}
       {visualAudit && (
