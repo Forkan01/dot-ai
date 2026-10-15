@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import RootPage from "@/app/page";
@@ -12,7 +12,7 @@ import StudentInfographic from "@/components/StudentInfographic";
 import DotWorkspace from "@/components/DotWorkspace";
 import InfographicLivePreview from "@/components/InfographicLivePreview";
 
-const render = (element: React.ReactElement) => renderToStaticMarkup(element);
+const render = (element: ReactElement) => renderToStaticMarkup(element);
 
 describe("T25-A1 RED — student-first routes, accessible entry and engine reuse", () => {
   it("renders DOT's prompt-first Home on the root route instead of default Shape Morph", () => {
