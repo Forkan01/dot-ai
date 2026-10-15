@@ -1,6 +1,6 @@
 # DOT AI — T24-R3-B2-B Real Browser QA Checklist
 
-Status: **Ready for manual verification** (October 15, 2026). Automated B2-B GREEN is confirmed: **1,273/1,273 Vitest tests across 102 test files**, ESLint, TypeScript and Next.js production build all passed. This checklist is a real-browser gate, not proof of functionality. Feature branch: `feature/t24-infographic-scene-spec`. No change to main/development.
+Status: **Manual QA started; root HTML hydration warning under investigation** (October 15, 2026). Automated B2-B GREEN is confirmed: **1,273/1,273 Vitest tests across 102 test files**, ESLint, TypeScript and Next.js production build all passed. This checklist is a real-browser gate, not proof of functionality. Feature branch: `feature/t24-infographic-scene-spec`. No change to main/development.
 
 ## Run the demo
 
@@ -48,3 +48,12 @@ git status
 ```
 
 Keep diagnostic logs **outside** the Git repository in future, rather than adding them to commits. No paid AI calls or data migration are necessary for this QA.
+
+
+## October 15, 2026 — Browser QA diagnostic: root HTML attribute mismatch
+
+The user started Next.js 16.3.5 dev server successfully (`GET / 200`), then reported a React hydration **attribute mismatch at the root `<html>`**, not inside an infographic component. The error diff mentions an unexpected inline style `transition-property: none; margin-right: 0px`. Source inspection of `app/layout.tsx` confirmed the root HTML is statically rendered with `lang` and Geist class names but **does not define an inline style attribute**. The repo's `app/globals.css` also does not write an HTML style attribute. This suggests a root DOM modification at runtime or by browser/tooling, but the cause remains *unconfirmed*.
+
+**Do not mark B2-B browser accepted until this is isolated**, and do not mask it with `suppressHydrationWarning` or rewrite app hydration behavior without evidence. First reproduce `http://localhost:3000` in a clean Chrome Incognito/Guest profile with extensions disabled, open DevTools Console and reload. If the warning disappears, isolate the responsible extension; if it persists, compare View Source `<html>` with live `document.documentElement.getAttribute("style")`, check dev overlay and/or production build (`npm run build; npm run start`), and inspect any root DOM write before React hydration. The user has not yet supplied B1–B10 functional results.
+
+**No application code changed in response to the warning.** Root cause is still being investigated. Automated 1,273-test GREEN remains distinct from real browser acceptance.
