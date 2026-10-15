@@ -1,6 +1,6 @@
 # T24-R — Guided Visual Explanations v1 (RED contract)
 
-Status: **R1 engine implementation committed; local GREEN verification pending**, October 15, 2026. This is a new opt-in teaching controller, not a released learner UI, and not a change to existing serialized project formats.
+Status: **R1 GREEN locally verified; R2 learner UI next**, October 15, 2026. This is a new opt-in teaching controller, not a released learner UI, and not a change to existing serialized project formats.
 
 ## Goal
 
@@ -92,3 +92,15 @@ git status
 \`\`\`
 
 Target if checks pass without new tests: **20/20 T24-R** and **1,124/1,124 full tests across 92 files**. These are expected counts, not a reported pass. If any test fails, repair this same branch and re-run checks before claiming completion. A browser teaching-step UI is **not** part of R1; schedule its design and tests in R2 only after engine verification.
+
+
+## R1 GREEN locally verified — October 15, 2026
+
+After pulling \`151c9bc\` to \`feature/t24-infographic-scene-spec\`, user terminal verification confirmed:
+- T24-R focused guided engine tests **20/20 passed**.
+- Full project suite **1,124/1,124 passed in 92 files**.
+- ESLint, \`npx tsc --noEmit\` and Next.js 16.3.5 production build passed.
+- \`git status\` reported the clean, up-to-date feature branch.
+- Existing Vite config native-loader warning was nonblocking.
+
+These checks verify the **pure guided engine**, not an interactive learner UI. Browser controls, focus styling and safe presentation-mode switching still belong to R2.
