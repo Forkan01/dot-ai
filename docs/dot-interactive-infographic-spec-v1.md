@@ -2992,3 +2992,88 @@ separate unresolved quality gate.
 Preserve the default-disabled local AI provider route.
 Do not merge or modify `development` or `main` without
 the user's explicit permission.
+
+
+
+### T24-Q RED verified; frontend GREEN implementation submitted
+
+**October 15, 2026 RED verification:** The user pulled
+`4f523a9` and ran the two T24-Q focused test files.
+Results: **18 expected failures / 9 passes out of 27**
+(12 failing/3 passing component tests; 6 failing/6 passing
+sidebar integration tests). Failure patterns were the
+intentional `return null` review component and missing
+sidebar mounting. The old Vite native-loader warning was
+nonblocking.
+
+**GREEN implementation committed; local verification pending:**
+- `InfographicRepairReviewPanel` now displays an accessible
+  opt-in, explicitly controlled Suggest/Apply/Discard
+  workflow. Buttons are `type="button"`, Apply is disabled
+  until a pending preview exists, and conflicting AI
+  generation/approval disables Suggest/Apply.
+  The proposal is labeled **Unapproved — not saved**.
+- It displays the existing T24-P validated preset,
+  viewport, exact changed semantic node IDs, and
+  BEFORE/AFTER error/warning counts. Text-fit figures
+  remain estimates, not pixel-perfect browser metrics.
+  All status and node ID text is React-escaped.
+  Nothing runs during render; no provider request,
+  storage or direct edit is introduced by this panel.
+- `InfographicAuthoringWorkspace` mounts the repair panel
+  only with all three optional callbacks. Existing
+  authoring, T24-L/M AI review, T24-O visual QA,
+  Shape Morph and initial read-only preview are preserved.
+- `InfographicLivePreview` owns a separate `pendingRepair`
+  and `repairStatus`. On explicit Suggest, it freezes
+  timeline sampling, clears any drag draft and requests
+  a strictly improving T24-P preset. With no candidate
+  it says no safer layout is available.
+- The preview changes only the **visible** T24-C semantic
+  layer, including projected connectors and T24-N/O
+  QA reporting; committed `history.layer`, project
+  export, Undo/Redo, DOT animation and saved JSON remain
+  unchanged until approval.
+- Explicit Apply calls
+  `approveInfographicLayoutRepair` synchronously before
+  changing history. This rechecks source, sampled
+  scene, viewport, actual preset and visual audit
+  evidence. Successful Apply produces one Undo step;
+  stale/forged previews are discarded without edits.
+  Discard restores the original visual layer.
+- Editor edits, layout/diagram commands, direct gestures,
+  Undo/Redo, import, manual or generated AI review,
+  timeline Play/Reset/Seek and editor close invalidate
+  pending repairs. The live preview also checks
+  source/viewport/sample revisions during render,
+  and a cleanup effect drops stale scene snapshots.
+- Source labeling distinguishes **unapproved AI** from
+  **unapproved layout repair** proposals in the T24-O
+  visual QA panel. One extra regression test protects
+  this distinction.
+
+**GREEN verification commands:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicRepairReviewPanel.test.ts tests/t24InfographicRepairReviewIntegration.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+New expected focus: **28/28 tests** (15 review panel,
+13 integration including source labeling).
+Projected full suite: **1,100/1,100 across 91 files**,
+provided verification passes. These values are **not yet
+verified**. No paid AI calls were made. Provider remains
+disabled by default. Follow-on manual browser checks
+must cover state isolation, successful and unavailable
+repair, viewport/timeline invalidation, Undo/Redo,
+separate AI review, accessible focus and actual text fit.
+
+The older hydration warning remains unresolved.
+Do not modify or merge `development` or `main` without
+explicit user approval.
