@@ -244,9 +244,72 @@ export default function InfographicLivePreview(): JSX.Element {
     aiGenerationRef.current?.cancel();
   };
 
+  const invalidateRepair = () => {
+    if (pendingRepair) {
+      setRepairStatus("Repair preview discarded after the infographic changed.");
+    }
+    repairTimeRef.current = null;
+    setPendingRepair(null);
+  };
+
+  const suggestRepair = () => {
+    // Explicit only. Never compete with an AI proposal or provider request.
+    if (pendingAi || aiGenerating) return;
+    setPlaying(false);
+    timeRef.current = timeMs;
+    setDragDraft(null);
+    repairTimeRef.current = null;
+    setPendingRepair(null);
+    try {
+      const candidate = proposeInfographicLayoutRepair(
+        history, frame.scene, viewport.width, viewport.height
+      );
+      if (!candidate) {
+        setRepairStatus("No safer layout available for this viewport.");
+        return;
+      }
+      repairTimeRef.current = timeMs;
+      setPendingRepair(candidate);
+      setRepairStatus("Unapproved repair preview — apply or discard before continuing.");
+    } catch {
+      setRepairStatus("Could not prepare a safe repair preview.");
+    }
+  };
+
+  const applyRepair = () => {
+    if (pendingAi || aiGenerating || !currentRepair) {
+      invalidateRepair();
+      setRepairStatus("Repair preview expired or unavailable; no changes saved.");
+      return;
+    }
+    try {
+      // Revalidate the sampled scene and complete proposal synchronously,
+      // before writing editor history. Reject stale or altered suggestions.
+      const committed = approveInfographicLayoutRepair(
+        currentRepair, history, frame.scene, viewport.width, viewport.height
+      );
+      repairTimeRef.current = null;
+      setPendingRepair(null);
+      setDragDraft(null);
+      setHistory(committed);
+      setRepairStatus("Layout repair applied as one Undo step.");
+    } catch {
+      repairTimeRef.current = null;
+      setPendingRepair(null);
+      setRepairStatus("Stale or invalid repair preview discarded; no changes saved.");
+    }
+  };
+
+  const discardRepair = () => {
+    repairTimeRef.current = null;
+    setPendingRepair(null);
+    setRepairStatus("Repair proposal discarded; no changes saved.");
+  };
+
   const generateAiPlan = (prompt: string) => {
     const active = aiGenerationRef.current;
     if (!active) return;
+    invalidateRepair();
     setPendingAi(null);
     setDragDraft(null);
     // Failed requests become safe status messages, never raw provider errors.
@@ -257,6 +320,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const edit = (action: InfographicEditAction) => {
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -264,6 +328,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const undo = () => {
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -271,6 +336,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const redo = () => {
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -278,6 +344,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const selectDirectNode = (nodeId: string) => {
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setHistory((prior) => applyInfographicEdit(
@@ -289,6 +356,7 @@ export default function InfographicLivePreview(): JSX.Element {
     gesture: InfographicPointerGesture,
     point: InfographicPointer
   ) => {
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -309,6 +377,7 @@ export default function InfographicLivePreview(): JSX.Element {
 
   const applyLayoutPreset = (preset: InfographicLayoutPreset) => {
     // Explicit, undoable layout command. Never rewrite boxes on resize/play.
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -323,6 +392,7 @@ export default function InfographicLivePreview(): JSX.Element {
     const updated = insertInfographicDiagram(
       history, spec, frame.scene, viewport.width, viewport.height
     );
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -330,6 +400,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const previewAiPlan = (json: string) => {
+    invalidateRepair();
     cancelAiGeneration();
     const validated = parseInfographicAiPlan(json);
     const draft = previewInfographicAiPlan(
@@ -341,6 +412,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const approveAiPlan = () => {
+    invalidateRepair();
     cancelAiGeneration();
     if (!pendingAi) throw new RangeError("No pending AI proposal to approve");
     // Validate synchronously. A stale/tampered preview is never committed.
@@ -354,6 +426,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const discardAiPlan = () => {
+    invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
     setDragDraft(null);
@@ -371,6 +444,7 @@ export default function InfographicLivePreview(): JSX.Element {
       json, viewport.width, viewport.height
     );
     const restored = createInfographicEditor(layer, frame.scene);
+    invalidateRepair();
     cancelAiGeneration();
     setPlaying(false);
     timeRef.current = 0;
@@ -435,6 +509,7 @@ export default function InfographicLivePreview(): JSX.Element {
   }, [playing]);
 
   const playOrPause = () => {
+    invalidateRepair();
     if (playing) {
       setPlaying(false);
       return;
@@ -447,6 +522,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const reset = () => {
+    invalidateRepair();
     setPlaying(false);
     timeRef.current = 0;
     setTimeMs(0);
@@ -454,6 +530,7 @@ export default function InfographicLivePreview(): JSX.Element {
 
   const seek = (value: number) => {
     if (!Number.isFinite(value)) return;
+    invalidateRepair();
     const next = Math.max(0, Math.min(
       value, DOT_INFOGRAPHIC_DEMO_DURATION_MS
     ));
@@ -530,6 +607,7 @@ export default function InfographicLivePreview(): JSX.Element {
             aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
             aria-expanded={isEditorOpen}
             onClick={() => {
+              invalidateRepair();
               cancelAiGeneration();
               setDragDraft(null);
               setPendingAi(null);
