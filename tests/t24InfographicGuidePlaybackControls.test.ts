@@ -103,7 +103,7 @@ describe("T24-R3-B2-A RED — accessible separate teaching playback controls",()
       {...manual,playing:true},
       {...paused,timeMs:9000},
     ]){
-      expect(()=>html(bad as InfographicGuidePlaybackState)).toThrow(RangeError);
+      expect(()=>html(bad as unknown as InfographicGuidePlaybackState)).toThrow(RangeError);
     }
   });
   it("does not alter legacy default two-canvas infographic markup",()=>{
