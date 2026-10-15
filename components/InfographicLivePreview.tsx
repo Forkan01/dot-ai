@@ -27,6 +27,10 @@ import {
 } from "@/lib/infographicPortableDemo";
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
 import {
+  auditInfographicVisualQuality,
+  auditInfographicVisualsAcrossViewports,
+} from "@/lib/infographicVisualAudit";
+import {
   applyInfographicLayout,
   type InfographicLayoutPreset,
 } from "@/lib/infographicLayout";
@@ -131,6 +135,28 @@ export default function InfographicLivePreview(): JSX.Element {
       timeMs, viewport.width, viewport.height, visibleLayer
     ),
     [timeMs, viewport, visibleLayer]
+  );
+
+  // T24-O: report exactly what is currently displayed, including an
+  // unapproved proposal or temporary direct manipulation draft.
+  // These are derived values only: no scene edit, save, provider call or
+  // particle mutation. Keep the audit disabled while the sidebar is closed.
+  const visualAudit = useMemo(
+    () => isEditorOpen
+      ? auditInfographicVisualQuality(frame.presentation)
+      : undefined,
+    [isEditorOpen, frame.presentation]
+  );
+  const visualResponsive = useMemo(
+    () => isEditorOpen
+      ? auditInfographicVisualsAcrossViewports(
+          visibleLayer, frame.scene, [
+            { width: 390, height: 844 },
+            { width: 1280, height: 720 },
+          ]
+        )
+      : undefined,
+    [isEditorOpen, visibleLayer, frame.scene]
   );
 
   // Async results always use the current committed history and viewport,
@@ -448,6 +474,9 @@ export default function InfographicLivePreview(): JSX.Element {
           onAiGenerate={generateAiPlan}
           onAiCancel={cancelAiGeneration}
           aiGenerating={aiGenerating}
+          visualAudit={visualAudit}
+          visualResponsive={visualResponsive}
+          visualSource={pendingAi ? "proposal" : "committed"}
         />
       )}
 
