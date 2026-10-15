@@ -744,8 +744,8 @@ export default function InfographicLivePreview(): JSX.Element {
       <div className="absolute bottom-6 left-1/2 z-10 max-h-[88dvh] w-[min(94vw,580px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/20 bg-black/85 p-4 shadow-xl backdrop-blur-md">
         <h1 className="text-lg font-semibold">DOT AI — Infographic Demo</h1>
         <p className="mt-1 text-xs text-white/70">
-          DOT particles and their explanations share one keyframe timeline.
-          This is not an orbital physics simulation.
+          DOT particles follow a keyframe timeline; guided explanations use an
+          independent teaching clock. This is not an orbital physics simulation.
         </p>
         {activeGuide && (
           <div className="mt-3">
