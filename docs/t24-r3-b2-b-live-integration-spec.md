@@ -1,6 +1,6 @@
 # DOT AI T24-R3-B2-B — Live Teaching Playback Integration v1
 
-Status: **B2-B RED committed; awaiting local verification** (October 15, 2026). Previous verified GREEN: B2-A 1,244/1,244 Vitest tests across 100 files, lint, typecheck, optimized Next.js build, clean synchronized feature branch. Do not confuse this baseline with future B2-B additions.
+Status: **B2-B RED verified; GREEN source integrated, local verification pending** (October 15, 2026). Previous verified GREEN: B2-A 1,244/1,244 Vitest tests across 100 files, lint, typecheck, optimized Next.js build, clean synchronized feature branch. Do not confuse this baseline with future B2-B additions.
 
 ## Intent
 
@@ -88,3 +88,28 @@ npx vitest run tests/t24InfographicGuideLiveIntegration.test.ts tests/t24Infogra
 ```
 
 If added tests are discovered and GREEN later, the expected full suite is **1,273 tests across 102 files**, compared with the last locally verified **1,244/1,244 across 100 files**. Local RED must be observed first. After B2-B GREEN implementation, run full Vitest, ESLint, TypeScript, Next build, and `git status`, followed by browser QA before claiming browser completion. Do not merge to main/development without approval.
+
+
+## October 15, 2026 — RED verified and GREEN live source
+
+**Observed local RED:** User ran the focused suite and supplied the terminal attachment. **29 tests collected; 28 expected failures and 1 pass**, reflecting the deliberate pure-helper placeholder and unconnected live UI. The full verbose error trace was not necessary because the diagnostic summary was complete.
+
+**New GREEN implementation (committed, not yet locally verified):**
+- `lib/infographicGuideLiveIntegration.ts` validates and independently advances DOT's exact fractional time and the guide's integer teaching clock; projects manual R2 steps or animated R3-A choreography over the supplied DOT scene sample. Handles reduced-motion without changing what content is shown.
+- `components/InfographicLivePreview.tsx` keeps guide playback in transient, nonpersistent React state, mounts the dedicated guide controls only when the R2 guide is active, composes Canvas relationship/panel fades using R3-B1 and HTML text/label fades from the same choreography frame.
+- The existing particle renderer, DOT timeline labels and two canvases remain unchanged. A single recurring `requestAnimationFrame(advance)` site advances both clocks through the shared pure coordinator. One-shot resize/accessible preference checks are not playback loops.
+- Explicit source changes/edit/import/AI/repair close guided animation; rejected proposals continue to be validated before the current session is closed. A client-only media query subscription honors `prefers-reduced-motion` and cleans up listeners on unmount.
+
+**Verification commands (complete terminal output is not needed):**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuideLiveIntegration.test.ts tests/t24InfographicGuideLiveWiring.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+**Projected targets, not verified GREEN results:** focused 29/29, full 1,273/1,273 across 102 test files; lint, TypeScript, optimized build and clean Git. After GREEN checks, manual **browser verification** is required for time independence, display transitions, reduced motion, keyboard control and regression. Do not mark B2-B browser verified from source inspection alone. No merge to `main` or `development` without user approval.
