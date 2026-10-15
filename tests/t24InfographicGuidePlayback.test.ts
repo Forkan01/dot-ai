@@ -146,7 +146,7 @@ describe("T24-R3-B2-A RED — separate deterministic guided playback", () => {
       {...a,timeMs:1},
     ]){
       expect(()=>reduceInfographicGuidePlayback(guide(),
-        bad as InfographicGuidePlaybackState,{type:"start"})).toThrow(RangeError);
+        bad as unknown as InfographicGuidePlaybackState,{type:"start"})).toThrow(RangeError);
     }
     expect(JSON.stringify(a)).toBe(snapshot);
   });
