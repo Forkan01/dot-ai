@@ -2762,3 +2762,81 @@ analysis and real-browser visual QA remain separate.
 Work only on `feature/t24-infographic-scene-spec`.
 Do not merge or modify `development` or `main`
 without the user's explicit permission.
+
+
+
+### T24-P RED verified and GREEN repair engine implemented
+
+**October 15, 2026 RED checkpoint:** The user pulled
+`f6e3ec6` and ran the two focused T24-P test files.
+**22/22 tests failed intentionally** (14 repair engine,
+8 integration). Failures consistently reached the
+`T24-P RED: propose safe non-mutating visual repair`
+placeholder; no unrelated test failure was identified.
+Vite's native-config-loader warning was non-blocking.
+
+**GREEN implementation committed; local verification pending:**
+
+- `lib/infographicLayoutRepair.ts` now implements both
+  `proposeInfographicLayoutRepair` and
+  `approveInfographicLayoutRepair`.
+- Proposing validates the viewport and scene; creates a
+  detached validated semantic layer; and audits original
+  projected geometry at the actual requested viewport.
+- It checks ONLY the existing `explainer` and
+  `vertical-steps` T24-I layout presets. Suggestions
+  are permitted only when boxes actually change,
+  **total visual issues strictly decrease**, and neither
+  error nor warning counts increase. Stable tie-breaking
+  chooses fewer remaining errors then warnings; no
+  improvement returns `null`.
+- It checks that node IDs, kinds, semantic text, roles,
+  links and DOT primitive references do not change.
+  Only normalized text/panel boxes may be updated.
+  It includes detached source/scene snapshots,
+  changed-node IDs and before/after read-only
+  T24-N reports. No automatic editor mutation occurs.
+- Explicit `approveInfographicLayoutRepair` rejects
+  different viewport dimensions, stale source layers
+  or changed sampled animation scenes. It recomputes
+  the complete deterministic proposal and requires
+  exact match, protecting against forged presets,
+  modified boxes, links and audit evidence.
+- Approval commits the verified candidate using one
+  T24-E `apply-layout` operation, preserving existing
+  Undo/Redo semantics, selected node and past history.
+  Unapproved plans never enter history or persistence.
+- The existing T24-O QA panel remains **read-only**.
+  No Suggest/Preview/Apply buttons were added in this
+  backend-only slice, and no DOT particles, animation
+  or project JSON changes were introduced.
+- The new unit test file's unused audit helper/imports
+  were removed ahead of GREEN lint checks.
+- No model call, credentials, browser API, storage
+  or network access is required or enabled.
+
+**Run targeted and full GREEN checks locally:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicLayoutRepair.test.ts tests/t24InfographicLayoutRepairIntegration.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+The **expected** regression result is **22/22 targeted**
+and **1,072/1,072 full tests across 89 files**.
+Neither has been locally confirmed yet. If anything
+fails, update and reverify this same feature branch
+before marking GREEN.
+
+Follow-on work must explicitly separate
+`Suggest → Preview → Apply / Discard` controls,
+perform real-browser visual verification and
+address the previously reported hydration warning.
+Local AI provider remains disabled by default.
+Never merge or modify `development` or `main`
+without explicit approval.
