@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import InfographicOverlay from "@/components/InfographicOverlay";
 import InfographicAuthoringWorkspace from "@/components/InfographicAuthoringWorkspace";
 import InfographicDirectHandles from "@/components/InfographicDirectHandles";
 import InfographicFileControls from "@/components/InfographicFileControls";
 import InfographicGuideControls from "@/components/InfographicGuideControls";
+import InfographicGuidePlaybackControls from "@/components/InfographicGuidePlaybackControls";
 import {
   createAuthoredInfographicFrame,
   createEditableInfographicDemoLayer,
@@ -27,10 +28,19 @@ import {
   importInfographicDemoJson,
 } from "@/lib/infographicPortableDemo";
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
+import { renderInfographicGuideChoreography } from "@/lib/infographicGuideChoreographyCanvas";
+import {
+  advanceInfographicLivePlaybackClocks,
+  projectInfographicLiveGuide,
+} from "@/lib/infographicGuideLiveIntegration";
+import {
+  createInfographicGuidePlayback,
+  reduceInfographicGuidePlayback,
+  type InfographicGuidePlaybackAction,
+  type InfographicGuidePlaybackState,
+} from "@/lib/infographicGuidePlayback";
 import { createInfographicDemoGuide } from "@/lib/infographicGuidedDemo";
 import {
-  navigateInfographicGuide,
-  sampleInfographicGuidedStep,
   type InfographicGuideNavigation,
   type InfographicGuideV1,
 } from "@/lib/infographicGuidedExplanation";
@@ -105,9 +115,19 @@ export default function InfographicLivePreview(): JSX.Element {
   // Transient learner mode: not persisted and never part of editor Undo/Redo.
   const [guideSession, setGuideSession] = useState<{
     readonly guide: InfographicGuideV1;
-    readonly stepIndex: number;
+    readonly playback: InfographicGuidePlaybackState;
     readonly sourceSnapshot: string;
   } | null>(null);
+  const guideSessionRef = useRef<{
+    readonly guide: InfographicGuideV1;
+    readonly playback: InfographicGuidePlaybackState;
+    readonly sourceSnapshot: string;
+  } | null>(null);
+  const cancelGuide = useCallback(() => {
+    guideSessionRef.current = null;
+    setGuideSession(null);
+  }, []);
+  const [reducedMotion, setReducedMotion] = useState(false);
   const [aiStatus, setAiStatus] = useState("Paste a plan to preview; approval is always explicit.");
   const [aiGenerating, setAiGenerating] = useState(false);
   const aiGenerationRef = useRef<InfographicAiGenerationSession | null>(null);
@@ -141,6 +161,19 @@ export default function InfographicLivePreview(): JSX.Element {
     return () => {
       cancelAnimationFrame(firstFrame);
       window.removeEventListener("resize", resize);
+    };
+  }, []);
+
+  // Read OS preference after hydration, then follow future preference changes.
+  useEffect(() => {
+    if (typeof window.matchMedia !== "function") return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const firstFrame = requestAnimationFrame(() => setReducedMotion(media.matches));
+    const onChange = (event: MediaQueryListEvent) => setReducedMotion(event.matches);
+    media.addEventListener("change", onChange);
+    return () => {
+      cancelAnimationFrame(firstFrame);
+      media.removeEventListener("change", onChange);
     };
   }, []);
 
@@ -200,16 +233,19 @@ export default function InfographicLivePreview(): JSX.Element {
     !aiGenerating && !dragDraft &&
     guideSession.sourceSnapshot === JSON.stringify(history.layer)
       ? guideSession : null;
-  const guidedFrame = useMemo(
+  const guideProjection = useMemo(
     () => activeGuide
-      ? sampleInfographicGuidedStep(
-          activeGuide.guide, history.layer, frame.scene,
-          viewport.width, viewport.height, activeGuide.stepIndex
+      ? projectInfographicLiveGuide(
+          activeGuide.guide, activeGuide.playback, history.layer, frame.scene,
+          viewport.width, viewport.height, reducedMotion
         )
       : null,
-    [activeGuide, history.layer, frame.scene, viewport.width, viewport.height]
+    [activeGuide, history.layer, frame.scene, viewport.width, viewport.height, reducedMotion]
   );
+  const guidedFrame = guideProjection?.guidedFrame ?? null;
+  const choreography = guideProjection?.choreography ?? null;
   const shownPresentation = guidedFrame?.presentation ?? frame.presentation;
+  const guideIsPlaying = Boolean(activeGuide?.playback.playing);
 
   // T24-O: report exactly what is currently displayed, including an
   // unapproved proposal or temporary direct manipulation draft.
@@ -264,7 +300,7 @@ export default function InfographicLivePreview(): JSX.Element {
         );
         setDragDraft(null);
         setPendingAi(draft);
-        setGuideSession(null);
+        cancelGuide();
       },
       onStatus: (status) => {
         setAiGenerating(status === "generating");
@@ -284,7 +320,7 @@ export default function InfographicLivePreview(): JSX.Element {
       session.dispose();
       aiGenerationRef.current = null;
     };
-  }, []);
+  }, [cancelGuide]);
 
   const cancelAiGeneration = () => {
     aiGenerationRef.current?.cancel();
@@ -298,7 +334,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const suggestRepair = () => {
-    setGuideSession(null);
+    cancelGuide();
     // Explicit only. Never compete with an AI proposal or provider request.
     if (pendingAi || aiGenerating) return;
     setPlaying(false);
@@ -321,7 +357,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const applyRepair = () => {
-    setGuideSession(null);
+    cancelGuide();
     if (pendingAi || aiGenerating || !currentRepair) {
       invalidateRepair();
       setRepairStatus("Repair preview expired or unavailable; no changes saved.");
@@ -344,13 +380,13 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const discardRepair = () => {
-    setGuideSession(null);
+    cancelGuide();
     setPendingRepair(null);
     setRepairStatus("Repair proposal discarded; no changes saved.");
   };
 
   const generateAiPlan = (prompt: string) => {
-    setGuideSession(null);
+    cancelGuide();
     const active = aiGenerationRef.current;
     if (!active) return;
     invalidateRepair();
@@ -364,7 +400,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const edit = (action: InfographicEditAction) => {
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -373,7 +409,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const undo = () => {
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -382,7 +418,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const redo = () => {
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -391,7 +427,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const selectDirectNode = (nodeId: string) => {
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -404,7 +440,7 @@ export default function InfographicLivePreview(): JSX.Element {
     gesture: InfographicPointerGesture,
     point: InfographicPointer
   ) => {
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -425,7 +461,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const applyLayoutPreset = (preset: InfographicLayoutPreset) => {
-    setGuideSession(null);
+    cancelGuide();
     // Explicit, undoable layout command. Never rewrite boxes on resize/play.
     invalidateRepair();
     cancelAiGeneration();
@@ -442,7 +478,7 @@ export default function InfographicLivePreview(): JSX.Element {
     const updated = insertInfographicDiagram(
       history, spec, frame.scene, viewport.width, viewport.height
     );
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -455,7 +491,7 @@ export default function InfographicLivePreview(): JSX.Element {
     const draft = previewInfographicAiPlan(
       validated, history, frame.scene, viewport.width, viewport.height
     );
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setDragDraft(null);
@@ -469,7 +505,7 @@ export default function InfographicLivePreview(): JSX.Element {
     const approved = approveInfographicAiPreview(
       pendingAi, history, frame.scene, viewport.width, viewport.height
     );
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setDragDraft(null);
@@ -479,7 +515,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const discardAiPlan = () => {
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -498,7 +534,7 @@ export default function InfographicLivePreview(): JSX.Element {
       json, viewport.width, viewport.height
     );
     const restored = createInfographicEditor(layer, frame.scene);
-    setGuideSession(null);
+    cancelGuide();
     invalidateRepair();
     cancelAiGeneration();
     setPlaying(false);
@@ -699,7 +735,7 @@ export default function InfographicLivePreview(): JSX.Element {
             aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
             aria-expanded={isEditorOpen}
             onClick={() => {
-              setGuideSession(null);
+              cancelGuide();
               invalidateRepair();
               cancelAiGeneration();
               setDragDraft(null);
