@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   approveInfographicLayoutRepair,
+  currentInfographicRepairPreview,
   proposeInfographicLayoutRepair,
 } from "@/lib/infographicLayoutRepair";
 import {
@@ -195,6 +196,71 @@ describe("T24-P RED — explicit visual repair proposal and one-step approval", 
     }
     expect(() => approveInfographicLayoutRepair(plan(), original(), scene(), WIDTH, 0))
       .toThrow(/viewport|dimension|positive|finite|invalid|stale/i);
+  });
+
+  it("shows only a repair tied to the exact unchanged source, scene, viewport and time", () => {
+    const history = original(), sampled = scene();
+    const proposal = proposeInfographicLayoutRepair(history, sampled, WIDTH, HEIGHT);
+    if (!proposal) throw new Error("Expected repair proposal");
+    const pending = { proposal, sampledTimeMs: 1500 };
+    expect(currentInfographicRepairPreview(
+      pending, history.layer, sampled, WIDTH, HEIGHT, 1500
+    )).toBe(proposal);
+    expect(currentInfographicRepairPreview(
+      null, history.layer, sampled, WIDTH, HEIGHT, 1500
+    )).toBeNull();
+  });
+
+  it("invalidates an uncommitted preview when its animation sample changes", () => {
+    const history = original(), sampled = scene();
+    const proposal = proposeInfographicLayoutRepair(history, sampled, WIDTH, HEIGHT);
+    if (!proposal) throw new Error("Expected repair proposal");
+    expect(currentInfographicRepairPreview(
+      { proposal, sampledTimeMs: 1500 },
+      history.layer, sampled, WIDTH, HEIGHT, 1501
+    )).toBeNull();
+  });
+
+  it("invalidates an uncommitted preview after source edit, viewport change or new DOT pose", () => {
+    const history = original(), sampled = scene();
+    const proposal = proposeInfographicLayoutRepair(history, sampled, WIDTH, HEIGHT);
+    if (!proposal) throw new Error("Expected repair proposal");
+    const pending = { proposal, sampledTimeMs: 0 };
+    const edited = applyInfographicEdit(history, {
+      type: "edit-text", nodeId: "title", text: "Changed title",
+    }, sampled);
+    expect(currentInfographicRepairPreview(
+      pending, edited.layer, sampled, WIDTH, HEIGHT, 0
+    )).toBeNull();
+    expect(currentInfographicRepairPreview(
+      pending, history.layer, sampled, 390, 844, 0
+    )).toBeNull();
+    const differentScene = {
+      ...sampled, objects: sampled.objects.map((object) =>
+        object.id === "earth"
+          ? { ...object, position: { x: 0.6, y: 0.3 } }
+          : object
+      ),
+    };
+    expect(currentInfographicRepairPreview(
+      pending, history.layer, differentScene, WIDTH, HEIGHT, 0
+    )).toBeNull();
+  });
+
+  it("keeps the preview revision check deterministic, detached and offline", () => {
+    const history = original(), sampled = scene();
+    const proposal = proposeInfographicLayoutRepair(history, sampled, WIDTH, HEIGHT);
+    if (!proposal) throw new Error("Expected repair proposal");
+    const pending = { proposal, sampledTimeMs: 0 };
+    const snapshot = JSON.stringify({ pending, history, sampled });
+    const spy = vi.spyOn(globalThis, "fetch");
+    try {
+      expect(currentInfographicRepairPreview(
+        pending, history.layer, sampled, WIDTH, HEIGHT, 0
+      )).toEqual(proposal);
+      expect(JSON.stringify({ pending, history, sampled })).toBe(snapshot);
+      expect(spy).not.toHaveBeenCalled();
+    } finally { spy.mockRestore(); }
   });
 
   it("never invokes fetch, stores a key, or changes the supplied scene", () => {
