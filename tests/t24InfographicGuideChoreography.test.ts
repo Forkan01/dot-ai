@@ -36,6 +36,21 @@ describe("T24-R3-A RED — guide choreography engine", () => {
     expect(x.stepElapsedMs).toBe(0);
     expect(x.revealDurationMs).toBe(300);
   });
+  it("caps reveal at half the step length for a short 100ms step", () => {
+    const original = guide();
+    const shortened = {
+      ...original,
+      steps: original.steps.map((step, i) => i === 0
+        ? { ...step, durationMs: 100 }
+        : step),
+    };
+    expect(frame(0, false, 0, W, H, shortened).revealDurationMs).toBe(50);
+    expect(opacity(frame(25, false, 0, W, H, shortened).nodeOpacities,
+      "lesson-heading")).toBeCloseTo(0.75, 10);
+    expect(opacity(frame(50, false, 0, W, H, shortened).nodeOpacities,
+      "lesson-heading")).toBe(1);
+    expect(frame(100, false, 0, W, H, shortened).guideFrame.stepIndex).toBe(1);
+  });
   it("fades the first heading and caption from zero opacity", () => {
     expect(frame(0).nodeOpacities).toEqual([
       { id: "lesson-heading", opacity: 0 },
