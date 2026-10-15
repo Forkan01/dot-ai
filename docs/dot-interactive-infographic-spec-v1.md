@@ -2568,3 +2568,81 @@ manually on mobile and desktop.
 
 Commit only to `feature/t24-infographic-scene-spec`.
 Never change `development` or `main` without approval.
+
+
+
+### T24-O RED verified and GREEN implementation committed
+
+**October 15, 2026 RED checkpoint:** Local targeted
+`t24InfographicVisualReviewPanel` and
+`t24InfographicVisualReviewIntegration` runs:
+**17 expected failures and 6 passes** (23 tests, two files).
+The RED panel returned `null`, and the authoring sidebar
+ignored the new optional audit props. No unrelated runtime,
+import or TypeScript failures were indicated by that run.
+The Vite native config-loader warning remained non-blocking.
+
+**GREEN implementation committed — local verification pending:**
+- `components/InfographicVisualReviewPanel.tsx` now
+  renders an accessible, read-only Visual quality section,
+  the exact current projected viewport, separate
+  error/warning totals, every issue code/message, the
+  corresponding semantic node IDs and optional link ID.
+  A clean report says "No visual issues detected" instead
+  of claiming perfect browser rendering. The panel explains
+  that text-fit warnings are approximations requiring
+  actual browser checks.
+- Source labels distinguish the current committed
+  infographic from an **unapproved AI proposal**, avoiding
+  any implication that merely previewing has saved a plan.
+- Optional ordered mobile/desktop responsive results show
+  tested dimensions and separate issue counts. Nothing
+  silently reflows, clips, removes or alters nodes.
+- All untrusted messages and IDs are rendered as escaped
+  React text rather than raw HTML; no hidden repair,
+  approval, mutation, provider fetch or DOM measurement
+  is performed by the visual QA component.
+- `components/InfographicAuthoringWorkspace.tsx` now
+  displays the review panel **only when** the optional
+  `visualAudit` prop is supplied. Standalone legacy
+  authoring continues to work without the QA block.
+- `components/InfographicLivePreview.tsx` derives the
+  current displayed presentation audit via
+  `auditInfographicVisualQuality(frame.presentation)`,
+  and a fixed diagnostic 390×844 / 1280×720 comparison
+  from the same sampled scene and visible semantic layer
+  via `auditInfographicVisualsAcrossViewports`.
+  Memoized audits run only while the editor is open.
+  They include pending, unapproved AI preview geometry
+  but never commit or approve it.
+- Both original canvases, the T17 animation/keyframes,
+  saved project JSON format, AI review approval gate,
+  existing DOT workspace modes and production-disabled
+  provider route remain untouched.
+
+**Run GREEN checks on the feature branch:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicVisualReviewPanel.test.ts tests/t24InfographicVisualReviewIntegration.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Target **23/23 focused tests**, **1,050/1,050 overall
+across 87 files**, passing lint, TypeScript, production
+build and a clean Git working tree. These results are
+**not yet confirmed by local verification**. If any
+check fails, fix on this feature branch before marking
+T24-O fully GREEN.
+
+Future quality gates still open: user-centered browser
+QA at responsive sizes, real font/zoom measurement,
+report-to-node selection/focus, hydration mismatch
+investigation, and any *explicitly approved* undoable
+layout repair. Do not claim an automated diagnostic
+alone proves visual perfection. Neither `development`
+nor `main` should be changed without permission.
