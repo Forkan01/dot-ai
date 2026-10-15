@@ -1,6 +1,6 @@
 # T24-R3-B — Choreography Browser Rendering and Playback Contract v1
 
-Status: **R3-B1 RED specification pending local test run** (October 15, 2026). The earlier R3-A baseline was fully verified: 25/25 focused tests, 1,181/1,181 full tests across 96 files, lint, TypeScript and production build passed. R2 manual learner guide passed all eight browser checks.
+Status: **R3-B1 GREEN source implementation committed; local verification pending** (October 15, 2026). The earlier R3-A baseline was fully verified: 25/25 focused tests, 1,181/1,181 full tests across 96 files, lint, TypeScript and production build passed. R2 manual learner guide passed all eight browser checks.
 
 ## Goal
 
@@ -16,26 +16,26 @@ Turn validated R3-A **per-element reveal opacities** into visual semantics that 
 
 ## R3-B1 API
 
-New \`lib/infographicGuideChoreographyCanvas.ts\`:
+New `lib/infographicGuideChoreographyCanvas.ts`:
 
-\`\`\`ts
+```ts
 function renderInfographicGuideChoreography(
   context: InfographicDrawContext,
   frame: InfographicGuideChoreographyFrame,
   style?: InfographicRenderStyle
 ): void
-\`\`\`
+```
 
 Implementation contract:
-- No new canvas or particle rendering. Use R3-A \`frame.guideFrame.presentation\` and matching \`frame.nodeOpacities\`/\`linkOpacities\` for panel and connector drawing only. Text and primitive labels stay DOM.
-- Draw links first in authored order, then panel backgrounds in authored order. For each shape, effective alpha is \`(style.opacity ?? 1) * authoredElementOpacity\`. Use \`style.linkStroke ?? "#92A4BB"\` and \`style.panelFill ?? "#26344A"\`, matching the T24-C renderer default.
-- Validate **all** frame/presentation/style/opacity-map inputs before painting anything. Reject nonfinite/out-of-range alpha, unmatched/extra/duplicate/missing node or link opacity IDs, malformed/absent shape/viewport and invalid styles with \`RangeError\`; do not silently blend or reorder. No context mutation on preflight rejection.
-- Restore all touched context styles (\`globalAlpha\`, \`strokeStyle\`, \`fillStyle\`) after rendering, including exceptions. Do not call \`fetch\`, alter animation data, or generate extra particles. Respect semantic source order; do not paint text on Canvas.
-- Reuse the T24 presentation renderer's validation contract, ideally by exposing a safe validation utility; do not duplicate more than needed. Preserve old \`renderInfographicPresentation\` callers and tests.
+- No new canvas or particle rendering. Use R3-A `frame.guideFrame.presentation` and matching `frame.nodeOpacities`/`linkOpacities` for panel and connector drawing only. Text and primitive labels stay DOM.
+- Draw links first in authored order, then panel backgrounds in authored order. For each shape, effective alpha is `(style.opacity ?? 1) * authoredElementOpacity`. Use `style.linkStroke ?? "#92A4BB"` and `style.panelFill ?? "#26344A"`, matching the T24-C renderer default.
+- Validate **all** frame/presentation/style/opacity-map inputs before painting anything. Reject nonfinite/out-of-range alpha, unmatched/extra/duplicate/missing node or link opacity IDs, malformed/absent shape/viewport and invalid styles with `RangeError`; do not silently blend or reorder. No context mutation on preflight rejection.
+- Restore all touched context styles (`globalAlpha`, `strokeStyle`, `fillStyle`) after rendering, including exceptions. Do not call `fetch`, alter animation data, or generate extra particles. Respect semantic source order; do not paint text on Canvas.
+- Reuse the T24 presentation renderer's validation contract, ideally by exposing a safe validation utility; do not duplicate more than needed. Preserve old `renderInfographicPresentation` callers and tests.
 
-Existing \`components/InfographicOverlay.tsx\` receives **optional** props \`nodeOpacities?: readonly InfographicChoreographyOpacity[]\` and \`focusStrength?: number\`. Compatibility constraints:
-- Absent props -> exactly existing R2 markup/behavior. With props, per-ID CSS opacity on each visible semantic element; do not override its authored geometry, text, role, source order or semantic link list. Focus emphasis is visually distinguishable without flashing; preserve the existing \`data-guide-focus\` semantics.
-- Reject invalid/mismatched opacity arrays or focusStrength via \`RangeError\` before building markup. Don't render hidden extra nodes. CSS opacity does not replace the readable narration/relationships for assistive tech.
+Existing `components/InfographicOverlay.tsx` receives **optional** props `nodeOpacities?: readonly InfographicChoreographyOpacity[]` and `focusStrength?: number`. Compatibility constraints:
+- Absent props -> exactly existing R2 markup/behavior. With props, per-ID CSS opacity on each visible semantic element; do not override its authored geometry, text, role, source order or semantic link list. Focus emphasis is visually distinguishable without flashing; preserve the existing `data-guide-focus` semantics.
+- Reject invalid/mismatched opacity arrays or focusStrength via `RangeError` before building markup. Don't render hidden extra nodes. CSS opacity does not replace the readable narration/relationships for assistive tech.
 - Reduced motion is decided by R3-A's caller, never by a global browser read in this rendering module. Do not use CSS keyframes or ad-hoc transitions in B1: the pure sampler gives a complete, deterministic visual frame.
 
 ## R3-B2 interaction design (implementation later)
@@ -47,7 +47,7 @@ Existing \`components/InfographicOverlay.tsx\` receives **optional** props \`nod
 - Guide Pause holds guide clock; Guide Restart seeks guide clock to 0; Guide Seek clamps to inclusive end and stops guided playback. Last frame at the exact total duration retains final content. Buttons must have explicit accessible names and disabled states.
 - On source changes/AI preview, import, edit, layout repair, browser mode exit or unmount, cancel running guide playback safely. Never persist guide clock in the infographic JSON or editor history. An invalid rejected import/proposal must not destroy the current guide.
 - Reduced motion skips fade automatically but preserves guide step content; users may also pause/seek manually. Avoid auto-generated narration, strobing, pulsing, hidden approval actions, or paid API calls.
-- Leave student Home/Explore shell and connected library for later milestones, aligned with \`docs/dot-ai-student-ui-product-target-v1.md\`.
+- Leave student Home/Explore shell and connected library for later milestones, aligned with `docs/dot-ai-student-ui-product-target-v1.md`.
 
 ## R3-B1 RED tests
 
@@ -57,7 +57,7 @@ Existing \`components/InfographicOverlay.tsx\` receives **optional** props \`nod
 - DOM overlay uses per-node opacity without changing semantic ordering, text, link metadata or number of canvases; default R2 markup remains unaffected.
 - No external fetch or provider call.
 
-First commit is **RED**: typed Canvas placeholder, additive optional overlay props, tests. After local RED verification implement GREEN, then full suite/lint/tsc/build and browser review. No branch merge or changes to \`main\`/\`development\` without explicit approval.
+First commit is **RED**: typed Canvas placeholder, additive optional overlay props, tests. After local RED verification implement GREEN, then full suite/lint/tsc/build and browser review. No branch merge or changes to `main`/`development` without explicit approval.
 
 
 ## October 15, 2026 — R3-B1 RED checkpoint
@@ -77,3 +77,29 @@ npx vitest run tests/t24InfographicGuideChoreographyCanvas.test.ts tests/t24Info
 ```
 
 After RED verification, implement the per-shape Canvas adapter and per-node HTML opacity in B1 GREEN, then run the complete suite, lint, TypeScript, production build and `git status`. Do not start B2 guide-clock UI changes before the B1 gate passes.
+
+
+## October 15, 2026 — RED observed, GREEN source committed
+
+**User-verified RED results:** 23 focused tests ran; **20 expected failures and 3 passing compatibility tests**. Canvas adapter's 12 tests failed because it deliberately threw its RED placeholder error. HTML overlay had 8 expected failures because opacity/focus-strength validation and rendering were not wired; 3 tests on semantic order, R2 fallback and absence of network calls passed. Vite native config-loader warning was nonblocking.
+
+**R3-B1 implementation now committed, not yet locally verified:**
+- Existing T24-C presentation/style preflight validators are exported for shared use; their logic and historical render behavior are unchanged.
+- New strict, pure shared validator for visible semantic ID/opacity pairs (complete, unique, finite and in [0,1]), and finite focus strength in [0,1].
+- Canvas adapter paints authored links then panels with individual R3-A alpha values and optional global style multiplier. It validates all inputs before drawing; it restores Canvas globalAlpha/strokeStyle/fillStyle even if drawing throws.
+- Existing HTML overlay adds per-visible-node CSS opacity, optional focus-strength attribute and bounded, nonflashing outline, without changing old R2 render output when new props are absent.
+- Browser guide session, DOT particle movement and playback, scene storage and AI workflow are untouched. R3-B2 guide playback is **not yet implemented**.
+
+**GREEN verification on the local development machine:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuideChoreographyCanvas.test.ts tests/t24InfographicGuideChoreographyOverlay.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Target if all source changes behave as intended: **23/23 focused tests**, **1,204/1,204 full suite across 98 files**. These are projected numbers, **not observed passing results**. Hold R3-B2 RED work until local GREEN gate.
