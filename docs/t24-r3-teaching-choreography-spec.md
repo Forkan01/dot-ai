@@ -1,6 +1,6 @@
 # DOT AI T24-R3 — Teaching Animation & Visual Choreography v1
 
-Status: **R3-A GREEN implementation committed; local verification pending** (October 15, 2026). R2 passed 1,156 tests across 95 files and all eight browser checks. This increment only defines a pure deterministic choreography sampler. It does not change the browser presentation, introduce timers, persist an animation schema or call an AI provider.
+Status: **R3-A focused/full Vitest and lint GREEN; TypeScript/test cast fix awaiting re-verification** (October 15, 2026). R2 passed 1,156 tests across 95 files and all eight browser checks. This increment only defines a pure deterministic choreography sampler. It does not change the browser presentation, introduce timers, persist an animation schema or call an AI provider.
 
 ## 1. Product goal
 
@@ -132,3 +132,10 @@ git status
 If no tests have been added in the meantime, the targeted expectation is **25/25**, and the full suite expectation is **1,181 tests across 96 test files**. These are targets, not passing results. R3-B browser animation is not implemented in this increment; do not claim fade rendering is live in the UI.
 
 Do not merge to `main` or `development` without explicit approval.
+
+
+## October 15, 2026 — First R3-A GREEN check and narrow TypeScript repair
+
+User verified the choreography tests **25/25**, the full Vitest suite **1,181/1,181 across 96 files**, and ESLint passing. `npx tsc --noEmit` and `npm run build` initially failed solely on **TS2352** in `tests/t24InfographicGuideChoreography.test.ts:185`: a test deliberately supplied non-boolean values using `v as boolean`, which TypeScript disallows without an intermediate `unknown` assertion. The source test was corrected to `v as unknown as boolean`; the choreography sampler, browser UI and runtime behavior were unchanged. The fix is committed on the feature branch, but a local TypeScript/build re-run is still required before marking R3-A complete.
+
+Commands: `git pull origin feature/t24-infographic-scene-spec`, `npx tsc --noEmit`, `npm run build`, and `git status`. Do not merge to `main` or `development` without approval.
