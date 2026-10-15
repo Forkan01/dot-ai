@@ -1,6 +1,6 @@
 # T24-R3-B — Choreography Browser Rendering and Playback Contract v1
 
-Status: **R3-B1 GREEN source implementation committed; local verification pending** (October 15, 2026). The earlier R3-A baseline was fully verified: 25/25 focused tests, 1,181/1,181 full tests across 96 files, lint, TypeScript and production build passed. R2 manual learner guide passed all eight browser checks.
+Status: **R3-B1 fully verified GREEN; R3-B2 playback RED next** (October 15, 2026). The earlier R3-A baseline was fully verified: 25/25 focused tests, 1,181/1,181 full tests across 96 files, lint, TypeScript and production build passed. R2 manual learner guide passed all eight browser checks.
 
 ## Goal
 
@@ -103,3 +103,8 @@ git status
 ```
 
 Target if all source changes behave as intended: **23/23 focused tests**, **1,204/1,204 full suite across 98 files**. These are projected numbers, **not observed passing results**. Hold R3-B2 RED work until local GREEN gate.
+
+
+## October 15, 2026 — R3-B1 final verification
+
+User pulled the GREEN feature commit and confirmed **23/23** R3-B1 render tests passing, **1,204/1,204** full Vitest tests across **98 files**, `npm run lint` and `npx tsc --noEmit` clean, successful Next.js 16.3.5 production build, and a clean synchronized `feature/t24-infographic-scene-spec` working tree. Vite's native loader warning did not block any command. R3-B1 is complete. R3-B2 begins from this verified baseline; no animated guide browser UI was introduced by R3-B1.
