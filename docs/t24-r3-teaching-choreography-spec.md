@@ -1,6 +1,6 @@
 # DOT AI T24-R3 — Teaching Animation & Visual Choreography v1
 
-Status: **R3-A focused/full Vitest and lint GREEN; TypeScript/test cast fix awaiting re-verification** (October 15, 2026). R2 passed 1,156 tests across 95 files and all eight browser checks. This increment only defines a pure deterministic choreography sampler. It does not change the browser presentation, introduce timers, persist an animation schema or call an AI provider.
+Status: **R3-A GREEN fully verified; R3-B incremental browser integration follows** (October 15, 2026). R2 passed 1,156 tests across 95 files and all eight browser checks. This increment only defines a pure deterministic choreography sampler. It does not change the browser presentation, introduce timers, persist an animation schema or call an AI provider.
 
 ## 1. Product goal
 
@@ -139,3 +139,8 @@ Do not merge to `main` or `development` without explicit approval.
 User verified the choreography tests **25/25**, the full Vitest suite **1,181/1,181 across 96 files**, and ESLint passing. `npx tsc --noEmit` and `npm run build` initially failed solely on **TS2352** in `tests/t24InfographicGuideChoreography.test.ts:185`: a test deliberately supplied non-boolean values using `v as boolean`, which TypeScript disallows without an intermediate `unknown` assertion. The source test was corrected to `v as unknown as boolean`; the choreography sampler, browser UI and runtime behavior were unchanged. The fix is committed on the feature branch, but a local TypeScript/build re-run is still required before marking R3-A complete.
 
 Commands: `git pull origin feature/t24-infographic-scene-spec`, `npx tsc --noEmit`, `npm run build`, and `git status`. Do not merge to `main` or `development` without approval.
+
+
+## October 15, 2026 — R3-A final verification
+
+After pulling the TS2352 test-cast fix, the user ran `npx tsc --noEmit`, `npm run build` and `git status`: TypeScript passed, the Next.js 16.3.5 production build completed successfully, and the feature branch was synchronized with a clean working tree. Previously, focused Vitest tests (25/25), full Vitest suite (1,181/1,181, 96 files) and ESLint had passed. **R3-A is complete.** These verification results apply to the R3-A checkpoint, not future R3-B RED changes.
