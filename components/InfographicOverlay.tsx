@@ -17,6 +17,8 @@ export interface InfographicOverlayProps {
   readonly presentation: InfographicPresentation;
   /** Optional presentation-only colors; the semantic scene stays unmodified. */
   readonly theme?: InfographicThemeTokens;
+  /** T24-R2: presentation-only highlight of currently visible guide objects. */
+  readonly focusNodeIds?: readonly string[];
 }
 
 function pixelBox(box: InfographicPixelBox): CSSProperties {
@@ -41,8 +43,10 @@ function renderNode(
   node: InfographicPresentationNode,
   width: number,
   height: number,
-  theme: InfographicThemeTokens
+  theme: InfographicThemeTokens,
+  focusNodeIds: ReadonlySet<string>
 ) {
+  const focused = focusNodeIds.has(node.id);
   if (node.kind === "text") {
     const typography = resolveInfographicTypography(node.role, width, height);
     const style: CSSProperties = {
@@ -55,20 +59,25 @@ function renderNode(
       fontSize: typography.fontSizePx + "px",
       lineHeight: typography.lineHeightPx + "px",
       fontWeight: typography.fontWeight,
+      outline: focused ? "2px solid #93C5FD" : undefined,
+      outlineOffset: focused ? "2px" : undefined,
     };
     if (node.role === "heading") {
       return <h2 key={node.id} data-node-id={node.id} data-role={node.role}
+        data-guide-focus={focused ? "true" : undefined}
         style={style}>
         {node.text}
       </h2>;
     }
     if (node.role === "body") {
       return <p key={node.id} data-node-id={node.id} data-role={node.role}
+        data-guide-focus={focused ? "true" : undefined}
         style={style}>
         {node.text}
       </p>;
     }
     return <small key={node.id} data-node-id={node.id} data-role={node.role}
+      data-guide-focus={focused ? "true" : undefined}
       style={style}>
       {node.text}
     </small>;
@@ -76,12 +85,18 @@ function renderNode(
 
   if (node.kind === "panel") {
     return <div key={node.id} data-node-id={node.id}
+      data-guide-focus={focused ? "true" : undefined}
       data-role={node.role} role="group"
       aria-label={node.role.charAt(0).toUpperCase() + node.role.slice(1) + " panel"}
-      style={pixelBox(node.box)} />;
+      style={{
+        ...pixelBox(node.box),
+        outline: focused ? "2px solid #93C5FD" : undefined,
+        outlineOffset: focused ? "2px" : undefined,
+      }} />;
   }
 
   return <span key={node.id} data-node-id={node.id} data-role={node.role}
+    data-guide-focus={focused ? "true" : undefined}
     data-object-id={node.objectId} role="img"
     aria-label={"DOT visual: " + node.label}
     style={{
@@ -91,6 +106,8 @@ function renderNode(
       transform: "translate(-50%, -50%)",
       color: theme.objectLabel,
       fontSize: "12px",
+      outline: focused ? "2px solid #93C5FD" : undefined,
+      outlineOffset: focused ? "3px" : undefined,
     }}>
     {node.label}
   </span>;
@@ -102,8 +119,10 @@ function renderNode(
  */
 export default function InfographicOverlay({
   presentation, theme = resolveInfographicTheme("midnight"),
+  focusNodeIds = [],
 }: InfographicOverlayProps) {
   const nodes = presentation.nodes;
+  const focused = new Set(focusNodeIds);
   const names = new Map(nodes.map((node) => [
     node.id, descriptiveName(node),
   ] as const));
@@ -118,7 +137,7 @@ export default function InfographicOverlay({
       }}>
       {nodes.length === 0
         ? <p>No explanation content yet</p>
-        : nodes.map((node) => renderNode(node, presentation.width, presentation.height, theme))}
+        : nodes.map((node) => renderNode(node, presentation.width, presentation.height, theme, focused))}
       <ol aria-label="Concept relationships"
         style={{
           position: "absolute",
