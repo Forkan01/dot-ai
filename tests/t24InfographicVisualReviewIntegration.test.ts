@@ -9,7 +9,6 @@ import {
   createAuthoredInfographicFrame,
 } from "@/lib/infographicAuthoringDemo";
 import { createInfographicEditor } from "@/lib/infographicEditor";
-import { buildInfographicPresentation } from "@/lib/infographicPresentation";
 import {
   auditInfographicVisualQuality,
   auditInfographicVisualsAcrossViewports,
