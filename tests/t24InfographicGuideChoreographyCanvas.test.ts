@@ -20,10 +20,10 @@ function drawing() {
   const events: Array<{kind: string; alpha: number; args?: number[]}> = [];
   const ctx: InfographicDrawContext = {
     beginPath: vi.fn(() => { events.push({kind: "beginPath", alpha: ctx.globalAlpha}); }),
-    moveTo: vi.fn((x,y) => { events.push({kind: "moveTo", alpha: ctx.globalAlpha, args: [x,y]}); }),
-    lineTo: vi.fn((x,y) => { events.push({kind: "lineTo", alpha: ctx.globalAlpha, args: [x,y]}); }),
+    moveTo: vi.fn((x: number,y: number) => { events.push({kind: "moveTo", alpha: ctx.globalAlpha, args: [x,y]}); }),
+    lineTo: vi.fn((x: number,y: number) => { events.push({kind: "lineTo", alpha: ctx.globalAlpha, args: [x,y]}); }),
     stroke: vi.fn(() => { events.push({kind: "stroke", alpha: ctx.globalAlpha}); }),
-    fillRect: vi.fn((x,y,w,h) => { events.push({kind: "fillRect", alpha: ctx.globalAlpha, args: [x,y,w,h]}); }),
+    fillRect: vi.fn((x: number,y: number,w: number,h: number) => { events.push({kind: "fillRect", alpha: ctx.globalAlpha, args: [x,y,w,h]}); }),
     fillStyle: "#OLD-FILL", strokeStyle: "#OLD-STROKE", globalAlpha: 0.42,
   };
   return {ctx, events};
