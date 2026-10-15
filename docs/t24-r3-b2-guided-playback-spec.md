@@ -1,6 +1,6 @@
 # DOT AI T24-R3-B2 — Guided Animation Playback Contract v1
 
-Status: **R3-B2-A RED authored; local verification pending** (October 15, 2026). R3-B1 is verified GREEN: 1,204/1,204 tests across 98 files; lint, type check, build and clean working tree. R2 manual guided mode passed eight real browser checks.
+Status: **R3-B2-A GREEN source committed; local verification pending** (October 15, 2026). R3-B1 is verified GREEN: 1,204/1,204 tests across 98 files; lint, type check, build and clean working tree. R2 manual guided mode passed eight real browser checks.
 
 ## Goal
 
@@ -125,3 +125,27 @@ npx vitest run tests/t24InfographicGuidePlayback.test.ts tests/t24InfographicGui
 ```
 
 After observing RED, implement B2-A GREEN only; do not wire the live browser loop until B2-A's full suite, ESLint, TypeScript and production build are locally GREEN. Main/development branches must remain untouched unless the user approves merging.
+
+
+## October 15, 2026 — RED verified and B2-A GREEN implementation
+
+**Observed RED:** User executed the two R3-B2-A focused files. **36 expected failures and 4 passes, across 40 tests.** All 26 pure reducer tests failed due to intentional RED stubs. Ten control tests failed because the component deliberately rendered `null`; four SSR/isolation tests passed. The Vite config-loader warning is nonblocking.
+
+**GREEN source implementation now committed (not yet locally verified):**
+- `lib/infographicGuidePlayback.ts`: structurally validate authored R1 guide, check exact action/state shapes, independent manual/animated mode, bounded inclusive guide clock, safe finite delta and seek, pause/resume/restart, no wrap, and R1-backed nonwrapping navigation. All returned states are detached copies. Added `validateInfographicGuidePlaybackState` for shared component/state validation.
+- `components/InfographicGuidePlaybackControls.tsx`: manual mode shows only an explicit "Animate explanation" opt-in. Animated mode has accessible guide Play/Pause/Restart/Exit, named native range and precise guide time/step output. Pure callbacks, no browser timers, no DOM reads or model/API use.
+- R2 guide UI, live browser animation loop, DOT particle timeline, projects/history, and student product shell are **unchanged**. R3-B2-B live integration is the next separate stage.
+
+**Required GREEN commands:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuidePlayback.test.ts tests/t24InfographicGuidePlaybackControls.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+**Targets, not yet passing results:** 40/40 focused tests, 1,244/1,244 full suite across 100 files, successful lint, TypeScript, build, clean working tree. Keep `main` and `development` untouched without explicit permission.
