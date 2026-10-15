@@ -38,6 +38,37 @@ export interface InfographicLayoutRepairProposal {
   readonly after: InfographicVisualAuditReport;
 }
 
+/**
+ * One uncommitted proposal tied to a sampled animation frame. A UI may keep
+ * the record in state; this pure check cannot approve, mutate or resurrect
+ * stale previews after an edit, resize, seek or sampled DOT-scene change.
+ */
+export interface InfographicRepairPreviewRevision {
+  readonly proposal: InfographicLayoutRepairProposal;
+  readonly sampledTimeMs: number;
+}
+
+export function currentInfographicRepairPreview(
+  pending: InfographicRepairPreviewRevision | null,
+  layer: DotInfographicLayerV1,
+  scene: MultiObjectScene,
+  width: number,
+  height: number,
+  timeMs: number
+): InfographicLayoutRepairProposal | null {
+  if (!pending || !Number.isFinite(timeMs) ||
+      !Number.isFinite(width) || !Number.isFinite(height) ||
+      pending.sampledTimeMs !== timeMs) return null;
+
+  const proposal = pending.proposal;
+  return proposal.sourceSnapshot === JSON.stringify(layer) &&
+    proposal.sourceSceneSnapshot === JSON.stringify(scene) &&
+    proposal.viewport.width === width &&
+    proposal.viewport.height === height
+    ? proposal
+    : null;
+}
+
 const PRESETS: readonly InfographicLayoutPreset[] = [
   "explainer", "vertical-steps",
 ];
