@@ -185,9 +185,15 @@ export default function InfographicLivePreview(): JSX.Element {
 
   // T24-R2: the guide filters ONLY semantic presentation. DOT particle
   // poses/groups always come from the same existing sampled T17 frame.
+  // The predefined lesson depends on committed semantic content and scene
+  // identities, not on each T17 playback tick. Sample its compatibility once
+  // per source revision/viewport; guided links still follow the live frame.
   const availableGuide = useMemo(
-    () => createInfographicDemoGuide(history.layer, frame.scene),
-    [history.layer, frame.scene]
+    () => createInfographicDemoGuide(
+      history.layer,
+      createInfographicLiveFrame(0, viewport.width, viewport.height).scene
+    ),
+    [history.layer, viewport.width, viewport.height]
   );
   const activeGuide = guideSession && availableGuide &&
     !isEditorOpen && !pendingAi && !pendingRepair && !currentRepair &&
