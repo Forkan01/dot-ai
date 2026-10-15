@@ -2646,3 +2646,119 @@ investigation, and any *explicitly approved* undoable
 layout repair. Do not claim an automated diagnostic
 alone proves visual perfection. Neither `development`
 nor `main` should be changed without permission.
+
+
+
+## 26. T24-O verified GREEN and T24-P safe layout repair preview (RED)
+
+### T24-O automated GREEN — October 15, 2026
+
+The user verified the visual QA review milestone:
+- **23/23** targeted tests in 2 files passed.
+- Full DOT suite: **1,050/1,050 tests in 87 files**.
+- ESLint, TypeScript (`npx tsc --noEmit`), optimized
+  Next.js 16.3.5 production build and clean Git status passed.
+- The branch was up-to-date with its origin.
+- The Vite native config-loader notice is still non-blocking.
+- This confirms that the review panel *renders* the current
+  and responsive audit reports without a scene mutation.
+  It does **not** establish true font pixel-measurement,
+  live provider integration, browser/device screenshot
+  quality or a fix to the older hydration warning.
+
+### T24-P — Guided, explicit, undoable visual layout repair
+
+**Goal:** For a user-authored or AI-proposed infographic
+with visual-quality findings, DOT AI may *suggest* a safer
+layout. Merely suggesting it must never change the scene.
+This first slice covers the **pure proposal engine and
+user-approved commit**, with user-facing repair controls
+reserved for a later verified slice.
+
+**P1. Detached, deterministic repair proposal**
+
+New `lib/infographicLayoutRepair.ts` exposes:
+- `proposeInfographicLayoutRepair(history, scene, width, height)`
+  returning `InfographicLayoutRepairProposal | null`.
+- The proposal has a strict
+  `format:"dot-infographic-layout-repair"`,
+  `version:1`, selected existing T24-I preset,
+  source layer & sampled scene snapshots, viewport,
+  proposed semantic layer, IDs of edited nodes,
+  and T24-N `before`/`after` audit reports.
+- Candidates may use only the already tested
+  `explainer` and `vertical-steps` layout algorithms.
+  Do not ask the model to supply arbitrary coordinates.
+  Preserve all semantic IDs, kinds, text, roles,
+  relationship links, primitive object references,
+  DOT objects/particle groups and original source order.
+  Only normalized text/panel box geometry may differ.
+- Evaluate source and each candidate against the SAME
+  sampled scene and requested viewport. Select a candidate
+  only if it strictly reduces flagged findings,
+  with **neither error nor warning counts increasing**.
+  If no safe improvement is available, return `null`.
+  No surprise "best effort" modifications or false
+  assertion that every problem is automatically fixable.
+- Proposals are detached pure data: no editor history
+  edits, network calls, DOM/font readings, saved JSON
+  changes, API credentials, storage writes or rendering.
+
+**P2. Explicit approval with stale/tamper protection**
+
+New `approveInfographicLayoutRepair(
+preview, history, scene, width, height)`:
+- Never use a caller-supplied candidate blindly.
+  Verify current source layer, sampled scene and viewport
+  snapshots, re-propose/re-score from current data, and
+  require a complete exact match to the reviewed proposal.
+  Reject forged presets, changed boxes/links, fake score
+  reports, extra fields and stale revisions.
+- On explicit approval only, apply the verified candidate
+  through existing T24-E `applyInfographicEdit` with
+  `type:"apply-layout"`. The full repair is exactly
+  **one** Undo/Redo history entry, and any preexisting
+  history remains intact.
+- Unapproved candidates are never persisted or inserted,
+  and the AI proposal Preview → Approve workflow remains
+  independent. Selection identity is retained; particle
+  animations and DOT transforms are not modified.
+- No silent repair button is added to the T24-O QA panel
+  in this RED slice. A later UI milestone must provide
+  separate **Suggest → Preview → Apply/Discard** controls.
+
+### T24-P RED: 22 new tests, two files
+
+- `tests/t24InfographicLayoutRepair.test.ts`:
+  **14** test contracts for deterministic preview,
+  strict improvement, semantic preservation, allowed
+  normalized boxes, staleness, tamper resistance,
+  explicit one-step approval, Undo/Redo and no network.
+- `tests/t24InfographicLayoutRepairIntegration.test.ts`:
+  **8** test contracts against real T24-C projection,
+  T24-I presets, T17 animation and editor history.
+- The new module contains two intentional RED
+  placeholders. Product code for this milestone is
+  **not implemented or verified** at this checkpoint.
+
+Run on Windows PowerShell:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicLayoutRepair.test.ts tests/t24InfographicLayoutRepairIntegration.test.ts
+```
+
+Expected failures are intentional RED. Record the actual
+result before implementing GREEN. After verified GREEN,
+the projected suite would be **1,072 tests across
+89 files** (1,050 + 22); this is an estimate, **not a
+test result**.
+
+After the implementation passes focused tests, rerun
+full Vitest, ESLint, TypeScript, optimized Next.js build
+and `git status`. Manual preview/approval UX, hydration
+analysis and real-browser visual QA remain separate.
+
+Work only on `feature/t24-infographic-scene-spec`.
+Do not merge or modify `development` or `main`
+without the user's explicit permission.
