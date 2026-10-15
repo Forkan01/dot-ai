@@ -55,7 +55,7 @@ function sampleInfographicGuideChoreography(
 ): InfographicGuideChoreographyFrame;
 \`\`\`
 
-Use R1's strict guide semantics and scene validation. No new persisted guide fields or parameters for arbitrary arbitrary animation expressions, CSS, JavaScript, colors, transforms or other effects. Reject an invalid \`reducedMotion\` value, negative/noninteger/out-of-range guide time, malformed inputs and viewport using \`RangeError\`. The function must be pure: no \`window\`, \`matchMedia\`, \`performance.now\`, \`requestAnimationFrame\`, \`setTimeout\`, \`fetch\` or global memory; the caller explicitly passes reduced-motion preference and an already sampled DOT scene.
+Use R1's strict guide semantics and scene validation. No new persisted guide fields or parameters for arbitrary animation expressions, CSS, JavaScript, colors, transforms or other effects. Reject an invalid \`reducedMotion\` value, negative/noninteger/out-of-range guide time, malformed inputs and viewport using \`RangeError\`. The function must be pure: no \`window\`, \`matchMedia\`, \`performance.now\`, \`requestAnimationFrame\`, \`setTimeout\`, \`fetch\` or global memory; the caller explicitly passes reduced-motion preference and an already sampled DOT scene.
 
 **Clock contract:**
 - Same global guide-time intervals as R1: \`[start, end)\` for each step, with total duration inclusive in the last step.
@@ -109,3 +109,15 @@ Use R1's strict guide semantics and scene validation. No new persisted guide fie
 - Repeatability, detachment, invalid inputs, no scene modification, no provider.
 
 Do not merge/change \`development\` or \`main\` without explicit user approval. The R3-A RED branch is **intentionally not GREEN** until implemented and verified.
+
+
+## R3-A RED test run (local verification still required)
+
+The feature branch contains one typed, deliberately unimplemented placeholder in \`lib/infographicGuideChoreography.ts\` and **25 RED contract tests** in \`tests/t24InfographicGuideChoreography.test.ts\`. The test cases cover bounded 100ms steps, normal 300ms step fades, prior-step retention, connector reveal, independent DOT poses, focus emphasis, reduced motion, invalid guide data and immutability. This commit does **not** implement the sampler or touch the existing UI. **Expected failures are intentional, but have not yet been locally observed.**
+
+\`\`\`powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuideChoreography.test.ts
+\`\`\`
+
+Once actual RED results are confirmed, implement R3-A GREEN on the same feature branch. Keep the last verified complete-suite baseline **1,156/1,156 across 95 files** separate from projected counts.
