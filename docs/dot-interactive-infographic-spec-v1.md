@@ -2840,3 +2840,155 @@ address the previously reported hydration warning.
 Local AI provider remains disabled by default.
 Never merge or modify `development` or `main`
 without explicit approval.
+
+
+
+## 27. T24-P engine verified GREEN; T24-Q Repair Review UI RED
+
+### T24-P verification
+
+On **October 15, 2026**, the user verified:
+- T24-P focused `InfographicLayoutRepair` tests: **22/22
+  passed across 2 files**.
+- Full suite: **1,072/1,072 tests across 89 files**.
+- ESLint, `npx tsc --noEmit` and production Next.js 16.3.5
+  build all passed; Git working tree was clean and
+  synchronized with `feature/t24-infographic-scene-spec`.
+- The Vite native config loader warning remains nonblocking.
+- The pure repair engine is GREEN, but a browser-based,
+  human-usable preview-and-approval UI was still missing.
+
+### T24-Q RED — Explicit UI: Suggest → Preview → Apply / Discard
+
+The frontend must expose T24-P only through a user-driven,
+non-destructive review. There must be no background auto
+repair or separate model request.
+
+**Q1: Accessible opt-in review component**
+
+New RED placeholder:
+`components/InfographicRepairReviewPanel.tsx` with
+`InfographicRepairReviewPanelProps`:
+- `pending: InfographicLayoutRepairProposal | null`
+- `status: string`
+- `onSuggest: () => void`
+- `onApply: () => void`
+- `onDiscard: () => void`
+- `disabled?: boolean`
+
+Requirements for GREEN:
+- Dedicated accessible region
+  `aria-label="Infographic layout repair review"`.
+- Explicit semantic `type="button"` actions with
+  `aria-label` values "Suggest infographic layout repair",
+  "Apply infographic layout repair" and
+  "Discard infographic layout repair".
+- No network, no timed generation and no action on mount,
+  render, responsive resize, playback, or audit changes.
+- Apply/Discard are disabled until a valid proposal has
+  been calculated by a deliberate Suggest click.
+  Suggest and Apply are disabled when a conflicting
+  AI request/approval is active.
+- The pending proposal is called an **unapproved preview**,
+  never a saved result; show its validated preset,
+  viewport size, exact changed-node IDs and **before/after**
+  error and warning counts. Do not advertise perfect
+  rendering: text-fit findings remain heuristics.
+- Show a safe status for no improving preset, expired
+  proposal, discarded proposal and successful approval.
+- Display all source-derived text via escaped React text.
+  Never use `dangerouslySetInnerHTML` or render model
+  instructions/API configuration.
+- No automatic Apply, hidden repair button, added canvas,
+  DOM measurement, document format or particle edits.
+
+**Q2: Existing authoring workspace integration**
+
+`components/InfographicAuthoringWorkspace.tsx` has gained
+optional RED contracts:
+- `repairPending?: InfographicLayoutRepairProposal | null`
+- `repairStatus?: string`
+- `onRepairSuggest?: () => void`
+- `onRepairApply?: () => void`
+- `onRepairDiscard?: () => void`
+- `repairDisabled?: boolean`
+
+On GREEN:
+- Render the repair review component only when ALL three
+  action callbacks are supplied. The previous standalone
+  editor must remain unchanged without opt-in callbacks.
+- Place the repair UI in the existing scrollable authoring
+  sidebar near but outside T24-O read-only visual QA and
+  separate T24-L/M AI review.
+- Keep all other existing editor controls, themes, file
+  import/export, modes and the two-canvas renderer intact.
+- T24-O's review panel continues to be read-only.
+
+**Q3: Live preview, revision and editor-history boundaries**
+
+In `components/InfographicLivePreview.tsx`:
+- Store `pendingRepair` and `repairStatus` independently
+  from `pendingAi`. Source snapshot and candidate validation
+  use the existing T24-P engine, never arbitrary user JSON.
+- On a deliberate Suggest click, pause animation so the
+  sampled DOT scene is stable; call
+  `proposeInfographicLayoutRepair(history,frame.scene,
+    viewport.width,viewport.height)` synchronously.
+  If `null`, show a safe no-improvement message.
+- A valid repair proposal becomes the visible
+  **uncommitted semantic layer** (text/panel boxes only).
+  The existing T24-C projection, current visual audit
+  and connector canvas must use that very same preview
+  layer, while saved history/JSON/Undo remain unchanged.
+- Apply calls `approveInfographicLayoutRepair` explicitly,
+  using the current source history, scene and viewport;
+  full revalidation must happen BEFORE `setHistory`.
+  On success, one Undo snapshot; on stale/tampered state,
+  reject and discard without changing editor history.
+- Discard removes the uncommitted repair and restores the
+  original visible layer with zero history changes.
+- Editing, changing layouts, diagram insertion, direct
+  gestures, Undo/Redo, importing, closing editor, starting
+  AI review/generation, timeline seek/play/reset or changing
+  the viewport must invalidate a pending repair.
+  Two conflicting previews may never be applied on
+  top of each other.
+- Explicitly check for hidden side effects: no provider
+  calls, no altered T17 particles/keyframe/scene transforms,
+  no changed T24 project JSON or new auto-storage.
+- Do not make a claim of browser-accurate text fit without
+  real font rendering and responsive visual QA.
+
+**New RED test files (27 tests total):**
+- `tests/t24InfographicRepairReviewPanel.test.ts` —
+  **15** tests for explicit actions, issue deltas,
+  affected node IDs, accessible descriptions, disabled
+  states, safe escaping and no auto-run.
+- `tests/t24InfographicRepairReviewIntegration.test.ts` —
+  **12** tests for opt-in sidebar mounting,
+  independent AI and QA review, unchanged legacy modes,
+  two canvases, and render-time immutability.
+- RED component deliberately returns `null` and the
+  authoring sidebar only declares, but does not render,
+  the new optional props. **Do not call this GREEN.**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicRepairReviewPanel.test.ts tests/t24InfographicRepairReviewIntegration.test.ts
+```
+
+Expected RED failures should be inspected before
+implementing the UI; the exact count is unknown until
+run. After all new tests pass, projected total:
+**1,099 tests across 91 files**; not yet verified.
+
+After GREEN run full Vitest, lint, TypeScript, optimized
+build and `git status`. Manual responsive UI tests should
+cover Suggest/Apply/Discard, playback/resizing while
+previewing, stale source rejection, Undo/Redo, AI conflicts
+and real visual text fit. Hydration mismatch is a
+separate unresolved quality gate.
+
+Preserve the default-disabled local AI provider route.
+Do not merge or modify `development` or `main` without
+the user's explicit permission.
