@@ -182,7 +182,7 @@ describe("T24-R3-A RED — guide choreography engine", () => {
   it("rejects non-boolean reducedMotion inputs", () => {
     for (const v of [undefined, null, "false", 0, 1]) {
       expect(() => sampleInfographicGuideChoreography(
-        guide(), layer(), scene(), W, H, 0, v as boolean
+        guide(), layer(), scene(), W, H, 0, v as unknown as boolean
       )).toThrow(RangeError);
     }
   });
