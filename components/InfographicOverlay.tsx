@@ -1,5 +1,9 @@
 import type { CSSProperties } from "react";
 import type { InfographicChoreographyOpacity } from "@/lib/infographicGuideChoreography";
+import {
+  validatedChoreographyFocusStrength,
+  validatedChoreographyOpacityMap,
+} from "@/lib/infographicChoreographyOpacity";
 import { resolveInfographicTypography } from "@/lib/infographicTypography";
 import { resolveInfographicTheme, type InfographicThemeTokens } from "@/lib/infographicThemes";
 import type {
@@ -20,7 +24,7 @@ export interface InfographicOverlayProps {
   readonly theme?: InfographicThemeTokens;
   /** T24-R2: presentation-only highlight of currently visible guide objects. */
   readonly focusNodeIds?: readonly string[];
-  /** R3-B1 RED: typed only, until validated opacity composition is implemented. */
+  /** R3-B1: optional per-ID opacity; omission preserves the original R2 view. */
   readonly nodeOpacities?: readonly InfographicChoreographyOpacity[];
   readonly focusStrength?: number;
 }
@@ -48,9 +52,14 @@ function renderNode(
   width: number,
   height: number,
   theme: InfographicThemeTokens,
-  focusNodeIds: ReadonlySet<string>
+  focusNodeIds: ReadonlySet<string>,
+  opacity: number | undefined,
+  focusStrength: number | undefined
 ) {
   const focused = focusNodeIds.has(node.id);
+  const emphasis = focusStrength === undefined ? "2px solid #93C5FD"
+    : (1 + focusStrength) + "px solid #93C5FD";
+  const focusAttribute = focused ? focusStrength : undefined;
   if (node.kind === "text") {
     const typography = resolveInfographicTypography(node.role, width, height);
     const style: CSSProperties = {
@@ -63,12 +72,14 @@ function renderNode(
       fontSize: typography.fontSizePx + "px",
       lineHeight: typography.lineHeightPx + "px",
       fontWeight: typography.fontWeight,
-      outline: focused ? "2px solid #93C5FD" : undefined,
+      opacity,
+      outline: focused ? emphasis : undefined,
       outlineOffset: focused ? "2px" : undefined,
     };
     if (node.role === "heading") {
       return <h2 key={node.id} data-node-id={node.id} data-role={node.role}
         data-guide-focus={focused ? "true" : undefined}
+        data-guide-focus-strength={focusAttribute}
         style={style}>
         {node.text}
       </h2>;
@@ -76,12 +87,14 @@ function renderNode(
     if (node.role === "body") {
       return <p key={node.id} data-node-id={node.id} data-role={node.role}
         data-guide-focus={focused ? "true" : undefined}
+        data-guide-focus-strength={focusAttribute}
         style={style}>
         {node.text}
       </p>;
     }
     return <small key={node.id} data-node-id={node.id} data-role={node.role}
       data-guide-focus={focused ? "true" : undefined}
+      data-guide-focus-strength={focusAttribute}
       style={style}>
       {node.text}
     </small>;
@@ -90,17 +103,20 @@ function renderNode(
   if (node.kind === "panel") {
     return <div key={node.id} data-node-id={node.id}
       data-guide-focus={focused ? "true" : undefined}
+      data-guide-focus-strength={focusAttribute}
       data-role={node.role} role="group"
       aria-label={node.role.charAt(0).toUpperCase() + node.role.slice(1) + " panel"}
       style={{
         ...pixelBox(node.box),
-        outline: focused ? "2px solid #93C5FD" : undefined,
+        opacity,
+        outline: focused ? emphasis : undefined,
         outlineOffset: focused ? "2px" : undefined,
       }} />;
   }
 
   return <span key={node.id} data-node-id={node.id} data-role={node.role}
     data-guide-focus={focused ? "true" : undefined}
+    data-guide-focus-strength={focusAttribute}
     data-object-id={node.objectId} role="img"
     aria-label={"DOT visual: " + node.label}
     style={{
@@ -110,7 +126,8 @@ function renderNode(
       transform: "translate(-50%, -50%)",
       color: theme.objectLabel,
       fontSize: "12px",
-      outline: focused ? "2px solid #93C5FD" : undefined,
+      opacity,
+      outline: focused ? emphasis : undefined,
       outlineOffset: focused ? "3px" : undefined,
     }}>
     {node.label}
@@ -123,9 +140,16 @@ function renderNode(
  */
 export default function InfographicOverlay({
   presentation, theme = resolveInfographicTheme("midnight"),
-  focusNodeIds = [],
+  focusNodeIds = [], nodeOpacities, focusStrength,
 }: InfographicOverlayProps) {
+  // Validate provided choreography before generating any markup.
+  // No opacity props preserves the R2 rendering exactly.
+  const strength = validatedChoreographyFocusStrength(focusStrength);
   const nodes = presentation.nodes;
+  const alphas = nodeOpacities === undefined ? undefined
+    : validatedChoreographyOpacityMap(
+        nodeOpacities, nodes.map((node) => node.id), "node"
+      );
   const focused = new Set(focusNodeIds);
   const names = new Map(nodes.map((node) => [
     node.id, descriptiveName(node),
@@ -141,7 +165,10 @@ export default function InfographicOverlay({
       }}>
       {nodes.length === 0
         ? <p>No explanation content yet</p>
-        : nodes.map((node) => renderNode(node, presentation.width, presentation.height, theme, focused))}
+        : nodes.map((node) => renderNode(
+            node, presentation.width, presentation.height, theme,
+            focused, alphas?.get(node.id), strength
+          ))}
       <ol aria-label="Concept relationships"
         style={{
           position: "absolute",
