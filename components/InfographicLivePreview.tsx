@@ -568,36 +568,53 @@ export default function InfographicLivePreview(): JSX.Element {
     relationshipContext.clearRect(
       0, 0, shownPresentation.width, shownPresentation.height
     );
-    renderInfographicPresentation(
-      relationshipContext, shownPresentation,
-      infographicThemeRenderStyle(visualTheme)
-    );
-  }, [frame, shownPresentation, visualTheme]);
+    if (choreography) {
+      renderInfographicGuideChoreography(
+        relationshipContext, choreography,
+        infographicThemeRenderStyle(visualTheme)
+      );
+    } else {
+      renderInfographicPresentation(
+        relationshipContext, shownPresentation,
+        infographicThemeRenderStyle(visualTheme)
+      );
+    }
+  }, [frame, shownPresentation, choreography, visualTheme]);
 
-  // A single requestAnimationFrame loop owns playback. Seeking, pausing,
-  // switching preview modes or unmounting cancels it deterministically.
+  // A single playback RAF owns both clocks. Changes to per-frame teaching
+  // state do not restart the loop; pause, seek and unmount cancel it safely.
   useEffect(() => {
-    if (!playing) return;
+    if (!playing && !guideIsPlaying) return;
     let animationFrame = 0;
     let lastFrameTime: number | null = null;
+    const scheduleFrame = () => {
+      animationFrame = requestAnimationFrame(advance);
+    };
     const advance = (now: number) => {
       if (lastFrameTime === null) lastFrameTime = now;
       const delta = Math.max(0, now - lastFrameTime);
       lastFrameTime = now;
-      const next = Math.min(
-        DOT_INFOGRAPHIC_DEMO_DURATION_MS, timeRef.current + delta
+      const session = guideIsPlaying ? guideSessionRef.current : null;
+      const next = advanceInfographicLivePlaybackClocks(
+        { timeMs: timeRef.current, playing },
+        session ? { guide: session.guide, state: session.playback } : null,
+        delta, DOT_INFOGRAPHIC_DEMO_DURATION_MS
       );
-      timeRef.current = next;
-      setTimeMs(next);
-      if (next >= DOT_INFOGRAPHIC_DEMO_DURATION_MS) {
-        setPlaying(false);
-        return;
+      if (playing) {
+        timeRef.current = next.dot.timeMs;
+        setTimeMs(next.dot.timeMs);
+        if (!next.dot.playing) setPlaying(false);
       }
-      animationFrame = requestAnimationFrame(advance);
+      if (session && next.guide && guideSessionRef.current === session) {
+        const updated = { ...session, playback: next.guide };
+        guideSessionRef.current = updated;
+        setGuideSession(updated);
+      }
+      if (next.dot.playing || (session && next.guide?.playing)) scheduleFrame();
     };
-    animationFrame = requestAnimationFrame(advance);
+    scheduleFrame();
     return () => cancelAnimationFrame(animationFrame);
-  }, [playing]);
+  }, [playing, guideIsPlaying]);
 
   const playOrPause = () => {
     invalidateRepair();
@@ -633,25 +650,34 @@ export default function InfographicLivePreview(): JSX.Element {
   const startGuide = () => {
     if (!availableGuide || isEditorOpen || pendingAi || pendingRepair ||
         aiGenerating || dragDraft) return;
-    setGuideSession({
+    const next = {
       guide: availableGuide,
-      stepIndex: 0,
+      playback: createInfographicGuidePlayback(availableGuide),
       sourceSnapshot: JSON.stringify(history.layer),
-    });
+    };
+    guideSessionRef.current = next;
+    setGuideSession(next);
+  };
+
+  const guideAction = (action: InfographicGuidePlaybackAction) => {
+    const previous = guideSessionRef.current;
+    if (!activeGuide || !previous ||
+        previous.sourceSnapshot !== JSON.stringify(history.layer)) {
+      cancelGuide();
+      return;
+    }
+    const next = {
+      ...previous,
+      playback: reduceInfographicGuidePlayback(
+        previous.guide, previous.playback, action
+      ),
+    };
+    guideSessionRef.current = next;
+    setGuideSession(next);
   };
 
   const guideNavigate = (action: InfographicGuideNavigation) => {
-    setGuideSession((previous) => {
-      if (!previous || previous.sourceSnapshot !== JSON.stringify(history.layer)) {
-        return null;
-      }
-      return {
-        ...previous,
-        stepIndex: navigateInfographicGuide(
-          previous.guide, previous.stepIndex, action
-        ),
-      };
-    });
+    guideAction({ type: "navigate", direction: action });
   };
 
   return (
@@ -667,7 +693,9 @@ export default function InfographicLivePreview(): JSX.Element {
         className="pointer-events-none absolute inset-0 z-[1] block h-full w-full" />
       <div className="pointer-events-none absolute inset-0 z-[2]">
         <InfographicOverlay presentation={shownPresentation} theme={visualTheme}
-          focusNodeIds={guidedFrame?.focusNodeIds} />
+          focusNodeIds={guidedFrame?.focusNodeIds}
+          nodeOpacities={choreography?.nodeOpacities}
+          focusStrength={choreography?.focusStrength} />
       </div>
 
       {isEditorOpen && !pendingAi && !currentRepair && (
@@ -723,9 +751,14 @@ export default function InfographicLivePreview(): JSX.Element {
           <div className="mt-3">
             <InfographicGuideControls
               guide={activeGuide.guide}
-              stepIndex={activeGuide.stepIndex}
+              stepIndex={activeGuide.playback.stepIndex}
               onNavigate={guideNavigate}
-              onExit={() => setGuideSession(null)}
+              onExit={cancelGuide}
+            />
+            <InfographicGuidePlaybackControls
+              guide={activeGuide.guide}
+              state={activeGuide.playback}
+              onAction={guideAction}
             />
           </div>
         )}
