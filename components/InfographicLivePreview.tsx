@@ -88,11 +88,14 @@ export default function InfographicLivePreview(): JSX.Element {
   const [fileStatus, setFileStatus] = useState("Export JSON to keep your edits.");
   const [pendingAi, setPendingAi] = useState<InfographicAiPreview | null>(null);
   // T24-Q repair proposals are independent of saved history and AI proposals.
-  const [pendingRepair, setPendingRepair] = useState<InfographicLayoutRepairProposal | null>(null);
+  // Store the sampled revision in React state, not a ref read during render.
+  const [pendingRepair, setPendingRepair] = useState<{
+    readonly proposal: InfographicLayoutRepairProposal;
+    readonly sampledTimeMs: number;
+  } | null>(null);
   const [repairStatus, setRepairStatus] = useState(
     "Suggest a layout repair to preview any measurable improvement."
   );
-  const repairTimeRef = useRef<number | null>(null);
   const [aiStatus, setAiStatus] = useState("Paste a plan to preview; approval is always explicit.");
   const [aiGenerating, setAiGenerating] = useState(false);
   const aiGenerationRef = useRef<InfographicAiGenerationSession | null>(null);
@@ -116,6 +119,9 @@ export default function InfographicLivePreview(): JSX.Element {
           ? previous
           : { width, height }
       );
+      // Invalidate in the resize callback so returning to an older viewport
+      // can never reactivate an old proposal.
+      setPendingRepair(null);
     };
     const firstFrame = requestAnimationFrame(resize);
     window.addEventListener("resize", resize);
@@ -125,15 +131,14 @@ export default function InfographicLivePreview(): JSX.Element {
     };
   }, []);
 
-  // Fail closed if an outstanding repair does not describe the current
-  // committed layer, viewport and timeline sample. Never display an expired
-  // preview, even for the render just before its cleanup effect runs.
+  // Derive validity from React state without reading a ref during render.
+  // T24-P approval rechecks the sampled scene before the history commit.
   const currentRepair = pendingRepair &&
-    pendingRepair.sourceSnapshot === JSON.stringify(history.layer) &&
-    pendingRepair.viewport.width === viewport.width &&
-    pendingRepair.viewport.height === viewport.height &&
-    repairTimeRef.current === timeMs
-    ? pendingRepair
+    pendingRepair.proposal.sourceSnapshot === JSON.stringify(history.layer) &&
+    pendingRepair.proposal.viewport.width === viewport.width &&
+    pendingRepair.proposal.viewport.height === viewport.height &&
+    pendingRepair.sampledTimeMs === timeMs
+    ? pendingRepair.proposal
     : null;
 
   // Temporary drag geometry updates BOTH the visible semantic text and the
@@ -163,15 +168,8 @@ export default function InfographicLivePreview(): JSX.Element {
   // unapproved proposal or temporary direct manipulation draft.
   // These are derived values only: no scene edit, save, provider call or
   // particle mutation. Keep the audit disabled while the sidebar is closed.
-  useEffect(() => {
-    if (!pendingRepair) return;
-    if (!currentRepair ||
-        pendingRepair.sourceSceneSnapshot !== JSON.stringify(frame.scene)) {
-      repairTimeRef.current = null;
-      setPendingRepair(null);
-      setRepairStatus("Repair preview expired after a scene or viewport change.");
-    }
-  }, [pendingRepair, currentRepair, frame.scene]);
+  // No synchronous effect-driven state reset: expired repairs are hidden
+  // by currentRepair and rejected by the explicit approval guard.
 
   const visualAudit = useMemo(
     () => isEditorOpen
@@ -248,7 +246,6 @@ export default function InfographicLivePreview(): JSX.Element {
     if (pendingRepair) {
       setRepairStatus("Repair preview discarded after the infographic changed.");
     }
-    repairTimeRef.current = null;
     setPendingRepair(null);
   };
 
@@ -258,7 +255,6 @@ export default function InfographicLivePreview(): JSX.Element {
     setPlaying(false);
     timeRef.current = timeMs;
     setDragDraft(null);
-    repairTimeRef.current = null;
     setPendingRepair(null);
     try {
       const candidate = proposeInfographicLayoutRepair(
@@ -268,8 +264,7 @@ export default function InfographicLivePreview(): JSX.Element {
         setRepairStatus("No safer layout available for this viewport.");
         return;
       }
-      repairTimeRef.current = timeMs;
-      setPendingRepair(candidate);
+      setPendingRepair({ proposal: candidate, sampledTimeMs: timeMs });
       setRepairStatus("Unapproved repair preview — apply or discard before continuing.");
     } catch {
       setRepairStatus("Could not prepare a safe repair preview.");
@@ -288,20 +283,17 @@ export default function InfographicLivePreview(): JSX.Element {
       const committed = approveInfographicLayoutRepair(
         currentRepair, history, frame.scene, viewport.width, viewport.height
       );
-      repairTimeRef.current = null;
       setPendingRepair(null);
       setDragDraft(null);
       setHistory(committed);
       setRepairStatus("Layout repair applied as one Undo step.");
     } catch {
-      repairTimeRef.current = null;
       setPendingRepair(null);
       setRepairStatus("Stale or invalid repair preview discarded; no changes saved.");
     }
   };
 
   const discardRepair = () => {
-    repairTimeRef.current = null;
     setPendingRepair(null);
     setRepairStatus("Repair proposal discarded; no changes saved.");
   };
@@ -587,7 +579,9 @@ export default function InfographicLivePreview(): JSX.Element {
           visualResponsive={visualResponsive}
           visualSource={pendingAi ? "proposal" : currentRepair ? "repair-proposal" : "committed"}
           repairPending={currentRepair}
-          repairStatus={repairStatus}
+          repairStatus={pendingRepair && !currentRepair
+            ? "Repair preview expired after a scene or viewport change. Suggest again."
+            : repairStatus}
           onRepairSuggest={suggestRepair}
           onRepairApply={applyRepair}
           onRepairDiscard={discardRepair}
