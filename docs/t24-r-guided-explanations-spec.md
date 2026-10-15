@@ -1,6 +1,6 @@
 # T24-R — Guided Visual Explanations v1 (RED contract)
 
-Status: **design + RED tests only**, October 15, 2026. This is a new opt-in teaching controller, not a released learner UI, and not a change to existing serialized project formats.
+Status: **R1 engine implementation committed; local GREEN verification pending**, October 15, 2026. This is a new opt-in teaching controller, not a released learner UI, and not a change to existing serialized project formats.
 
 ## Goal
 
@@ -72,3 +72,23 @@ Verify a three-step lesson on mobile and desktop, node/link reveal, end-of-step 
 ## Safety and workflow
 
 Work only on feature/t24-infographic-scene-spec; do not merge or alter development/main without explicit approval. RED test failures are intentional only for the new T24-R targeted contract. Never suppress tests or lint rules to claim success. No paid AI calls or secrets.
+
+## R0 verification and R1 implementation (October 15, 2026)
+
+**R0 RED observed on Windows:** after pulling \`887ccde\`, the focused T24-R suite ran **20 tests / 20 expected failures**. All failures were from the deliberately unimplemented \`red()\` functions. The Vite native config loader message was nonblocking.
+
+**R1 source implementation:** \`lib/infographicGuidedExplanation.ts\` now implements the four pure exported functions. It checks exact guide/step schemas, lengths, strict IDs, unique ordered references, cumulative duration, visible link endpoints and focus constraints. It validates semantic source layer/scene against existing T24 contracts, filters visible nodes/links in source order, projects via the existing T24 presentation, resolves exact time boundaries, and navigates without wraparound. The guide does not sample, mutate or own DOT particle animation and makes no provider calls. No serialized format, editor behavior, \`main\` or \`development\` branch is changed.
+
+**Still pending local tests:** Do not describe the new implementation as GREEN until the following commands are executed and inspected.
+
+\`\`\`powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuidedExplanation.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+\`\`\`
+
+Target if checks pass without new tests: **20/20 T24-R** and **1,124/1,124 full tests across 92 files**. These are expected counts, not a reported pass. If any test fails, repair this same branch and re-run checks before claiming completion. A browser teaching-step UI is **not** part of R1; schedule its design and tests in R2 only after engine verification.
