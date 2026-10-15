@@ -1,6 +1,6 @@
 # DOT AI — T25 Student UI Foundation Specification v1
 
-Status: **T25-A1 RED contract authoring** (October 15, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
+Status: **T25-A1 RED committed; local test verification pending** (October 15, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
 
 ## Product outcome
 
@@ -42,3 +42,30 @@ A1 supports one existing **local curated topic** only, `sun-earth-motion`. Pure 
 RED is a typed contract plus deliberately empty component/page stubs, with focused tests that fail for missing actual behavior. **Do not change `app/page.tsx`, `app/globals.css`, existing engine/components or layout while staging RED.** Observe RED tests locally first; only then implement full A1 GREEN, rerun focused tests and full suite, ESLint, `tsc --noEmit`, `npm run build`, check Git tree. Do not mark browser PASS from SSR/smoke tests. Browser QA must verify Home keyboard/mobile, Explore object selection/move, Infographic Start Guide and Animate, and Engine Lab default Shape Morph separately.
 
 Target test suite growth is based on actual discovery after RED; do not invent achieved counts. All work on `feature/t25-student-ui-foundation`, forked from `feature/t24-infographic-scene-spec` as of October 15, 2026. `main` and `development` untouched; do not merge without explicit approval.
+
+
+## October 15, 2026 — first RED checkpoint
+
+New branch `feature/t25-student-ui-foundation` created **from the completed T24 feature branch**, not from `main` or `development`, so existing animation/scene changes remain available while work is isolated.
+
+Committed:
+- `lib/studentLearningRoutes.ts`: typed, intentionally unimplemented safe local lesson routing. Existing network/AI adapter is untouched.
+- `components/StudentHome.tsx`, `StudentNavigation.tsx`, `StudentExplore.tsx`, `StudentInfographic.tsx`: typed RED placeholders, deliberately rendering no new student UI until implementation.
+- `app/explore/page.tsx`, `app/infographic/page.tsx`: RED student routes wired to placeholders.
+- `app/studio/page.tsx`: **real original DotWorkspace preserved with its default Shape Morph mode**; no old component edited.
+- `tests/t25StudentLearningRoutes.test.ts`: **12 tests**, covering topic matching, fixed routes, unsupported input, exact recognized words, validation, side-effect freedom.
+- `tests/t25StudentEntryUi.test.ts`: **19 tests**, covering the Home prompt, accessible primary navigation, local demo links, actual Explore scene/inspector, actual T24 infographic canvas/guide, legacy engine isolation and SSR/network safety.
+
+**31 contract tests total.** RED test failures have **not yet been observed on the local Windows machine**. Some tests will pass by design: preserved Engine Lab, unchanged legacy component, empty placeholder determinism. Do not claim a particular RED failure count or any GREEN test count until user runs it. Existing `app/page.tsx` and `app/globals.css` are intentionally **unchanged** during RED, so the default application is still the old DOT workspace until GREEN. The new Explore/Infographic RED routes are incomplete by intent and must not be regarded as production-ready.
+
+First-time local switch from previous T24 feature branch (user should **not** run `git pull origin feature/t25...` while staying on the T24 branch):
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-student-ui-foundation
+npx vitest run tests/t25StudentLearningRoutes.test.ts tests/t25StudentEntryUi.test.ts
+```
+
+If the local T25 branch already exists, `git switch feature/t25-student-ui-foundation` instead and then `git pull --ff-only`. Do not commit the RED placeholders to main or merge. After observed RED, implement first working student Home, nav, real Explore/Infographic and legacy path, then verify full suite/lint/tsc/build and perform browser QA before T25-A2.
+
+The previous root hydration warning remains an **open, non-blocking, separately tracked** T24 browser observation, and must not be falsely described as solved by new routes.
