@@ -2375,3 +2375,78 @@ headless deterministic audit.
 
 Stay on `feature/t24-infographic-scene-spec`. Do
 not alter `development` or `main` without permission.
+
+
+
+### T24-N RED verified — 24/24 deliberate failures, GREEN implemented
+
+**October 15, 2026 local RED verification:** the user ran
+the two focused T24-N test files on the intended feature
+branch. **24 failed / 0 passed**, all at the expected
+`auditInfographicVisualQuality` or
+`auditInfographicVisualsAcrossViewports` RED throw
+placeholders. No new unrelated failure was indicated.
+The standard Vite native-config-loader warning remained
+non-blocking.
+
+**GREEN implementation committed, pending local verification:**
+- `lib/infographicVisualAudit.ts` now exports a pure
+  projected-geometry auditor. Detects actual positive-area
+  text-to-text collisions (not panels/backgrounds, line
+  crossings or touching edges), partially outside text/panel
+  bounds, offscreen primitive anchors, outside relationship
+  endpoints and coincident relationship endpoints.
+- Validates finite geometry, positive box sizes, projected
+  viewport dimensions and bounded node/link collections,
+  returning stable ordered issues with node/link IDs and
+  an error/warning severity. `ok` is false when any issue
+  is present, including estimated warnings.
+- A deterministic typography-based estimator checks
+  likely text clipping by approximating line wrapping
+  using DOT's `resolveInfographicTypography` role sizes
+  and line heights. **It is not an actual font metric
+  calculation and never claims pixel-perfect visibility.**
+- `auditInfographicVisualsAcrossViewports` projects
+  exactly the existing semantic layer at each requested
+  viewport through `buildInfographicPresentation`,
+  preserving viewport order and returning an aggregate
+  report. No responsive reflow is silently applied.
+- No React/browser/canvas access, network calls, API
+  keys, scene history, particle groups, animation frames,
+  editor behavior, saved JSON or template styles are
+  modified by this audit. Only the one new audit library
+  and this specification were changed in GREEN.
+
+**Local GREEN verification — not yet observed:**
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicVisualAudit.test.ts tests/t24InfographicVisualAuditIntegration.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected after successful verification: **24/24 T24-N tests,
+1,027/1,027 full tests across 85 files**, lint,
+TypeScript and build clean. These numbers are *targets,
+not confirmed results*. If any check fails, correct the
+implementation/test contract on this feature branch
+before calling it GREEN.
+
+Remaining future work:
+- Put the report into a user-facing QA/authoring panel
+  so potential issues become actionable.
+- Validate with real DOM/browser font measurement,
+  zoom, responsive screenshots and keyboard access.
+- Check the previously reported HTML hydration mismatch.
+- Later consider user-approved, undoable auto-repair,
+  never silent movement or editing of DOT explanation
+  objects or particles.
+
+Production deployment of the AI endpoint remains
+disabled by default. Continue on
+`feature/t24-infographic-scene-spec` and do not modify
+`development` or `main` without explicit approval.
