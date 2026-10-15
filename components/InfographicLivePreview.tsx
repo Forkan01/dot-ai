@@ -28,8 +28,9 @@ import {
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
 import {
   approveInfographicLayoutRepair,
+  currentInfographicRepairPreview,
   proposeInfographicLayoutRepair,
-  type InfographicLayoutRepairProposal,
+  type InfographicRepairPreviewRevision,
 } from "@/lib/infographicLayoutRepair";
 import {
   auditInfographicVisualQuality,
@@ -89,10 +90,7 @@ export default function InfographicLivePreview(): JSX.Element {
   const [pendingAi, setPendingAi] = useState<InfographicAiPreview | null>(null);
   // T24-Q repair proposals are independent of saved history and AI proposals.
   // Store the sampled revision in React state, not a ref read during render.
-  const [pendingRepair, setPendingRepair] = useState<{
-    readonly proposal: InfographicLayoutRepairProposal;
-    readonly sampledTimeMs: number;
-  } | null>(null);
+  const [pendingRepair, setPendingRepair] = useState<InfographicRepairPreviewRevision | null>(null);
   const [repairStatus, setRepairStatus] = useState(
     "Suggest a layout repair to preview any measurable improvement."
   );
@@ -122,6 +120,7 @@ export default function InfographicLivePreview(): JSX.Element {
       // Invalidate in the resize callback so returning to an older viewport
       // can never reactivate an old proposal.
       setPendingRepair(null);
+      setRepairStatus("Viewport updated; suggest a repair for the current size.");
     };
     const firstFrame = requestAnimationFrame(resize);
     window.addEventListener("resize", resize);
@@ -131,14 +130,20 @@ export default function InfographicLivePreview(): JSX.Element {
     };
   }, []);
 
-  // Derive validity from React state without reading a ref during render.
-  // T24-P approval rechecks the sampled scene before the history commit.
-  const currentRepair = pendingRepair &&
-    pendingRepair.proposal.sourceSnapshot === JSON.stringify(history.layer) &&
-    pendingRepair.proposal.viewport.width === viewport.width &&
-    pendingRepair.proposal.viewport.height === viewport.height &&
-    pendingRepair.sampledTimeMs === timeMs
-    ? pendingRepair.proposal
+  // Sample the real DOT pose only while a preview exists. The independent
+  // revision check is pure and fail-closed on scene, source, viewport or time
+  // changes, with no refs or synchronous effect-driven state updates.
+  const repairScene = useMemo(
+    () => pendingRepair
+      ? createInfographicLiveFrame(timeMs, viewport.width, viewport.height).scene
+      : null,
+    [pendingRepair, timeMs, viewport.width, viewport.height]
+  );
+  const currentRepair = repairScene
+    ? currentInfographicRepairPreview(
+        pendingRepair, history.layer, repairScene,
+        viewport.width, viewport.height, timeMs
+      )
     : null;
 
   // Temporary drag geometry updates BOTH the visible semantic text and the
