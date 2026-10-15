@@ -1,0 +1,60 @@
+# T24-R3-B — Choreography Browser Rendering and Playback Contract v1
+
+Status: **R3-B1 RED specification pending local test run** (October 15, 2026). The earlier R3-A baseline was fully verified: 25/25 focused tests, 1,181/1,181 full tests across 96 files, lint, TypeScript and production build passed. R2 manual learner guide passed all eight browser checks.
+
+## Goal
+
+Turn validated R3-A **per-element reveal opacities** into visual semantics that can later be played in the student-first infographic interface. Avoid global fading: previously visible heading/scope text must stay at opacity 1 while newly introduced motion text, panel, Earth reference and connector fade. The existing DOT particles **must never fade or seek because of guide time**. An animated teaching presentation is opt-in; R2 manual guides remain the default.
+
+## Submilestones
+
+**R3-B1 — render adapters, RED → GREEN.** Use the already validated R3-A choreography frame as the only timing/opacity source. Prepare Canvas drawing and accessible DOM overlays with per-ID opacity. **No clocks, browser events, file format changes or user interface changes** in B1.
+
+**R3-B2 — explicit playback UI and clock integration, RED → GREEN.** Add opt-in "Animate explanation" controls to the existing active guide, distinct Play/Pause/Restart/Seek *guide* actions, and a single correctly owned requestAnimationFrame loop (shared with the existing DOT animation rather than two competing loops). Seek/navigation pause guide playback, and manual R2 operation stays unchanged. The DOT timeline controls keep their original labels and independent playhead.
+
+**R3-C — cross-browser, mobile, accessibility, reduced-motion, and visual QA.** User verifies a real browser. Respect prefers-reduced-motion through lifecycle-safe client code; no animation should hide screen-reader narration or leave semantic text permanently invisible. Static reduced-motion fallback always reveals content fully.
+
+## R3-B1 API
+
+New \`lib/infographicGuideChoreographyCanvas.ts\`:
+
+\`\`\`ts
+function renderInfographicGuideChoreography(
+  context: InfographicDrawContext,
+  frame: InfographicGuideChoreographyFrame,
+  style?: InfographicRenderStyle
+): void
+\`\`\`
+
+Implementation contract:
+- No new canvas or particle rendering. Use R3-A \`frame.guideFrame.presentation\` and matching \`frame.nodeOpacities\`/\`linkOpacities\` for panel and connector drawing only. Text and primitive labels stay DOM.
+- Draw links first in authored order, then panel backgrounds in authored order. For each shape, effective alpha is \`(style.opacity ?? 1) * authoredElementOpacity\`. Use \`style.linkStroke ?? "#92A4BB"\` and \`style.panelFill ?? "#26344A"\`, matching the T24-C renderer default.
+- Validate **all** frame/presentation/style/opacity-map inputs before painting anything. Reject nonfinite/out-of-range alpha, unmatched/extra/duplicate/missing node or link opacity IDs, malformed/absent shape/viewport and invalid styles with \`RangeError\`; do not silently blend or reorder. No context mutation on preflight rejection.
+- Restore all touched context styles (\`globalAlpha\`, \`strokeStyle\`, \`fillStyle\`) after rendering, including exceptions. Do not call \`fetch\`, alter animation data, or generate extra particles. Respect semantic source order; do not paint text on Canvas.
+- Reuse the T24 presentation renderer's validation contract, ideally by exposing a safe validation utility; do not duplicate more than needed. Preserve old \`renderInfographicPresentation\` callers and tests.
+
+Existing \`components/InfographicOverlay.tsx\` receives **optional** props \`nodeOpacities?: readonly InfographicChoreographyOpacity[]\` and \`focusStrength?: number\`. Compatibility constraints:
+- Absent props -> exactly existing R2 markup/behavior. With props, per-ID CSS opacity on each visible semantic element; do not override its authored geometry, text, role, source order or semantic link list. Focus emphasis is visually distinguishable without flashing; preserve the existing \`data-guide-focus\` semantics.
+- Reject invalid/mismatched opacity arrays or focusStrength via \`RangeError\` before building markup. Don't render hidden extra nodes. CSS opacity does not replace the readable narration/relationships for assistive tech.
+- Reduced motion is decided by R3-A's caller, never by a global browser read in this rendering module. Do not use CSS keyframes or ad-hoc transitions in B1: the pure sampler gives a complete, deterministic visual frame.
+
+## R3-B2 interaction design (implementation later)
+
+- Guide enters in **manual mode** by default as in R2, showing all currently active step content immediately.
+- Dedicated opt-in "Animate explanation" starts guide playback with guideTimeMs=0; it is distinct from the existing "Play infographic animation" that controls T17 particles.
+- Use one animation frame loop owned by InfographicLivePreview to advance whichever clocks are playing. The two clocks are independent; guide time does not drive DOT object geometry, and DOT time does not drive guide step selection.
+- Manual First/Previous/Next/Last remain available and must show a complete step instantly when animation is not active, rather than leaving its first-frame new content invisible. A manual step action during animated mode should pause guide playback and show that selected step fully, without changing DOT time. Preserve keyboard focus and semantic reading order.
+- Guide Pause holds guide clock; Guide Restart seeks guide clock to 0; Guide Seek clamps to inclusive end and stops guided playback. Last frame at the exact total duration retains final content. Buttons must have explicit accessible names and disabled states.
+- On source changes/AI preview, import, edit, layout repair, browser mode exit or unmount, cancel running guide playback safely. Never persist guide clock in the infographic JSON or editor history. An invalid rejected import/proposal must not destroy the current guide.
+- Reduced motion skips fade automatically but preserves guide step content; users may also pause/seek manually. Avoid auto-generated narration, strobing, pulsing, hidden approval actions, or paid API calls.
+- Leave student Home/Explore shell and connected library for later milestones, aligned with \`docs/dot-ai-student-ui-product-target-v1.md\`.
+
+## R3-B1 RED tests
+
+- Canvas renderer respects per-node and per-link opacities and order; retained content stays fully visible, newly introduced content has eased alpha.
+- Confirm matching connector geometry from same supplied T17 pose; no particles drawn or modified.
+- Preflight reject invalid/missing/duplicate IDs and out-of-range opacity before any draw; verify context alpha/style state restoration and deterministic repeatability.
+- DOM overlay uses per-node opacity without changing semantic ordering, text, link metadata or number of canvases; default R2 markup remains unaffected.
+- No external fetch or provider call.
+
+First commit is **RED**: typed Canvas placeholder, additive optional overlay props, tests. After local RED verification implement GREEN, then full suite/lint/tsc/build and browser review. No branch merge or changes to \`main\`/\`development\` without explicit approval.
