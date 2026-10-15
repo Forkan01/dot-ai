@@ -100,11 +100,12 @@ describe("T24-P RED — explicit visual repair proposal and one-step approval", 
     const preview = plan();
     const input = overlapping();
     const changed = input.nodes
-      .filter((node, index) => node.kind !== "primitive-ref" &&
-        JSON.stringify(node.box) !== JSON.stringify(
-          preview.proposedLayer.nodes[index].kind === "primitive-ref"
-            ? null : preview.proposedLayer.nodes[index].box
-        ))
+      .filter((node, index) => {
+        const next = preview.proposedLayer.nodes[index];
+        return node.kind !== "primitive-ref" &&
+          next.kind !== "primitive-ref" &&
+          JSON.stringify(node.box) !== JSON.stringify(next.box);
+      })
       .map((node) => node.id);
     expect(changed.length).toBeGreaterThan(0);
     expect(preview.changedNodeIds).toEqual(changed);
