@@ -13,7 +13,7 @@ import type {
 export interface InfographicVisualReviewPanelProps {
   readonly current: InfographicVisualAuditReport;
   readonly responsive?: InfographicVisualMultiViewportReport;
-  readonly source?: "committed" | "proposal";
+  readonly source?: "committed" | "proposal" | "repair-proposal";
 }
 
 function countBySeverity(
@@ -43,7 +43,9 @@ export default function InfographicVisualReviewPanel({
         <p className="text-xs text-white/70">
           {source === "proposal"
             ? "Unapproved AI proposal — these findings describe the preview, not the saved infographic."
-            : "Current committed infographic — findings describe the displayed explanation."}
+            : source === "repair-proposal"
+              ? "Unapproved layout repair proposal — these findings describe the preview, not the saved infographic."
+              : "Current committed infographic — findings describe the displayed explanation."}
         </p>
         <p className="text-xs text-white/70">
           Current viewport: {current.width} × {current.height} px
