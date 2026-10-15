@@ -1,6 +1,6 @@
 # T24-R2 — Guided Explanation Learner UI (RED Contract)
 
-Status: **GREEN implementation committed; local verification pending**, October 15, 2026. R1 guide engine is GREEN (1,124/1,124 tests across 92 files). R2 adds a human-facing, explicit, local teaching mode without changing any existing persistence or AI behavior.
+Status: **GREEN locally and browser verified**, October 15, 2026. R1 guide engine is GREEN (1,124/1,124 tests across 92 files). R2 adds a human-facing, explicit, local teaching mode without changing any existing persistence or AI behavior.
 
 ## Goal and sample behavior
 
@@ -93,3 +93,16 @@ git status
 Expected totals if all new tests pass with no other changes: **32/32 R2 tests across three files**, **1,156/1,156 full tests across 95 files**. These are *targets*, not verified counts.
 
 After GREEN automated checks, manually test Start → Next → Previous → Last → First → Exit, screen-reader narration, focus indicators, two canvases, DOT Play/Seek while guide remains active, imported/edited content, and narrow-mobile responsive behavior. No merge to \`main\` or \`development\` without user approval.
+
+
+## October 15, 2026 — R2 verification completed
+
+User locally pulled feature head \`8b546cb\` and confirmed:
+- focused R2 tests: **32/32 across 3 files**;
+- complete suite: **1,156/1,156 across 95 files**;
+- ESLint, \`npx tsc --noEmit\`, optimized Next.js production build passed;
+- clean working tree, synchronized \`feature/t24-infographic-scene-spec\`.
+
+User subsequently completed **all eight browser checks**, covering: Start Guide, progressive Step 2 reveal, First/Previous/Next/Last, visible focus, Exit restores the infographic, DOT Play/Seek independence, safe editor opening and responsive layout/runtime checks. T24-R2 is complete. The Vite native-config warning remains nonblocking.
+
+Next: **T24-R3**, independently contracted teaching choreography. R2 manual navigation and T17 motion must remain unchanged by default.
