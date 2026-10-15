@@ -8,6 +8,7 @@ import InfographicThemeControls from "@/components/InfographicThemeControls";
 import InfographicAiReviewPanel from "@/components/InfographicAiReviewPanel";
 import InfographicVisualReviewPanel from "@/components/InfographicVisualReviewPanel";
 import type { InfographicAiPreview } from "@/lib/infographicAiPlanning";
+import type { InfographicLayoutRepairProposal } from "@/lib/infographicLayoutRepair";
 import type { InfographicVisualAuditReport, InfographicVisualMultiViewportReport } from "@/lib/infographicVisualAudit";
 import type { InfographicThemeId } from "@/lib/infographicThemes";
 import type { InfographicDiagramSpec } from "@/lib/infographicDiagramRecipes";
@@ -45,6 +46,13 @@ export interface InfographicAuthoringWorkspaceProps {
   readonly visualAudit?: InfographicVisualAuditReport;
   readonly visualResponsive?: InfographicVisualMultiViewportReport;
   readonly visualSource?: "committed" | "proposal";
+  /** T24-Q RED: opt-in, explicit repair review separate from AI approval. */
+  readonly repairPending?: InfographicLayoutRepairProposal | null;
+  readonly repairStatus?: string;
+  readonly onRepairSuggest?: () => void;
+  readonly onRepairApply?: () => void;
+  readonly onRepairDiscard?: () => void;
+  readonly repairDisabled?: boolean;
 }
 
 export default function InfographicAuthoringWorkspace({
