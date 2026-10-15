@@ -58,3 +58,22 @@ Existing \`components/InfographicOverlay.tsx\` receives **optional** props \`nod
 - No external fetch or provider call.
 
 First commit is **RED**: typed Canvas placeholder, additive optional overlay props, tests. After local RED verification implement GREEN, then full suite/lint/tsc/build and browser review. No branch merge or changes to \`main\`/\`development\` without explicit approval.
+
+
+## October 15, 2026 — R3-B1 RED checkpoint
+
+The initial RED branch now contains:
+- the typed but deliberately unimplemented `renderInfographicGuideChoreography` Canvas adapter in `lib/infographicGuideChoreographyCanvas.ts`;
+- additional **optional, typed-only** `nodeOpacities` and `focusStrength` props in `components/InfographicOverlay.tsx`, preserving all R2 markup until GREEN;
+- **12 Canvas adapter** and **11 accessible DOM overlay** contract tests, 23 new tests total.
+
+Expected RED failures arise from the Canvas adapter placeholder and missing overlay opacity presentation, not from the existing R3-A sampler. RED has **not yet been run locally**, so do not claim a pass or a particular failure count. The previous verified GREEN checkpoint remains **1,181 tests in 96 files**. New full-suite projected count when GREEN is **1,204 tests in 98 files**, subject to actual test discovery and results.
+
+Run just the two new RED test files:
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicGuideChoreographyCanvas.test.ts tests/t24InfographicGuideChoreographyOverlay.test.ts
+```
+
+After RED verification, implement the per-shape Canvas adapter and per-node HTML opacity in B1 GREEN, then run the complete suite, lint, TypeScript, production build and `git status`. Do not start B2 guide-clock UI changes before the B1 gate passes.
