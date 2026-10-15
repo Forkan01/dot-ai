@@ -9,8 +9,6 @@ import {
   undoInfographicEdit,
   redoInfographicEdit,
 } from "@/lib/infographicEditor";
-import { auditInfographicVisualQuality } from "@/lib/infographicVisualAudit";
-import { buildInfographicPresentation } from "@/lib/infographicPresentation";
 import type { DotInfographicLayerV1 } from "@/lib/infographicScene";
 import { createAuthoredInfographicFrame, createEditableInfographicDemoLayer } from "@/lib/infographicAuthoringDemo";
 
@@ -40,11 +38,6 @@ function plan() {
   const candidate = proposeInfographicLayoutRepair(original(), scene(), WIDTH, HEIGHT);
   if (!candidate) throw new Error("Expected an improving visual repair preview");
   return candidate;
-}
-function score(layer: DotInfographicLayerV1) {
-  return auditInfographicVisualQuality(
-    buildInfographicPresentation(layer, scene(), WIDTH, HEIGHT)
-  ).issues;
 }
 
 describe("T24-P RED — explicit visual repair proposal and one-step approval", () => {
