@@ -585,7 +585,7 @@ export default function InfographicLivePreview(): JSX.Element {
           aiGenerating={aiGenerating}
           visualAudit={visualAudit}
           visualResponsive={visualResponsive}
-          visualSource={pendingAi || currentRepair ? "proposal" : "committed"}
+          visualSource={pendingAi ? "proposal" : currentRepair ? "repair-proposal" : "committed"}
           repairPending={currentRepair}
           repairStatus={repairStatus}
           onRepairSuggest={suggestRepair}
