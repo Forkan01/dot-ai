@@ -46,7 +46,7 @@ export interface InfographicAuthoringWorkspaceProps {
   /** T24-O: opt-in read-only visual QA; absent for older/standalone users. */
   readonly visualAudit?: InfographicVisualAuditReport;
   readonly visualResponsive?: InfographicVisualMultiViewportReport;
-  readonly visualSource?: "committed" | "proposal";
+  readonly visualSource?: "committed" | "proposal" | "repair-proposal";
   /** T24-Q RED: opt-in, explicit repair review separate from AI approval. */
   readonly repairPending?: InfographicLayoutRepairProposal | null;
   readonly repairStatus?: string;
