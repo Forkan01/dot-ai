@@ -2450,3 +2450,121 @@ Production deployment of the AI endpoint remains
 disabled by default. Continue on
 `feature/t24-infographic-scene-spec` and do not modify
 `development` or `main` without explicit approval.
+
+
+
+## 25. T24-N verified GREEN and T24-O visual QA review UI (RED)
+
+### T24-N local automated GREEN — October 15, 2026
+
+- The user verified **24/24 targeted visual audit tests** passed in
+  two files.
+- Entire suite passed: **1,027/1,027 across 85 test files**.
+- ESLint, TypeScript (`npx tsc --noEmit`), optimized Next.js
+  production build, and clean Git status all succeeded.
+- Branch `feature/t24-infographic-scene-spec` tracked its remote.
+- The native Vite config-loader warning remained non-blocking.
+- This confirms pure read-only diagnostics, **not** actual
+  text pixel fitting, manual multi-device QA, a visual UI, or
+  resolution of the previously reported hydration issue.
+
+### T24-O — Display visual audit findings where users edit
+
+**Goal:** make T24-N useful in the infographic authoring workspace
+without introducing silent repair, changing scene history,
+altering DOT animation, or pretending that approximate text
+fitting is a browser-measured guarantee.
+
+**O1: Read-only visual quality review component**
+
+New `components/InfographicVisualReviewPanel.tsx`, intentionally
+a RED placeholder. Public props:
+- `current: InfographicVisualAuditReport` — report for
+  the currently displayed semantic presentation.
+- `responsive?: InfographicVisualMultiViewportReport` —
+  optional ordered reports across mobile/desktop sizes.
+- `source?: "committed" | "proposal"` — identify whether
+  the findings apply to saved editor history or an
+  **unapproved AI preview**.
+
+Accepted behavior after GREEN:
+- Dedicated accessible region
+  `aria-label="Infographic visual quality review"`.
+- Show current viewport dimensions, exact warning/error
+  counts, and every T24-N stable finding with message,
+  semantic node IDs, and optional affected link ID.
+- A clean report means **"No visual issues detected"**,
+  not "pixel-perfect" or an unconditional claim of quality.
+- Text-clipping issues must be clearly described as
+  **estimates requiring browser inspection**.
+- Responsive comparison must retain viewport ordering
+  and display each tested width/height and issue count,
+  not conflate different viewport findings.
+- The source label must distinguish the current committed
+  layer from an unapproved AI proposal so the user knows
+  which diagram the report is describing.
+- React must escape messages and IDs from untrusted
+  semantic data. Never inject HTML or use unsafe DOM APIs.
+- The review panel must not contain auto-repair controls,
+  automatic editor actions or provider calls.
+
+**O2: Opt-in authoring sidebar contract**
+
+`components/InfographicAuthoringWorkspace.tsx` now exposes
+optional `visualAudit`, `visualResponsive` and
+`visualSource` props; it does not render the T24-O panel
+yet, so tests intentionally fail. Once GREEN:
+- Render the review panel in the **existing** authoring
+  sidebar only when a current visual report is supplied.
+- Preserve standalone authoring without the report,
+  the initially closed editor, original two canvases,
+  the Shape Morph mode and all legacy controls.
+- In `InfographicLivePreview` derive current findings
+  from the SAME presentation being displayed, including
+  a pending AI preview, via
+  `auditInfographicVisualQuality(frame.presentation)`.
+- Derive responsive findings from the source semantic
+  layer and the same sampled DOT scene through
+  `auditInfographicVisualsAcrossViewports`, with fixed
+  diagnostic mobile and desktop viewport sizes.
+- Use memoized derived data, not new persisted fields
+  or user mutations. As playback/edits/previews change
+  presentation, findings can update without changing
+  the source scene.
+- No component should commit edits automatically, run
+  repair on mount or generate AI requests for QA.
+
+**Scope boundary:** automatic visual repair, DOM font
+measurement, screenshot comparison, focus/selection
+of problem nodes and fixing hydration are **not**
+implemented in this milestone. These need separate
+verified behavior and consent where editing is involved.
+
+### T24-O RED verification — 23 new tests
+
+- `tests/t24InfographicVisualReviewPanel.test.ts`:
+  **13** tests for accessible summaries, counts, issue
+  identifiers and messages, unapproved proposal labels,
+  responsive results, escaping, read-only behavior.
+- `tests/t24InfographicVisualReviewIntegration.test.ts`:
+  **10** tests for opt-in authoring composition,
+  real projected audit reports, mobile/desktop output,
+  source immutability and legacy workspace invariants.
+- Stubs are deliberate: `InfographicVisualReviewPanel`
+  currently returns `null`, and the authoring workspace
+  carries props but does not render the new component.
+
+```powershell
+git pull origin feature/t24-infographic-scene-spec
+npx vitest run tests/t24InfographicVisualReviewPanel.test.ts tests/t24InfographicVisualReviewIntegration.test.ts
+```
+
+Record actual RED results before implementation. If all
+23 new tests pass once GREEN, projected regression is
+**1,050 tests across 87 files**, pending local verification.
+After that, run full Vitest, lint, TypeScript, production
+build and `git status`. Confirm the panel's live behavior
+manually on mobile and desktop.
+
+Commit only to `feature/t24-infographic-scene-spec`.
+Never change `development` or `main` without approval.
