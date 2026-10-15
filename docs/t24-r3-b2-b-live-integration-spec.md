@@ -1,6 +1,6 @@
 # DOT AI T24-R3-B2-B — Live Teaching Playback Integration v1
 
-Status: **B2-B RED verified; GREEN source integrated, local verification pending** (October 15, 2026). Previous verified GREEN: B2-A 1,244/1,244 Vitest tests across 100 files, lint, typecheck, optimized Next.js build, clean synchronized feature branch. Do not confuse this baseline with future B2-B additions.
+Status: **B2-B automated GREEN verified; browser QA pending** (October 15, 2026). Previous verified GREEN: B2-A 1,244/1,244 Vitest tests across 100 files, lint, typecheck, optimized Next.js build, clean synchronized feature branch. Do not confuse this baseline with future B2-B additions.
 
 ## Intent
 
@@ -113,3 +113,12 @@ git status
 ```
 
 **Projected targets, not verified GREEN results:** focused 29/29, full 1,273/1,273 across 102 test files; lint, TypeScript, optimized build and clean Git. After GREEN checks, manual **browser verification** is required for time independence, display transitions, reduced motion, keyboard control and regression. Do not mark B2-B browser verified from source inspection alone. No merge to `main` or `development` without user approval.
+
+
+## October 15, 2026 — Automated GREEN gate verified
+
+User executed `git pull` on the feature branch to commit `574f87d`, focused B2-A playback tests **40/40 passed** (the B2-B focused tests were not run separately in that command), and full Vitest **1,273/1,273 passing across 102/102 files**, explicitly including both B2-B test files (**21/21 live integration and 8/8 live wiring**). `npm run lint`, `npx tsc --noEmit`, and `npm run build` completed successfully under Next.js 16.3.5. Branch was in sync with its upstream. Vite's native config-loader warning is nonblocking.
+
+`git status` indicated two **untracked, local-only test logs**: `b2b-focused.log` and `b2b-full.log`. The application and test outputs are GREEN, but the working tree is *not clean* until logs are removed or moved outside the repository. Do not commit test log artifacts. `Remove-Item .\\b2b-focused.log, .\\b2b-full.log` is optional only after the user has no need for these logs, followed by `git status`.
+
+**R3-B2-B automated GREEN is complete. Real-browser behavior is still unverified.** Next gate: manual checklist in `docs/t24-r3-b2-b-browser-qa-checklist.md`. Do not declare R3-C or full browser completion merely from Vitest/SSR/source-smoke tests. No merge to main or development without explicit approval.
