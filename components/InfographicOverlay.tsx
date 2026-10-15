@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import type { InfographicChoreographyOpacity } from "@/lib/infographicGuideChoreography";
 import { resolveInfographicTypography } from "@/lib/infographicTypography";
 import { resolveInfographicTheme, type InfographicThemeTokens } from "@/lib/infographicThemes";
 import type {
@@ -19,6 +20,9 @@ export interface InfographicOverlayProps {
   readonly theme?: InfographicThemeTokens;
   /** T24-R2: presentation-only highlight of currently visible guide objects. */
   readonly focusNodeIds?: readonly string[];
+  /** R3-B1 RED: typed only, until validated opacity composition is implemented. */
+  readonly nodeOpacities?: readonly InfographicChoreographyOpacity[];
+  readonly focusStrength?: number;
 }
 
 function pixelBox(box: InfographicPixelBox): CSSProperties {
