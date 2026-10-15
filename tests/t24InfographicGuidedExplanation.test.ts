@@ -129,7 +129,7 @@ describe("T24-R RED — strict authored visual explanation sequence", () => {
       changedStep((s) => { s.title = " "; }),
       changedStep((s) => { s.title = "x".repeat(121); }),
       changedStep((s) => { s.narration = "x".repeat(501); }),
-      changedStep((s) => { s.narration = "bad\\u0000text"; }),
+      changedStep((s) => { s.narration = "bad" + String.fromCharCode(0) + "text"; }),
     ]) {
       expect(() => validateInfographicGuideV1(bad, layer(), scene()))
         .toThrow(RangeError);
