@@ -5,6 +5,7 @@ import InfographicOverlay from "@/components/InfographicOverlay";
 import InfographicAuthoringWorkspace from "@/components/InfographicAuthoringWorkspace";
 import InfographicDirectHandles from "@/components/InfographicDirectHandles";
 import InfographicFileControls from "@/components/InfographicFileControls";
+import InfographicGuideControls from "@/components/InfographicGuideControls";
 import {
   createAuthoredInfographicFrame,
   createEditableInfographicDemoLayer,
@@ -26,6 +27,13 @@ import {
   importInfographicDemoJson,
 } from "@/lib/infographicPortableDemo";
 import { renderInfographicPresentation } from "@/lib/infographicPresentation";
+import { createInfographicDemoGuide } from "@/lib/infographicGuidedDemo";
+import {
+  navigateInfographicGuide,
+  sampleInfographicGuidedStep,
+  type InfographicGuideNavigation,
+  type InfographicGuideV1,
+} from "@/lib/infographicGuidedExplanation";
 import {
   approveInfographicLayoutRepair,
   currentInfographicRepairPreview,
@@ -94,6 +102,12 @@ export default function InfographicLivePreview(): JSX.Element {
   const [repairStatus, setRepairStatus] = useState(
     "Suggest a layout repair to preview any measurable improvement."
   );
+  // Transient learner mode: not persisted and never part of editor Undo/Redo.
+  const [guideSession, setGuideSession] = useState<{
+    readonly guide: InfographicGuideV1;
+    readonly stepIndex: number;
+    readonly sourceSnapshot: string;
+  } | null>(null);
   const [aiStatus, setAiStatus] = useState("Paste a plan to preview; approval is always explicit.");
   const [aiGenerating, setAiGenerating] = useState(false);
   const aiGenerationRef = useRef<InfographicAiGenerationSession | null>(null);
@@ -169,6 +183,28 @@ export default function InfographicLivePreview(): JSX.Element {
     [timeMs, viewport, visibleLayer]
   );
 
+  // T24-R2: the guide filters ONLY semantic presentation. DOT particle
+  // poses/groups always come from the same existing sampled T17 frame.
+  const availableGuide = useMemo(
+    () => createInfographicDemoGuide(history.layer, frame.scene),
+    [history.layer, frame.scene]
+  );
+  const activeGuide = guideSession && availableGuide &&
+    !isEditorOpen && !pendingAi && !pendingRepair && !currentRepair &&
+    !aiGenerating && !dragDraft &&
+    guideSession.sourceSnapshot === JSON.stringify(history.layer)
+      ? guideSession : null;
+  const guidedFrame = useMemo(
+    () => activeGuide
+      ? sampleInfographicGuidedStep(
+          activeGuide.guide, history.layer, frame.scene,
+          viewport.width, viewport.height, activeGuide.stepIndex
+        )
+      : null,
+    [activeGuide, history.layer, frame.scene, viewport.width, viewport.height]
+  );
+  const shownPresentation = guidedFrame?.presentation ?? frame.presentation;
+
   // T24-O: report exactly what is currently displayed, including an
   // unapproved proposal or temporary direct manipulation draft.
   // These are derived values only: no scene edit, save, provider call or
@@ -222,6 +258,7 @@ export default function InfographicLivePreview(): JSX.Element {
         );
         setDragDraft(null);
         setPendingAi(draft);
+        setGuideSession(null);
       },
       onStatus: (status) => {
         setAiGenerating(status === "generating");
@@ -255,6 +292,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const suggestRepair = () => {
+    setGuideSession(null);
     // Explicit only. Never compete with an AI proposal or provider request.
     if (pendingAi || aiGenerating) return;
     setPlaying(false);
@@ -277,6 +315,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const applyRepair = () => {
+    setGuideSession(null);
     if (pendingAi || aiGenerating || !currentRepair) {
       invalidateRepair();
       setRepairStatus("Repair preview expired or unavailable; no changes saved.");
@@ -299,11 +338,13 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const discardRepair = () => {
+    setGuideSession(null);
     setPendingRepair(null);
     setRepairStatus("Repair proposal discarded; no changes saved.");
   };
 
   const generateAiPlan = (prompt: string) => {
+    setGuideSession(null);
     const active = aiGenerationRef.current;
     if (!active) return;
     invalidateRepair();
@@ -317,6 +358,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const edit = (action: InfographicEditAction) => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -325,6 +367,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const undo = () => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -333,6 +376,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const redo = () => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -341,6 +385,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const selectDirectNode = (nodeId: string) => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -353,6 +398,7 @@ export default function InfographicLivePreview(): JSX.Element {
     gesture: InfographicPointerGesture,
     point: InfographicPointer
   ) => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -373,6 +419,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const applyLayoutPreset = (preset: InfographicLayoutPreset) => {
+    setGuideSession(null);
     // Explicit, undoable layout command. Never rewrite boxes on resize/play.
     invalidateRepair();
     cancelAiGeneration();
@@ -384,6 +431,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const insertDiagram = (spec: InfographicDiagramSpec) => {
+    setGuideSession(null);
     // Synchronous validation lets the form catch and show invalid-recipe
     // errors rather than throwing later in React's queued state updater.
     const updated = insertInfographicDiagram(
@@ -397,6 +445,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const previewAiPlan = (json: string) => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     const validated = parseInfographicAiPlan(json);
@@ -409,6 +458,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const approveAiPlan = () => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     if (!pendingAi) throw new RangeError("No pending AI proposal to approve");
@@ -423,6 +473,7 @@ export default function InfographicLivePreview(): JSX.Element {
   };
 
   const discardAiPlan = () => {
+    setGuideSession(null);
     invalidateRepair();
     cancelAiGeneration();
     setPendingAi(null);
@@ -435,6 +486,7 @@ export default function InfographicLivePreview(): JSX.Element {
   );
 
   const importJson = (json: string) => {
+    setGuideSession(null);
     // Strict validation is completed before any live state can change.
     // A foreign project is rejected rather than losing its DOT animation.
     const layer = importInfographicDemoJson(
@@ -458,27 +510,27 @@ export default function InfographicLivePreview(): JSX.Element {
     const dots = particleCanvasRef.current;
     const relationships = relationshipCanvasRef.current;
     if (!dots || !relationships) return;
-    dots.width = frame.presentation.width;
-    dots.height = frame.presentation.height;
-    relationships.width = frame.presentation.width;
-    relationships.height = frame.presentation.height;
+    dots.width = shownPresentation.width;
+    dots.height = shownPresentation.height;
+    relationships.width = shownPresentation.width;
+    relationships.height = shownPresentation.height;
     const dotContext = dots.getContext("2d");
     const relationshipContext = relationships.getContext("2d");
     if (!dotContext || !relationshipContext) return;
 
     renderMultiObjectScene(
       dotContext, frame.scene, frame.groups,
-      frame.presentation.width, frame.presentation.height,
+      shownPresentation.width, shownPresentation.height,
       { objectColors: { sun: "#FBBF24", earth: "#60A5FA" } }
     );
     relationshipContext.clearRect(
-      0, 0, frame.presentation.width, frame.presentation.height
+      0, 0, shownPresentation.width, shownPresentation.height
     );
     renderInfographicPresentation(
-      relationshipContext, frame.presentation,
+      relationshipContext, shownPresentation,
       infographicThemeRenderStyle(visualTheme)
     );
-  }, [frame, visualTheme]);
+  }, [frame, shownPresentation, visualTheme]);
 
   // A single requestAnimationFrame loop owns playback. Seeking, pausing,
   // switching preview modes or unmounting cancels it deterministically.
@@ -536,6 +588,30 @@ export default function InfographicLivePreview(): JSX.Element {
     setTimeMs(next);
   };
 
+  const startGuide = () => {
+    if (!availableGuide || isEditorOpen || pendingAi || pendingRepair ||
+        aiGenerating || dragDraft) return;
+    setGuideSession({
+      guide: availableGuide,
+      stepIndex: 0,
+      sourceSnapshot: JSON.stringify(history.layer),
+    });
+  };
+
+  const guideNavigate = (action: InfographicGuideNavigation) => {
+    setGuideSession((previous) => {
+      if (!previous || previous.sourceSnapshot !== JSON.stringify(history.layer)) {
+        return null;
+      }
+      return {
+        ...previous,
+        stepIndex: navigateInfographicGuide(
+          previous.guide, previous.stepIndex, action
+        ),
+      };
+    });
+  };
+
   return (
     <section aria-label="Live DOT infographic demonstration"
       data-infographic-theme={activeTheme}
@@ -548,7 +624,8 @@ export default function InfographicLivePreview(): JSX.Element {
         aria-label="DOT infographic relationship canvas"
         className="pointer-events-none absolute inset-0 z-[1] block h-full w-full" />
       <div className="pointer-events-none absolute inset-0 z-[2]">
-        <InfographicOverlay presentation={frame.presentation} theme={visualTheme} />
+        <InfographicOverlay presentation={shownPresentation} theme={visualTheme}
+          focusNodeIds={guidedFrame?.focusNodeIds} />
       </div>
 
       {isEditorOpen && !pendingAi && !currentRepair && (
@@ -594,18 +671,29 @@ export default function InfographicLivePreview(): JSX.Element {
         />
       )}
 
-      <div className="absolute bottom-6 left-1/2 z-10 w-[min(94vw,580px)] -translate-x-1/2 rounded-2xl border border-white/20 bg-black/85 p-4 shadow-xl backdrop-blur-md">
+      <div className="absolute bottom-6 left-1/2 z-10 max-h-[88dvh] w-[min(94vw,580px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/20 bg-black/85 p-4 shadow-xl backdrop-blur-md">
         <h1 className="text-lg font-semibold">DOT AI — Infographic Demo</h1>
         <p className="mt-1 text-xs text-white/70">
           DOT particles and their explanations share one keyframe timeline.
           This is not an orbital physics simulation.
         </p>
-        <div className="mt-3 flex items-center justify-between gap-3">
+        {activeGuide && (
+          <div className="mt-3">
+            <InfographicGuideControls
+              guide={activeGuide.guide}
+              stepIndex={activeGuide.stepIndex}
+              onNavigate={guideNavigate}
+              onExit={() => setGuideSession(null)}
+            />
+          </div>
+        )}
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
             aria-expanded={isEditorOpen}
             onClick={() => {
+              setGuideSession(null);
               invalidateRepair();
               cancelAiGeneration();
               setDragDraft(null);
@@ -616,6 +704,18 @@ export default function InfographicLivePreview(): JSX.Element {
           >
             {isEditorOpen ? "Close editor" : "Edit infographic"}
           </button>
+          {!activeGuide && availableGuide && !isEditorOpen && !pendingAi &&
+            !pendingRepair && !aiGenerating && !dragDraft && (
+            <button type="button"
+              aria-label="Start guided infographic explanation"
+              onClick={startGuide}
+              className="rounded-lg border border-sky-400/60 px-3 py-2 text-sm
+                text-sky-100 hover:bg-sky-500/20 focus-visible:outline-2
+                focus-visible:outline-offset-2 focus-visible:outline-blue-300"
+            >
+              Start guide
+            </button>
+          )}
           <span className="text-xs text-white/60">Export JSON to keep edits beyond this session.</span>
         </div>
         <div className="mt-3">
