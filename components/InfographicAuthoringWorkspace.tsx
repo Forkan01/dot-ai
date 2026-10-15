@@ -6,6 +6,7 @@ import InfographicLayoutControls from "@/components/InfographicLayoutControls";
 import InfographicDiagramControls from "@/components/InfographicDiagramControls";
 import InfographicThemeControls from "@/components/InfographicThemeControls";
 import InfographicAiReviewPanel from "@/components/InfographicAiReviewPanel";
+import InfographicVisualReviewPanel from "@/components/InfographicVisualReviewPanel";
 import type { InfographicAiPreview } from "@/lib/infographicAiPlanning";
 import type { InfographicVisualAuditReport, InfographicVisualMultiViewportReport } from "@/lib/infographicVisualAudit";
 import type { InfographicThemeId } from "@/lib/infographicThemes";
@@ -51,6 +52,7 @@ export default function InfographicAuthoringWorkspace({
   onApplyLayout, onInsertDiagram, activeTheme, onThemeChange,
   aiPending, aiStatus, onAiPreview, onAiApprove, onAiDiscard,
   onAiGenerate, onAiCancel, aiGenerating,
+  visualAudit, visualResponsive, visualSource,
 }: InfographicAuthoringWorkspaceProps): JSX.Element {
   return (
     <aside
@@ -94,6 +96,15 @@ export default function InfographicAuthoringWorkspace({
               generating={aiGenerating}
             />
           )}
+        </div>
+      )}
+      {visualAudit && (
+        <div className="border border-white/15 bg-black/85 px-4 pb-4 text-white">
+          <InfographicVisualReviewPanel
+            current={visualAudit}
+            responsive={visualResponsive}
+            source={visualSource}
+          />
         </div>
       )}
     </aside>
