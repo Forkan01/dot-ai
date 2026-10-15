@@ -7,6 +7,7 @@ import InfographicDiagramControls from "@/components/InfographicDiagramControls"
 import InfographicThemeControls from "@/components/InfographicThemeControls";
 import InfographicAiReviewPanel from "@/components/InfographicAiReviewPanel";
 import type { InfographicAiPreview } from "@/lib/infographicAiPlanning";
+import type { InfographicVisualAuditReport, InfographicVisualMultiViewportReport } from "@/lib/infographicVisualAudit";
 import type { InfographicThemeId } from "@/lib/infographicThemes";
 import type { InfographicDiagramSpec } from "@/lib/infographicDiagramRecipes";
 import type { InfographicLayoutPreset } from "@/lib/infographicLayout";
@@ -39,6 +40,10 @@ export interface InfographicAuthoringWorkspaceProps {
   readonly onAiGenerate?: (prompt: string) => void;
   readonly onAiCancel?: () => void;
   readonly aiGenerating?: boolean;
+  /** T24-O: opt-in read-only visual QA; absent for older/standalone users. */
+  readonly visualAudit?: InfographicVisualAuditReport;
+  readonly visualResponsive?: InfographicVisualMultiViewportReport;
+  readonly visualSource?: "committed" | "proposal";
 }
 
 export default function InfographicAuthoringWorkspace({
