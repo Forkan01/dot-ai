@@ -1,6 +1,6 @@
 # DOT AI — T25-B2 Offline Visual Change Proposals v1
 
-Status: **T25-B2 RED verified; GREEN source committed; local GREEN and browser verification pending** (October 16, 2026).
+Status: **T25-B2 automated GREEN verified (1,517 tests); browser acceptance pending** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -101,3 +101,17 @@ git status
 ```
 
 If any gate fails, fix this B2 branch and rerun those checks before claiming GREEN.
+
+ 
+## October 16, 2026 — Locally verified automated GREEN
+
+The user pulled `dbee715` onto `feature/t25-b2-visual-followup-proposals` and provided local Windows PowerShell logs confirming:
+
+- Focused `t25VisualFollowUpProposal` and `t25VisualFollowUpPreviewUi` suites: **37/37 passed in 2/2 files**.
+- Full Vitest regression suite: **1,517/1,517 passed in 115/115 files**.
+- `npm run lint`: **passed**, no lint errors.
+- `npx tsc --noEmit`: **passed**, no TypeScript errors.
+- `npm run build`: **passed**, Next.js 16.3.5 (Turbopack), successful production compile, TypeScript checks, static routes `/`, `/explore`, `/infographic`, `/studio` and existing server API routes.
+- `git status`: **clean** and synchronized with `origin/feature/t25-b2-visual-followup-proposals`.
+
+**T25-B2 automated GREEN is verified, but live browser acceptance is still pending.** The user should inspect the read-only before/after preview for selected objects, confirm previewing does not move DOT particles or create edits, test invalidation after a drag or new selection, mobile form accessibility and B1/Infographic/Studio regressions. See `docs/t25-b2-browser-qa.md`. No merge to `main` or `development` without explicit user approval.
