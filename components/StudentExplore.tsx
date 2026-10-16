@@ -11,6 +11,15 @@ import {
 } from "@/lib/studentExploreLearning";
 import type { PreviewObjectProperties } from "@/lib/objectProperties";
 import type { VisualObject } from "@/lib/visualObjects";
+import {
+  STUDENT_VIEWPORT_MIN_ZOOM,
+  STUDENT_VIEWPORT_MAX_ZOOM,
+  createStudentCanvasViewport,
+  zoomStudentCanvasViewport,
+  panStudentCanvasViewport,
+  frameStudentCanvasObject,
+  resetStudentCanvasViewport,
+} from "@/lib/studentCanvasViewport";
 
 type InspectorView = "understand" | "properties";
 
@@ -27,6 +36,14 @@ export default function StudentExplore(): JSX.Element {
   const [objects, setObjects] = useState<readonly VisualObject[]>([]);
   const [view, setView] = useState<InspectorView>("understand");
   const [sceneCommand, setSceneCommand] = useState<SceneEditorCommand | null>(null);
+  const [viewport, setViewport] = useState(createStudentCanvasViewport);
+  const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
+
+  const zoomBy = (factor: number) => {
+    setViewport((current) =>
+      zoomStudentCanvasViewport(current, factor, window.innerWidth, window.innerHeight)
+    );
+  };
 
   // The canvas publishes selection and properties in the same event. Ignore
   // transitional old snapshots rather than presenting one object's numeric
@@ -46,6 +63,16 @@ export default function StudentExplore(): JSX.Element {
     }));
   };
 
+  const frameSelected = () => {
+    if (!lesson.properties) return;
+    const { x, y } = lesson.properties;
+    setViewport((current) =>
+      frameStudentCanvasObject(
+        current, { x, y }, window.innerWidth, window.innerHeight
+      )
+    );
+  };
+
   const tabClass = (active: boolean) =>
     "flex-1 rounded-lg px-3 py-2 text-sm font-medium transition-colors " +
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 " +
@@ -61,6 +88,11 @@ export default function StudentExplore(): JSX.Element {
           onSceneChange={setObjects}
           onPropertiesChange={setSelectedProperties}
           sceneCommand={sceneCommand}
+          viewport={viewport}
+          navigationMode={navigationMode}
+          onPanRequest={(dx, dy) =>
+            setViewport((current) => panStudentCanvasViewport(current, dx, dy))
+          }
         />
       </div>
       <StudentNavigation active="explore" />
@@ -71,6 +103,49 @@ export default function StudentExplore(): JSX.Element {
           <span className="mx-2 text-slate-500">•</span>
           Select or drag Sun and Earth to explore
         </div>
+      </div>
+
+      <div role="group" aria-label="Explore camera controls"
+        className="pointer-events-auto absolute right-4 top-40 z-20 flex w-[min(92vw,280px)] flex-wrap items-center justify-center gap-2 rounded-2xl border border-white/15 bg-[#0b192b]/95 p-3 shadow-lg shadow-black/30 backdrop-blur-xl sm:right-6 sm:top-28">
+        <div role="group" aria-label="Explore navigation mode"
+          className="flex w-full items-center gap-2">
+          <button type="button" aria-label="Select mode"
+            aria-pressed={navigationMode === "select"}
+            onClick={() => setNavigationMode("select")}
+            className={"flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 " +
+              (navigationMode === "select" ? "border-cyan-400/50 bg-blue-500/25 text-white" : "border-white/10 text-slate-300 hover:bg-white/10")}>
+            Select
+          </button>
+          <button type="button" aria-label="Pan mode"
+            aria-pressed={navigationMode === "pan"}
+            onClick={() => setNavigationMode("pan")}
+            className={"flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 " +
+              (navigationMode === "pan" ? "border-cyan-400/50 bg-blue-500/25 text-white" : "border-white/10 text-slate-300 hover:bg-white/10")}>
+            Pan
+          </button>
+        </div>
+        <button type="button" aria-label="Zoom out"
+          disabled={viewport.zoom <= STUDENT_VIEWPORT_MIN_ZOOM}
+          onClick={() => zoomBy(1 / 1.25)}
+          className="rounded-lg border border-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">−</button>
+        <output aria-label="Current zoom" className="min-w-12 text-center text-sm font-semibold tabular-nums text-slate-200">
+          {Math.round(viewport.zoom * 100)}%
+        </output>
+        <button type="button" aria-label="Zoom in"
+          disabled={viewport.zoom >= STUDENT_VIEWPORT_MAX_ZOOM}
+          onClick={() => zoomBy(1.25)}
+          className="rounded-lg border border-white/10 px-3 py-2 text-sm font-medium text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">+</button>
+        <button type="button" aria-label="Frame selected"
+          disabled={!lesson.properties}
+          onClick={frameSelected}
+          className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">
+          Frame selected
+        </button>
+        <button type="button" aria-label="Reset view"
+          onClick={() => setViewport(resetStudentCanvasViewport())}
+          className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+          Reset
+        </button>
       </div>
 
       <aside aria-label="Object inspector"
