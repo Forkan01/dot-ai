@@ -8,7 +8,7 @@ export default function StudentInfographic(): JSX.Element {
     <main aria-label="DOT student infographic page"
       className="relative h-[100dvh] min-h-[570px] w-full overflow-hidden bg-[#07101e] text-white">
       <div className="absolute inset-0">
-        <InfographicLivePreview />
+        <InfographicLivePreview variant="student" />
       </div>
       <StudentNavigation active="infographic" />
     </main>
