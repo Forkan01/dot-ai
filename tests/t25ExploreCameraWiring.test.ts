@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { createElement } from "react";
+import { createElement, type ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import StudentExplore from "@/components/StudentExplore";
@@ -9,7 +9,7 @@ import StudioPage from "@/app/studio/page";
 
 const exploreSource = readFileSync(resolve(process.cwd(), "components/StudentExplore.tsx"), "utf8");
 const canvasSource = readFileSync(resolve(process.cwd(), "components/SolarSystemCanvas.tsx"), "utf8");
-const render = (element: React.ReactElement) => renderToStaticMarkup(element);
+const render = (element: ReactElement) => renderToStaticMarkup(element);
 const exploreHtml = () => render(createElement(StudentExplore));
 
 describe("T25-A2-B RED — real camera controls and Canvas2D integration", () => {
