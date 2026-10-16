@@ -1,6 +1,6 @@
 # DOT AI — T25-B2 Offline Visual Change Proposals v1
 
-Status: **T25-B2 automated GREEN verified (1,517 tests); browser acceptance pending** (October 16, 2026).
+Status: **T25-B2 ACCEPTED — 1,517-test automated GREEN and user-confirmed browser acceptance** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -115,3 +115,8 @@ The user pulled `dbee715` onto `feature/t25-b2-visual-followup-proposals` and pr
 - `git status`: **clean** and synchronized with `origin/feature/t25-b2-visual-followup-proposals`.
 
 **T25-B2 automated GREEN is verified, but live browser acceptance is still pending.** The user should inspect the read-only before/after preview for selected objects, confirm previewing does not move DOT particles or create edits, test invalidation after a drag or new selection, mobile form accessibility and B1/Infographic/Studio regressions. See `docs/t25-b2-browser-qa.md`. No merge to `main` or `development` without explicit user approval.
+
+ 
+## October 16, 2026 — User browser acceptance confirmed
+
+The user reported: **“T25-B2 browser verification passed. All five visual proposal, non-destructive preview, stale-state and regression checks worked. Continue to the next DOT AI milestone.”** This is confirmation of the five compact browser checks, not an item-by-item independent audit of the eight-point extended checklist. The previously verified local automated gate was **37/37 focused, 1,517/1,517 full tests across 115 files**, ESLint, TypeScript, Next.js production build and a clean synchronized feature branch. **T25-B2 complete.** Next stage: T25-B3, separate explicitly authorized, stale-safe application of previously previewed position changes through the existing T14 canvas property-edit path. No paid API, public deployment, or merge without approval.
