@@ -59,6 +59,11 @@ import {
   type SolarSystemPreview,
 } from "@/lib/solarSystemPreview";
 import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
+import { createStudentSceneFollowUpContext } from "@/lib/studentSceneFollowUp";
+import {
+  validateStudentApprovedVisualMove,
+  type StudentApprovedVisualMove,
+} from "@/lib/studentVisualMoveApproval";
 import type { ShapeType } from "@/lib/dotEngine";
 import { applyDotTextCommands, parseDotCommandScript } from "@/lib/textCommands";
 import {
@@ -89,6 +94,12 @@ export interface ObjectPropertyEditCommand {
   readonly revision: number;
   readonly objectId: string;
   readonly changes: PreviewObjectPropertyChanges;
+}
+
+/** User-confirmed B3 move, independent of text/AI commands and authoring. */
+export interface ApprovedVisualMoveCommand {
+  readonly revision: number;
+  readonly approval: StudentApprovedVisualMove;
 }
 
 /** All T15 scene editing actions are serialized by a revision number. */
@@ -180,6 +191,9 @@ interface SolarSystemCanvasProps {
   readonly onPropertiesChange?: (properties: PreviewObjectProperties | null) => void;
   /** A revision-numbered edit avoids losing consecutive changes to one field. */
   readonly propertyEdit?: ObjectPropertyEditCommand | null;
+  /** Optional student-only command, always revalidated against live canvas data. */
+  readonly approvedVisualMoveCommand?: ApprovedVisualMoveCommand | null;
+  readonly onApprovedVisualMoveStatus?: (message: string) => void;
   /** Scene objects in their current draw order, for the parent layer inspector. */
   readonly onSceneChange?: (objects: readonly VisualObject[]) => void;
   /** Layer and toolbar actions from the workspace, or null before any edit. */
@@ -242,6 +256,8 @@ export default function SolarSystemCanvas({
   onSelectionChange,
   onPropertiesChange,
   propertyEdit = null,
+  approvedVisualMoveCommand = null,
+  onApprovedVisualMoveStatus,
   onSceneChange,
   sceneCommand = null,
   persistenceCommand = null,
@@ -263,6 +279,7 @@ export default function SolarSystemCanvas({
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
+  const lastApprovedVisualMoveRevisionRef = useRef(0);
   const pendingAiPlanRef = useRef<PendingAiProposal | null>(null);
   const aiRequestAbortRef = useRef<AbortController | null>(null);
   const aiRequestSerialRef = useRef(0);
@@ -806,6 +823,83 @@ export default function SolarSystemCanvas({
     );
   }, [
     propertyEdit, onPropertiesChange,
+    pauseForEditing, refreshSequenceBaseline,
+  ]);
+
+  /**
+   * B3 user-approved move path. The child must not trust React's last
+   * published inspector snapshot: build a new B1 context from the canvas's
+   * current scene, selected object and actual property values before any
+   * particle target is touched. Monotonic revisions prevent replay.
+   */
+  useEffect(() => {
+    if (approvedVisualMoveCommand === null) return;
+    if (!Number.isSafeInteger(approvedVisualMoveCommand.revision) ||
+        approvedVisualMoveCommand.revision < 1) {
+      onApprovedVisualMoveStatus?.("Rejected: invalid move revision.");
+      return;
+    }
+    if (approvedVisualMoveCommand.revision <= lastApprovedVisualMoveRevisionRef.current) {
+      return;
+    }
+    // Even a rejected request is consumed; React rerenders cannot replay it.
+    lastApprovedVisualMoveRevisionRef.current = approvedVisualMoveCommand.revision;
+
+    const canvas = canvasRef.current;
+    const editor = previewRef.current;
+    if (!canvas || !editor || dragRef.current !== null) {
+      onApprovedVisualMoveStatus?.(
+        "Rejected: canvas unavailable or object is being dragged. Preview again."
+      );
+      return;
+    }
+
+    try {
+      const selectedId = selectedObjectRef.current;
+      const properties = selectedId === null
+        ? null : getPreviewObjectProperties(editor, selectedId);
+      const currentContext = createStudentSceneFollowUpContext(
+        editor.scene.objects, selectedId, properties
+      );
+      const approval = validateStudentApprovedVisualMove(
+        approvedVisualMoveCommand.approval, currentContext
+      );
+
+      // All stale/tamper checks completed BEFORE beginning an edit.
+      pauseForEditing();
+      const now = performance.now();
+      if (transitionRef.current !== null) {
+        updateDotTransition(transitionRef.current, now);
+        transitionRef.current = null;
+      }
+      const updated = setPreviewObjectProperties(
+        editor, approval.objectId,
+        { x: approval.to.x, y: approval.to.y },
+        canvas.width, canvas.height
+      );
+      if (updated === editor) {
+        throw new RangeError("Approved position was unchanged");
+      }
+      previewRef.current = retainEditorCounters(editor, updated);
+      refreshSequenceBaseline(previewRef.current);
+      transitionRef.current = beginDotTransition(
+        updated.groups.flatMap((group) => group.dots),
+        650, now, "ease-in-out"
+      );
+      onSceneChange?.(updated.scene.objects);
+      onPropertiesChange?.(getPreviewObjectProperties(updated, approval.objectId));
+      onApprovedVisualMoveStatus?.(
+        "Applied: " + approval.objectId + " moved to X " +
+        approval.to.x.toFixed(3) + ", Y " + approval.to.y.toFixed(3) + "."
+      );
+    } catch {
+      onApprovedVisualMoveStatus?.(
+        "Rejected: the scene or proposal changed. Preview again."
+      );
+    }
+  }, [
+    approvedVisualMoveCommand, onApprovedVisualMoveStatus,
+    onSceneChange, onPropertiesChange,
     pauseForEditing, refreshSequenceBaseline,
   ]);
 
