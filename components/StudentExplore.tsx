@@ -86,7 +86,7 @@ export default function StudentExplore(): JSX.Element {
         </p>
       </aside>
 
-      <div className="pointer-events-auto absolute bottom-5 right-4 z-20 max-w-[240px] rounded-2xl border border-white/10 bg-[#0d192b]/90 px-4 py-3 text-xs text-slate-300 backdrop-blur-lg sm:bottom-6 sm:right-6">
+      <div className="pointer-events-auto absolute bottom-5 right-4 z-20 hidden max-w-[240px] sm:block rounded-2xl border border-white/10 bg-[#0d192b]/90 px-4 py-3 text-xs text-slate-300 backdrop-blur-lg sm:bottom-6 sm:right-6">
         <a href="/infographic?topic=sun-earth-motion"
           className="font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
           Learn step by step <span aria-hidden="true">↗</span>
