@@ -1,6 +1,6 @@
 # DOT AI — T25 Student UI Foundation Specification v1
 
-Status: **T25-A1 latest navigation tests, ESLint, TypeScript, build verified; CSS warning fix and browser QA pending** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
+Status: **T25-A1 all automated gates GREEN (1,304 tests / 104 files, lint, TypeScript, build); browser acceptance pending** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
 
 ## Product outcome
 
@@ -132,3 +132,10 @@ User successfully pulled `6b5e0ca`, reran **31/31 focused tests**, **ESLint (pas
 Next dev warning about `scroll-behavior: smooth` was introduced by A1's `app/globals.css`. Removed this unnecessary style from that file in commit `5d742b6`, rather than adding a special root data attribute. **This latest CSS change has not yet been locally reverified**. Root hydration mismatch on `<html>` remains under observation and is not assumed fixed. A concrete learner QA checklist now exists at `docs/t25-a1-student-ui-browser-qa.md`, including visual prompts, unsupported inputs, Explore selection/movement, Infographic R2/R3 play, Engine Lab regression, mobile, keyboard and console.
 
 To complete the T25-A1 automated gate on latest HEAD, run `git pull --ff-only`, focused Vitest, lint, TypeScript, build, *full Vitest*, Git status, then short browser QA. Don't claim post-CSS all-GREEN or full browser completion before results. No merge into main/development.
+
+
+## October 16, 2026 — Final local automated GREEN recorded
+
+After pulling commit `9adccfc` with the global smooth-scroll warning fix, user verified full Vitest **1,304/1,304** (104/104 files), ESLint pass, TypeScript pass, production build pass and clean synchronized Git. Dev server served the student Home. The user shared a second screenshot of the new Home showing the prompt and navigation; a **single Next.js 1 Issue** badge remains, corresponding to the earlier root `<html>` hydration attribute mismatch. The smooth-scrolling warning did not recur in the supplied terminal log. The root hydration mismatch cause is still unconfirmed; do not mark browser QA complete or attribute it definitively to an extension. All functional browser acceptance points (prompt submission, Explore interaction, guided playback, Engine Lab) remain to be confirmed. Detailed checklist and diagnosis in `docs/t25-a1-student-ui-browser-qa.md`.
+
+T25-A1 source is automated GREEN; next priority is short live functionality acceptance before T25-A2, without merging to `main` or `development`.
