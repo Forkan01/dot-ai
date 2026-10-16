@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
+import { createSolarSystemPreview } from "@/lib/solarSystemPreview";
+import { beginPreviewDrag, updatePreviewDrag } from "@/lib/previewPointerInteraction";
 import {
   STUDENT_VIEWPORT_MIN_ZOOM,
   STUDENT_VIEWPORT_MAX_ZOOM,
@@ -226,4 +228,62 @@ describe("T25-A2-B RED — real DOT camera projection and inverse pointer mappin
       expect(spy).not.toHaveBeenCalled();
     } finally { spy.mockRestore(); }
   });
+  it("hit-tests the original Earth object from a zoomed and panned client pointer", () => {
+    const preview = createSolarSystemPreview(WIDTH, HEIGHT);
+    const view = { zoom: 1.5, offsetX: -180, offsetY: -190 };
+    const screen = projectStudentCanvasPoint(view, { x: 587, y: 327 });
+    const scene = clientPointToStudentScene(
+      bounds.left + screen.x / 2, bounds.top + screen.y / 2,
+      bounds, WIDTH, HEIGHT, view
+    );
+    const before = JSON.stringify(preview);
+    const drag = beginPreviewDrag(preview, scene, WIDTH, HEIGHT);
+    expect(drag?.objectId).toBe("earth");
+    expect(scene.x).toBeCloseTo(587, 8);
+    expect(scene.y).toBeCloseTo(327, 8);
+    expect(JSON.stringify(preview)).toBe(before);
+  });
+
+  it("moves the selected object's real geometry by inverse zoom, keeping other dots intact", () => {
+    const preview = createSolarSystemPreview(WIDTH, HEIGHT);
+    const view = { zoom: 1.5, offsetX: -180, offsetY: -190 };
+    const startScreen = projectStudentCanvasPoint(view, { x: 587, y: 327 });
+    const clientToScene = (screenX: number, screenY: number) =>
+      clientPointToStudentScene(
+        bounds.left + screenX / 2, bounds.top + screenY / 2,
+        bounds, WIDTH, HEIGHT, view
+      );
+    const session = beginPreviewDrag(
+      preview, clientToScene(startScreen.x, startScreen.y),
+      WIDTH, HEIGHT
+    );
+    expect(session?.objectId).toBe("earth");
+    const sunBefore = JSON.stringify(preview.groups[0].dots);
+    const idsBefore = preview.groups[1].dots.map((dot) => dot.id);
+    const moved = updatePreviewDrag(
+      preview, session!,
+      clientToScene(startScreen.x + 60, startScreen.y + 30),
+      WIDTH, HEIGHT
+    );
+    const earth = moved.scene.objects.find((object) => object.id === "earth")!;
+    expect(earth.position.x).toBeCloseTo(0.77, 8); // 60 / 1.5 / 800
+    expect(earth.position.y).toBeCloseTo(0.5633333333, 8); // 30 / 1.5 / 600
+    expect(JSON.stringify(moved.groups[0].dots)).toBe(sunBefore);
+    expect(moved.groups[1].dots.map((dot) => dot.id)).toEqual(idsBefore);
+  });
+
+  it("zoom, pan and frame never edit scene geometry or the underlying DOT particles", () => {
+    const preview = createSolarSystemPreview(WIDTH, HEIGHT);
+    const before = JSON.stringify(preview);
+    const zoomed = zoomStudentCanvasViewport(
+      createStudentCanvasViewport(), 1.5, WIDTH, HEIGHT
+    );
+    const panned = panStudentCanvasViewport(zoomed, -40, 70);
+    const framed = frameStudentCanvasObject(
+      panned, preview.scene.objects[1].position, WIDTH, HEIGHT
+    );
+    expect(framed.zoom).toBe(1.5);
+    expect(JSON.stringify(preview)).toBe(before);
+  });
+
 });
