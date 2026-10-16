@@ -1,6 +1,6 @@
 # DOT AI — T25-A1 Student UI Browser Acceptance
 
-Status: **automated verification succeeded before one small CSS warning fix; manual browser QA pending** (October 16, 2026).
+Status: **all T25-A1 automated checks GREEN after CSS fix; functional browser QA and root hydration investigation pending** (October 16, 2026).
 
 ## Observed evidence
 
@@ -39,3 +39,24 @@ npm run dev
 If nothing fails, report **A1: 1–7 PASS**, or note failures and the first error only. Tests count and builds must be locally verified after the latest CSS change before formally marking *this commit* automated GREEN. T25-A2 scene inspector polish starts only once A1 key interactions work in the browser, but a nonblocking extension-related warning alone does not require stopping product development.
 
 No merge to `main` or `development` without explicit approval.
+
+
+## October 16, 2026 — latest desktop evidence and full GREEN confirmation
+
+User pulled latest `9adccfc` containing the removal of global smooth scrolling and verified:
+
+- **1,304/1,304 full Vitest tests across 104 files passed**, including the T25-A1 suites.
+- **ESLint passed**, **TypeScript `--noEmit` passed**, and **Next.js 16.3.5 production build succeeded** with root, Explore, Infographic, and Engine Lab routes.
+- `git status` was **clean**, branch synchronized with `origin/feature/t25-student-ui-foundation`.
+- `npm run dev` started and returned `GET / 200`.
+- A new desktop screenshot displays the Student Home brand/navigation, prompt-first hero, textarea, and Explore/Infographic intent controls. It also shows the Next.js red **1 Issue** badge. The screenshot is not evidence that submitted prompts or interactive canvases were manually tested.
+- The previous **smooth-scrolling warning is absent** from this new log; that warning is provisionally resolved.
+- The old root `<html>` hydration mismatch **persists** with an extra `style={{transition-property:"none",margin-right:"0px"}}`. No root inline style is present in our `app/layout.tsx`. Browser extension/DOM mutation versus development tooling remain hypotheses, not determined causes.
+
+**Next browser diagnostic, without speculative source code changes**:
+1. Keep `npm run dev` running; visit Home in a clean Chrome Guest or Incognito window with extensions disabled.
+2. Reload and check whether the red **1 Issue** badge/hydration warning persists.
+3. If it persists, stop the dev server and compare `npm run build; npm run start` in the same clean profile. Inspect `document.documentElement.getAttribute("style")` versus the raw HTML response (View Source). Do not add `suppressHydrationWarning` merely to hide the error.
+4. Independently confirm the required Home prompt, unsupported topic, Explore object movement/inspector, Infographic guide, legacy Engine Lab, mobile/keyboard checks above; only mark those PASS after direct observation.
+
+The goal is to move to T25-A2 once core student interactions are verified, while tracking nonbreaking dev overlay warnings separately. Automated milestone **GREEN** is complete; browser milestone is still **pending**.
