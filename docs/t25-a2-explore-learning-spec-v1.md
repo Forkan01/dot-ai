@@ -1,6 +1,6 @@
 # DOT AI — T25-A2 Explore Learning Workspace Spec v1
 
-Status: **T25-A2-A RED staged; local RED verification pending, no behavior implemented** (October 16, 2026).
+Status: **T25-A2-A RED verified; GREEN implementation committed, local GREEN verification pending** (October 16, 2026).
 Base: T25-A1 **accepted** (1,304/1,304 Vitest across 104 files, ESLint, TypeScript, Next.js build, confirmed browser functional verification). Browser hydration warning was eliminated after removing problematic browser extensions; no app workaround required.
 
 ## Vision and scope
@@ -56,3 +56,31 @@ npx vitest run tests/t25ExploreLearningInspector.test.ts tests/t25ExploreStudent
 Some tests will pass even in RED (unchanged canvas, old Move Earth control, SSR safety), but new semantic inspector and selection wiring tests must fail as expected. User should send just **Test Files / Tests** summary; do not copy all failure traces. If the new branch already exists locally, use `git switch feature/t25-a2-explore-workspace` and `git pull --ff-only` instead.
 
 After observing RED, implement A2-A GREEN with tests and full gate (focused tests, full Vitest, ESLint, TypeScript, Next build, clean Git) and subsequent manual browser QA. Do not treat SSR source tests as evidence of live pointer/key events; those require real browser testing. No merges without user approval.
+
+ 
+## October 16, 2026 — Observed RED and completed GREEN source
+
+User attached the terminal output after the exact two focused RED suites. **31 tests collected; 23 expected failures and 8 passes**, across 2 test files. Failures were the intentional empty learning adapter and missing scene-bound inspector controls, not unexpected runtime TypeScript/compiler failures. The full terminal failure trace was extensive and was not necessary beyond the summary.
+
+**GREEN implementation now committed (not yet locally tested):**
+- `lib/studentExploreLearning.ts` validates each `VisualObject` using the existing canonical DOT object constructor; detects duplicates and malformed selected IDs; provides authored and factual Sun/Star and Earth/Planet educational roles while handling arbitrary other object labels/shapes generically. Selected live `PreviewObjectProperties` are copied only after strict selected-ID and numeric validation; no inferred/fake coordinates, mutations, storage or network.
+- `components/StudentExplore.tsx` uses the actual `SolarSystemCanvas` callbacks `onSceneChange`, `onSelectionChange`, `onPropertiesChange` and the existing T15 `sceneCommand` revisioned `select` mechanism, retaining pointer drag and Move/Return Earth behavior. The Inspector lists scene-owned objects as focusable buttons, offers **Understand** (semantic teaching copy + a question) and **Properties** (real normalized coordinates, scale, degrees), and keeps labels and navigation accessible. `sceneCommand` uses unique revisions even on repeated selections. During transient selected ID changes, mismatched old property snapshots are hidden rather than misattributed.
+- Existing `SolarSystemCanvas` and `DotWorkspace` source files are unchanged. No new dependencies, schema migrations, AI calls, database or browser storage.
+
+**Local GREEN verification requested:**
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25ExploreLearningInspector.test.ts tests/t25ExploreStudentUi.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Target **31/31 focused** and **1,335/1,335 full tests across 106 files**, projected from prior verified A1 baseline, **not observed GREEN results**. When the log is too long, use `npx vitest run --reporter=dot` for a compact output or save output outside repo and show the last lines. Log any failures, fix on A2 feature branch, and rerun the full gate before claiming completed automated GREEN.
+
+After automated tests pass, perform **actual browser QA**: `/explore` loads Sun and Earth, keyboard object buttons select/focus actual objects, Understand teaches the selected object, Properties displays truthful canvas callback values while dragging/moving, Move Earth animation still works, the panel scrolls on mobile, and `/infographic` plus `/studio` work unchanged. Unit and SSR wiring tests do not prove interactive UI correctness.
+
+No merge into main/development without explicit user approval.
