@@ -1,6 +1,6 @@
 # DOT AI — T25-A3-A Student Infographic Browser Acceptance
 
-Status: **all automated checks GREEN; live browser acceptance pending** (October 16, 2026).
+Status: **T25-A3-A browser acceptance confirmed by user; automated GREEN remains verified** (October 16, 2026).
 
 ## Before opening the app
 
@@ -22,3 +22,8 @@ Report `A3-1–A3-8 PASS` or identify which specific step failed. Automated SSR 
 ## Scope
 
 T25-A3-A does not enable arbitrary prompts, paid AI scene generation, shared scene library, user accounts or persistence. Those features remain future separately gated work. No merge to main/development without explicit approval.
+
+
+## October 16, 2026 — User confirmation
+
+User explicitly replied **“yes worked, next”** after the T25-A3-A acceptance instructions. This records overall successful browser verification, not independent evidence for each checklist line. Preserve `feature/t25-a3-student-infographic` as the accepted baseline for future work.
