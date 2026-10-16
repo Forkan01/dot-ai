@@ -1,6 +1,6 @@
 # DOT AI — T25-B1 Grounded Local Contextual Follow-up Spec v1
 
-Status: **T25-B1 RED contracts committed; local RED verification pending; no Explore UI integration yet** (October 16, 2026).
+Status: **T25-B1 RED verified; GREEN source committed; local automated GREEN and browser acceptance pending** (October 16, 2026).
 
 ## Accepted baseline and source of truth
 
@@ -81,3 +81,31 @@ Select-String -Path "$env:TEMP\dot-t25b1-red.log" -Pattern "Test Files|Tests " |
 ```
 
 If already on a local tracking B1 branch, use `git switch feature/t25-b1-contextual-followup` and `git pull --ff-only` instead of another `--track`. Share the two summary lines only; no need for large failure details. Once RED is confirmed, implement the strict offline model and the real student-only panel in a separate GREEN commit, then run the 46 focused checks, full regression, ESLint, TypeScript, production build and browser QA. **Do not mark GREEN or browser acceptance prematurely, and do not merge or publish without explicit consent.**
+
+
+## October 16, 2026 — RED verified and GREEN implementation awaiting local checks
+
+The user checked out `feature/t25-b1-contextual-followup` on Windows and supplied the targeted RED summary: **2 failed test files; 35 expected failures, 11 passes, 46 tests**. This confirms intentionally incomplete context/answer logic and missing form. The prior T25-A3-B stable baseline was **1,434/1,434 tests in 111 files**, ESLint/TS/Next.js build passed, and user-confirmed browser QA.
+
+GREEN feature code committed, but **not yet tested on user's Windows environment**:
+
+- `lib/studentSceneFollowUp.ts` uses the existing canonical T25 Explore lesson/visual-object validators to construct live read-only scene context, selected object and actual published property snapshots. Its deterministic canonical JSON fingerprint includes scene geometry, stable object IDs, actual selection and live properties. Pure offline `answerStudentSceneFollowUp` strictly accepts three supported question intents (with documented narrow aliases), reports unsupported/selection-needed/property-pending cases, rejects control chars and >200-character questions, and formats real normalized canvas positions. `isStudentSceneFollowUpCurrent` verifies stored result consistency and suppresses an answer when the original scene context is no longer current.
+- `components/StudentSceneFollowUp.tsx` is a client-only local form with native labeled bounded text input, Ask button, three explicit suggested question buttons and polite status feedback. State remains local and no fetch/API or scene command is dispatched. A change to source selection/geometry removes the previous answer and shows a clear re-ask notice, without introducing an additional canvas or animation clock.
+- `components/StudentExplore.tsx` now projects follow-up context from the **same** `objects`, `selectedObjectId` and `liveProperties` as the tested scene inspector, and places one `StudentSceneFollowUp` inside the existing responsive inspector before Move Earth. The existing zoom/pan/framing, drag, Understand/Properties and linked Infographic route are preserved. All T24/T25-A3 and Studio components remain untouched.
+- Browser checklist is at `docs/t25-b1-browser-qa.md`.
+
+**Projected, not yet observed:** focused **46/46**, full **1,480/1,480 tests across 113 files**. Before declaring GREEN the user must run:
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25SceneFollowUpContext.test.ts tests/t25SceneFollowUpUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b1-focused.log"
+Select-String -Path "$env:TEMP\dot-t25b1-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx vitest run --reporter=dot *> "$env:TEMP\dot-t25b1-full.log"
+Select-String -Path "$env:TEMP\dot-t25b1-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+If the targeted tests, full regression suite, lint, TypeScript or Next.js build fail, fix on this feature branch and repeat all gates. Browser QA afterward is mandatory; no merge into `main` or `development`, no paid provider calls or public deployment without separate explicit user approval.
