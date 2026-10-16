@@ -10,6 +10,8 @@ import {
 
 export interface StudentVisualFollowUpProposalProps {
   readonly context: StudentSceneFollowUpContext;
+  /** Optional parent notification; never applies a preview to the scene. */
+  readonly onProposalChange?: (proposal: VisualProposal | null) => void;
 }
 
 const EXAMPLES = ["Center selected", "Move selected right"] as const;
@@ -19,7 +21,7 @@ const EXAMPLES = ["Center selected", "Move selected right"] as const;
  * This component has no canvas commands, application button or provider API.
  */
 export default function StudentVisualFollowUpProposal({
-  context,
+  context, onProposalChange,
 }: StudentVisualFollowUpProposalProps): JSX.Element {
   const [instruction, setInstruction] = useState("");
   const [result, setResult] = useState<VisualProposal | null>(null);
@@ -28,10 +30,13 @@ export default function StudentVisualFollowUpProposal({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     try {
-      setResult(createStudentVisualFollowUpProposal(context, instruction));
+      const next = createStudentVisualFollowUpProposal(context, instruction);
+      setResult(next);
+      onProposalChange?.(next.status === "proposed" ? next : null);
       setFeedback("");
     } catch {
       setResult(null);
+      onProposalChange?.(null);
       setFeedback("Use a plain-text instruction of at most 200 characters.");
     }
   };
@@ -63,6 +68,7 @@ export default function StudentVisualFollowUpProposal({
             onClick={() => {
               setInstruction(example);
               setResult(null);
+              onProposalChange?.(null);
               setFeedback("");
             }}
             className="rounded-lg border border-violet-300/20 bg-violet-300/[0.08] px-3 py-2 text-xs text-violet-100 hover:bg-violet-400/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300">
@@ -83,6 +89,7 @@ export default function StudentVisualFollowUpProposal({
           onChange={(event) => {
             setInstruction(event.currentTarget.value);
             setResult(null);
+            onProposalChange?.(null);
             setFeedback("");
           }}
           className="min-w-0 w-full rounded-lg border border-white/15 bg-black/20 px-3 py-2 text-sm text-white placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-300"/>
