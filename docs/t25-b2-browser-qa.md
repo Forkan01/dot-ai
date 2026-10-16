@@ -1,6 +1,6 @@
 # DOT AI — T25-B2 Preview-Only Position Proposal Browser QA
 
-Status: **checklist prepared; automated GREEN and user browser acceptance pending**.
+Status: **automated GREEN verified; live browser acceptance pending**.
 
 ## Before the browser
 
@@ -18,3 +18,8 @@ Verify focused **37/37**, projected full **1,517/1,517** tests in 115 files, `np
 8. **Regressions/no cost:** B1 offline Q&A continues to work (including stale answers); `/infographic` Start guide, progress, DOT and teaching clocks still work; `/studio` still has Shape Morph and original infographic editor and JSON file controls. No console/hydration errors, automatic provider requests, scene modifications, saved state, or unexpected network access on preview.
 
 Send `B2-1–B2-8 PASS`, or the failing item and what happened. Static tests are not proof of actual browser behavior. T25-B2 deliberately implements **preview only**; any user-approved scene change belongs to a future separately gated milestone.
+
+ 
+## Automated gate verified
+
+User-provided Windows logs confirm **37/37 focused** and **1,517/1,517 full tests in 115 test files**, ESLint, TypeScript, Next.js 16.3.5 production build and a clean synchronized feature branch. The checks above are now the remaining manual acceptance gate. Browser interaction, visual layout and no scene changes on Preview still require user confirmation.
