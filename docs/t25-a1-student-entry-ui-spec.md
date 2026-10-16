@@ -1,6 +1,6 @@
 # DOT AI — T25 Student UI Foundation Specification v1
 
-Status: **T25-A1 all automated gates GREEN (1,304 tests / 104 files, lint, TypeScript, build); browser acceptance pending** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
+Status: **T25-A1 COMPLETE — 1,304/1,304 tests, lint, TypeScript, build and user-confirmed browser acceptance** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
 
 ## Product outcome
 
@@ -139,3 +139,8 @@ To complete the T25-A1 automated gate on latest HEAD, run `git pull --ff-only`, 
 After pulling commit `9adccfc` with the global smooth-scroll warning fix, user verified full Vitest **1,304/1,304** (104/104 files), ESLint pass, TypeScript pass, production build pass and clean synchronized Git. Dev server served the student Home. The user shared a second screenshot of the new Home showing the prompt and navigation; a **single Next.js 1 Issue** badge remains, corresponding to the earlier root `<html>` hydration attribute mismatch. The smooth-scrolling warning did not recur in the supplied terminal log. The root hydration mismatch cause is still unconfirmed; do not mark browser QA complete or attribute it definitively to an extension. All functional browser acceptance points (prompt submission, Explore interaction, guided playback, Engine Lab) remain to be confirmed. Detailed checklist and diagnosis in `docs/t25-a1-student-ui-browser-qa.md`.
 
 T25-A1 source is automated GREEN; next priority is short live functionality acceptance before T25-A2, without merging to `main` or `development`.
+
+
+## October 16, 2026 — T25-A1 fully accepted
+
+User confirmed that disabling/removing problematic Chrome extensions eliminated the browser issue badge in their regular profile, following an earlier clean Incognito result. User explicitly confirmed successful functional browser verification. The previously unconfirmed root hydration mismatch is therefore attributed to a profile-specific extension or removed extensions (exact extension unidentified). No `suppressHydrationWarning` or code workaround was introduced. T25-A1 is complete; proceed to T25-A2 Explore improvements on a separate feature branch, keeping `main` and `development` unchanged.
