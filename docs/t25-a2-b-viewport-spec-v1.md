@@ -1,6 +1,6 @@
 # DOT AI — T25-A2-B Camera Zoom, Pan and Scene Framing Spec v1
 
-Status: **RED contract staged; local RED verification pending** (October 16, 2026).
+Status: **T25-A2-B RED committed; local RED verification pending** (October 16, 2026).
 Stable base: `feature/t25-a2-explore-workspace`, T25-A2-A accepted in the browser with **1,335/1,335 tests**, lint, TypeScript and production build passed. This new, isolated branch is `feature/t25-a2-b-viewport`. Do not merge to `main` or `development` without explicit approval.
 
 ## Product purpose
@@ -50,3 +50,32 @@ Use the existing T12–T18 `SolarSystemCanvas`, no extra Canvas, no copying the 
 After RED, implement GREEN on this branch in small verified commits. Run focused tests, full Vitest, ESLint, TypeScript and Next.js build. **Do not claim GREEN until local Windows results are supplied.** Then perform browser QA: zoom-center anchoring, select/drag at nonidentity camera, pan mode over objects with no object movement, framing, reset, pointer across resize and mobile, while Infographic/Engine Lab remain unmodified.
 
 No public deployment, feature merge, AI API calls, database/auth changes or additional dependencies in B.
+
+
+## October 16, 2026 — RED checkpoint committed
+
+From the confirmed accepted A2-A branch, created `feature/t25-a2-b-viewport` and committed:
+
+- `lib/studentCanvasViewport.ts`: pure typed camera interfaces and zoom limits, with **intentionally RED** projection, inverse, CSS client pointer, anchored zoom, pan and framing functions. Only the identity camera and reset are implemented as trivial constants at RED.
+- `tests/t25CanvasViewport.test.ts`: **26 pure camera unit tests** for inverse mapping, CSS scaling, pointer capture outside bounds, zoom anchoring/limits, panning, framing selected object, validation, no mutation or network access.
+- `tests/t25ExploreCameraWiring.test.ts`: **14 SSR/source-contract tests** for optional canvas viewport props, Canvas2D camera transform, complete canvas clear, explicit select/pan pointer modes, controlled camera toolbar with accessible buttons and continued A2-A/Engine Lab compatibility.
+
+**40 new tests in 2 files.** At the latest verified A2-A baseline **1,335 tests in 106 files**, the projected GREEN total is **1,375 in 108 files**, **not** a verified test result.
+
+No modifications to `StudentExplore.tsx`, `SolarSystemCanvas.tsx`, scene primitives, editor, animation loop, routes or CSS were made when staging RED. The existing A2-A functionality remains fully present on the current branch. RED failures must be observed locally before GREEN coding.
+
+### Local first-time checkout and targeted RED (PowerShell)
+
+Stop `npm run dev` with Ctrl+C, then:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-a2-b-viewport
+npx vitest run tests/t25CanvasViewport.test.ts tests/t25ExploreCameraWiring.test.ts --reporter=dot
+```
+
+**Expect failures.** The source intentionally throws unimplemented errors and lacks the new real camera UI. The focused reporter should limit output; if Vitest still prints all failed assertions, save them to a log **outside** the repository (e.g. PowerShell `... *> "$env:TEMP\dot-t25-a2-b-red.log"`) and show only `Get-Content "$env:TEMP\dot-t25-a2-b-red.log" -Tail 16`. Only the `Test Files` and `Tests` summary is needed.
+
+If the branch already exists locally, run `git switch feature/t25-a2-b-viewport` and `git pull --ff-only` instead of a new track checkout. Never run `git pull origin feature/t25-a2-b-viewport` while still on A2-A, because that could mix feature histories.
+
+After user RED confirmation, implement B GREEN in small commits with the full suite, ESLint, TypeScript, production build and physical browser acceptance. No merge or public deployment without explicit approval.
