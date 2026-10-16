@@ -1,6 +1,6 @@
 # DOT AI — T25-B2 Preview-Only Position Proposal Browser QA
 
-Status: **automated GREEN verified; live browser acceptance pending**.
+Status: **T25-B2 browser accepted by user; automated GREEN previously verified**.
 
 ## Before the browser
 
@@ -23,3 +23,8 @@ Send `B2-1–B2-8 PASS`, or the failing item and what happened. Static tests are
 ## Automated gate verified
 
 User-provided Windows logs confirm **37/37 focused** and **1,517/1,517 full tests in 115 test files**, ESLint, TypeScript, Next.js 16.3.5 production build and a clean synchronized feature branch. The checks above are now the remaining manual acceptance gate. Browser interaction, visual layout and no scene changes on Preview still require user confirmation.
+
+ 
+## Acceptance record
+
+The user explicitly confirmed all five compact preview, non-destructive/stale-state and regression checks succeeded and requested the next milestone. The longer eight-point checklist has no independent per-item report. This B2 feature branch is the accepted baseline for T25-B3.
