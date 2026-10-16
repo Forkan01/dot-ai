@@ -1,6 +1,6 @@
 # DOT AI — T25-A1 Student UI Browser Acceptance
 
-Status: **automated GREEN; clean Incognito Home has no red hydration issue; functional browser QA pending** (October 16, 2026).
+Status: **T25-A1 automated GREEN and functional browser acceptance CONFIRMED; profile extension issue resolved** (October 16, 2026).
 
 ## Observed evidence
 
@@ -67,3 +67,12 @@ The goal is to move to T25-A2 once core student interactions are verified, while
 The user opened `http://localhost:3000` in a Chrome **Incognito** window and shared a screenshot. The page displays the expected Student Home UI with no **red "1 Issue"** badge; only the normal Next.js dev indicator appears. This is evidence that the hydration mismatch present in the regular Chrome profile is **profile-specific or extension-related**, not reproducible in the user's current Incognito setup. An extension is a likely cause, but **the exact cause has not been identified**. Do not modify `app/layout.tsx` or add `suppressHydrationWarning` based on this warning alone. If desired, isolate by disabling regular-profile extensions and re-enabling one at a time.
 
 This cross-check covers **Home rendering only**, not manual acceptance of user interactions. Next confirm prompt routing and honest unsupported-topic feedback, Explore Earth movement/selection, T24 Infographic guide playback, and original Engine Lab. Keep automatic GREEN and browser acceptance distinct; start T25-A2 only after real learner interactions work. No app code change needed for this Incognito observation.
+
+
+## October 16, 2026 — Final user-confirmed browser acceptance
+
+The user reported that after **removing some Chrome extensions**, the development app's red hydration issue badge no longer appears in the normal browser profile. The earlier warning was therefore **associated with the removed extension(s)**; which specific extension was responsible was not determined. The user explicitly confirmed **functional browser verification was successful** after this change. Treat T25-A1 browser acceptance as **PASS by user confirmation**, without claiming screenshot-level evidence for every individual manual step.
+
+All previous automated gates are also GREEN at latest checked app code: **1,304/1,304 tests across 104 files, ESLint, TypeScript, production Next.js build, clean working tree**. T25-A1 is now complete. The confirmation required **no code change** to fix hydration. The nonblocking Vite config-loader warning is unrelated and remains a future tooling cleanup task.
+
+Next milestone: `T25-A2` richer Explore student experience (scene-derived semantic inspector, keyboard-selectable object list, understand/inspect views, responsive presentation), in a new isolated branch with RED→GREEN tests; preserve legacy Engine Lab, animation engine, schema and DOT object identities.
