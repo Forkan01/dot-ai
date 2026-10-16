@@ -1,6 +1,6 @@
 # DOT AI — T25-B2 Offline Visual Change Proposals v1
 
-Status: **T25-B2 RED tests committed; local RED verification pending; no feature implementation** (October 16, 2026).
+Status: **T25-B2 RED verified; GREEN source committed; local GREEN and browser verification pending** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -71,3 +71,33 @@ Select-String -Path "$env:TEMP\dot-t25b2-red.log" -Pattern "Test Files|Tests " |
 ```
 
 The tests **should intentionally fail** since the planner and preview UI are RED stubs; share the summarized output, not the full stack trace. If this branch is already local use `git switch feature/t25-b2-visual-followup-proposals` and `git pull --ff-only`. After actual RED verification, implement the smallest reliable preview-only GREEN code and retest focused/full Vitest, lint, `npx tsc --noEmit`, Next.js build and real browser. Do not merge or deploy without approval.
+
+ 
+## October 16, 2026 — RED observed; preview-only GREEN committed
+
+User's Windows PowerShell log on the `feature/t25-b2-visual-followup-proposals` branch confirmed **2 failed test files, 29 expected failures, 8 passes (37 tests)**. This is the intended RED milestone.
+
+GREEN implementation on this same isolated branch is now committed; local GREEN has **not** yet been run:
+
+- `lib/studentVisualFollowUpProposal.ts`: bounded offline grammar for `Center selected`, directions left/right/up/down by 0.100 normalized units and explicit `Move selected to X Y` finite decimal targets. Uses the existing B1 strict canonical scene validation; rejects unsupported, absent selection/properties, out-of-bounds and unchanged targets, never clamps silently. Successful proposal holds a detached object ID/source fingerprint and original/proposed positions; no particle or scene mutation. `isStudentVisualFollowUpProposalCurrent` recomputes and checks the entire original proposal to reject stale/altered values.
+- `components/StudentVisualFollowUpProposal.tsx`: user-submitted read-only visual preview. Native instruction form, suggested-fill buttons, `Preview change` action, polite feedback and two-column before/after `<dl>`. Explicit **Preview only — no scene changes applied** disclaimer, no Apply control, no API/scene command, and stale result suppression.
+- `components/StudentExplore.tsx`: renders a single preview panel using **the same real `followUpContext`** immediately after the previously accepted B1 offline Q&A and before the existing Move Earth control. Retains one original canvas, selection, camera controls and other Explore actions.
+- `docs/t25-b2-browser-qa.md`: browser verification covering change preview, non-destructive behavior, out-of-bounds/unsupported cases, scene fingerprint invalidation, mobile keyboard input and all older route regressions.
+
+**Not yet verified locally:** focused **37/37**, full **1,517/1,517 tests in 115 files** are *projected targets* from the prior verified B1 1,480-test baseline. Require actual local reports for focused/full Vitest, ESLint, TypeScript, production build and clean Git, followed by observed real-browser acceptance. Do not merge to `main` or `development` without explicit approval.
+
+### Next Windows PowerShell checks
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25VisualFollowUpProposal.test.ts tests/t25VisualFollowUpPreviewUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b2-focused.log"
+Select-String -Path "$env:TEMP\dot-t25b2-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx vitest run --reporter=dot *> "$env:TEMP\dot-t25b2-full.log"
+Select-String -Path "$env:TEMP\dot-t25b2-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+If any gate fails, fix this B2 branch and rerun those checks before claiming GREEN.
