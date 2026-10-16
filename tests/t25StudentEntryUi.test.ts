@@ -71,19 +71,19 @@ describe("T25-A1 RED — student-first routes, accessible entry and engine reuse
   it("marks exactly the Home link current on the Home route", () => {
     const html = render(createElement(StudentNavigation, { active:"home" }));
     expect((html.match(/aria-current="page"/g) ?? [])).toHaveLength(1);
-    expect(html).toMatch(/<a[^>]*href="\/"[^>]*aria-current="page"/);
+    expect(html).toMatch(/<a(?=[^>]*href="\/")(?=[^>]*aria-current="page")[^>]*>/);
   });
 
   it("marks the Explore route current without lying about the Infographic tab", () => {
     const html = render(createElement(StudentNavigation, { active:"explore" }));
     expect((html.match(/aria-current="page"/g) ?? [])).toHaveLength(1);
-    expect(html).toMatch(/<a[^>]*href="\/explore"[^>]*aria-current="page"/);
+    expect(html).toMatch(/<a(?=[^>]*href="\/explore")(?=[^>]*aria-current="page")[^>]*>/);
   });
 
   it("marks the Infographic route current and preserves real anchor navigation", () => {
     const html = render(createElement(StudentNavigation, { active:"infographic" }));
     expect((html.match(/aria-current="page"/g) ?? [])).toHaveLength(1);
-    expect(html).toMatch(/<a[^>]*href="\/infographic"[^>]*aria-current="page"/);
+    expect(html).toMatch(/<a(?=[^>]*href="\/infographic")(?=[^>]*aria-current="page")[^>]*>/);
   });
 
   it("renders a live Explore canvas rather than a static generated image", () => {
