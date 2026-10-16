@@ -7,6 +7,7 @@ import InfographicDirectHandles from "@/components/InfographicDirectHandles";
 import InfographicFileControls from "@/components/InfographicFileControls";
 import InfographicGuideControls from "@/components/InfographicGuideControls";
 import InfographicGuidePlaybackControls from "@/components/InfographicGuidePlaybackControls";
+import StudentInfographicLessonProgress from "@/components/StudentInfographicLessonProgress";
 import {
   createAuthoredInfographicFrame,
   createEditableInfographicDemoLayer,
@@ -755,7 +756,7 @@ export default function InfographicLivePreview({
         className={
           "absolute left-1/2 z-10 w-[min(94vw,580px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/20 shadow-xl backdrop-blur-md " +
           (isStudent
-            ? "bottom-4 max-h-[min(54dvh,480px)] bg-[#091628]/95 p-4 shadow-black/40 sm:bottom-6 sm:max-h-[min(64dvh,560px)] sm:p-5"
+            ? "bottom-4 max-h-[min(60dvh,540px)] overscroll-contain bg-[#091628]/95 p-4 shadow-black/40 sm:bottom-6 sm:max-h-[min(68dvh,600px)] sm:p-5"
             : "bottom-6 max-h-[88dvh] bg-black/85 p-4")
         }>
         <h1 className={isStudent
@@ -770,8 +771,16 @@ export default function InfographicLivePreview({
             ? "Explore a guided Sun and Earth keyframe illustration. The teaching guide and DOT animation have independent clocks. This is not an orbital physics simulation."
             : "DOT particles follow a keyframe timeline; guided explanations use an independent teaching clock. This is not an orbital physics simulation."}
         </p>
+        {isStudent && activeGuide && (
+          <div className="mt-4">
+            <StudentInfographicLessonProgress
+              guide={activeGuide.guide}
+              state={activeGuide.playback}
+            />
+          </div>
+        )}
         {activeGuide && (
-          <div className="mt-3">
+          <div className={isStudent ? "mt-3 space-y-2" : "mt-3"}>
             <InfographicGuideControls
               guide={activeGuide.guide}
               stepIndex={activeGuide.playback.stepIndex}
