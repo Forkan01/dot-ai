@@ -1,6 +1,6 @@
 # DOT AI — T25-A3-B Guided Lesson Progress and Responsive Student Layout
 
-Status: **T25-A3-B RED committed; local RED verification pending; no new student behavior implemented** (October 16, 2026).
+Status: **T25-A3-B RED verified; GREEN implementation committed; local automated GREEN/browser acceptance pending** (October 16, 2026).
 
 ## Stable baseline and branch discipline
 
@@ -71,3 +71,33 @@ Select-String -Path "$env:TEMP\dot-a3b-red.log" -Pattern "Test Files|Tests " | S
 Expected: meaningful failures because the RED model and read-only component are intentionally incomplete, while existing T24 baselines still pass. The focus suite should collect all 35 tests, but test totals and failures **must be taken from local output**. Do not paste large failure traces. On an already-checked-out B branch use `git switch feature/t25-a3-b-lesson-progress` and `git pull --ff-only` instead of `--track`.
 
 After the user provides RED output, implement a small GREEN change and reverify the full suite, lint, TypeScript, production build and real browser guide/navigation. No feature merge or external AI use is authorized.
+
+
+## October 16, 2026 — RED observed; GREEN code ready for user's local checks
+
+User's PowerShell summary from the two new focused RED suites was **2 failed files, 25 expected failures and 10 passes (35 total)**. This confirms intentional gaps in the pure adapter, semantic outline, and student wiring. The original A3-A 1,399-test GREEN baseline was verified in the previous milestone.
+
+Implemented on isolated `feature/t25-a3-b-lesson-progress`:
+
+- `lib/studentInfographicLessonProgress.ts` now validates `InfographicGuideV1` and its independent guide playback with the **existing** `validateInfographicGuidePlaybackState`; returns one-based current index, total step count, current source title/narration and cloned ordered per-step `past/current/upcoming` presentation metadata. No new T24 guide schema, clock, network or storage.
+- `components/StudentInfographicLessonProgress.tsx` renders a read-only ordered `<ol aria-label="Lesson steps">` containing authored titles and exactly one `aria-current="step"`, plus an accessible native `<progress>` for *step position* (not learning mastery), with a horizontally scrollable narrow-screen layout and no new buttons or animation controls.
+- `components/InfographicLivePreview.tsx` imports and renders the outline only when **`isStudent && activeGuide`**, using the real `activeGuide.guide` and `activeGuide.playback`. It remains absent until Start guide and in the legacy authoring view. Adjusts only the student panel's responsive max-height/overscroll styling, keeping GuideControls, GuidePlaybackControls, semantic overlay, both canvas layers, RAF and DOT timeline unchanged.
+- No modifications to `StudentInfographic.tsx`, T24 guided demo, step validation, clocks or Engine Lab components. No merges/deployments or provider calls.
+
+**Pending automated GREEN**: The focused suite should now be **35/35**, and the full regression target is **1,434/1,434 across 111 test files** (projected from the prior verified 1,399/109 baseline, not yet observed). Full Vitest, lint, TypeScript, production build and clean Git must still be verified by user's Windows environment. After automated GREEN, follow `docs/t25-a3-b-browser-qa.md` for actual animation/navigation/mobile and Engine Lab behavior.
+
+### Local GREEN commands
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25StudentInfographicLessonProgress.test.ts tests/t25StudentInfographicLessonUi.test.ts --reporter=dot *> "$env:TEMP\dot-a3b-focused.log"
+Select-String -Path "$env:TEMP\dot-a3b-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx vitest run --reporter=dot *> "$env:TEMP\dot-a3b-full.log"
+Select-String -Path "$env:TEMP\dot-a3b-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+If any gate fails, fix it on this B feature branch and rerun before claiming completion. Do not alter `main`/`development` without user's explicit approval.
