@@ -1,6 +1,6 @@
 # DOT AI — T25-A3 Student Infographic Learning Surface v1
 
-Status: **T25-A3-A automated GREEN verified (1,399 tests); browser acceptance pending** (October 16, 2026).
+Status: **T25-A3-A ACCEPTED — 1,399/1,399 automated tests and user-confirmed browser acceptance** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -100,3 +100,10 @@ User pulled commit `5a18b3d` on `feature/t25-a3-student-infographic` and provide
 - `git status`: current branch `feature/t25-a3-student-infographic`, synchronized with origin, **working tree clean**.
 
 **T25-A3-A automated GREEN is confirmed, not yet browser accepted.** Continue to `docs/t25-a3-a-browser-qa.md`: visually verify Step 1 of 3, Next/Previous, Animate explanation, independent DOT timeline, responsive scroll and preserved Engine Lab editing and JSON file transfer. Only user-observed real browser interactions can close the acceptance gate. No engine or application code change is indicated by these clean logs, and no feature merges are authorized.
+
+
+## October 16, 2026 — T25-A3-A browser acceptance confirmed
+
+User replied **“yes worked, next”** immediately after the T25-A3-A browser checklist, confirming the student-first Sun/Earth Infographic presentation, guided explanation/playback, independent DOT timeline, and Engine Lab regression checks they performed were successful. Do not claim a per-item detailed log of all eight checklist points beyond the user's overall acceptance. Previous verified automated gate remains **21/21 focused; 1,399/1,399 full suite in 109 files**, lint, TypeScript and Next.js production build passed and clean Git. No UI workaround was required. **T25-A3-A complete.**
+
+Next: T25-A3-B, additional lesson progress and responsive student presentation polish on a **new** feature branch, with no changes to T24 guide validation, clocks, particle or relationship canvases. Preserve this accepted branch; don't merge to `main`/`development` without explicit user approval.
