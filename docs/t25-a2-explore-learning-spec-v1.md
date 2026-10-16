@@ -1,6 +1,6 @@
 # DOT AI — T25-A2 Explore Learning Workspace Spec v1
 
-Status: **T25-A2-A RED verified; GREEN implementation committed, local GREEN verification pending** (October 16, 2026).
+Status: **T25-A2-A automated GREEN verified; real-browser acceptance pending** (October 16, 2026).
 Base: T25-A1 **accepted** (1,304/1,304 Vitest across 104 files, ESLint, TypeScript, Next.js build, confirmed browser functional verification). Browser hydration warning was eliminated after removing problematic browser extensions; no app workaround required.
 
 ## Vision and scope
@@ -84,3 +84,18 @@ Target **31/31 focused** and **1,335/1,335 full tests across 106 files**, projec
 After automated tests pass, perform **actual browser QA**: `/explore` loads Sun and Earth, keyboard object buttons select/focus actual objects, Understand teaches the selected object, Properties displays truthful canvas callback values while dragging/moving, Move Earth animation still works, the panel scrolls on mobile, and `/infographic` plus `/studio` work unchanged. Unit and SSR wiring tests do not prove interactive UI correctness.
 
 No merge into main/development without explicit user approval.
+
+
+## October 16, 2026 — Automated GREEN gate verified by user
+
+After pulling `f0b3686` on `feature/t25-a2-explore-workspace`, user supplied terminal outputs confirming:
+
+- **31/31 targeted T25-A2-A tests passed across 2 files**.
+- **1,335/1,335 total Vitest tests passed across 106/106 files**, with compact dot reporter.
+- **`npm run lint` passed** (no ESLint errors).
+- **`npx tsc --noEmit` passed**.
+- **`npm run build` compiled and generated static `/`, `/explore`, `/infographic`, `/studio` routes successfully.
+- **`git status` reported a clean working tree**, on `feature/t25-a2-explore-workspace`, up to date with its origin.
+- Vitest printed the previously observed Vite native config-loader/ESM compatibility warning. This is nonblocking and unrelated to the T25 scene inspector.
+
+**Conclusion: T25-A2-A automated GREEN is confirmed.** The enhanced inspector's live mouse, keyboard and responsive behavior is not established solely by unit/SSR tests; perform the manual browser steps in `docs/t25-a2-a-browser-qa.md` and report failures before marking full browser acceptance. Do not merge to `main` or `development` without explicit approval.
