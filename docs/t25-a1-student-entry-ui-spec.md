@@ -1,6 +1,6 @@
 # DOT AI — T25 Student UI Foundation Specification v1
 
-Status: **T25-A1 tests, TypeScript and build locally verified; ESLint fix awaiting recheck** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
+Status: **T25-A1 latest navigation tests, ESLint, TypeScript, build verified; CSS warning fix and browser QA pending** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
 
 ## Product outcome
 
@@ -123,3 +123,12 @@ User pulled GREEN source and verified:
 Re-run `git pull --ff-only`, focused 31 tests, `npm run lint`, then full Vitest/TypeScript/build and `git status`. **Do not call T25-A1 all-GREEN or browser accepted until the new navigation change is verified on the user's machine.** The earlier Vite native-config warning is nonblocking and unrelated to the Next lint rule.
 
 No merge into `main` or `development`.
+
+
+## October 16, 2026 — Browser evidence and verified lint correction
+
+User successfully pulled `6b5e0ca`, reran **31/31 focused tests**, **ESLint (passed)**, **TypeScript (passed)** and **Next.js optimized production build (passed)**. `git status` reported a **clean, synchronized working tree**. All four routes returned HTTP 200 from `npm run dev`. User shared a desktop Home screenshot showing the intended visual structure and real prompt. The immediately preceding full-suite run at pre-Link revision had **1,304/1,304 tests passing**; full suite after the navigation Link patch has not yet been rerun. This distinction matters.
+
+Next dev warning about `scroll-behavior: smooth` was introduced by A1's `app/globals.css`. Removed this unnecessary style from that file in commit `5d742b6`, rather than adding a special root data attribute. **This latest CSS change has not yet been locally reverified**. Root hydration mismatch on `<html>` remains under observation and is not assumed fixed. A concrete learner QA checklist now exists at `docs/t25-a1-student-ui-browser-qa.md`, including visual prompts, unsupported inputs, Explore selection/movement, Infographic R2/R3 play, Engine Lab regression, mobile, keyboard and console.
+
+To complete the T25-A1 automated gate on latest HEAD, run `git pull --ff-only`, focused Vitest, lint, TypeScript, build, *full Vitest*, Git status, then short browser QA. Don't claim post-CSS all-GREEN or full browser completion before results. No merge into main/development.
