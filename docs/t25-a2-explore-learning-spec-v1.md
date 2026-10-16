@@ -1,6 +1,6 @@
 # DOT AI — T25-A2 Explore Learning Workspace Spec v1
 
-Status: **T25-A2-A automated GREEN verified; real-browser acceptance pending** (October 16, 2026).
+Status: **T25-A2-A ACCEPTED — automated GREEN and user-confirmed functional browser QA** (October 16, 2026).
 Base: T25-A1 **accepted** (1,304/1,304 Vitest across 104 files, ESLint, TypeScript, Next.js build, confirmed browser functional verification). Browser hydration warning was eliminated after removing problematic browser extensions; no app workaround required.
 
 ## Vision and scope
@@ -99,3 +99,10 @@ After pulling `f0b3686` on `feature/t25-a2-explore-workspace`, user supplied ter
 - Vitest printed the previously observed Vite native config-loader/ESM compatibility warning. This is nonblocking and unrelated to the T25 scene inspector.
 
 **Conclusion: T25-A2-A automated GREEN is confirmed.** The enhanced inspector's live mouse, keyboard and responsive behavior is not established solely by unit/SSR tests; perform the manual browser steps in `docs/t25-a2-a-browser-qa.md` and report failures before marking full browser acceptance. Do not merge to `main` or `development` without explicit approval.
+
+
+## October 16, 2026 — T25-A2-A browser acceptance
+
+User reported **“yes it worked. next”** in response to the documented T25-A2-A manual browser checklist, confirming working enhanced Explore learner interactions. Automated baseline was already **1,335/1,335 tests in 106/106 test files**, ESLint, TypeScript and Next.js build passing with clean Git. Mark **T25-A2-A complete** on this branch, preserving it as a stable checkpoint.
+
+The next separate milestone **T25-A2-B** will add mathematically correct canvas camera zoom/pan/framing with independent rendering and inverse pointer mapping. Start as a RED contract on a new branch; no CSS-only transforms or new expensive AI calls. Do not assume browser QA covered future camera controls.
