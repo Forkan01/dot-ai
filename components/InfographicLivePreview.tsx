@@ -92,7 +92,14 @@ const INITIAL_VIEWPORT = { width: 800, height: 600 };
  * Edits are local until the user explicitly exports/imports a complete T17
  * infographic JSON file. No AI, cloud or automatic storage is used.
  */
-export default function InfographicLivePreview(): JSX.Element {
+export interface InfographicLivePreviewProps {
+  readonly variant?: "authoring" | "student";
+}
+
+export default function InfographicLivePreview({
+  variant = "authoring",
+}: InfographicLivePreviewProps): JSX.Element {
+  const isStudent = variant === "student";
   const particleCanvasRef = useRef<HTMLCanvasElement>(null);
   const relationshipCanvasRef = useRef<HTMLCanvasElement>(null);
   const timeRef = useRef(0);
@@ -683,6 +690,7 @@ export default function InfographicLivePreview(): JSX.Element {
   return (
     <section aria-label="Live DOT infographic demonstration"
       data-infographic-theme={activeTheme}
+      data-student-infographic={isStudent ? "true" : undefined}
       style={{ backgroundColor: visualTheme.surface }}
       className="absolute inset-0 overflow-hidden text-white">
       <canvas ref={particleCanvasRef}
@@ -698,7 +706,7 @@ export default function InfographicLivePreview(): JSX.Element {
           focusStrength={choreography?.focusStrength} />
       </div>
 
-      {isEditorOpen && !pendingAi && !currentRepair && (
+      {!isStudent && isEditorOpen && !pendingAi && !currentRepair && (
         <InfographicDirectHandles
           history={history}
           presentation={frame.presentation}
@@ -708,7 +716,7 @@ export default function InfographicLivePreview(): JSX.Element {
         />
       )}
 
-      {isEditorOpen && (
+      {!isStudent && isEditorOpen && (
         <InfographicAuthoringWorkspace
           history={history}
           scene={frame.scene}
@@ -741,11 +749,25 @@ export default function InfographicLivePreview(): JSX.Element {
         />
       )}
 
-      <div className="absolute bottom-6 left-1/2 z-10 max-h-[88dvh] w-[min(94vw,580px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/20 bg-black/85 p-4 shadow-xl backdrop-blur-md">
-        <h1 className="text-lg font-semibold">DOT AI — Infographic Demo</h1>
-        <p className="mt-1 text-xs text-white/70">
-          DOT particles follow a keyframe timeline; guided explanations use an
-          independent teaching clock. This is not an orbital physics simulation.
+      <div
+        aria-label={isStudent ? "Student infographic learning controls" : undefined}
+        className={
+          "absolute left-1/2 z-10 w-[min(94vw,580px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/20 shadow-xl backdrop-blur-md " +
+          (isStudent
+            ? "bottom-4 max-h-[min(54dvh,480px)] bg-[#091628]/95 p-4 shadow-black/40 sm:bottom-6 sm:max-h-[min(64dvh,560px)] sm:p-5"
+            : "bottom-6 max-h-[88dvh] bg-black/85 p-4")
+        }>
+        <h1 className={isStudent
+          ? "text-xl font-semibold tracking-tight text-white"
+          : "text-lg font-semibold"}>
+          {isStudent ? "Sun and Earth — learn step by step" : "DOT AI — Infographic Demo"}
+        </h1>
+        <p className={isStudent
+          ? "mt-2 text-sm leading-5 text-slate-300"
+          : "mt-1 text-xs text-white/70"}>
+          {isStudent
+            ? "Explore a guided Sun and Earth keyframe illustration. The teaching guide and DOT animation have independent clocks. This is not an orbital physics simulation."
+            : "DOT particles follow a keyframe timeline; guided explanations use an independent teaching clock. This is not an orbital physics simulation."}
         </p>
         {activeGuide && (
           <div className="mt-3">
@@ -763,6 +785,7 @@ export default function InfographicLivePreview(): JSX.Element {
           </div>
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          {!isStudent && (
           <button
             type="button"
             aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
@@ -779,28 +802,39 @@ export default function InfographicLivePreview(): JSX.Element {
           >
             {isEditorOpen ? "Close editor" : "Edit infographic"}
           </button>
+          )}
           {!activeGuide && availableGuide && !isEditorOpen && !pendingAi &&
             !pendingRepair && !aiGenerating && !dragDraft && (
             <button type="button"
               aria-label="Start guided infographic explanation"
               onClick={startGuide}
-              className="rounded-lg border border-sky-400/60 px-3 py-2 text-sm
-                text-sky-100 hover:bg-sky-500/20 focus-visible:outline-2
-                focus-visible:outline-offset-2 focus-visible:outline-blue-300"
+              className={isStudent
+                ? "w-full rounded-xl bg-sky-600 px-4 py-3 text-sm font-semibold text-white shadow-lg shadow-sky-900/20 hover:bg-sky-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300"
+                : "rounded-lg border border-sky-400/60 px-3 py-2 text-sm text-sky-100 hover:bg-sky-500/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-300"}
             >
               Start guide
             </button>
           )}
-          <span className="text-xs text-white/60">Export JSON to keep edits beyond this session.</span>
+          {!isStudent && (
+            <span className="text-xs text-white/60">Export JSON to keep edits beyond this session.</span>
+          )}
         </div>
-        <div className="mt-3">
-          <InfographicFileControls
-            exportJson={exportJson}
-            importJson={importJson}
-            status={fileStatus}
-          />
-        </div>
-        <div className="mt-4 flex items-center gap-3">
+        {!isStudent && (
+          <div className="mt-3">
+            <InfographicFileControls
+              exportJson={exportJson}
+              importJson={importJson}
+              status={fileStatus}
+            />
+          </div>
+        )}
+        {isStudent && (
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-wider text-sky-200/80">
+            DOT animation · separate from lesson playback
+          </p>
+        )}
+        <div aria-label={isStudent ? "DOT animation controls" : undefined}
+          className="mt-4 flex flex-wrap items-center gap-3">
           <button type="button"
             aria-label={playing
               ? "Pause infographic animation" : "Play infographic animation"}
