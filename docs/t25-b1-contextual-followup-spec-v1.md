@@ -1,6 +1,6 @@
 # DOT AI — T25-B1 Grounded Local Contextual Follow-up Spec v1
 
-Status: **T25-B1 automated GREEN verified (1,480/1,480 tests); live browser acceptance pending** (October 16, 2026).
+Status: **T25-B1 ACCEPTED — 1,480 automated tests and user-confirmed browser checks** (October 16, 2026).
 
 ## Accepted baseline and source of truth
 
@@ -123,3 +123,8 @@ User pulled the GREEN implementation `8b3e6b2` on `feature/t25-b1-contextual-fol
 - `git status`: **clean** on the synchronized tracking branch `feature/t25-b1-contextual-followup`.
 
 **Conclusion: T25-B1 automated GREEN is verified.** Do not claim browser acceptance until user confirms actual Explore selections, offline answers, stale-response invalidation, responsive panel, and Studio/Infographic regressions as described in `docs/t25-b1-browser-qa.md`. Do not merge or publish without explicit user authorization.
+
+
+## October 16, 2026 — B1 user browser acceptance
+
+User confirmed: **“T25-B1 browser verification passed. All five offline contextual follow-up and regression checks worked. Continue to the next DOT AI milestone.”** This is confirmation of the five compact browser checks (real Earth/Sun identity, live normalized coordinates, observation follow-up, unsupported-question refusal, answer invalidation after movement, and regression behavior as bundled), **not** an independent itemized report of the longer nine-point checklist. Local automated gate was previously verified **46/46 focused and 1,480/1,480 full tests across 113 files**, with ESLint, TypeScript, optimized Next.js production build and clean synced Git. **T25-B1 accepted.** The next work is T25-B2 preview-only visual follow-up planning on an isolated branch, with no implicit scene mutation, public deployment, paid AI calls, or merge to main/development.
