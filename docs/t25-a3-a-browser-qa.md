@@ -1,10 +1,10 @@
 # DOT AI — T25-A3-A Student Infographic Browser Acceptance
 
-Status: **prepared; local GREEN and browser verification pending** (October 16, 2026).
+Status: **all automated checks GREEN; live browser acceptance pending** (October 16, 2026).
 
 ## Before opening the app
 
-After the user verifies targeted tests, full Vitest, ESLint, TypeScript, production build and clean Git for `feature/t25-a3-student-infographic`, start `npm run dev` and open `http://localhost:3000/infographic` with the problematic Chrome extensions disabled.
+After 21/21 targeted tests, 1,399/1,399 full tests across 109 files, ESLint, TypeScript, production build and clean Git were verified on the user's Windows computer for `feature/t25-a3-student-infographic`, start `npm run dev` and open `http://localhost:3000/infographic` with the problematic Chrome extensions disabled.
 
 ## Acceptance points (A3-1–A3-8 PASS / FAIL)
 
