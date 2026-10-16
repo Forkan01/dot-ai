@@ -787,7 +787,7 @@ export default function InfographicLivePreview({
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           {!isStudent && (
-              <button
+            <button
               type="button"
               aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
               aria-expanded={isEditorOpen}
