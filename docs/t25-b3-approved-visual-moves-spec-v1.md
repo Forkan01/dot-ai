@@ -1,6 +1,6 @@
 # DOT AI — T25-B3 Explicitly Approved Scene Moves v1
 
-Status: **RED specification staged; tests and implementation pending** (October 16, 2026).
+Status: **T25-B3 RED tests committed; local RED verification pending; no implementation yet** (October 16, 2026).
 
 ## Accepted source and boundaries
 
@@ -25,3 +25,32 @@ The user approved continuing to the next development milestone, not an unreviewe
 **GREEN only after user supplies RED logs:** Implement the gate, B3 approval component, optional B2 callback, guarded canvas command, and StudentExplore wiring on this feature branch. Have the user run focused/full Vitest, ESLint, TS, production build and clean Git, then live browser QA for preview → apply, exact scene movement and selected properties, stale rejection, discard, duplicate-click protection, original Earth Move button and B1/B2 regressions.
 
 **Browser acceptance** is indispensable: tests cannot establish real pointer timing, React state publishing, canvas dot interpolation or keyboard/mobile layout. Only confirm acceptance after user's observations. No merge, live API calls or deployment is permitted.
+
+ 
+## October 16, 2026 — RED checkpoint prepared
+
+Created a new branch **`feature/t25-b3-approved-visual-moves`** directly from the accepted B2 feature branch. Files added:
+
+- `lib/studentVisualMoveApproval.ts`: typed intentionally failing placeholders for **`approveStudentVisualMoveProposal(proposal,context,explicitlyApproved)`** and **`validateStudentApprovedVisualMove(approval,currentContext)`**; no effective approval or edit.
+- `components/StudentVisualMoveApproval.tsx`: typed separate approval UI placeholder with context, pending preview, callback, discard and status; no real button or mutation yet.
+- `tests/t25ApprovedVisualMoveGate.test.ts`: **21 tests** for explicit consent, legitimate B2 proposal, actual source and destination coordinates, mismatch/stale/tamper rejection and pure detached approval; revalidation after live selected or unrelated object movement.
+- `tests/t25ApprovedVisualMoveUi.test.ts`: **16 tests** for separate Apply/Discard UI, stale disablement, truthful status, optional B2 preview callback, StudentExplore wiring and internal canvas revalidation/one-revision edit guard, preserving B2 non-destructive component and one original DOT canvas, B1/Infographic/Studio regressions.
+
+**37 tests across 2 new files.** Previously verified baseline: **1,517/1,517 tests across 115 files**. Projected future all-GREEN target: **1,554 tests across 117 files** (**not yet observed**). Existing `SolarSystemCanvas.tsx`, `StudentExplore.tsx`, B2 preview-only UI and previous engines are **unchanged during RED**. Do not try to use B3 Apply yet: no such action exists in the working UI.
+
+### User's Windows PowerShell RED check
+
+Stop `npm run dev` with Ctrl+C if running. Then execute:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-b3-approved-visual-moves
+
+npx vitest run tests/t25ApprovedVisualMoveGate.test.ts tests/t25ApprovedVisualMoveUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b3-red.log"
+
+Select-String -Path "$env:TEMP\dot-t25b3-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+The new focused suites **should fail intentionally** because the approval boundary and UI are RED stubs. Report the two or three short summary lines only, not the full failure stack. If a local branch of the same name is already checked out, use `git switch feature/t25-b3-approved-visual-moves` then `git pull --ff-only` instead of repeating `--track`.
+
+After the user supplies RED results, implement the smallest safe GREEN with canvas-side validation and a real click-triggered Apply. Then local focused/full Vitest, lint, TypeScript and production build, clean Git, and **actual browser acceptance** are required. In particular, confirm that **Preview change alone does not move dots** and that the browser's **Apply previewed change** does move the selected existing object while preserving particle IDs and all previous controls. No merge, API calls or deployment authorized.
