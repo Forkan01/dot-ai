@@ -1,6 +1,6 @@
 # DOT AI — T25-A2-B Camera Zoom, Pan and Scene Framing Spec v1
 
-Status: **T25-A2-B automated GREEN verified; live browser acceptance pending** (October 16, 2026).
+Status: **T25-A2-B ACCEPTED — 1,378/1,378 automated tests and user-confirmed browser camera/regression checks** (October 16, 2026).
 Stable base: `feature/t25-a2-explore-workspace`, T25-A2-A accepted in the browser with **1,335/1,335 tests**, lint, TypeScript and production build passed. This new, isolated branch is `feature/t25-a2-b-viewport`. Do not merge to `main` or `development` without explicit approval.
 
 ## Product purpose
@@ -118,3 +118,10 @@ User pulled `d772b59` on `feature/t25-a2-b-viewport` and supplied successful Win
 - `git status`: working tree clean, current branch synchronized with `origin/feature/t25-a2-b-viewport`.
 
 **Conclusion: T25-A2-B automated GREEN verified**. Browser acceptance is **not yet confirmed**. Specifically inspect whether Select-mode pointer hit-testing/dragging still matches transformed objects at zoom and after pan, whether Pan mode over objects only changes camera offsets, whether Frame selected truly centers a selected object without editing the underlying properties, and mobile toolbar/inspector overlap. See `docs/t25-a2-b-browser-qa.md`. Preserve isolated branch; no merge to `main`/`development` or deployment without explicit authorization.
+
+
+## October 16, 2026 — T25-A2-B browser acceptance complete
+
+User explicitly confirmed: **“T25-A2-B browser verification passed. All five camera and regression checks worked. Continue to the next DOT AI milestone.”** This confirms the manual checks they selected—zoom, selection and dragging at zoom, pan without editing object properties, framing/reset, and Move Earth / Infographic / Engine Lab regressions. A full separate nine-point formal QA checklist was published; do not claim every item was independently observed beyond the user-confirmed five checks. Automated gate previously verified 43/43 focused and 1,378/1,378 full Vitest tests, lint, type checking, production build and clean Git.
+
+**Milestone B complete.** The next planned T25-A3 is student Infographic presentation polish: keep original T24 guide/timeline engines and authoring functions, but make the student `/infographic` route a simpler learning-first experience with editing/export controls reserved for legacy `/studio`. Begin a new branch for T25-A3 RED tests; no merge into `main` or `development`.
