@@ -1,6 +1,6 @@
 # DOT AI — T25-A3 Student Infographic Learning Surface v1
 
-Status: **T25-A3-A RED verified; GREEN source committed; local GREEN and browser verification pending** (October 16, 2026).
+Status: **T25-A3-A automated GREEN verified (1,399 tests); browser acceptance pending** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -86,3 +86,17 @@ git status
 ```
 
 **Projected, not observed:** focused **21/21**, full **1,399/1,399** tests in 109 files based on the accepted A2-B baseline. If any failure occurs, fix it on this branch before claiming GREEN. After local automated GREEN, perform real browser acceptance via `docs/t25-a3-a-browser-qa.md` and verify the full legacy Editor route. Do not merge into `main` or `development` without explicit approval.
+
+
+## October 16, 2026 — Local automated GREEN confirmed
+
+User pulled commit `5a18b3d` on `feature/t25-a3-student-infographic` and provided Windows PowerShell logs confirming:
+
+- Focused `tests/t25StudentInfographicLearning.test.ts`: **21/21 tests passed**, 1/1 file.
+- Full Vitest regression: **1,399/1,399 tests passed** across **109/109 files**.
+- `npm run lint`: **passed** without diagnostic output.
+- `npx tsc --noEmit`: **passed** without diagnostic output.
+- `npm run build`: **passed** on Next.js 16.3.5 (Turbopack). Generated static `/`, `/explore`, `/infographic`, `/studio`; kept existing API routes.
+- `git status`: current branch `feature/t25-a3-student-infographic`, synchronized with origin, **working tree clean**.
+
+**T25-A3-A automated GREEN is confirmed, not yet browser accepted.** Continue to `docs/t25-a3-a-browser-qa.md`: visually verify Step 1 of 3, Next/Previous, Animate explanation, independent DOT timeline, responsive scroll and preserved Engine Lab editing and JSON file transfer. Only user-observed real browser interactions can close the acceptance gate. No engine or application code change is indicated by these clean logs, and no feature merges are authorized.
