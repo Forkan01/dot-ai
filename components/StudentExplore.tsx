@@ -4,6 +4,7 @@ import { useState, type JSX } from "react";
 import Link from "next/link";
 import StudentNavigation from "@/components/StudentNavigation";
 import StudentSceneFollowUp from "@/components/StudentSceneFollowUp";
+import StudentVisualFollowUpProposal from "@/components/StudentVisualFollowUpProposal";
 import { createStudentSceneFollowUpContext } from "@/lib/studentSceneFollowUp";
 import SolarSystemCanvas, {
   type SceneEditorCommand,
@@ -235,6 +236,7 @@ export default function StudentExplore(): JSX.Element {
         )}
 
         <StudentSceneFollowUp context={followUpContext} />
+        <StudentVisualFollowUpProposal context={followUpContext} />
 
         <button type="button"
           aria-label={earthMoved ? "Return Earth to start" : "Move Earth"}
