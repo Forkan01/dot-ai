@@ -1,6 +1,6 @@
 # DOT AI — T25 Student UI Foundation Specification v1
 
-Status: **T25-A1 RED committed; local test verification pending** (October 15, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
+Status: **T25-A1 RED locally verified; GREEN source committed, local verification pending** (October 15, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
 
 ## Product outcome
 
@@ -69,3 +69,39 @@ npx vitest run tests/t25StudentLearningRoutes.test.ts tests/t25StudentEntryUi.te
 If the local T25 branch already exists, `git switch feature/t25-student-ui-foundation` instead and then `git pull --ff-only`. Do not commit the RED placeholders to main or merge. After observed RED, implement first working student Home, nav, real Explore/Infographic and legacy path, then verify full suite/lint/tsc/build and perform browser QA before T25-A2.
 
 The previous root hydration warning remains an **open, non-blocking, separately tracked** T24 browser observation, and must not be falsely described as solved by new routes.
+
+ 
+## October 16, 2026 — RED observed and GREEN implementation checkpoint
+
+User ran `git fetch origin`, switched to `feature/t25-student-ui-foundation` with tracking, and executed the exact two targeted RED suites:
+
+- **31 tests collected** across two files; **23 expected RED failures and 8 passes**.
+- `t25StudentLearningRoutes`: 12 collected, 8 expected failures from unimplemented resolver and 4 passes.
+- `t25StudentEntryUi`: 19 collected, 15 expected failures from deliberately empty Home/nav/learning components and unchanged root route; 4 passes covering preserved old engine/SSR.
+- Vite's CommonJS/native ESM loader warning continues to be nonblocking.
+
+**GREEN source has been committed to the isolated feature branch, but has NOT yet been run on the user's computer**:
+
+- New `/` student Home: dark/blue-violet responsive shell, accessible prompt form with Explore/Infographic radio selection, safe local Sun/Earth lesson recognition and explicit unsupported-topic feedback. No automatic AI/API calls, no raw prompt text in URL, no database requests or storage.
+- New shared `StudentNavigation`: Home, Explore, Infographic and separate Engine Lab. Native navigation anchors, exactly one `aria-current="page"` in active student view.
+- New `/explore`: existing real `SolarSystemCanvas` underneath compact object inspector; select/drag objects and Move/Return Earth. No promises of orbital physics simulation.
+- New `/infographic`: reuses the real `InfographicLivePreview`, its two canvases, R2 guided teaching and R3 playback; no independent new rendering engine.
+- Existing `/studio`: unchanged `DotWorkspace`, preserving Shape Morph initial behavior and all development controls. Original DotWorkspace code untouched.
+- `app/globals.css` now permits Home vertical scrolling, and `app/layout.tsx` changes only metadata (no root hydration-warning suppression).
+- Narrow-screen inspector overlap addressed. No new dependencies and no changes to `main` or `development`.
+
+**Next local GREEN verification:**
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25StudentLearningRoutes.test.ts tests/t25StudentEntryUi.test.ts
+npx vitest run
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected target **31/31 focused**, projected **1,304/1,304 full tests across 104 files** (baseline 1,273/102 + 31/2). This is an *estimate only*, not a verified pass. Confirm accurate discovered totals from user's output. Do not claim browser acceptance without a new actual browser check of all four routes, prompt submit including unsupported prompts, mobile nav, Explore selection/movement, original infographic guide, Engine Lab and original T24 functionality.
+
+For user convenience, if the terminal is too long, capture to a log **outside** the tracked repo, or share the summary lines only. Do not commit temporary .log files.
