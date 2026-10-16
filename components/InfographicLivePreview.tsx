@@ -750,6 +750,7 @@ export default function InfographicLivePreview({
       )}
 
       <div
+        role={isStudent ? "region" : undefined}
         aria-label={isStudent ? "Student infographic learning controls" : undefined}
         className={
           "absolute left-1/2 z-10 w-[min(94vw,580px)] -translate-x-1/2 overflow-y-auto rounded-2xl border border-white/20 shadow-xl backdrop-blur-md " +
@@ -786,22 +787,22 @@ export default function InfographicLivePreview({
         )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           {!isStudent && (
-          <button
-            type="button"
-            aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
-            aria-expanded={isEditorOpen}
-            onClick={() => {
-              cancelGuide();
-              invalidateRepair();
-              cancelAiGeneration();
-              setDragDraft(null);
-              setPendingAi(null);
-              setIsEditorOpen((open) => !open);
-            }}
-            className="rounded-lg border border-blue-400/50 px-3 py-2 text-sm text-blue-200 hover:bg-blue-500/20"
-          >
-            {isEditorOpen ? "Close editor" : "Edit infographic"}
-          </button>
+              <button
+              type="button"
+              aria-label={isEditorOpen ? "Close infographic editor" : "Open infographic editor"}
+              aria-expanded={isEditorOpen}
+              onClick={() => {
+                cancelGuide();
+                invalidateRepair();
+                cancelAiGeneration();
+                setDragDraft(null);
+                setPendingAi(null);
+                setIsEditorOpen((open) => !open);
+              }}
+              className="rounded-lg border border-blue-400/50 px-3 py-2 text-sm text-blue-200 hover:bg-blue-500/20"
+            >
+              {isEditorOpen ? "Close editor" : "Edit infographic"}
+            </button>
           )}
           {!activeGuide && availableGuide && !isEditorOpen && !pendingAi &&
             !pendingRepair && !aiGenerating && !dragDraft && (
