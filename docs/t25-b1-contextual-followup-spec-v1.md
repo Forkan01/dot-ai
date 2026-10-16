@@ -1,6 +1,6 @@
 # DOT AI — T25-B1 Grounded Local Contextual Follow-up Spec v1
 
-Status: **T25-B1 RED verified; GREEN source committed; local automated GREEN and browser acceptance pending** (October 16, 2026).
+Status: **T25-B1 automated GREEN verified (1,480/1,480 tests); live browser acceptance pending** (October 16, 2026).
 
 ## Accepted baseline and source of truth
 
@@ -109,3 +109,17 @@ git status
 ```
 
 If the targeted tests, full regression suite, lint, TypeScript or Next.js build fail, fix on this feature branch and repeat all gates. Browser QA afterward is mandatory; no merge into `main` or `development`, no paid provider calls or public deployment without separate explicit user approval.
+
+ 
+## October 16, 2026 — Automated GREEN confirmed on user machine
+
+User pulled the GREEN implementation `8b3e6b2` on `feature/t25-b1-contextual-followup`, ran the two focused Vitest suites and complete verification, and supplied Windows PowerShell results:
+
+- Focused T25-B1 tests: **46/46 passed**, **2/2 files**.
+- Full regression suite: **1,480/1,480 passed**, **113/113 files**.
+- `npm run lint`: **passed**, with no lint diagnostics.
+- `npx tsc --noEmit`: **passed**, with no type errors.
+- `npm run build`: **passed** using Next.js 16.3.5 (Turbopack), compiling all student routes `/`, `/explore`, `/infographic`, `/studio` and existing API endpoints.
+- `git status`: **clean** on the synchronized tracking branch `feature/t25-b1-contextual-followup`.
+
+**Conclusion: T25-B1 automated GREEN is verified.** Do not claim browser acceptance until user confirms actual Explore selections, offline answers, stale-response invalidation, responsive panel, and Studio/Infographic regressions as described in `docs/t25-b1-browser-qa.md`. Do not merge or publish without explicit user authorization.
