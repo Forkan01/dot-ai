@@ -49,8 +49,10 @@ export default function StudentSceneFollowUp({
 
   // A response always belongs to exactly one canonical scene, selection,
   // and set of published properties. Never show it under a newer scene.
-  const visibleResult = result && isStudentSceneFollowUpCurrent(result, context)
-    ? result : null;
+  const resultIsCurrent = result !== null &&
+    isStudentSceneFollowUpCurrent(result, context);
+  const visibleResult = resultIsCurrent ? result : null;
+  const wasInvalidated = result !== null && !resultIsCurrent;
 
   return (
     <section aria-label="Ask about selected object"
@@ -94,8 +96,11 @@ export default function StudentSceneFollowUp({
       </form>
       <p role="status" aria-live="polite" aria-atomic="true"
         className="mt-3 min-h-7 break-words text-sm leading-6 text-slate-200">
-        {visibleResult?.answer || feedback ||
-          "Select a DOT object, then ask one of the three supported questions."}
+        {visibleResult?.answer || feedback || (wasInvalidated
+          ? "The scene or selection changed. Ask again for an up-to-date answer."
+          : context.selected
+            ? "Choose a suggested question or type your own supported question."
+            : "Select a DOT object, then ask one of the three supported questions.")}
       </p>
     </section>
   );
