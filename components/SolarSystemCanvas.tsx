@@ -826,83 +826,6 @@ export default function SolarSystemCanvas({
     pauseForEditing, refreshSequenceBaseline,
   ]);
 
-  /**
-   * B3 user-approved move path. The child must not trust React's last
-   * published inspector snapshot: build a new B1 context from the canvas's
-   * current scene, selected object and actual property values before any
-   * particle target is touched. Monotonic revisions prevent replay.
-   */
-  useEffect(() => {
-    if (approvedVisualMoveCommand === null) return;
-    if (!Number.isSafeInteger(approvedVisualMoveCommand.revision) ||
-        approvedVisualMoveCommand.revision < 1) {
-      onApprovedVisualMoveStatus?.("Rejected: invalid move revision.");
-      return;
-    }
-    if (approvedVisualMoveCommand.revision <= lastApprovedVisualMoveRevisionRef.current) {
-      return;
-    }
-    // Even a rejected request is consumed; React rerenders cannot replay it.
-    lastApprovedVisualMoveRevisionRef.current = approvedVisualMoveCommand.revision;
-
-    const canvas = canvasRef.current;
-    const editor = previewRef.current;
-    if (!canvas || !editor || dragRef.current !== null) {
-      onApprovedVisualMoveStatus?.(
-        "Rejected: canvas unavailable or object is being dragged. Preview again."
-      );
-      return;
-    }
-
-    try {
-      const selectedId = selectedObjectRef.current;
-      const properties = selectedId === null
-        ? null : getPreviewObjectProperties(editor, selectedId);
-      const currentContext = createStudentSceneFollowUpContext(
-        editor.scene.objects, selectedId, properties
-      );
-      const approval = validateStudentApprovedVisualMove(
-        approvedVisualMoveCommand.approval, currentContext
-      );
-
-      // All stale/tamper checks completed BEFORE beginning an edit.
-      pauseForEditing();
-      const now = performance.now();
-      if (transitionRef.current !== null) {
-        updateDotTransition(transitionRef.current, now);
-        transitionRef.current = null;
-      }
-      const updated = setPreviewObjectProperties(
-        editor, approval.objectId,
-        { x: approval.to.x, y: approval.to.y },
-        canvas.width, canvas.height
-      );
-      if (updated === editor) {
-        throw new RangeError("Approved position was unchanged");
-      }
-      previewRef.current = retainEditorCounters(editor, updated);
-      refreshSequenceBaseline(previewRef.current);
-      transitionRef.current = beginDotTransition(
-        updated.groups.flatMap((group) => group.dots),
-        650, now, "ease-in-out"
-      );
-      onSceneChange?.(updated.scene.objects);
-      onPropertiesChange?.(getPreviewObjectProperties(updated, approval.objectId));
-      onApprovedVisualMoveStatus?.(
-        "Applied: " + approval.objectId + " moved to X " +
-        approval.to.x.toFixed(3) + ", Y " + approval.to.y.toFixed(3) + "."
-      );
-    } catch {
-      onApprovedVisualMoveStatus?.(
-        "Rejected: the scene or proposal changed. Preview again."
-      );
-    }
-  }, [
-    approvedVisualMoveCommand, onApprovedVisualMoveStatus,
-    onSceneChange, onPropertiesChange,
-    pauseForEditing, refreshSequenceBaseline,
-  ]);
-
   useEffect(() => {
     const canvas = canvasRef.current;
     const editor = previewRef.current;
@@ -1009,6 +932,85 @@ export default function SolarSystemCanvas({
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
     refreshSequenceBaseline, pruneSequenceForTracks,
+  ]);
+
+  // Process selection/reordering commands before any pending approval, so a
+  // same-render selection switch cannot apply a move to the old object.
+  /**
+   * B3 user-approved move path. The child must not trust React's last
+   * published inspector snapshot: build a new B1 context from the canvas's
+   * current scene, selected object and actual property values before any
+   * particle target is touched. Monotonic revisions prevent replay.
+   */
+  useEffect(() => {
+    if (approvedVisualMoveCommand === null) return;
+    if (!Number.isSafeInteger(approvedVisualMoveCommand.revision) ||
+        approvedVisualMoveCommand.revision < 1) {
+      onApprovedVisualMoveStatus?.("Rejected: invalid move revision.");
+      return;
+    }
+    if (approvedVisualMoveCommand.revision <= lastApprovedVisualMoveRevisionRef.current) {
+      return;
+    }
+    // Even a rejected request is consumed; React rerenders cannot replay it.
+    lastApprovedVisualMoveRevisionRef.current = approvedVisualMoveCommand.revision;
+
+    const canvas = canvasRef.current;
+    const editor = previewRef.current;
+    if (!canvas || !editor || dragRef.current !== null) {
+      onApprovedVisualMoveStatus?.(
+        "Rejected: canvas unavailable or object is being dragged. Preview again."
+      );
+      return;
+    }
+
+    try {
+      const selectedId = selectedObjectRef.current;
+      const properties = selectedId === null
+        ? null : getPreviewObjectProperties(editor, selectedId);
+      const currentContext = createStudentSceneFollowUpContext(
+        editor.scene.objects, selectedId, properties
+      );
+      const approval = validateStudentApprovedVisualMove(
+        approvedVisualMoveCommand.approval, currentContext
+      );
+
+      // All stale/tamper checks completed BEFORE beginning an edit.
+      pauseForEditing();
+      const now = performance.now();
+      if (transitionRef.current !== null) {
+        updateDotTransition(transitionRef.current, now);
+        transitionRef.current = null;
+      }
+      const updated = setPreviewObjectProperties(
+        editor, approval.objectId,
+        { x: approval.to.x, y: approval.to.y },
+        canvas.width, canvas.height
+      );
+      if (updated === editor) {
+        throw new RangeError("Approved position was unchanged");
+      }
+      previewRef.current = retainEditorCounters(editor, updated);
+      refreshSequenceBaseline(previewRef.current);
+      transitionRef.current = beginDotTransition(
+        updated.groups.flatMap((group) => group.dots),
+        650, now, "ease-in-out"
+      );
+      onSceneChange?.(updated.scene.objects);
+      onPropertiesChange?.(getPreviewObjectProperties(updated, approval.objectId));
+      onApprovedVisualMoveStatus?.(
+        "Applied: " + approval.objectId + " moved to X " +
+        approval.to.x.toFixed(3) + ", Y " + approval.to.y.toFixed(3) + "."
+      );
+    } catch {
+      onApprovedVisualMoveStatus?.(
+        "Rejected: the scene or proposal changed. Preview again."
+      );
+    }
+  }, [
+    approvedVisualMoveCommand, onApprovedVisualMoveStatus,
+    onSceneChange, onPropertiesChange,
+    pauseForEditing, refreshSequenceBaseline,
   ]);
 
   /** All manual text and approved AI edits share the same T19 commit path. */
