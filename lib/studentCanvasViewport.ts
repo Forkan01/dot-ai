@@ -108,7 +108,7 @@ export function zoomStudentCanvasViewport(
   const center = anchor ?? { x: width / 2, y: height / 2 };
   validPoint(center);
   const requested = camera.zoom * factor;
-  if (Number.isNaN(requested)) {
+  if (!Number.isFinite(requested)) {
     throw new RangeError("Zoom factor produced an invalid zoom");
   }
   const zoom = Math.max(STUDENT_VIEWPORT_MIN_ZOOM,
