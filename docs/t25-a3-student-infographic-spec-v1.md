@@ -1,6 +1,6 @@
 # DOT AI — T25-A3 Student Infographic Learning Surface v1
 
-Status: **T25-A3-A RED tests committed; local RED verification pending; no feature implementation** (October 16, 2026).
+Status: **T25-A3-A RED verified; GREEN source committed; local GREEN and browser verification pending** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -57,3 +57,32 @@ Select-String -Path "$env:TEMP\dot-a3-red.log" -Pattern "Test Files|Tests " | Se
 ```
 
 If the new branch already exists locally, use `git switch feature/t25-a3-student-infographic` and `git pull --ff-only`. RED should show failing tests; provide only the `Test Files`/`Tests` summary, not the full stack traces. Once RED is observed, implement a minimal backward-compatible optional `variant` with all legacy components intact; then full Vitest/lint/tsc/build and real browser checks. Do not merge or call providers.
+
+
+## October 16, 2026 — RED observed; student GREEN source committed
+
+User checked out `feature/t25-a3-student-infographic` and ran the 21-test focused suite with an outside-repository temp log. Windows PowerShell summary explicitly showed **7 expected RED failures and 14 passes** (one failed test file). The failure source was intentional: the student route previously reused the default engineering demo without a learning-specific variant.
+
+GREEN implementation is committed (not yet locally verified):
+
+- `components/StudentInfographic.tsx` explicitly requests `<InfographicLivePreview variant="student" />`.
+- `components/InfographicLivePreview.tsx` adds a fully optional `variant?: "authoring" | "student"` with **`"authoring"` the default**. Old /studio code still uses the default authoring JSX, including `Edit infographic`, file import/export, advanced editor/AI proposal/layout tools, all existing play/seek controls and both canvases.
+- Student mode shows a bounded, internally scrollable and accessible learning region with a truthful local Sun/Earth keyframe lesson heading and prominent **Start guide** action. Real T24 guide navigation, independent teaching playback, rendered semantic DOM and DOT timeline remain reused, not recreated. Student mode structurally omits editing toggle, JSON file controls/export message and advanced editor/repair/AI UI. A labeled DOT animation group visibly distinguishes the independent timeline.
+- The two underlying canvas layers, existing live RAF clock scheduler, guide components and DOT object identities are left intact; no new data provider, DB, persistence or dependencies.
+- Static code checks confirm 21 focused tests still present, only one instance of the canvas pair and guide controls, and student explicit-variant/default-authoring guards. These are **not execution results**.
+
+Run on the checked-out feature branch:
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25StudentInfographicLearning.test.ts --reporter=dot *> "$env:TEMP\dot-a3-focused.log"
+Select-String -Path "$env:TEMP\dot-a3-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx vitest run --reporter=dot *> "$env:TEMP\dot-a3-full.log"
+Select-String -Path "$env:TEMP\dot-a3-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+**Projected, not observed:** focused **21/21**, full **1,399/1,399** tests in 109 files based on the accepted A2-B baseline. If any failure occurs, fix it on this branch before claiming GREEN. After local automated GREEN, perform real browser acceptance via `docs/t25-a3-a-browser-qa.md` and verify the full legacy Editor route. Do not merge into `main` or `development` without explicit approval.
