@@ -1,6 +1,6 @@
 # DOT AI — T25-B2 Offline Visual Change Proposals v1
 
-Status: **RED specification committed, local RED tests pending; no feature implementation** (October 16, 2026).
+Status: **T25-B2 RED tests committed; local RED verification pending; no feature implementation** (October 16, 2026).
 
 ## Accepted baseline
 
@@ -46,3 +46,28 @@ Unrecognized instructions fail closed with `"unsupported"`; missing selection wi
 **GREEN:** Only after user supplies actual RED test summary, implement the pure model and student-only UI. Run targeted and full Vitest, lint, `npx tsc --noEmit`, Next.js build, clean Git. Then verify proposal UI, no scene changes, invalidation after dragging/selection, original B1 Q&A, mobile scroll and legacy routes in a real browser. Never claim code-only GREEN or browser acceptance.
 
 No external APIs, secrets, pricing, databases, public deployment or merges in this milestone.
+
+
+## October 16, 2026 — RED checkpoint ready
+
+Staged on `feature/t25-b2-visual-followup-proposals` from the accepted B1 branch:
+
+- `lib/studentVisualFollowUpProposal.ts`: **typed RED stub** for safe, detached plan output and revalidation with `createStudentVisualFollowUpProposal(context,instruction)` and `isStudentVisualFollowUpProposalCurrent(result,context)`; intentionally unsupported response and no real plan.
+- `components/StudentVisualFollowUpProposal.tsx`: **non-interactive RED stub**, existing Explore remains unmodified.
+- `tests/t25VisualFollowUpProposal.test.ts`: **23 tests** using actual B1 canonical context and real Earth live property snapshots. Covers bounded deterministic center/directional/explicit coordinate plans, no-op, out-of-bounds, absent selection/live properties, unsupported operations, stale scene and tamper validation, non-mutation and no providers.
+- `tests/t25VisualFollowUpPreviewUi.test.ts`: **14 tests** for accessible local preview form, explicit user submit, suggestion buttons, visible no-apply disclaimer and before/after data, single Explore canvas/inspector, original B1 question support, no API or legacy route regressions.
+
+**37 new tests in 2 files.** Accepted B1 baseline: **1,480/1,480 tests in 113 files**. Projected B2 all-GREEN target: **1,517 tests across 115 files**, **not yet observed**. Existing `StudentExplore.tsx`, `StudentSceneFollowUp.tsx`, B1 context/answer logic, DOT engine, T24 and Studio remain unchanged at RED.
+
+### User's local RED verification (Windows PowerShell)
+
+Stop the development server with Ctrl+C if needed. Then:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-b2-visual-followup-proposals
+npx vitest run tests/t25VisualFollowUpProposal.test.ts tests/t25VisualFollowUpPreviewUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b2-red.log"
+Select-String -Path "$env:TEMP\dot-t25b2-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+The tests **should intentionally fail** since the planner and preview UI are RED stubs; share the summarized output, not the full stack trace. If this branch is already local use `git switch feature/t25-b2-visual-followup-proposals` and `git pull --ff-only`. After actual RED verification, implement the smallest reliable preview-only GREEN code and retest focused/full Vitest, lint, `npx tsc --noEmit`, Next.js build and real browser. Do not merge or deploy without approval.
