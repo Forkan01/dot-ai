@@ -1,6 +1,6 @@
 # DOT AI — T25-B3 Explicitly Approved Scene Moves v1
 
-Status: **T25-B3 RED tests committed; local RED verification pending; no implementation yet** (October 16, 2026).
+Status: **T25-B3 RED verified; GREEN source committed; local GREEN and browser acceptance pending** (October 16, 2026).
 
 ## Accepted source and boundaries
 
@@ -54,3 +54,35 @@ Select-String -Path "$env:TEMP\dot-t25b3-red.log" -Pattern "Test Files|Tests " |
 The new focused suites **should fail intentionally** because the approval boundary and UI are RED stubs. Report the two or three short summary lines only, not the full failure stack. If a local branch of the same name is already checked out, use `git switch feature/t25-b3-approved-visual-moves` then `git pull --ff-only` instead of repeating `--track`.
 
 After the user supplies RED results, implement the smallest safe GREEN with canvas-side validation and a real click-triggered Apply. Then local focused/full Vitest, lint, TypeScript and production build, clean Git, and **actual browser acceptance** are required. In particular, confirm that **Preview change alone does not move dots** and that the browser's **Apply previewed change** does move the selected existing object while preserving particle IDs and all previous controls. No merge, API calls or deployment authorized.
+
+ 
+## October 16, 2026 — RED confirmed and GREEN source implementation ready for local verification
+
+The user checked out `feature/t25-b3-approved-visual-moves` on Windows and ran the two focused RED suites: **2 failed files, 26 expected failures and 11 passes (37 tests)**. This is the verified intentional RED gate.
+
+B3 GREEN has now been committed only to the isolated B3 feature branch, without merging the previously accepted B2/B1 work:
+
+- `lib/studentVisualMoveApproval.ts`: strictly pure `approveStudentVisualMoveProposal` requires **literal true** consent and calls B2's current-plan checker; `validateStudentApprovedVisualMove` rebuilds the proposed move from the real current B1 context and compares object ID, original/target X/Y, command and source fingerprint, rejecting stale or modified approvals and returning detached geometry.
+- `components/StudentVisualMoveApproval.tsx`: separate keyboard-native accessible **Apply previewed change** and **Discard proposal** controls for **only a current B2 proposed move**. No Apply if absent/stale. Shows real before/after coordinates and status, no automatic approval or request.
+- `components/StudentVisualFollowUpProposal.tsx`: retains the previously accepted **read-only B2 preview and no embedded Apply button**; adds an optional `onProposalChange` notification on actual user input/submit events only, so the parent can receive or clear a current preview without changing the DOT scene.
+- `components/StudentExplore.tsx`: owns ephemeral candidate/approval state, a monotonic approval revision and synchronous duplicate-submit guard; connects B2 preview, the separate B3 consent UI and the one original T14 scene canvas, and records **pending** until the canvas reports success or rejection. Discard has no scene effects.
+- `components/SolarSystemCanvas.tsx`: adds an **optional** revisioned `approvedVisualMoveCommand` prop and confirmation callback. The effect checks live `previewRef.current.scene.objects`, `selectedObjectRef.current` and actual `getPreviewObjectProperties`, then rebuilds the canonical B1 snapshot and uses `validateStudentApprovedVisualMove` BEFORE T14 `setPreviewObjectProperties` touches any DOT targets. Rejects stale/forged, duplicate revision, missing canvas or drag, and preserves dot ownership/shape/scale/rotation and old animation loop. On a real accepted move it reuses existing `retainEditorCounters`, `pauseForEditing`, `refreshSequenceBaseline`, `beginDotTransition` and publishes `onSceneChange` plus `onPropertiesChange` before the **Applied** status. Selection effect ordering was reviewed to avoid a same-render selection race; dragging and the existing Move Earth preset now publish updated scene object geometry when finished, ensuring subsequent new previews use the live canonical scene.
+- `docs/t25-b3-browser-qa.md`: human interactive verification for preview, Apply, Discard, staleness, double clicks, post-drag/new preset moves, mobile/keyboard and regression safety.
+
+**Status: GREEN source committed, NOT yet verified.** The projected focused total remains **37/37 in 2 files**, projected full suite **1,554/1,554 in 117 files**, but these numbers must be confirmed by the user's actual Windows test output. Run the full gates before acceptance.
+
+### Local PowerShell GREEN verification
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25ApprovedVisualMoveGate.test.ts tests/t25ApprovedVisualMoveUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b3-focused.log"
+Select-String -Path "$env:TEMP\dot-t25b3-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx vitest run --reporter=dot *> "$env:TEMP\dot-t25b3-full.log"
+Select-String -Path "$env:TEMP\dot-t25b3-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+If any check fails, fix only on this feature branch and repeat verification. After automated GREEN, the user must complete `docs/t25-b3-browser-qa.md` and report whether true canvas Apply/Discard, live geometry, original B1/B2/Studio and T24 all work. Do not claim browser acceptance from source inspection; no API calls, publishing or merges have been authorized.
