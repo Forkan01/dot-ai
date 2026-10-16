@@ -51,7 +51,7 @@ function parseInstruction(raw: string): {
   }
 
   const normalized = instruction.toLowerCase();
-  const motions: Readonly<Record<string, Exclude<MoveInstruction, object | null>>> = {
+  const motions: Readonly<Record<string, "center" | "right" | "left" | "up" | "down">> = {
     "center selected": "center",
     "move selected right": "right",
     "move selected left": "left",
@@ -129,6 +129,9 @@ export function createStudentVisualFollowUpProposal(
       case "left": to = { x: shifted(from.x, -0.1), y: from.y }; break;
       case "up": to = { x: from.x, y: shifted(from.y, -0.1) }; break;
       case "down": to = { x: from.x, y: shifted(from.y, 0.1) }; break;
+      default:
+        // Defensive exhaustive fall-through, without an uninitialized plan.
+        return fail("unsupported", "Unsupported move direction.");
     }
   }
 
