@@ -1,6 +1,6 @@
 # DOT AI — T25-A2 Explore Learning Workspace Spec v1
 
-Status: **T25-A2-A RED contract preparation; no behavior implemented** (October 16, 2026).
+Status: **T25-A2-A RED staged; local RED verification pending, no behavior implemented** (October 16, 2026).
 Base: T25-A1 **accepted** (1,304/1,304 Vitest across 104 files, ESLint, TypeScript, Next.js build, confirmed browser functional verification). Browser hydration warning was eliminated after removing problematic browser extensions; no app workaround required.
 
 ## Vision and scope
@@ -34,3 +34,25 @@ A2 branch: `feature/t25-a2-explore-workspace`, forked from accepted `feature/t25
 ## Rationale
 
 Real scene semantics and reliable input data before decorative inspector features. This creates a reusable foundation for later AI-generated educational scenes and contextual follow-ups while keeping the student interface simple, verifiable and API-cost-free.
+
+
+## October 16, 2026 — T25-A2-A RED checkpoint ready
+
+- Created `feature/t25-a2-explore-workspace` from the completed, user-accepted `feature/t25-student-ui-foundation`.
+- Added typed, intentionally unimplemented `lib/studentExploreLearning.ts` returning only empty placeholder values. This is a RED scaffold, **not** shipped learner behavior.
+- Added **20 unit contracts** in `tests/t25ExploreLearningInspector.test.ts` verifying validated actual Sun/Earth scene identities, authored role labels, live coordinates and labels, absent/stale selection, scene order, unknown shapes, invalid and mismatched properties, no mutation/network.
+- Added **11 browser-wiring/SSR contracts** in `tests/t25ExploreStudentUi.test.ts` for clickable keyboard object list, scene selection commands, existing callbacks and a two-view inspector, with the original DOT canvas unaffected.
+- **31 new tests** across 2 files. Since the previously verified A1 baseline was 1,304 tests in 104 files, the *projected, not verified* A2 GREEN target is **1,335 tests in 106 files**.
+- **No changes** to current `StudentExplore.tsx`, `SolarSystemCanvas.tsx`, `DotWorkspace`, existing route UI or lesson data in the RED commit. T25-A1 remains stable and functioning. No paid model calls or database.
+
+First local RED check (stop `npm run dev` with Ctrl+C before switching branches):
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-a2-explore-workspace
+npx vitest run tests/t25ExploreLearningInspector.test.ts tests/t25ExploreStudentUi.test.ts
+```
+
+Some tests will pass even in RED (unchanged canvas, old Move Earth control, SSR safety), but new semantic inspector and selection wiring tests must fail as expected. User should send just **Test Files / Tests** summary; do not copy all failure traces. If the new branch already exists locally, use `git switch feature/t25-a2-explore-workspace` and `git pull --ff-only` instead.
+
+After observing RED, implement A2-A GREEN with tests and full gate (focused tests, full Vitest, ESLint, TypeScript, Next build, clean Git) and subsequent manual browser QA. Do not treat SSR source tests as evidence of live pointer/key events; those require real browser testing. No merges without user approval.
