@@ -16,13 +16,23 @@ body {
   min-height: 100%;
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  overflow: hidden;
-  background: #000;
+  overflow-x: hidden;
+  background: #07101e;
   color: #fff;
 }
 
 main {
   width: 100%;
   min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
