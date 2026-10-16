@@ -1,13 +1,17 @@
 "use client";
 
-import { useState, type JSX } from "react";
+import { useRef, useState, type JSX } from "react";
 import Link from "next/link";
 import StudentNavigation from "@/components/StudentNavigation";
 import StudentSceneFollowUp from "@/components/StudentSceneFollowUp";
 import StudentVisualFollowUpProposal from "@/components/StudentVisualFollowUpProposal";
+import StudentVisualMoveApproval from "@/components/StudentVisualMoveApproval";
+import type { StudentVisualFollowUpProposal as VisualProposal } from "@/lib/studentVisualFollowUpProposal";
+import type { StudentApprovedVisualMove } from "@/lib/studentVisualMoveApproval";
 import { createStudentSceneFollowUpContext } from "@/lib/studentSceneFollowUp";
 import SolarSystemCanvas, {
   type SceneEditorCommand,
+  type ApprovedVisualMoveCommand,
 } from "@/components/SolarSystemCanvas";
 import {
   createStudentExploreLessonState,
@@ -41,6 +45,42 @@ export default function StudentExplore(): JSX.Element {
   const [sceneCommand, setSceneCommand] = useState<SceneEditorCommand | null>(null);
   const [viewport, setViewport] = useState(createStudentCanvasViewport);
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
+  const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
+  const [previewReset, setPreviewReset] = useState(0);
+  const [approvedVisualMoveCommand, setApprovedVisualMoveCommand] =
+    useState<ApprovedVisualMoveCommand | null>(null);
+  const [visualMovePending, setVisualMovePending] = useState(false);
+  const [visualMoveFeedback, setVisualMoveFeedback] = useState("");
+  const approvalSerialRef = useRef(0);
+  const approvalPendingRef = useRef(false);
+
+  const applyApprovedVisualMove = (approval: StudentApprovedVisualMove) => {
+    if (approvalPendingRef.current) return;
+    approvalPendingRef.current = true;
+    approvalSerialRef.current += 1;
+    setVisualMovePending(true);
+    setVisualMoveFeedback("Applying in the DOT canvas…");
+    setApprovedVisualMoveCommand({
+      revision: approvalSerialRef.current, approval,
+    });
+  };
+
+  const finishApprovedVisualMove = (status: string) => {
+    approvalPendingRef.current = false;
+    setVisualMovePending(false);
+    setApprovedVisualMoveCommand(null);
+    setVisualMoveFeedback(status);
+    // A processed approval, successful or rejected, must not be reused.
+    setVisualProposal(null);
+    setPreviewReset((value) => value + 1);
+  };
+
+  const discardVisualProposal = () => {
+    if (approvalPendingRef.current) return;
+    setVisualProposal(null);
+    setVisualMoveFeedback("Proposal discarded. No scene changes applied.");
+    setPreviewReset((value) => value + 1);
+  };
 
   const zoomBy = (factor: number) => {
     setViewport((current) =>
@@ -94,6 +134,8 @@ export default function StudentExplore(): JSX.Element {
           onSceneChange={setObjects}
           onPropertiesChange={setSelectedProperties}
           sceneCommand={sceneCommand}
+          approvedVisualMoveCommand={approvedVisualMoveCommand}
+          onApprovedVisualMoveStatus={finishApprovedVisualMove}
           viewport={viewport}
           navigationMode={navigationMode}
           onPanRequest={(dx, dy) =>
@@ -236,7 +278,22 @@ export default function StudentExplore(): JSX.Element {
         )}
 
         <StudentSceneFollowUp context={followUpContext} />
-        <StudentVisualFollowUpProposal context={followUpContext} />
+        <StudentVisualFollowUpProposal
+          key={previewReset}
+          context={followUpContext}
+          onProposalChange={(candidate) => {
+            setVisualProposal(candidate);
+            setVisualMoveFeedback("");
+          }}
+        />
+        <StudentVisualMoveApproval
+          context={followUpContext}
+          proposal={visualProposal}
+          onApply={applyApprovedVisualMove}
+          onDiscard={discardVisualProposal}
+          feedback={visualMoveFeedback}
+          pending={visualMovePending}
+        />
 
         <button type="button"
           aria-label={earthMoved ? "Return Earth to start" : "Move Earth"}
