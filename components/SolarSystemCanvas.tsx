@@ -455,6 +455,11 @@ export default function SolarSystemCanvas({
         );
       }
     }
+    // Publish settled scene geometry as well as live properties; an approved
+    // proposal must compare against the real post-drag object position.
+    if (previewRef.current !== null) {
+      onSceneChange?.(previewRef.current.scene.objects);
+    }
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLCanvasElement>) => {
@@ -758,6 +763,8 @@ export default function SolarSystemCanvas({
     );
     previewRef.current = retainEditorCounters(preview, updated);
     refreshSequenceBaseline(previewRef.current);
+    // Existing Move/Return Earth presets also update the semantic scene.
+    onSceneChange?.(updated.scene.objects);
 
     transitionRef.current = beginDotTransition(
       updated.groups.flatMap((group) => group.dots),
@@ -769,7 +776,7 @@ export default function SolarSystemCanvas({
       onPropertiesChange?.(getPreviewObjectProperties(updated, "earth"));
     }
   }, [
-    earthX, earthY, onPropertiesChange,
+    earthX, earthY, onPropertiesChange, onSceneChange,
     pauseForEditing, refreshSequenceBaseline,
   ]);
 
