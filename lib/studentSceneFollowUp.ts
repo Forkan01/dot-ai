@@ -57,10 +57,12 @@ export function createStudentSceneFollowUpContext(
   if (!Array.isArray(objects)) {
     throw new RangeError("A scene object array is required");
   }
-  const validated = objects.map((object) => createVisualObject(object));
+  // Validate element types, IDs, duplicates and any published properties
+  // before cloning canonical DOT geometry for the stable scene fingerprint.
   const lesson = createStudentExploreLessonState(
-    validated, selectedId, properties
+    objects, selectedId, properties
   );
+  const validated = objects.map((object) => createVisualObject(object));
   const currentSelection = lesson.selected?.id ?? null;
   const live = lesson.properties;
   return {
