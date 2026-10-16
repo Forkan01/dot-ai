@@ -1,6 +1,6 @@
 # DOT AI — T25-A2-B Camera Zoom, Pan and Scene Framing Spec v1
 
-Status: **T25-A2-B RED observed; GREEN source committed, local tests and browser acceptance pending** (October 16, 2026).
+Status: **T25-A2-B automated GREEN verified; live browser acceptance pending** (October 16, 2026).
 Stable base: `feature/t25-a2-explore-workspace`, T25-A2-A accepted in the browser with **1,335/1,335 tests**, lint, TypeScript and production build passed. This new, isolated branch is `feature/t25-a2-b-viewport`. Do not merge to `main` or `development` without explicit approval.
 
 ## Product purpose
@@ -104,3 +104,17 @@ git status
 ```
 
 Any failed test, ESLint/type/build issue must be fixed on this feature branch then rerun. Do not mark automated GREEN or browser accepted from GitHub source inspection. After GREEN, use `docs/t25-a2-b-browser-qa.md` for actual object drag/zoom/pan and regression checks; visual source smoke tests alone are insufficient. Do not merge to `main` or `development` without explicit user approval.
+
+
+## October 16, 2026 — Local automated GREEN fully confirmed
+
+User pulled `d772b59` on `feature/t25-a2-b-viewport` and supplied successful Windows PowerShell verification output:
+
+- T25-A2-B focused camera/scene tests: **43/43 passed** across the dedicated camera files.
+- Full Vitest regression suite: **1,378/1,378 passed**, projected 108 test files (log excerpt confirms test count but not the exact test-file count).
+- `npm run lint`: passed, no ESLint errors.
+- `npx tsc --noEmit`: passed.
+- `npm run build`: passed, compiled optimized Next.js 16.3.5 app; prerendered `/`, `/explore`, `/infographic`, `/studio` and built the existing dynamic AI API routes.
+- `git status`: working tree clean, current branch synchronized with `origin/feature/t25-a2-b-viewport`.
+
+**Conclusion: T25-A2-B automated GREEN verified**. Browser acceptance is **not yet confirmed**. Specifically inspect whether Select-mode pointer hit-testing/dragging still matches transformed objects at zoom and after pan, whether Pan mode over objects only changes camera offsets, whether Frame selected truly centers a selected object without editing the underlying properties, and mobile toolbar/inspector overlap. See `docs/t25-a2-b-browser-qa.md`. Preserve isolated branch; no merge to `main`/`development` or deployment without explicit authorization.
