@@ -388,17 +388,34 @@ export default function SolarSystemCanvas({
 
   const pointerPosition = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget;
-    const bounds = canvas.getBoundingClientRect();
-    return clientPointToCanvas(
+    return clientPointToStudentScene(
       event.clientX,
       event.clientY,
-      bounds,
+      canvas.getBoundingClientRect(),
       canvas.width,
-      canvas.height
+      canvas.height,
+      cameraRef.current
+    );
+  };
+
+  // Pan deltas are intrinsic DISPLAY pixels, independent of the zoom factor.
+  const pointerDisplayPosition = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const canvas = event.currentTarget;
+    return clientPointToCanvas(
+      event.clientX, event.clientY, canvas.getBoundingClientRect(),
+      canvas.width, canvas.height
     );
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    if (panDragRef.current?.pointerId === event.pointerId) {
+      panDragRef.current = null;
+      const canvas = event.currentTarget;
+      if (canvas.hasPointerCapture(event.pointerId)) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+      return;
+    }
     if (dragRef.current?.pointerId !== event.pointerId) return;
 
     dragRef.current = null;
@@ -428,10 +445,19 @@ export default function SolarSystemCanvas({
     if (!event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
       return;
     }
-    if (dragRef.current !== null) return;
+    if (dragRef.current !== null || panDragRef.current !== null) return;
 
     const preview = previewRef.current;
     if (!preview) return;
+
+    if (navigationMode === "pan") {
+      const point = pointerDisplayPosition(event);
+      panDragRef.current = {
+        pointerId: event.pointerId, lastX: point.x, lastY: point.y,
+      };
+      event.currentTarget.setPointerCapture(event.pointerId);
+      return;
+    }
 
     const point = pointerPosition(event);
     const session = beginPreviewDrag(
@@ -458,6 +484,16 @@ export default function SolarSystemCanvas({
   };
 
   const handlePointerMove = (event: ReactPointerEvent<HTMLCanvasElement>) => {
+    const pan = panDragRef.current;
+    if (pan && pan.pointerId === event.pointerId) {
+      const point = pointerDisplayPosition(event);
+      panDragRef.current = {
+        pointerId: event.pointerId, lastX: point.x, lastY: point.y,
+      };
+      onPanRequestRef.current?.(point.x - pan.lastX, point.y - pan.lastY);
+      return;
+    }
+
     const active = dragRef.current;
     const preview = previewRef.current;
     if (!active || !preview || event.pointerId !== active.pointerId) return;
@@ -625,26 +661,27 @@ export default function SolarSystemCanvas({
         const preview = previewRef.current;
         if (!preview) return;
 
-        renderMultiObjectScene(
-          context,
-          preview.scene,
-          preview.groups,
-          canvas.width,
-          canvas.height,
-          {
-            objectColors: {
-              sun: "#FBBF24",
-              earth: "#60A5FA",
-            },
-          }
-        );
-        renderSelectionOutline(
-          context,
-          preview.scene,
-          selectedObjectRef.current,
-          canvas.width,
-          canvas.height
-        );
+        // View-only transform, full-screen clear, and safe context isolation.
+        // All DOT object coordinates and particle IDs remain unchanged.
+        context.save();
+        try {
+          context.setTransform(1, 0, 0, 1, 0, 0);
+          context.clearRect(0, 0, canvas.width, canvas.height);
+          const camera = cameraRef.current;
+          context.translate(camera.offsetX, camera.offsetY);
+          context.scale(camera.zoom, camera.zoom);
+          renderMultiObjectScene(
+            context, preview.scene, preview.groups,
+            canvas.width, canvas.height,
+            { objectColors: { sun: "#FBBF24", earth: "#60A5FA" } }
+          );
+          renderSelectionOutline(
+            context, preview.scene, selectedObjectRef.current,
+            canvas.width, canvas.height
+          );
+        } finally {
+          context.restore();
+        }
       }
     );
 
@@ -655,6 +692,7 @@ export default function SolarSystemCanvas({
       window.removeEventListener("resize", resize);
       loop.stop();
       dragRef.current = null;
+      panDragRef.current = null;
       resizedDuringDragRef.current = false;
       transitionRef.current = null;
       previewRef.current = null;
