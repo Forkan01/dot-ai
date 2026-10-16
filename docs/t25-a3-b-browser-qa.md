@@ -1,6 +1,6 @@
 # DOT AI — T25-A3-B Browser QA: Responsive Lesson Progress
 
-Status: **all automated checks GREEN; live browser verification pending**.
+Status: **T25-A3-B ACCEPTED — automated GREEN and user-confirmed five-check browser acceptance**.
 
 ## Before browser QA
 
@@ -25,3 +25,8 @@ The new step-progress UI is an ordinal location indicator, **not** evidence of c
 ## Verified automated gate
 
 The user's Windows terminal confirmed **35/35 targeted tests** and **1,434/1,434 full tests across 111/111 files**, ESLint, TypeScript, optimized production build, and clean synchronized Git on `feature/t25-a3-b-lesson-progress`. This checklist now serves as the remaining *manual* acceptance gate; automated source/SSR tests alone do not prove mobile scrollability or dynamic step synchronization.
+
+
+## User acceptance
+
+User confirmed all five compact guided-lesson progress, playback and regression browser checks worked. This is a product acceptance confirmation, not a detailed item-by-item report of the extended eight-point checklist. The accepted source branch is `feature/t25-a3-b-lesson-progress`.
