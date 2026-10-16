@@ -149,7 +149,7 @@ export default function StudentExplore(): JSX.Element {
       </div>
 
       <aside aria-label="Object inspector"
-        className="pointer-events-auto absolute bottom-4 left-4 z-20 max-h-[min(58dvh,calc(100dvh-340px))] w-[min(92vw,355px)] sm:max-h-[min(69dvh,610px)] overflow-y-auto overscroll-contain rounded-[24px] border border-white/15 bg-[#0d192b]/95 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:bottom-6 sm:left-6">
+        className="pointer-events-auto absolute bottom-4 left-4 z-20 max-h-[min(58dvh,calc(100dvh_-_340px))] w-[min(92vw,355px)] sm:max-h-[min(69dvh,610px)] overflow-y-auto overscroll-contain rounded-[24px] border border-white/15 bg-[#0d192b]/95 p-5 shadow-2xl shadow-black/40 backdrop-blur-xl sm:bottom-6 sm:left-6">
         <div className="flex items-center justify-between gap-3">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-blue-300">Object inspector</p>
           <span className="rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-2 py-1 text-[10px] text-emerald-200">Interactive</span>
