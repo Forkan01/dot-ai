@@ -1,6 +1,6 @@
 # DOT AI — T25-B1 Grounded Local Contextual Follow-up Spec v1
 
-Status: **RED specification only; RED tests and implementation pending** (October 16, 2026).
+Status: **T25-B1 RED contracts committed; local RED verification pending; no Explore UI integration yet** (October 16, 2026).
 
 ## Accepted baseline and source of truth
 
@@ -56,3 +56,28 @@ The existing Sun/Earth object list, Understand/Properties tabs, zoom/pan/frame/r
 **Later T25-B2:** Context snapshots in *read-only* proposals, server-side provider opt-in with explicit cost controls and previews of scene change; subsequent apply requires source-revision validation and user approval. No such behavior is authorized by B1.
 
 No public deployment, account/database work, third-party dependencies or feature merges in this milestone.
+
+
+## October 16, 2026 — T25-B1 RED checkpoint ready
+
+Committed typed **intentionally incomplete** source placeholders and two focused test files on `feature/t25-b1-contextual-followup`:
+
+- `lib/studentSceneFollowUp.ts`: typed context, answer/result status and stale-answer predicates; placeholders intentionally have no real context projection or supported question answers.
+- `components/StudentSceneFollowUp.tsx`: placeholder labeled region, with **no** form or real questions yet.
+- `tests/t25SceneFollowUpContext.test.ts`: **31 unit contracts** for actual object identity and properties, deterministic scene fingerprint on selection/geometry changes, zero guessing, strict supported/unsupported questions, input validation, stale result suppression, no source mutations/API calls.
+- `tests/t25SceneFollowUpUi.test.ts`: **15 SSR/source contracts** for accessible native question form, three suggested questions, polite feedback, bounded input, actual selected-object wiring, no scene-edit capabilities and retention of one Explore Canvas, existing Explore controls, Infographic and Engine Lab.
+
+**46 tests in 2 new files**. Previously verified full baseline was **1,434 tests in 111 files**; projected GREEN target **1,480 tests in 113 files**, **not yet measured**. No changes to `components/StudentExplore.tsx`, existing DOT scene/renderers/AI routes, user-visible Explorer UI or `/studio` were made during RED staging. Expected tests will fail on the deliberate placeholders and missing UI integration.
+
+### User's next local RED verification (PowerShell)
+
+Stop `npm run dev` if running, then:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-b1-contextual-followup
+npx vitest run tests/t25SceneFollowUpContext.test.ts tests/t25SceneFollowUpUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b1-red.log"
+Select-String -Path "$env:TEMP\dot-t25b1-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If already on a local tracking B1 branch, use `git switch feature/t25-b1-contextual-followup` and `git pull --ff-only` instead of another `--track`. Share the two summary lines only; no need for large failure details. Once RED is confirmed, implement the strict offline model and the real student-only panel in a separate GREEN commit, then run the 46 focused checks, full regression, ESLint, TypeScript, production build and browser QA. **Do not mark GREEN or browser acceptance prematurely, and do not merge or publish without explicit consent.**
