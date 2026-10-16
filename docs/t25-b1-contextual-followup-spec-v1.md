@@ -1,0 +1,58 @@
+# DOT AI — T25-B1 Grounded Local Contextual Follow-up Spec v1
+
+Status: **RED specification only; RED tests and implementation pending** (October 16, 2026).
+
+## Accepted baseline and source of truth
+
+T25-A3-B Guided Lesson Progress and Responsive Student Layout is **browser-accepted**, based on the user's explicit confirmation after the five interaction/regression checks. Its verified local automated baseline is **1,434/1,434 Vitest tests in 111 files**, ESLint, TypeScript, optimized Next.js build and clean synchronized Git. The accepted branch remains `feature/t25-a3-b-lesson-progress`.
+
+Start T25-B1 on the new isolated **`feature/t25-b1-contextual-followup`** branch. This follows the approved product target's next phase: **contextual follow-up grounded in selected semantic scene objects, with later controlled/approved scene revisions**. Do **not** merge into `main` or `development` without explicit approval.
+
+## Goal: first genuinely useful follow-up without unpredictable AI or edits
+
+Let a student select a DOT scene object (Sun, Earth, or validated custom shape) and ask a short question about that **actual current object**, using a compact native form and optional prewritten question suggestions under the Explore inspector.
+
+**This B1 slice is intentionally offline and tightly limited.** It is **not** arbitrary chat, an unrestricted science tutor or AI scene creation. We should answer only a few precisely supported context questions, say when an answer is unsupported or live properties aren't available, and never introduce invented coordinates, outside scientific claims or model/API charges. Changing/adding objects based on a response is deferred to T25-B2+ and must require independently validated preview and explicit learner approval; B1 has **no scene-edit actions**.
+
+### Context adapter — `lib/studentSceneFollowUp.ts`
+
+Create a pure `createStudentSceneFollowUpContext(objects, selectedId, properties)` from existing `createStudentExploreLessonState` and canonical `createVisualObject` validation:
+
+- Preserve real object IDs, selected ID, selected `label/shape/role/explanation/question`, and **only live published selected properties**. No authoring defaults as displayed measurements. If there is no selection, no object-related answer can be fabricated.
+- Provide deterministic, detached **`contextKey`** containing the **canonical scene objects, selection and live selected properties**. Selection change, scene object addition/removal/edit, and real object coordinate/scale/rotation updates must change the key. No datetime/random hash required.
+- Reject malformed objects/duplicate IDs, invalid selected ID, mismatched or nonfinite live props, and an invalid context. Stale selection IDs should not be attached to another object.
+- No network, globals, persistence, scene mutation, particle edits or model calls. The adapter is read-only and can be reused for future validated provider requests.
+
+### Supported offline questions and explicit limitations
+
+`answerStudentSceneFollowUp(context, rawQuestion)` returns a detached result:
+
+`{status, question, answer, selectedObjectId, contextKey}` where status is
+`"answered" | "unsupported" | "selection-required" | "properties-unavailable"`.
+
+- Exactly these **three** learner intents (case/trim/question-mark tolerant and with specific documented aliases only):
+  1. **“What is this object?”** — selected object role and authored description, from `createStudentExploreLessonState`, not invented claims.
+  2. **“Where is it?”** — real normalized `X` and `Y` from current `PreviewObjectProperties`, formatted as three decimals; label as *DOT canvas coordinates (0–1), not physical space*; when not yet published respond `properties-unavailable` and do not produce numbers.
+  3. **“What should I notice?”** — the selected object's existing authored thought prompt. Make it clear this is an observation prompt, not an inferred answer.
+- Unsupported questions, including arbitrary science or physics claims, return an honest `unsupported` explanation. No external inference or silent conversion into another question.
+- If no object is selected, respond `selection-required` rather than attributing a sentence to Sun or Earth.
+- Reject blank, control character, or overlong input (max 200 characters) with `RangeError`. Inputs must remain literal text (React escaping), never HTML. Supported alias logic must be deterministic and fully unit tested.
+- `isStudentSceneFollowUpCurrent(result, currentContext)` rejects inconsistent result/context values and returns false after a real scene or selection change. B1 does not preserve a misleading stale answer after a drag or scene update.
+
+### Explore integration — no second canvas
+
+A small `StudentSceneFollowUp` component receives the *current* validated context plus an explicit user-submitted question. It owns only UI question/answer state. Use a native labeled input, submit button and three keyboard-native suggested question buttons, `role="status"` or `aria-live="polite"` for feedback, and an honest label that only local supported questions work. It must never call an API, start model generation, or dispatch `SceneEditorCommand`/modify particles.
+
+Render in the existing `StudentExplore` inspector **after the Think about it / Properties area and before Move Earth**, using the same live objects, selection and properties as the inspector. Selection switching, pan/zoom, Move Earth and dragging are still independently controlled by the existing canvas. If context changes, previously computed answers must not be displayed under the new object or outdated position (invalidation can be derived during render; no new event/RAF loop). No additional tabs or popups by default. Remain keyboard/mobile usable.
+
+The existing Sun/Earth object list, Understand/Properties tabs, zoom/pan/frame/reset, independent move animation and `/infographic` guide remain intact; the default `/studio` authoring and T24 guide/canvas are untouched.
+
+## Test-driven, cost-safe delivery
+
+**RED:** Commit typed pure-function placeholders and component stub, with new focused tests for real selection and live coordinates, scene snapshot/stale invalidation, supported and unsupported questions, complete validation, SSR input/button markup and **student-only** wiring, no API/scene mutations and legacy route regressions. Existing Explore code must remain unchanged at RED.
+
+**GREEN (only after user confirms local RED):** Implement small pure adapter and controlled UI, connect once to StudentExplore. User verifies focused Vitest, complete regression, lint, `npx tsc --noEmit`, `npm run build`, clean Git. Then test real browser selection, typed question/suggestions, drag-induced answer invalidation, and no model calls.
+
+**Later T25-B2:** Context snapshots in *read-only* proposals, server-side provider opt-in with explicit cost controls and previews of scene change; subsequent apply requires source-revision validation and user approval. No such behavior is authorized by B1.
+
+No public deployment, account/database work, third-party dependencies or feature merges in this milestone.
