@@ -1,6 +1,6 @@
 # DOT AI — T25-B1 Browser QA: Contextual Scene Follow-up
 
-Status: **all automated checks GREEN; real browser acceptance pending**.
+Status: **T25-B1 browser-accepted by user after automated GREEN**.
 
 ## Before starting
 
@@ -24,3 +24,8 @@ Respond `B1-1–B1-9 PASS` or identify the failed step and expected vs actual. A
 ## Verified automated gate
 
 User's Windows PowerShell log confirms **46/46 focused** and **1,480/1,480 full tests across 113 test files**, ESLint, TypeScript, successful optimized Next.js 16.3.5 production build, and a clean synced `feature/t25-b1-contextual-followup` working tree. Manual browser verification is still required; automated tests do not prove visual status changes, mobile scrolling, or whether network requests were triggered in real browser interactions.
+
+
+## User acceptance confirmation
+
+User explicitly confirmed all five compact offline follow-up and regression browser checks worked, and requested the next milestone. Mark B1 accepted after the previously verified 1,480-test local GREEN. The extended checklist has no separately logged per-item pass report.
