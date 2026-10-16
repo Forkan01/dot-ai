@@ -1,6 +1,6 @@
 # DOT AI — T25-A3-B Guided Lesson Progress and Responsive Student Layout
 
-Status: **T25-A3-B RED verified; GREEN implementation committed; local automated GREEN/browser acceptance pending** (October 16, 2026).
+Status: **T25-A3-B automated GREEN verified (1,434 tests); browser acceptance pending** (October 16, 2026).
 
 ## Stable baseline and branch discipline
 
@@ -101,3 +101,17 @@ git status
 ```
 
 If any gate fails, fix it on this B feature branch and rerun before claiming completion. Do not alter `main`/`development` without user's explicit approval.
+
+ 
+## October 16, 2026 — Locally verified GREEN milestone
+
+The user pulled `47c9bad` on the tracking `feature/t25-a3-b-lesson-progress` branch and supplied the following PowerShell results:
+
+- Focused `t25StudentInfographicLessonProgress` and `t25StudentInfographicLessonUi` suites: **35/35 tests passed in 2/2 files**.
+- Full regression suite: **1,434/1,434 tests passed in 111/111 files**.
+- `npm run lint`: **passed** without errors.
+- `npx tsc --noEmit`: **passed** without errors.
+- `npm run build`: **passed** using Next.js 16.3.5, with successful compilation, TypeScript and static-page generation; `/`, `/explore`, `/infographic`, `/studio` and the existing API routes remained in the route manifest.
+- `git status`: current branch tracking `origin/feature/t25-a3-b-lesson-progress`, **working tree clean**.
+
+**Conclusion: T25-A3-B automated GREEN accepted.** Live browser verification remains pending, especially Start Guide → Next/Previous → Animate explanation/seek → step-outline synchronization, independent DOT particle timeline, mobile scrolling, Exit Guide, and original Engine Lab authoring. Follow `docs/t25-a3-b-browser-qa.md`. No further source changes were indicated by these results; do not merge to `main`/`development` without explicit user authorization.
