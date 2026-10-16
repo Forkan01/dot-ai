@@ -1,6 +1,6 @@
 # DOT AI — T25-A3-B Guided Lesson Progress and Responsive Student Layout
 
-Status: **T25-A3-B automated GREEN verified (1,434 tests); browser acceptance pending** (October 16, 2026).
+Status: **T25-A3-B ACCEPTED — 1,434 automated tests and user-confirmed browser acceptance** (October 16, 2026).
 
 ## Stable baseline and branch discipline
 
@@ -115,3 +115,8 @@ The user pulled `47c9bad` on the tracking `feature/t25-a3-b-lesson-progress` bra
 - `git status`: current branch tracking `origin/feature/t25-a3-b-lesson-progress`, **working tree clean**.
 
 **Conclusion: T25-A3-B automated GREEN accepted.** Live browser verification remains pending, especially Start Guide → Next/Previous → Animate explanation/seek → step-outline synchronization, independent DOT particle timeline, mobile scrolling, Exit Guide, and original Engine Lab authoring. Follow `docs/t25-a3-b-browser-qa.md`. No further source changes were indicated by these results; do not merge to `main`/`development` without explicit user authorization.
+
+
+## October 16, 2026 — Browser acceptance confirmed by user
+
+User explicitly reported **“T25-A3-B browser verification passed. All five lesson progress, playback and regression checks worked. Continue to the next DOT AI milestone.”** This confirms the five tested areas: guided step outline, manual navigation, animation/seek, independent DOT clock and mobile/Engine Lab regression. It does not establish an itemized independent audit of every point in the longer QA checklist. The earlier local GREEN gate was **35/35 targeted, 1,434/1,434 full tests in 111 files**, lint, TypeScript, production build and clean synchronized Git. **T25-A3-B complete.** Next milestone is T25-B contextual follow-up grounded in actual scenes with no implicit provider/API costs or edits; begin in a separate feature branch. No merge to main/development without explicit approval.
