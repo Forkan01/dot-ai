@@ -94,11 +94,8 @@ export default function StudentSceneFollowUp({
       </form>
       <p role="status" aria-live="polite" aria-atomic="true"
         className="mt-3 min-h-7 break-words text-sm leading-6 text-slate-200">
-        {visibleResult?.answer ?? feedback ??
-          "Select a scene object, then ask a supported question."}
-        {!visibleResult && !feedback
-          ? "Select a scene object, then ask a supported question."
-          : null}
+        {visibleResult?.answer || feedback ||
+          "Select a DOT object, then ask one of the three supported questions."}
       </p>
     </section>
   );
