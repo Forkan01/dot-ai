@@ -21,6 +21,11 @@ import {
   clientPointToCanvas,
   updatePreviewDrag,
 } from "@/lib/previewPointerInteraction";
+import {
+  clientPointToStudentScene,
+  createStudentCanvasViewport,
+  type StudentCanvasViewport,
+} from "@/lib/studentCanvasViewport";
 import { renderSelectionOutline } from "@/lib/selectionOutline";
 import { hasLocalScene } from "@/lib/sceneLocalStorage";
 import {
@@ -159,10 +164,16 @@ export interface AiPlanPreviewDetails {
 }
 
 const DEFAULT_TIMELINE_DURATION_MS = 4000;
+const DEFAULT_STUDENT_CANVAS_VIEWPORT = createStudentCanvasViewport();
 
 interface SolarSystemCanvasProps {
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
+  /** Optional view camera; /studio keeps the original identity canvas. */
+  readonly viewport?: StudentCanvasViewport;
+  readonly navigationMode?: "select" | "pan";
+  /** Send intrinsic display-pixel pan deltas back to the student controller. */
+  readonly onPanRequest?: (dx: number, dy: number) => void;
   /** Selection status is optional so existing T12 usages keep working. */
   readonly onSelectionChange?: (objectId: string | null) => void;
   /** Notify the parent when dragging, selecting or scripted movement changes. */
@@ -201,6 +212,12 @@ interface ActiveDrag {
   readonly session: ObjectDragSession;
 }
 
+interface ActivePanDrag {
+  readonly pointerId: number;
+  readonly lastX: number;
+  readonly lastY: number;
+}
+
 /** Preserve T15's counters when T12–T14 produce an updated scene. */
 function retainEditorCounters(
   current: EditableScene,
@@ -219,6 +236,9 @@ function retainEditorCounters(
  */
 export default function SolarSystemCanvas({
   earthPosition,
+  viewport = DEFAULT_STUDENT_CANVAS_VIEWPORT,
+  navigationMode = "select",
+  onPanRequest,
   onSelectionChange,
   onPropertiesChange,
   propertyEdit = null,
@@ -248,7 +268,19 @@ export default function SolarSystemCanvas({
   const aiRequestSerialRef = useRef(0);
   const transitionRef = useRef<DotTransition | null>(null);
   const dragRef = useRef<ActiveDrag | null>(null);
+  const panDragRef = useRef<ActivePanDrag | null>(null);
+  const cameraRef = useRef<StudentCanvasViewport>(viewport);
+  const onPanRequestRef = useRef(onPanRequest);
   const resizedDuringDragRef = useRef(false);
+
+  // Keep the long-running canvas loop mounted while camera controls change.
+  // A viewport update is view-only and must never initialize a new scene.
+  useEffect(() => {
+    cameraRef.current = viewport;
+  }, [viewport]);
+  useEffect(() => {
+    onPanRequestRef.current = onPanRequest;
+  }, [onPanRequest]);
   const selectedObjectRef = useRef<string | null>(null);
   // Both refs start from the same duration; never read ref.current in render.
   const timelineRef = useRef<SceneTimeline>(
