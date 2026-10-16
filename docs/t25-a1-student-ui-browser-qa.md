@@ -1,0 +1,41 @@
+# DOT AI — T25-A1 Student UI Browser Acceptance
+
+Status: **automated verification succeeded before one small CSS warning fix; manual browser QA pending** (October 16, 2026).
+
+## Observed evidence
+
+The user supplied a desktop screenshot of the new root Home: full-width responsive navigation, a prompt-first navy/violet hero, real textarea, Home/Explore/Infographic/Engine Lab links. Dev server responded HTTP 200 for all four routes and for both fixed `sun-earth-motion` routes. The user verified **31/31 T25 focused tests**, **ESLint pass**, **TypeScript pass**, **Next.js 16.3.5 production build success** with all routes, and **clean synchronized Git** at `6b5e0ca`. Full Vitest **1,304/1,304** was confirmed in the immediately preceding local run, *before the navigation Link adjustment*, and the 31 focused tests passed after that adjustment. Do not imply a post-fix full-suite run has already occurred.
+
+Two console observations:
+1. **`scroll-behavior: smooth` on `<html>`**: originates in T25-A1's `app/globals.css`. Next warns about route transitions. Small fix on T25 branch simply **removes the unnecessary global smooth scrolling**; no suppression attribute, no route mutation. Commit `5d742b6`. Await local confirmation that warning disappears.
+2. **Root `<html>` hydration attribute mismatch** still appears on `/explore` involving `style={{transition-property:"none",margin-right:"0px"}}`. The root `app/layout.tsx` does not define inline `style`. Cause is unconfirmed; track separately, don't hide with `suppressHydrationWarning` or label solved. If it breaks interaction or persists in a clean profile/production, it becomes blocking.
+
+Home hero screenshot indicates the bottom of the prompt card is below the fold on a 1536×842-ish viewport. Ordinary vertical scrolling is valid; a later responsive-compactness polish is desirable once users test it, without assuming a layout failure from a single screenshot.
+
+## Required learner QA (mark PASS/FAIL)
+
+1. **Home:** At `/`, navigation indicates Home, keyboard tab order is sensible, prompt and suggested lesson cards are reachable by scrolling. Try `How does Earth move?` with Explore selected and submit; expect `/explore?topic=sun-earth-motion`.
+2. **Unsupported topics:** From Home type `Explain photosynthesis` then submit. Stay on Home and show an honest explanation that only Sun/Earth/motion are supported. No arbitrary AI result or automatic paid provider request.
+3. **Explore:** At `/explore`, real Sun/Earth dots display, pointer/touch selects an object and updates the inspector. **Move Earth** causes an animated change and **Return Earth** returns it. Home/Infographic nav remain usable; don't misinterpret this as a physical orbit simulation.
+4. **Infographic:** At `/infographic`, original DOT particle and relationship canvases show and the separate **Play infographic animation** and **Start guide** are available. Test R2 First/Next/Last and **Animate explanation** with independent guided timing; no duplicate canvas or frozen controls.
+5. **Engine Lab:** `/studio` renders the exact existing DOT workspace with default **Shape Morph**, Shape Morph playback and original Sun & Earth/Infographic mode switching. No lost editing/persistence actions.
+6. **Responsive and accessibility:** Test navigation and Home input at 390×844 or narrow browser width. Tab to links, prompt/radio/button and sliders; no inaccessible CTA. Home can scroll. Explore inspector shouldn't block all canvas access.
+7. **Console and routing:** With dev server running, visit all four routes and follow prompt/lesson links. The Next **smooth scrolling** warning should disappear after pulling commit `5d742b6`. Keep note of any persisting root-hydration warning, and whether it affects rendering/interaction.
+
+## Quick commands
+
+```powershell
+# Stop dev server with Ctrl+C, then:
+git pull --ff-only
+npx vitest run tests/t25StudentLearningRoutes.test.ts tests/t25StudentEntryUi.test.ts
+npm run lint
+npx tsc --noEmit
+npm run build
+npx vitest run
+git status
+npm run dev
+```
+
+If nothing fails, report **A1: 1–7 PASS**, or note failures and the first error only. Tests count and builds must be locally verified after the latest CSS change before formally marking *this commit* automated GREEN. T25-A2 scene inspector polish starts only once A1 key interactions work in the browser, but a nonblocking extension-related warning alone does not require stopping product development.
+
+No merge to `main` or `development` without explicit approval.
