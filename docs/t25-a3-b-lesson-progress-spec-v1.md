@@ -1,6 +1,6 @@
 # DOT AI — T25-A3-B Guided Lesson Progress and Responsive Student Layout
 
-Status: **T25-A3-B RED specification ready; no new feature implemented or locally verified** (October 16, 2026).
+Status: **T25-A3-B RED committed; local RED verification pending; no new student behavior implemented** (October 16, 2026).
 
 ## Stable baseline and branch discipline
 
@@ -44,3 +44,30 @@ Polish the **existing** student-bottom-card layout for 390×844 viewport: clear 
 **Browser acceptance:** `/infographic` starts without an extra progress bar; Start guide reveals the real Step 1 of 3 overview and one current step; Next/Previous and Animate explanation update the current outline correctly, including seek. Mobile layout scrolls without covering nav. Exit guide clears the outline. Independent DOT seek remains independent. `/studio` retains old editor, JSON controls and doesn't display student progress. Home/Explore still work, no console errors.
 
 Specification owner: DOT AI T25. No public deployment or merges without explicit user request.
+
+
+## October 16, 2026 — T25-A3-B RED checkpoint ready
+
+Created `feature/t25-a3-b-lesson-progress` from accepted T25-A3-A. Committed four new files:
+
+- `lib/studentInfographicLessonProgress.ts`: pure typed `createStudentInfographicLessonProgress(guide,state)` RED placeholder; it returns zero/empty values and **does not implement** validated lesson projection.
+- `components/StudentInfographicLessonProgress.tsx`: accessible typed read-only presentation placeholder, intentionally lacking a real outline.
+- `tests/t25StudentInfographicLessonProgress.test.ts`: **18 unit tests** using the real authored T24 three-step guide and real `InfographicGuidePlayback` reducer to assert current-step model, correct titles, manual and animated progress, extra or single step, validation, immutability and no network calls.
+- `tests/t25StudentInfographicLessonUi.test.ts`: **17 SSR/source tests** for step outline/progress accessibility, exactly one current step, responsive horizontal overflow, source-truth wiring, student-only condition, no extra interactive actions, default authoring unchanged, two canvases, guide controls and independent original RAF scheduler.
+
+**35 new RED tests across 2 new files**. Previously verified T25-A3-A full suite: **1,399 tests across 109 files**; projected future B GREEN target **1,434 tests across 111 files**, *not yet observed*. Existing `components/InfographicLivePreview.tsx`, `StudentInfographic.tsx`, T24 guides, playback/timeline and UI are unchanged at RED.
+
+### User's local RED gate (Windows PowerShell)
+
+Stop the development server if it is running (Ctrl+C); then:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-a3-b-lesson-progress
+npx vitest run tests/t25StudentInfographicLessonProgress.test.ts tests/t25StudentInfographicLessonUi.test.ts --reporter=dot *> "$env:TEMP\dot-a3b-red.log"
+Select-String -Path "$env:TEMP\dot-a3b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+Expected: meaningful failures because the RED model and read-only component are intentionally incomplete, while existing T24 baselines still pass. The focus suite should collect all 35 tests, but test totals and failures **must be taken from local output**. Do not paste large failure traces. On an already-checked-out B branch use `git switch feature/t25-a3-b-lesson-progress` and `git pull --ff-only` instead of `--track`.
+
+After the user provides RED output, implement a small GREEN change and reverify the full suite, lint, TypeScript, production build and real browser guide/navigation. No feature merge or external AI use is authorized.
