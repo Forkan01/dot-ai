@@ -41,7 +41,7 @@ export function createStudentInfographicLessonProgress(
     totalSteps: guide.steps.length,
     currentTitle: guide.steps[index].title,
     currentNarration: guide.steps[index].narration,
-    steps: guide.steps.map((step, stepIndex) => ({
+    steps: guide.steps.map((step, stepIndex): StudentInfographicProgressStep => ({
       id: step.id,
       title: step.title,
       number: stepIndex + 1,
