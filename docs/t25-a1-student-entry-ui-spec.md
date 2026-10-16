@@ -1,6 +1,6 @@
 # DOT AI — T25 Student UI Foundation Specification v1
 
-Status: **T25-A1 RED locally verified; GREEN source committed, local verification pending** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
+Status: **T25-A1 tests, TypeScript and build locally verified; ESLint fix awaiting recheck** (October 16, 2026). Derived from the approved `docs/dot-ai-student-ui-product-target-v1.md` and the separate T24 B2-B automated GREEN baseline (1,273 tests / 102 files). T24 real-browser B1–B10 remains a distinct acceptance gate; the previously observed root HTML hydration warning is tracked and not known to be caused by T25.
 
 ## Product outcome
 
@@ -105,3 +105,21 @@ git status
 Expected target **31/31 focused**, projected **1,304/1,304 full tests across 104 files** (baseline 1,273/102 + 31/2). This is an *estimate only*, not a verified pass. Confirm accurate discovered totals from user's output. Do not claim browser acceptance without a new actual browser check of all four routes, prompt submit including unsupported prompts, mobile nav, Explore selection/movement, original infographic guide, Engine Lab and original T24 functionality.
 
 For user convenience, if the terminal is too long, capture to a log **outside** the tracked repo, or share the summary lines only. Do not commit temporary .log files.
+
+
+## October 16, 2026 — T25-A1 verification observed; navigation lint patch
+
+User pulled GREEN source and verified:
+
+- **31/31 focused T25 tests** across 2 files.
+- **1,304/1,304 full Vitest suite tests** across 104 files.
+- **TypeScript**: `npx tsc --noEmit` passed.
+- **Next.js optimized build**: succeeded with static routes `/`, `/explore`, `/infographic`, `/studio`.
+- Git was clean and synchronized at the time of that local run.
+- **ESLint was not GREEN**: 2 `@next/next/no-html-link-for-pages` errors in `components/StudentNavigation.tsx`, lines 19 and 29, for internal `href="/"` anchors.
+
+**Fix committed, but not yet verified locally:** `StudentNavigation.tsx` uses `Link` from `next/link` for all five internal navigation links. This preserves server-rendered `<a>` semantics and enables Next client-side routing. Three SSR navigation tests now check that `href` and `aria-current="page"` are on the same anchor regardless of HTML attribute order, which the `Link` renderer is free to choose. No other runtime modules or DOT engine behavior were modified by the lint fix.
+
+Re-run `git pull --ff-only`, focused 31 tests, `npm run lint`, then full Vitest/TypeScript/build and `git status`. **Do not call T25-A1 all-GREEN or browser accepted until the new navigation change is verified on the user's machine.** The earlier Vite native-config warning is nonblocking and unrelated to the Next lint rule.
+
+No merge into `main` or `development`.
