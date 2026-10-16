@@ -1,6 +1,6 @@
 # DOT AI — T25-B1 Browser QA: Contextual Scene Follow-up
 
-Status: **prepared, not verified; local GREEN and real browser acceptance pending**.
+Status: **all automated checks GREEN; real browser acceptance pending**.
 
 ## Before starting
 
@@ -19,3 +19,8 @@ Confirm the branch `feature/t25-b1-contextual-followup`, focused **46-test** sui
 9. **Regression/no costs:** Confirm Infographic Start guide, step progress, separate teaching/DOT animation remain functional; `/studio` still has Shape Morph and original Infographic editing and Import/Export. No automatic API/network calls, new hydration/console errors, persistence or scene alterations from answering questions.
 
 Respond `B1-1–B1-9 PASS` or identify the failed step and expected vs actual. Automated source assertions cannot guarantee observed browser interaction. This milestone is intentionally a **limited local question helper**, not unrestricted AI tutoring.
+
+ 
+## Verified automated gate
+
+User's Windows PowerShell log confirms **46/46 focused** and **1,480/1,480 full tests across 113 test files**, ESLint, TypeScript, successful optimized Next.js 16.3.5 production build, and a clean synced `feature/t25-b1-contextual-followup` working tree. Manual browser verification is still required; automated tests do not prove visual status changes, mobile scrolling, or whether network requests were triggered in real browser interactions.
