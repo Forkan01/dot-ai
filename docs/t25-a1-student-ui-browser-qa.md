@@ -1,6 +1,6 @@
 # DOT AI — T25-A1 Student UI Browser Acceptance
 
-Status: **all T25-A1 automated checks GREEN after CSS fix; functional browser QA and root hydration investigation pending** (October 16, 2026).
+Status: **automated GREEN; clean Incognito Home has no red hydration issue; functional browser QA pending** (October 16, 2026).
 
 ## Observed evidence
 
@@ -60,3 +60,10 @@ User pulled latest `9adccfc` containing the removal of global smooth scrolling a
 4. Independently confirm the required Home prompt, unsupported topic, Explore object movement/inspector, Infographic guide, legacy Engine Lab, mobile/keyboard checks above; only mark those PASS after direct observation.
 
 The goal is to move to T25-A2 once core student interactions are verified, while tracking nonbreaking dev overlay warnings separately. Automated milestone **GREEN** is complete; browser milestone is still **pending**.
+
+
+## October 16, 2026 — Incognito cross-check
+
+The user opened `http://localhost:3000` in a Chrome **Incognito** window and shared a screenshot. The page displays the expected Student Home UI with no **red "1 Issue"** badge; only the normal Next.js dev indicator appears. This is evidence that the hydration mismatch present in the regular Chrome profile is **profile-specific or extension-related**, not reproducible in the user's current Incognito setup. An extension is a likely cause, but **the exact cause has not been identified**. Do not modify `app/layout.tsx` or add `suppressHydrationWarning` based on this warning alone. If desired, isolate by disabling regular-profile extensions and re-enabling one at a time.
+
+This cross-check covers **Home rendering only**, not manual acceptance of user interactions. Next confirm prompt routing and honest unsupported-topic feedback, Explore Earth movement/selection, T24 Infographic guide playback, and original Engine Lab. Keep automatic GREEN and browser acceptance distinct; start T25-A2 only after real learner interactions work. No app code change needed for this Incognito observation.
