@@ -50,7 +50,7 @@ export default function StudentHome(): JSX.Element {
           <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-cyan-300" />
           A new way to learn visually
         </span>
-        <h1 className="max-w-4xl text-balance text-4xl font-semibold tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.45rem] lg:leading-[1.1]">
+        <h1 aria-label="What would you like to understand?" className="max-w-4xl text-balance text-4xl font-semibold tracking-[-0.055em] text-white sm:text-6xl lg:text-[4.45rem] lg:leading-[1.1]">
           What would you like <span className="bg-gradient-to-r from-[#89b6ff] via-[#a7a8ff] to-[#d2a8ff] bg-clip-text text-transparent">to understand?</span>
         </h1>
         <p className="mt-6 max-w-xl text-pretty text-base leading-7 text-slate-400 sm:text-lg">
