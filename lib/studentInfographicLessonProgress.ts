@@ -1,5 +1,8 @@
 import type { InfographicGuideV1 } from "@/lib/infographicGuidedExplanation";
-import type { InfographicGuidePlaybackState } from "@/lib/infographicGuidePlayback";
+import {
+  validateInfographicGuidePlaybackState,
+  type InfographicGuidePlaybackState,
+} from "@/lib/infographicGuidePlayback";
 
 export type StudentLessonStepPosition = "past" | "current" | "upcoming";
 
@@ -19,20 +22,31 @@ export interface StudentInfographicLessonProgress {
 }
 
 /**
- * T25-A3-B RED-only typed placeholder. Derived lesson presentation must
- * eventually use the validated T24 guide/playback, never invented copy.
+ * A read-only projection of the actual validated T24 guide and its independent
+ * playback state. Positional "past" means a preceding step, NOT mastery or
+ * completion. No new animation clock, fabricated content or scene mutation.
+ *
+ * The existing validator checks authored guide structure and rejects stale,
+ * malformed or inconsistent guide/playback combinations with RangeError.
  */
 export function createStudentInfographicLessonProgress(
   guide: InfographicGuideV1,
   state: InfographicGuidePlaybackState
 ): StudentInfographicLessonProgress {
-  void guide;
-  void state;
+  const current = validateInfographicGuidePlaybackState(guide, state);
+  const index = current.stepIndex;
+
   return {
-    currentStep: 0,
-    totalSteps: 0,
-    currentTitle: "",
-    currentNarration: "",
-    steps: [],
+    currentStep: index + 1,
+    totalSteps: guide.steps.length,
+    currentTitle: guide.steps[index].title,
+    currentNarration: guide.steps[index].narration,
+    steps: guide.steps.map((step, stepIndex) => ({
+      id: step.id,
+      title: step.title,
+      number: stepIndex + 1,
+      position: stepIndex < index ? "past"
+        : stepIndex === index ? "current" : "upcoming",
+    })),
   };
 }
