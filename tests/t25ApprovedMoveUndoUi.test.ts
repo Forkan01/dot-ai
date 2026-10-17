@@ -111,12 +111,13 @@ describe("T25-B4 RED — one-step Undo UI and authoritative DOT canvas",()=>{
   });
 
   it("wires Undo after B3 approval in the original Explore inspector",()=>{
-    // Match the actual JSX opening tag, not the earlier TypeScript
-    // generic useState<StudentApprovedMoveUndoReceipt | null>.
-    expect(exploreSource).toContain("<StudentApprovedMoveUndo\n");
+    // Match a JSX tag followed by a context prop, not the earlier
+    // TypeScript generic useState<StudentApprovedMoveUndoReceipt | null>.
+    // Use whitespace-safe regex so LF, CRLF and format changes all work.
+    expect(exploreSource).toMatch(/<StudentApprovedMoveUndo\s+context=\{followUpContext\}/);
     expect(exploreSource).toContain("followUpContext");
-    expect(exploreSource.indexOf("<StudentApprovedMoveUndo\n"))
-      .toBeGreaterThan(exploreSource.indexOf("<StudentVisualMoveApproval"));
+    expect(exploreSource.search(/<StudentApprovedMoveUndo\s+context=/))
+      .toBeGreaterThan(exploreSource.search(/<StudentVisualMoveApproval\s+context=/));
     expect(exploreSource).toContain("undoApprovedMoveCommand=");
   });
 
