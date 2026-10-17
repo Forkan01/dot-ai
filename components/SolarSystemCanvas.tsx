@@ -64,6 +64,11 @@ import {
   validateStudentApprovedVisualMove,
   type StudentApprovedVisualMove,
 } from "@/lib/studentVisualMoveApproval";
+import {
+  createStudentApprovedMoveUndoReceipt,
+  validateStudentApprovedMoveUndoReceipt,
+  type StudentApprovedMoveUndoReceipt,
+} from "@/lib/studentApprovedMoveUndo";
 import type { ShapeType } from "@/lib/dotEngine";
 import { applyDotTextCommands, parseDotCommandScript } from "@/lib/textCommands";
 import {
@@ -100,6 +105,12 @@ export interface ObjectPropertyEditCommand {
 export interface ApprovedVisualMoveCommand {
   readonly revision: number;
   readonly approval: StudentApprovedVisualMove;
+}
+
+/** A single-use reversal of a receipt emitted only after successful B3 Apply. */
+export interface UndoApprovedMoveCommand {
+  readonly revision: number;
+  readonly receipt: StudentApprovedMoveUndoReceipt;
 }
 
 /** All T15 scene editing actions are serialized by a revision number. */
@@ -194,6 +205,9 @@ interface SolarSystemCanvasProps {
   /** Optional student-only command, always revalidated against live canvas data. */
   readonly approvedVisualMoveCommand?: ApprovedVisualMoveCommand | null;
   readonly onApprovedVisualMoveStatus?: (message: string) => void;
+  readonly undoApprovedMoveCommand?: UndoApprovedMoveCommand | null;
+  readonly onApprovedMoveUndoReceipt?: (receipt: StudentApprovedMoveUndoReceipt | null) => void;
+  readonly onApprovedMoveUndoStatus?: (message: string) => void;
   /** Scene objects in their current draw order, for the parent layer inspector. */
   readonly onSceneChange?: (objects: readonly VisualObject[]) => void;
   /** Layer and toolbar actions from the workspace, or null before any edit. */
@@ -258,6 +272,9 @@ export default function SolarSystemCanvas({
   propertyEdit = null,
   approvedVisualMoveCommand = null,
   onApprovedVisualMoveStatus,
+  undoApprovedMoveCommand = null,
+  onApprovedMoveUndoReceipt,
+  onApprovedMoveUndoStatus,
   onSceneChange,
   sceneCommand = null,
   persistenceCommand = null,
@@ -280,6 +297,8 @@ export default function SolarSystemCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
   const lastApprovedVisualMoveRevisionRef = useRef(0);
+  const lastUndoApprovedMoveRevisionRef = useRef(0);
+  const lastAppliedMoveUndoReceiptRef = useRef<StudentApprovedMoveUndoReceipt | null>(null);
   const pendingAiPlanRef = useRef<PendingAiProposal | null>(null);
   const aiRequestAbortRef = useRef<AbortController | null>(null);
   const aiRequestSerialRef = useRef(0);
@@ -396,12 +415,17 @@ export default function SolarSystemCanvas({
     objectId: string | null,
     scene: EditableScene
   ) => {
+    if (objectId !== selectedObjectRef.current &&
+        lastAppliedMoveUndoReceiptRef.current !== null) {
+      lastAppliedMoveUndoReceiptRef.current = null;
+      onApprovedMoveUndoReceipt?.(null);
+    }
     selectedObjectRef.current = objectId;
     onSelectionChange?.(objectId);
     onPropertiesChange?.(
       objectId === null ? null : getPreviewObjectProperties(scene, objectId)
     );
-  }, [onSelectionChange, onPropertiesChange]);
+  }, [onSelectionChange, onPropertiesChange, onApprovedMoveUndoReceipt]);
 
   const pointerPosition = (event: ReactPointerEvent<HTMLCanvasElement>) => {
     const canvas = event.currentTarget;
@@ -500,6 +524,10 @@ export default function SolarSystemCanvas({
       transitionRef.current = null;
     }
 
+    if (lastAppliedMoveUndoReceiptRef.current !== null) {
+      lastAppliedMoveUndoReceiptRef.current = null;
+      onApprovedMoveUndoReceipt?.(null);
+    }
     resizedDuringDragRef.current = false;
     dragRef.current = { pointerId: event.pointerId, session };
     event.currentTarget.setPointerCapture(event.pointerId);
