@@ -1067,6 +1067,95 @@ export default function SolarSystemCanvas({
     pauseForEditing, refreshSequenceBaseline,
   ]);
 
+  /**
+   * B4 one-step Undo: consume a unique revision, then compare the receipt
+   * against the exact canvas-minted receipt and live current scene. The
+   * original T14 mutation/particle interpolation is reused only afterward.
+   */
+  useEffect(() => {
+    if (undoApprovedMoveCommand === null) return;
+    if (!Number.isSafeInteger(undoApprovedMoveCommand.revision) ||
+        undoApprovedMoveCommand.revision < 1) {
+      onApprovedMoveUndoStatus?.("Rejected: invalid Undo revision.");
+      return;
+    }
+    if (undoApprovedMoveCommand.revision <= lastUndoApprovedMoveRevisionRef.current) {
+      return;
+    }
+    lastUndoApprovedMoveRevisionRef.current = undoApprovedMoveCommand.revision;
+
+    const canvas = canvasRef.current;
+    const editor = previewRef.current;
+    const saved = lastAppliedMoveUndoReceiptRef.current;
+    if (!canvas || !editor || dragRef.current !== null || saved === null) {
+      onApprovedMoveUndoStatus?.(
+        "Rejected: Undo unavailable for this scene. Apply a fresh move first."
+      );
+      return;
+    }
+
+    try {
+      if (JSON.stringify(saved) !==
+          JSON.stringify(undoApprovedMoveCommand.receipt)) {
+        throw new RangeError("Undo receipt is not the last canvas-approved move");
+      }
+      const selectedId = selectedObjectRef.current;
+      const properties = selectedId === null
+        ? null : getPreviewObjectProperties(editor, selectedId);
+      const currentContext = createStudentSceneFollowUpContext(
+        editor.scene.objects, selectedId, properties
+      );
+      const reversal = validateStudentApprovedMoveUndoReceipt(
+        saved, currentContext
+      );
+
+      // Mark the receipt single-use before touching the renderer. A later
+      // rerender or repeated click cannot replay the same approved edit.
+      lastAppliedMoveUndoReceiptRef.current = null;
+      onApprovedMoveUndoReceipt?.(null);
+
+      pauseForEditing();
+      const now = performance.now();
+      if (transitionRef.current !== null) {
+        updateDotTransition(transitionRef.current, now);
+        transitionRef.current = null;
+      }
+      const updated = setPreviewObjectProperties(
+        editor, reversal.objectId,
+        { x: reversal.to.x, y: reversal.to.y },
+        canvas.width, canvas.height
+      );
+      if (updated === editor) {
+        throw new RangeError("Undo destination is unchanged");
+      }
+      previewRef.current = retainEditorCounters(editor, updated);
+      refreshSequenceBaseline(previewRef.current);
+      transitionRef.current = beginDotTransition(
+        updated.groups.flatMap((group) => group.dots),
+        650, now, "ease-in-out"
+      );
+      onSceneChange?.(updated.scene.objects);
+      onPropertiesChange?.(
+        getPreviewObjectProperties(updated, reversal.objectId)
+      );
+      onApprovedMoveUndoStatus?.(
+        "Undone: " + reversal.objectId + " restored to X " +
+        reversal.to.x.toFixed(3) + ", Y " + reversal.to.y.toFixed(3) + "."
+      );
+    } catch {
+      // Bad, stale, or already-consumed receipts must never be reusable.
+      lastAppliedMoveUndoReceiptRef.current = null;
+      onApprovedMoveUndoReceipt?.(null);
+      onApprovedMoveUndoStatus?.(
+        "Rejected: scene changed — undo unavailable. Preview a new move."
+      );
+    }
+  }, [
+    undoApprovedMoveCommand, onApprovedMoveUndoReceipt,
+    onApprovedMoveUndoStatus, onSceneChange, onPropertiesChange,
+    pauseForEditing, refreshSequenceBaseline,
+  ]);
+
   /** All manual text and approved AI edits share the same T19 commit path. */
   const commitTextScript = useCallback((script: string): number => {
     const canvas = canvasRef.current;
