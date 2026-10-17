@@ -1,6 +1,6 @@
 # DOT AI — T25-B3 Explicitly Approved Scene Moves v1
 
-Status: **T25-B3 automated GREEN verified (1,554 tests); real browser acceptance pending** (October 16, 2026).
+Status: **T25-B3 ACCEPTED — 1,554 automated tests and user-confirmed browser verification** (October 16, 2026).
 
 ## Accepted source and boundaries
 
@@ -100,3 +100,8 @@ The user pulled the implementation at `195ca4d` onto `feature/t25-b3-approved-vi
 - `git status`: **clean and synchronized** with `origin/feature/t25-b3-approved-visual-moves`.
 
 **Automated GREEN is verified.** The remaining milestone gate is actual user-confirmed browser verification of B3 preview → Apply → real particle motion, Discard, stale proposal refusal, post-drag and Move Earth synchronization, keyboard/mobile and legacy T24/Studio/B1/B2 regressions. See `docs/t25-b3-browser-qa.md`. Do not claim browser acceptance yet or merge/deploy without explicit approval.
+
+
+## October 17, 2026 — User browser acceptance
+
+User explicitly reported **“T25-B3 browser verification passed. All five explicit approval, actual DOT movement, discard, stale-state and regression checks worked. Continue to the next DOT AI milestone.”** This confirms their five compact QA checks (Preview→Apply and real DOT movement, Discard, stale proposal refusal, original Move Earth and mobile/earlier milestone regressions); it is not an itemized independent report of the longer nine-point browser checklist. The previously verified automated gate was **37/37 focused, 1,554/1,554 full tests in 117 files**, ESLint, TypeScript, production Next.js build and clean synchronized Git. **B3 complete.** Next stage B4: a narrowly scoped one-step undo of the last approved move, guarded by actual canvas scene state, with no API, hidden mutations or merge to main/development.
