@@ -101,3 +101,15 @@ If a gate fails, fix **this** feature branch and repeat before real browser acce
 ### E0 — Explore-First Development Strategy transition
 
 The user explicitly asked for the right start point for previously approved E0. **Start immediately after T25-B4 GREEN and browser acceptance, before any new T25-B5/T25-C/T25-D feature work.** E0 is a **safe Git checkpoint + comprehensive engine/branch audit**, which protects the accepted DOT particle and scene code, tests, Infographic and Studio without further developing these paused surfaces. Follow with E1 foundations, E2 Explore completion, E3 interactions, E4 optional gated real AI API, E5 minimal Explore UI, E6 final integration/acceptance. No merge, public release, paid API or fresh branches that change accepted product direction without explicit approval.
+
+ 
+## October 17, 2026 — First local GREEN run and one test assertion correction
+
+User's PowerShell logs on commit `232f5cc` showed:
+- Focused B4 Vitest: **39 passed, 1 failed (40 total; 2 files)**.
+- Full regression: **1,593 passed, 1 failed (1,594 total; 119 files)**.
+- `npm run lint`, `npx tsc --noEmit`, `npm run build` (Next.js 16.3.5) and clean synchronized Git: **passed**.
+
+The only failed assertion was `tests/t25ApprovedMoveUndoUi.test.ts` in **“wires Undo after B3 approval in the original Explore inspector”**. Its `indexOf("<StudentApprovedMoveUndo")` incorrectly hit the **TypeScript generic type** `useState<StudentApprovedMoveUndoReceipt | null>` at source offset **2940**, rather than the actual **JSX component** `<StudentApprovedMoveUndo\n` at offset **16358**. The B3 approval JSX is at offset **16059**, so the real component ordering was correct. This is a test selector false-positive, not an observed browser or Undo implementation fault.
+
+A **test-only patch** narrows the substring to `"<StudentApprovedMoveUndo\\n"` (the literal JS string representing a tag followed by a newline), preserving strict ordering semantics. No application, particle, canvas, B1/B2/B3 or Infographic/Studio source files were changed in this patch. **Re-run focused and full test suites, lint, TS, build, Git**, then perform B4 browser QA. Do not label B4 GREEN or accepted until independently confirmed by the user's local and browser output.
