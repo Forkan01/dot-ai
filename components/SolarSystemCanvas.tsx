@@ -767,7 +767,12 @@ export default function SolarSystemCanvas({
       return;
     }
 
-    // A scripted Earth move supersedes any active pointer drag.
+    // A scripted Earth move supersedes any active pointer drag and
+    // invalidates any older approved-move Undo receipt.
+    if (lastAppliedMoveUndoReceiptRef.current !== null) {
+      lastAppliedMoveUndoReceiptRef.current = null;
+      onApprovedMoveUndoReceipt?.(null);
+    }
     const active = dragRef.current;
     if (active !== null) {
       dragRef.current = null;
@@ -805,7 +810,7 @@ export default function SolarSystemCanvas({
     }
   }, [
     earthX, earthY, onPropertiesChange, onSceneChange,
-    pauseForEditing, refreshSequenceBaseline,
+    onApprovedMoveUndoReceipt, pauseForEditing, refreshSequenceBaseline,
   ]);
 
   useEffect(() => {
