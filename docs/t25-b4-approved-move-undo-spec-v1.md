@@ -1,6 +1,6 @@
 # DOT AI — T25-B4: One-Step Undo for Explicitly Approved Moves
 
-Status: **RED milestone scoped; RED tests and implementation pending** (2026-10-17).
+Status: **T25-B4 RED contracts committed; user local RED verification pending** (2026-10-17).
 
 ## Accepted baseline
 
@@ -37,3 +37,32 @@ Limit this milestone to ephemeral *one-step* reversal of approved position edits
 1. **RED:** Typed pure-model and separate UI placeholders with focused tests for valid forward-to-reverse receipt, exact other-object preservation, forged/stale/duplicate rejection, immutability/no side effects, scene identity and selected-object restrictions. SSR/source tests for one-step accessible Undo UI, no Undo before Apply, no Apply in the B2 panel, canvas *live* validation, callbacks only after commit, single renderer and legacy route regressions. **Do not modify the accepted B3 feature source at RED.**
 2. **GREEN:** After the user confirms actual RED failures, implement minimal pure receipt logic, canvas receipt/revision plumbing and student-only UI. User runs focused Vitest, full regression, lint, TypeScript, Next.js build and clean Git; if any fail, fix B4 branch only. Actual browser QA must exercise Apply→Undo, inspect coordinates and smooth dot movement, ensure no second undo, discard/no preview undo, selection/drag stale rejection, repeated approvals and mobile+old routes.
 3. **Acceptance:** Only after user confirms browser behavior. No merges, database, API keys, paid providers or public deployment without separate approval. Preserve source versioning/immutable semantic scenes and existing DOT particles.
+
+
+## October 17, 2026 — RED checkpoint prepared
+
+New files staged on isolated `feature/t25-b4-undo-approved-move`:
+
+- `lib/studentApprovedMoveUndo.ts`: intentionally incomplete typed receipt, reverse-plan validator and availability predicate. It currently cannot build a valid receipt or authorize Undo.
+- `components/StudentApprovedMoveUndo.tsx`: non-interactive labeled RED UI placeholder. Original B3 canvas and student workspace were **not modified**.
+- `tests/t25ApprovedMoveUndoReceipt.test.ts`: **23 unit tests** using the canonical actual Sun/Earth positions and explicit B2→B3 approval to verify exact before/after geometry, entire-scene integrity, no mutation, stale/tampered/incorrect selections and post-undo invalidation.
+- `tests/t25ApprovedMoveUndoUi.test.ts`: **17 SSR/source tests** for one-step Undo button, missing/stale receipt refusal, accessible status, independent pure UI, no B2 preview Apply, live canvas receipt capture, duplicate-revision rejection, original T14 DOT movement and previous routes.
+
+**40 new tests in 2 test files.** Previous *observed* stable B3 baseline was **1,554 tests across 117 files**. Projected future GREEN target is **1,594 tests across 119 files**, **not yet run**. The newly introduced unit + UI tests are deliberately RED because both source files are placeholders; the accepted B3 code remains unchanged. Milestone RED preparation estimated **30% complete**, not production progress.
+
+### Local PowerShell RED verification
+
+Stop the dev server if running using Ctrl+C, then run:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/t25-b4-undo-approved-move
+
+npx vitest run tests/t25ApprovedMoveUndoReceipt.test.ts tests/t25ApprovedMoveUndoUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b4-red.log"
+
+Select-String -Path "$env:TEMP\dot-t25b4-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+Share just the summary lines. Expected: a mix of intentional failures and passes, not a specific invented count. If the branch already exists locally, use `git switch feature/t25-b4-undo-approved-move` and `git pull --ff-only` instead of `--track`.
+
+After user confirms actual RED output, implement the pure receipt checks and student-only Undo path on this branch. Require focused/full Vitest, lint, `npx tsc --noEmit`, optimized build, clean working tree and real browser QA before claiming GREEN/B4 acceptance. Do not merge `main` or `development` or introduce API charges/persistence without authorization.
