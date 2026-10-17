@@ -1,6 +1,6 @@
 # DOT AI — T25-B3 Approved Scene Move Browser QA
 
-Status: **checklist prepared; local automated GREEN and user browser acceptance pending**.
+Status: **automated GREEN verified; real browser acceptance pending**.
 
 ## Automated precondition
 
@@ -19,3 +19,8 @@ On `feature/t25-b3-approved-visual-moves`, confirm **37/37 focused tests**, proj
 9. **Regression and zero-cost:** B1 object questions and stale-answer prevention, B2 bounds/rejection and read-only preview, independent T24 infographic teaching/DOT guide, and original `/studio` editor, shape morph, JSON import/export still work. No API request, storage modification, accidental new scene objects, console errors or hydration issues from B3.
 
 Please report **B3-1–B3-9 PASS** or describe failed item. Browser verification cannot be replaced by source/SSR tests. The implementation applies only a single explicitly user-approved, source-validated *position edit* to an existing DOT object; no external AI or arbitrary drawing tools are introduced.
+
+
+## Verified automated precondition
+
+User's Windows terminal output confirms **37/37 focused**, **1,554/1,554 full tests in 117 files**, passing ESLint, `tsc --noEmit`, production Next.js build and clean synchronized Git on the feature branch. Continue with manual browser checks B3-1 through B3-9. Automated tests alone do not prove real interactive canvas movement, approval feedback, stale proposal UI, or mobile usability.
