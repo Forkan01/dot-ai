@@ -1,6 +1,6 @@
 # DOT AI — T25-B3 Approved Scene Move Browser QA
 
-Status: **automated GREEN verified; real browser acceptance pending**.
+Status: **T25-B3 user-accepted after verified automated GREEN**.
 
 ## Automated precondition
 
@@ -24,3 +24,8 @@ Please report **B3-1–B3-9 PASS** or describe failed item. Browser verification
 ## Verified automated precondition
 
 User's Windows terminal output confirms **37/37 focused**, **1,554/1,554 full tests in 117 files**, passing ESLint, `tsc --noEmit`, production Next.js build and clean synchronized Git on the feature branch. Continue with manual browser checks B3-1 through B3-9. Automated tests alone do not prove real interactive canvas movement, approval feedback, stale proposal UI, or mobile usability.
+
+
+## User acceptance record
+
+User confirmed all five compact explicit Apply/Discard, real DOT movement, stale-state and regression browser checks succeeded, and explicitly requested the next milestone. Extended nine-step browser checklist has not been independently reported item by item; the five-check report is the acceptance evidence.
