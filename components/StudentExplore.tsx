@@ -6,12 +6,15 @@ import StudentNavigation from "@/components/StudentNavigation";
 import StudentSceneFollowUp from "@/components/StudentSceneFollowUp";
 import StudentVisualFollowUpProposal from "@/components/StudentVisualFollowUpProposal";
 import StudentVisualMoveApproval from "@/components/StudentVisualMoveApproval";
+import StudentApprovedMoveUndo from "@/components/StudentApprovedMoveUndo";
+import type { StudentApprovedMoveUndoReceipt } from "@/lib/studentApprovedMoveUndo";
 import type { StudentVisualFollowUpProposal as VisualProposal } from "@/lib/studentVisualFollowUpProposal";
 import type { StudentApprovedVisualMove } from "@/lib/studentVisualMoveApproval";
 import { createStudentSceneFollowUpContext } from "@/lib/studentSceneFollowUp";
 import SolarSystemCanvas, {
   type SceneEditorCommand,
   type ApprovedVisualMoveCommand,
+  type UndoApprovedMoveCommand,
 } from "@/components/SolarSystemCanvas";
 import {
   createStudentExploreLessonState,
@@ -53,6 +56,33 @@ export default function StudentExplore(): JSX.Element {
   const [visualMoveFeedback, setVisualMoveFeedback] = useState("");
   const approvalSerialRef = useRef(0);
   const approvalPendingRef = useRef(false);
+  const [undoReceipt, setUndoReceipt] =
+    useState<StudentApprovedMoveUndoReceipt | null>(null);
+  const [undoApprovedMoveCommand, setUndoApprovedMoveCommand] =
+    useState<UndoApprovedMoveCommand | null>(null);
+  const [undoPending, setUndoPending] = useState(false);
+  const [undoFeedback, setUndoFeedback] = useState("");
+  const undoRequestSerialRef = useRef(0);
+  const undoPendingRef = useRef(false);
+
+  const undoLastApprovedMove = (receipt: StudentApprovedMoveUndoReceipt) => {
+    if (undoPendingRef.current || approvalPendingRef.current) return;
+    undoPendingRef.current = true;
+    undoRequestSerialRef.current += 1;
+    setUndoPending(true);
+    setUndoFeedback("Undo pending in the DOT canvas…");
+    setUndoApprovedMoveCommand({
+      revision: undoRequestSerialRef.current, receipt,
+    });
+  };
+
+  const finishUndoMove = (status: string) => {
+    undoPendingRef.current = false;
+    setUndoPending(false);
+    setUndoApprovedMoveCommand(null);
+    setUndoReceipt(null);
+    setUndoFeedback(status);
+  };
 
   const applyApprovedVisualMove = (approval: StudentApprovedVisualMove) => {
     if (approvalPendingRef.current) return;
@@ -136,6 +166,9 @@ export default function StudentExplore(): JSX.Element {
           sceneCommand={sceneCommand}
           approvedVisualMoveCommand={approvedVisualMoveCommand}
           onApprovedVisualMoveStatus={finishApprovedVisualMove}
+          undoApprovedMoveCommand={undoApprovedMoveCommand}
+          onApprovedMoveUndoReceipt={setUndoReceipt}
+          onApprovedMoveUndoStatus={finishUndoMove}
           viewport={viewport}
           navigationMode={navigationMode}
           onPanRequest={(dx, dy) =>
@@ -292,7 +325,14 @@ export default function StudentExplore(): JSX.Element {
           onApply={applyApprovedVisualMove}
           onDiscard={discardVisualProposal}
           feedback={visualMoveFeedback}
-          pending={visualMovePending}
+          pending={visualMovePending || undoPending}
+        />
+        <StudentApprovedMoveUndo
+          context={followUpContext}
+          receipt={undoReceipt}
+          onUndo={undoLastApprovedMove}
+          feedback={undoFeedback}
+          pending={undoPending || visualMovePending}
         />
 
         <button type="button"
