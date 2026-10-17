@@ -1,6 +1,6 @@
 # DOT AI — T25-B3 Explicitly Approved Scene Moves v1
 
-Status: **T25-B3 RED verified; GREEN source committed; local GREEN and browser acceptance pending** (October 16, 2026).
+Status: **T25-B3 automated GREEN verified (1,554 tests); real browser acceptance pending** (October 16, 2026).
 
 ## Accepted source and boundaries
 
@@ -86,3 +86,17 @@ git status
 ```
 
 If any check fails, fix only on this feature branch and repeat verification. After automated GREEN, the user must complete `docs/t25-b3-browser-qa.md` and report whether true canvas Apply/Discard, live geometry, original B1/B2/Studio and T24 all work. Do not claim browser acceptance from source inspection; no API calls, publishing or merges have been authorized.
+
+
+## October 17, 2026 — Automated GREEN verified locally
+
+The user pulled the implementation at `195ca4d` onto `feature/t25-b3-approved-visual-moves` and supplied Windows PowerShell results confirming:
+
+- Targeted approval suites (`t25ApprovedVisualMoveGate`, `t25ApprovedVisualMoveUi`): **37/37 passed**, **2/2 test files**.
+- Complete Vitest regression: **1,554/1,554 passed** in **117/117 files**.
+- `npm run lint`: **passed** with no diagnostics.
+- `npx tsc --noEmit`: **passed** with no type errors.
+- `npm run build`: **passed** on Next.js 16.3.5 (Turbopack), including compilation, type validation, static app routes `/`, `/explore`, `/infographic`, `/studio` and existing API routes.
+- `git status`: **clean and synchronized** with `origin/feature/t25-b3-approved-visual-moves`.
+
+**Automated GREEN is verified.** The remaining milestone gate is actual user-confirmed browser verification of B3 preview → Apply → real particle motion, Discard, stale proposal refusal, post-drag and Move Earth synchronization, keyboard/mobile and legacy T24/Studio/B1/B2 regressions. See `docs/t25-b3-browser-qa.md`. Do not claim browser acceptance yet or merge/deploy without explicit approval.
