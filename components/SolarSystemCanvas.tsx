@@ -1033,6 +1033,25 @@ export default function SolarSystemCanvas({
       );
       onSceneChange?.(updated.scene.objects);
       onPropertiesChange?.(getPreviewObjectProperties(updated, approval.objectId));
+      // Issue a receipt only from actual committed DOT geometry, never from
+      // the React click or the requested position alone.
+      try {
+        const actualAfter = createStudentSceneFollowUpContext(
+          updated.scene.objects,
+          selectedObjectRef.current,
+          getPreviewObjectProperties(updated, approval.objectId)
+        );
+        const receipt = createStudentApprovedMoveUndoReceipt(
+          approval, currentContext, actualAfter
+        );
+        lastAppliedMoveUndoReceiptRef.current = receipt;
+        onApprovedMoveUndoReceipt?.(receipt);
+      } catch {
+        lastAppliedMoveUndoReceiptRef.current = null;
+        onApprovedMoveUndoReceipt?.(null);
+        // The move has already been applied; do not falsely report rejection.
+        // Undo is unavailable until a new receipt can be verified.
+      }
       onApprovedVisualMoveStatus?.(
         "Applied: " + approval.objectId + " moved to X " +
         approval.to.x.toFixed(3) + ", Y " + approval.to.y.toFixed(3) + "."
@@ -1044,7 +1063,7 @@ export default function SolarSystemCanvas({
     }
   }, [
     approvedVisualMoveCommand, onApprovedVisualMoveStatus,
-    onSceneChange, onPropertiesChange,
+    onApprovedMoveUndoReceipt, onSceneChange, onPropertiesChange,
     pauseForEditing, refreshSequenceBaseline,
   ]);
 
