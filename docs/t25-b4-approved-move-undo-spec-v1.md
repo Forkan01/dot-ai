@@ -1,6 +1,6 @@
 # DOT AI — T25-B4: One-Step Undo for Explicitly Approved Moves
 
-Status: **T25-B4 RED contracts committed; user local RED verification pending** (2026-10-17).
+Status: **T25-B4 RED verified; GREEN committed; local automated and browser verification pending** (2026-10-17).
 
 ## Accepted baseline
 
@@ -66,3 +66,38 @@ Select-String -Path "$env:TEMP\dot-t25b4-red.log" -Pattern "Test Files|Tests " |
 Share just the summary lines. Expected: a mix of intentional failures and passes, not a specific invented count. If the branch already exists locally, use `git switch feature/t25-b4-undo-approved-move` and `git pull --ff-only` instead of `--track`.
 
 After user confirms actual RED output, implement the pure receipt checks and student-only Undo path on this branch. Require focused/full Vitest, lint, `npx tsc --noEmit`, optimized build, clean working tree and real browser QA before claiming GREEN/B4 acceptance. Do not merge `main` or `development` or introduce API charges/persistence without authorization.
+
+
+## October 17, 2026 — RED observed, GREEN source committed, local verification pending
+
+User's Windows log confirmed the two new RED suites **2 test files failed; 25 expected test failures, 15 passes, 40 total tests**. Correct isolated branch `feature/t25-b4-undo-approved-move` was checked out.
+
+GREEN source committed on that feature branch; **not yet verified by user's local focused/full Vitest, lint, TypeScript, build or browser**:
+
+- `lib/studentApprovedMoveUndo.ts` now creates one-step receipts only for a fully validated B3 approved move, using detached **before and after canonical scene fingerprints** to independently verify precise original/target X/Y and all unrelated scene objects, metadata and selection. The additional `beforeContextKey` field is essential to reject tampered original positions in a center-move receipt; this is a strictly local provenance field, not persisted user data. Receipt validation rejects stale/malformed/mismatched source/target and returns detached reverse geometry. Availability predicate fails closed.
+- `components/StudentApprovedMoveUndo.tsx` renders an accessible student-only Undo action with a native click, polite live result and explicit unavailable reasons. It never modifies a scene or makes API calls itself.
+- `components/SolarSystemCanvas.tsx` owns the last canvas-minted single-use receipt, only emits it after the actual B3 T14 commit with live updated scene/properties, consumes monotonic undo revisions and checks equality to the canvas-owned receipt plus live canonical context before any T14 mutation. Successful undo reuses existing `setPreviewObjectProperties`, `retainEditorCounters`, `pauseForEditing`, `refreshSequenceBaseline` and `beginDotTransition`; publishes changed scene/properties then truthful canvas completion feedback. Existing selection, drag and Move/Return Earth preset clear any older receipt. No new renderer or RAF.
+- `components/StudentExplore.tsx` owns one ephemeral receipt and revisioned Undo request, blocks duplicate click with a ref and waits for real canvas callback. The new control appears below the original B3 consent surface; B1/B2/B3 and existing Studio/Infographic routes are preserved.
+- `docs/t25-b4-browser-qa.md` details real browser Undo-after-Apply, single-use, repeated approvals, stale selection/drag/preset, mobile and T24/Studio compatibility.
+
+**Projected GREEN target only:** **40/40 focused** tests across 2 files, **1,594/1,594 full** tests across 119 files. These numbers must be confirmed by the user rather than inferred from source inspection.
+
+### Next local verification (Windows PowerShell)
+
+```powershell
+git pull --ff-only
+npx vitest run tests/t25ApprovedMoveUndoReceipt.test.ts tests/t25ApprovedMoveUndoUi.test.ts --reporter=dot *> "$env:TEMP\dot-t25b4-focused.log"
+Select-String -Path "$env:TEMP\dot-t25b4-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx vitest run --reporter=dot *> "$env:TEMP\dot-t25b4-full.log"
+Select-String -Path "$env:TEMP\dot-t25b4-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+If a gate fails, fix **this** feature branch and repeat before real browser acceptance.
+
+### E0 — Explore-First Development Strategy transition
+
+The user explicitly asked for the right start point for previously approved E0. **Start immediately after T25-B4 GREEN and browser acceptance, before any new T25-B5/T25-C/T25-D feature work.** E0 is a **safe Git checkpoint + comprehensive engine/branch audit**, which protects the accepted DOT particle and scene code, tests, Infographic and Studio without further developing these paused surfaces. Follow with E1 foundations, E2 Explore completion, E3 interactions, E4 optional gated real AI API, E5 minimal Explore UI, E6 final integration/acceptance. No merge, public release, paid API or fresh branches that change accepted product direction without explicit approval.
