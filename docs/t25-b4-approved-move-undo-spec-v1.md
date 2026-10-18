@@ -1,6 +1,6 @@
 # DOT AI — T25-B4: One-Step Undo for Explicitly Approved Moves
 
-Status: **T25-B4 automated GREEN verified; user browser acceptance pending** (2026-10-17).
+Status: **T25-B4 ACCEPTED — verified automated GREEN and user-confirmed browser acceptance** (2026-10-17).
 
 ## Accepted baseline
 
@@ -125,3 +125,12 @@ User confirmed Windows PowerShell verification on the B4 feature branch after th
 - `git status`: clean working tree and synchronized with `origin/feature/t25-b4-undo-approved-move`.
 
 **B4 automated GREEN is accepted. Browser acceptance remains pending.** Perform live Explore Apply→Undo, single-use, stale drag/selection/preset refusal, repeat approvals, mobile/keyboard, Infographic/Studio regressions using `docs/t25-b4-browser-qa.md`. Do not mark B4 fully accepted or begin actual E0 code modifications until the user confirms browser behavior.
+
+ 
+## October 18, 2026 — T25-B4 accepted; E0 authorized
+
+The user explicitly confirmed: **“T25-B4 browser verification passed. All six checks for Apply, Undo, single-use, latest move, stale-state rejection, and regressions passed. Accept T25-B4 and begin E0 — Explore-First Development Strategy.”**
+
+The preceding Windows verification confirmed **40/40 focused tests** and **1,594/1,594 full tests in 119 files**, passing ESLint, `npx tsc --noEmit`, Next.js production build and clean synchronized Git on `feature/t25-b4-undo-approved-move`.
+
+**Final result: B4 accepted (100%).** Proceed to E0 — safe Git checkpoint and architecture audit — on a **new isolated branch** from accepted B4, without merging into `main` or `development`. Stop expanding the T25 roadmap. Explore Mode is the sole active development priority; Infographic and Studio code, routes and tests are preserved but paused. No deployment, real API spending or new dependencies are authorized merely by starting E0.
