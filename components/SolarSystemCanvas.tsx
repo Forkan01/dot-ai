@@ -691,6 +691,73 @@ export default function SolarSystemCanvas({
       return;
     }
 
+    // E3-G: intercept only this learner's explicit two-dot measure mode.
+    // No selection, dragging, edit/Undo receipt or camera command is issued.
+    const activeDistanceProbe = distanceProbeRef.current;
+    if (activeDistanceProbe !== null) {
+      try {
+        const canvas = event.currentTarget;
+        const mountedLesson = initialExploreLessonRef.current;
+        if (!mountedLesson || mountedLesson.id !== "circuit-components") {
+          throw new RangeError("Missing authored circuit measurement lesson");
+        }
+        const authored = getCircuitExploreTeachingSequence();
+        const stepIndex = authored.steps.findIndex(
+          step => step.id === activeDistanceProbe.cue.stepId
+        );
+        if (stepIndex <= 0) throw new RangeError("Stale measurement step");
+        const expected = createExploreDotDistanceCue(
+          authored, mountedLesson, getCircuitExploreViewpoints(),
+          preview.scene.objects, stepIndex, canvas.width, canvas.height
+        );
+        if (!expected ||
+            JSON.stringify(expected) !== JSON.stringify(activeDistanceProbe.cue)) {
+          throw new RangeError("Untrusted measurement cue");
+        }
+        const object = preview.scene.objects.find(
+          item => item.id === expected.objectId
+        );
+        const group = preview.groups.find(
+          item => item.objectId === expected.objectId
+        );
+        if (!object || !group) throw new RangeError("Missing measurement DOT group");
+        const snapshot = pickExploreLiveParticle(
+          expected, object, group, pointerPosition(event),
+          canvas.width, canvas.height, cameraRef.current.zoom
+        );
+        if (snapshot === null) {
+          activeDistanceProbe.firstDotId = null;
+          activeDistanceProbe.secondDotId = null;
+          onDotDistanceChangeRef.current?.(null);
+          return;
+        }
+        // After a completed pair, the next click begins a fresh measurement.
+        if (activeDistanceProbe.firstDotId === null ||
+            activeDistanceProbe.secondDotId !== null) {
+          activeDistanceProbe.firstDotId = snapshot.dotId;
+          activeDistanceProbe.secondDotId = null;
+          onDotDistanceChangeRef.current?.({
+            firstDotId: snapshot.dotId, status: "first"
+          });
+          return;
+        }
+        const firstDotId = activeDistanceProbe.firstDotId;
+        if (snapshot.dotId === firstDotId) {
+          onDotDistanceChangeRef.current?.({ firstDotId, status: "same" });
+          return;
+        }
+        const result = measureExploreLiveDotPair(
+          expected, object, group, firstDotId, snapshot.dotId,
+          canvas.width, canvas.height, cameraRef.current.zoom
+        );
+        activeDistanceProbe.secondDotId = result.secondDotId;
+        onDotDistanceChangeRef.current?.(result);
+      } catch {
+        stopDotDistance();
+      }
+      return;
+    }
+
     // E3-D uses the accepted inverse camera transform, but only when a
     // learner explicitly enabled particle inspection. No drag/selection/Undo
     // command is dispatched for a hit or a miss in this read-only mode.
