@@ -1,6 +1,6 @@
 # DOT AI — E1-C Explore Relationship Inspector (Specification v1)
 
-**Status:** E1-C user-verified RED (31 failed, 10 passed / 41 tests); GREEN implementation authorized and in progress (2026-10-18).
+**Status:** E1-C RED verified; GREEN code committed and source-reviewed; user focused/full tests and browser acceptance pending (2026-10-18).
 
 ## Inherited accepted checkpoint
 
@@ -83,3 +83,28 @@ If local E1-C branch already exists, `git switch feature/e1c-explore-relationshi
 ## October 18, 2026 — User-verified RED checkpoint
 
 User fetched and checked out `feature/e1c-explore-relationship-inspector`, then ran both focused E1-C suites. Actual PowerShell summary: **2 test files failed; 31 tests failed, 10 passed (41 total), duration 1.64 seconds**. RED is now confirmed. GREEN is authorized only for pure authored relationship projection and the minimal selected-object Understand inspector, while preserving the accepted E1-B one-canvas architecture and B3/B4 safety. No new paid APIs, packages or renderer changes. E1-C progress estimate **40% before GREEN implementation**.
+
+## October 18, 2026 — GREEN implemented, waiting on local verification
+
+E1-C source work is committed on the isolated `feature/e1c-explore-relationship-inspector` branch:
+
+- `lib/exploreLessonRelationships.ts`: Read-only `createExploreRelationshipView` canonicalizes E1-A lesson records, reuses `createExploreLessonTeachingState(..., null)` for live object and selection identity validation, preserves authored relation order, projects inbound/outbound kind and exact authored description and real related-object labels, and returns detached records. Unknown selection/invalid geometry/forged relations throw `RangeError`. No network, storage, 3D, inferred wires, physical simulations, or particle changes.
+- `components/StudentExplore.tsx`: Adds `Explore scene relationships` section **only in Understand view** after authored explanation and question. Until the actual scene matches the selected fixture it shows a neutral unselected view. Clicking/keyboard-activating a related object calls the existing `selectObject(item.relatedObjectId)` and revisioned T15 canvas selection; no independent editor, object mutation or renderer. Original B1/B2/B3/B4 UI and two-topic route reset are retained.
+- `docs/e1c-browser-qa.md`: 8 browser-acceptance checks for both lesson relations, keyboard selection, stale-state safety, preserved modes and mobile usability.
+- Existing **41 E1-C RED tests remain unchanged**; no test outcomes are implied by source review.
+
+A GitHub compare against accepted E1-B confirms **only** additions to `components/StudentExplore.tsx` and the new E1-C projector, tests and documentation. `components/SolarSystemCanvas.tsx`, `lib/dotEngine.ts`, E1-A lesson fixtures and contracts, B3/B4 implementation, Infographic, Studio, backend, packages and other accepted tests remain unchanged.
+
+Static source-pattern preflight confirms the single canvas, correctly gated pure projector, accessible relationships section, real authored descriptions, direction/kind, keyboard-native related-object buttons and T15 selection command integration. This is **not** executable test or browser proof.
+
+**Next user steps (sequential):**
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e1cExploreRelationships.test.ts tests/e1cExploreRelationshipUi.test.ts --reporter=dot *> "$env:TEMP\dot-e1c-focused.log"
+Select-String -Path "$env:TEMP\dot-e1c-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If **41/41 focused** pass, run full `npx vitest run --reporter=dot` (projected **1,732/1,732**, 125 files), `npm run lint`, `npx tsc --noEmit`, `npm run build`, `git status` and the E1-C browser checklist. If focused/full failures occur, collect errors, diagnose and repair **only this feature branch** before acceptance.
+
+**Estimated E1-C progress: 85% after GREEN source commit, pending local tests and browser acceptance. E1-B remains 100% accepted.**
