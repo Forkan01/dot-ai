@@ -4,6 +4,10 @@ import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent 
 
 import { createAnimationLoop } from "@/lib/animationLoop";
 import {
+  createExploreLessonPreview,
+  type ExploreLessonV1,
+} from "@/lib/exploreLessonContract";
+import {
   beginDotTransition,
   updateDotTransition,
   type DotTransition,
@@ -189,6 +193,8 @@ const DEFAULT_TIMELINE_DURATION_MS = 4000;
 const DEFAULT_STUDENT_CANVAS_VIEWPORT = createStudentCanvasViewport();
 
 interface SolarSystemCanvasProps {
+  /** Optional authored offline lesson; omitted for accepted T12/Studio defaults. */
+  readonly initialExploreLesson?: ExploreLessonV1;
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
   /** Optional view camera; /studio keeps the original identity canvas. */
@@ -263,6 +269,7 @@ function retainEditorCounters(
  * DotCanvas and its keyboard/playback behavior remain unchanged.
  */
 export default function SolarSystemCanvas({
+  initialExploreLesson,
   earthPosition,
   viewport = DEFAULT_STUDENT_CANVAS_VIEWPORT,
   navigationMode = "select",
@@ -296,6 +303,9 @@ export default function SolarSystemCanvas({
 }: SolarSystemCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<EditableScene | null>(null);
+  // Capture only at mount: editing/live state must never be reset by a prop change.
+  // StudentExplore keys this canvas by the selected authored lesson ID.
+  const initialExploreLessonRef = useRef(initialExploreLesson);
   const lastApprovedVisualMoveRevisionRef = useRef(0);
   const lastUndoApprovedMoveRevisionRef = useRef(0);
   const lastAppliedMoveUndoReceiptRef = useRef<StudentApprovedMoveUndoReceipt | null>(null);
@@ -597,7 +607,9 @@ export default function SolarSystemCanvas({
 
       if (previewRef.current === null) {
         previewRef.current = createEditableSceneFromPreview(
-          createSolarSystemPreview(width, height)
+          initialExploreLessonRef.current
+            ? createExploreLessonPreview(initialExploreLessonRef.current, width, height)
+            : createSolarSystemPreview(width, height)
         );
         sequenceBaselineRef.current = previewRef.current.scene;
         onSceneChange?.(previewRef.current.scene.objects);
@@ -1795,7 +1807,9 @@ export default function SolarSystemCanvas({
   return (
     <canvas
       ref={canvasRef}
-      aria-label="Interactive Sun and Earth canvas"
+      aria-label={initialExploreLesson?.id === "circuit-components"
+        ? "Interactive circuit components canvas"
+        : "Interactive Sun and Earth canvas"}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
