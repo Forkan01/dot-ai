@@ -1,6 +1,6 @@
 # DOT AI — E3-D Guided Particle Drill-Down Specification v1
 
-**Status: E3-D GREEN IMPLEMENTATION STAGED (2026-10-18); user-run automated GREEN and browser checks pending.**
+**Status: E3-D GREEN CORRECTIONS STAGED (2026-10-18); reported 2,128/2,129 regression and 318/319 focused tests, three TypeScript errors corrected in branch. Post-fix verification and browser acceptance pending.**
 
 ## 1. Scope and accepted baseline
 
@@ -151,3 +151,40 @@ git status
 ```
 
 If a focused test, lint or typecheck fails, report the exact error and do not advance to browser acceptance. The pre-existing Vite native loader ESM/CJS warning is non-blocking. No merge, deployment, billing, or frozen-mode changes were authorized.
+
+## October 18, 2026 — User-run GREEN verification and bounded compile/test repairs
+
+The user pulled E3-D implementation and reported on a clean synchronized `feature/e3d-guided-particle-drilldown` checkout:
+
+- **Combined focused tests: 318 passed, 1 failed of 319 in 13 files.**
+- **Full regression: 2,128 passed, 1 failed of 2,129 across 141 files** (140 files passed, 1 failed).
+- **ESLint passed**.
+- **TypeScript `npx tsc --noEmit` blocked with 3 reported errors in 2 files**, so `npm run build` also failed at typechecking despite successful SWC/Turbopack compilation:
+  1. `components/SolarSystemCanvas.tsx:1139` TS18047: `previewRef.current` nullable after prior guard.
+  2. `tests/e3dParticleDrillDownContract.test.ts:230-231` TS2345 (two occurrences): frozen readonly group incompatible with mutable `SceneDotGroup.dots`.
+  3. The **single failing test** in `tests/e3dParticleDrillDownContract.test.ts:182` asserted exact `{x:100,y:100}` but accepted inverse pointer projection returned `{x:100.00000000000001,y:100}`: expected floating point roundoff, not bad hit detection. The downstream ID assertion was already otherwise valid.
+
+These were corrected in **three narrow commits**, no changes to E3-A/B/C, DOT engine, shared scene group schema, renderer, camera implementation, Infographic or Studio:
+- `3305139`: use previously validated `editor.scene.objects` rather than re-read nullable `previewRef.current` in E3-D cue validation.
+- `3db22b0`: accept a readonly structural projection of `SceneDotGroup` with `readonly Readonly<Dot>[]` input, and reference `Readonly<Dot>` for the nearest candidate. Existing mutable scene groups remain structurally compatible; pure picker still never writes.
+- `b5eade1`: `point.x` and `point.y` comparisons use Vitest `toBeCloseTo(100,10)` while still asserting the actual picked dot ID; no camera math changed.
+
+**These corrections are source-reviewed but NOT YET locally rerun. E3-D GREEN is still pending, not 100% accepted.** The next gate requires user-run focused 319/319, TypeScript/build and full 2,129/2,129 before eight browser checks.
+
+### Next PowerShell verification
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e3dParticleDrillDownContract.test.ts tests/e3dParticleDrillDownUi.test.ts tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3d-focused-recheck.log"
+Select-String -Path "$env:TEMP\dot-e3d-focused-recheck.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+If anything fails, send the exact test failure trace/typecheck/build output. The existing Vitest native-loader advisory is nonblocking. No browser acceptance or milestone close until all automated gates pass.
