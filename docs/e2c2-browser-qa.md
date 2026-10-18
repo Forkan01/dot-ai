@@ -2,19 +2,19 @@
 
 **Status (2026-10-18): Automated GREEN user-verified, browser acceptance pending.**
 
-**Verified local automated gates on this feature branch:** focused E2-C2/E2-C1/E2-B **146/146 tests in 6/6 files passed** (2.57s); complete Vitest **1,922/1,922 tests in 133/133 files passed** (53.54s); \`npm run lint\` passed; \`npx tsc --noEmit\` passed; \`npm run build\` passed (Next.js 16.3.5, seven static pages); Git synchronized, working tree clean. One future Vite config-loader warning was non-blocking. These are **user-supplied PowerShell logs**, not an independent assistant-run browser test.
+**Verified local automated gates on this feature branch:** focused E2-C2/E2-C1/E2-B **146/146 tests in 6/6 files passed** (2.57s); complete Vitest **1,922/1,922 tests in 133/133 files passed** (53.54s); `npm run lint` passed; `npx tsc --noEmit` passed; `npm run build` passed (Next.js 16.3.5, seven static pages); Git synchronized, working tree clean. One future Vite config-loader warning was non-blocking. These are **user-supplied PowerShell logs**, not an independent assistant-run browser test.
 
 E2-C2 is a view-only, user-clicked teaching layer over the existing DOT particle scene. Do not declare 100% accepted until the **eight manual browser checks** are user-confirmed.
 
 ## Preparation
 
-\`\`\`powershell
+```powershell
 git switch feature/e2c2-guided-teaching-choreography
 git pull --ff-only
 npm run dev
-\`\`\`
+```
 
-Open \`http://localhost:3000/explore?topic=circuit-components\` in a desktop browser. Keep DevTools Console visible when investigating failures. No new dependency, model provider, cloud deployment or billing is needed.
+Open `http://localhost:3000/explore?topic=circuit-components` in a desktop browser. Keep DevTools Console visible when investigating failures. No new dependency, model provider, cloud deployment or billing is needed.
 
 ## Eight manual acceptance checks
 
@@ -24,7 +24,7 @@ Open \`http://localhost:3000/explore?topic=circuit-components\` in a desktop bro
 
 3. **Reuse the accepted camera.** Step 1/2 use **Circuit overview**; Step 3 smoothly animates to a **2×** live Switch focus (normally ~480 ms); Step 4 returns to the identity overview. Click **Focus this step** after manually moving the camera: it must reframe the current step. Click Next/Back rapidly mid-transition: latest requested step wins with no competing movement or camera jump. The guide must never animate DOT shape geometry.
 
-4. **Manual override and reduced motion.** While a guide camera transition runs, manually zoom, drag in Pan mode, use Frame selected (with valid inspector selection) or Reset; each cancels guided movement and manual input remains in control. Resize mid-transition to ensure safe interruption. Text step stays on the same lesson step, without forcing the camera back. **Focus this step** intentionally restores the view. Turn on \`prefers-reduced-motion: reduce\` in browser DevTools; Next/Back/Focus snap exactly to destination. Turn the preference off afterward.
+4. **Manual override and reduced motion.** While a guide camera transition runs, manually zoom, drag in Pan mode, use Frame selected (with valid inspector selection) or Reset; each cancels guided movement and manual input remains in control. Resize mid-transition to ensure safe interruption. Text step stays on the same lesson step, without forcing the camera back. **Focus this step** intentionally restores the view. Turn on `prefers-reduced-motion: reduce` in browser DevTools; Next/Back/Focus snap exactly to destination. Turn the preference off afterward.
 
 5. **Real live positions and selection independence.** Select **Battery** in the object inspector, then advance to the Switch step. Battery should remain selected; the guide explanation should correctly describe Switch without falsely claiming Switch was selected. Move the live Switch to a different valid canvas location through the existing approved editing flow, then click **Focus this step** while on Step 3. The camera must focus the **new** Switch position. Existing object properties and relationship records must remain authentic and synchronized.
 
@@ -32,7 +32,7 @@ Open \`http://localhost:3000/explore?topic=circuit-components\` in a desktop bro
 
 7. **Topic reset, keyboard and mobile.** Switch to **Sun & Earth**, then back to circuit: old guide step and old RAF callback must not resume; circuit guide starts at Step 1. Sun & Earth must have **no** circuit teaching guide and Move/Return Earth must still work. Tab through Back/Next/Restart/Focus buttons and activate with Enter/Space. Test a narrow viewport (e.g. 375×812 via DevTools) to confirm buttons are usable, explanation text readable via inspector scrolling and not covered irretrievably by camera controls. No hydration or console errors.
 
-8. **Frozen-mode regression and clean experience.** Open \`/\`, \`/infographic\`, and \`/studio\`; confirm each loads and behaves as before. Return to Explore and verify manual select/pan/zoom/reset, authored viewpoints, E1 relationships, B3 Apply/B4 Undo, camera feedback and teaching feedback still work. No additional animation engine, second scene, physics simulation, model API request, or unexpected destructive editing.
+8. **Frozen-mode regression and clean experience.** Open `/`, `/infographic`, and `/studio`; confirm each loads and behaves as before. Return to Explore and verify manual select/pan/zoom/reset, authored viewpoints, E1 relationships, B3 Apply/B4 Undo, camera feedback and teaching feedback still work. No additional animation engine, second scene, physics simulation, model API request, or unexpected destructive editing.
 
 ## Reporting
 
