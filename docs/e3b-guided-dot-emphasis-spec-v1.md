@@ -1,6 +1,6 @@
 # DOT AI — E3-B Guided DOT Emphasis Specification v1
 
-**Status: E3-B GREEN IMPLEMENTATION STAGED (2026-10-18); user-run automated verification and browser acceptance pending.**
+**Status: E3-B AUTOMATED GREEN VERIFIED (2026-10-18); browser acceptance checks 1–8 pending.**
 
 ## 1. Agreed Explore-first roadmap and accepted baseline
 
@@ -131,3 +131,20 @@ git status
 ```
 
 If the focused test run fails, review its saved log before interpreting failures or running browser acceptance. The `vitest.config.ts` native-config warning from earlier milestones is non-blocking but still tracked. No merge, deployment, paid API integration or frozen-mode modification has been performed.
+
+
+## October 18, 2026 — User-verified E3-B automated GREEN
+
+User pulled the E3-B GREEN implementation to commit `83f43d1` and supplied full local PowerShell logs:
+
+- Focused E3-B + accepted E3-A/E2 tests: **208/208 tests passed, 9/9 files**, 3.09 seconds.
+- Full Vitest: **2,018/2,018 tests passed, 137/137 files**, 43.97 seconds.
+- ESLint `npm run lint`: passed with no reported errors.
+- TypeScript `npx tsc --noEmit`: passed with no reported errors.
+- Production `npm run build`: passed on Next.js 16.3.5, compiled and generated 7/7 static pages.
+- Git status: synchronized with origin, clean working tree.
+- Existing Vite native-config-loader warning (ESM syntax in CJS-loaded `vitest.config.ts`) is non-blocking.
+
+These are **user-run automated results** and **not yet browser acceptance**. Added `docs/e3b-browser-qa.md` with eight manual checks covering real DOT color pulses, cancellation, selection/camera independence, B3/B4 safety, reduced motion, topic isolation, accessibility and frozen-mode regression. Only documentation files were changed after verified build; no executable code/tests were changed.
+
+**E3-B remains browser-acceptance pending.** Do not call 100% accepted until user explicitly reports all 8 browser checks passed; no merge, deployment or paid API integration has been performed.
