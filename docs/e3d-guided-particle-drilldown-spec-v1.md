@@ -1,6 +1,6 @@
 # DOT AI — E3-D Guided Particle Drill-Down Specification v1
 
-**Status: E3-D AUTOMATED GREEN VERIFIED (2026-10-18): 2,129/2,129 full tests, 58/58 dedicated E3-D tests, clean ESLint/TypeScript/production build/Git. Browser checks 1–8 PENDING.**
+**Status: E3-D 100% USER-ACCEPTED (2026-10-18): 2,129/2,129 full automated GREEN and 8/8 browser checks passed by user report.**
 
 ## 1. Scope and accepted baseline
 
@@ -207,3 +207,7 @@ The previously reported single float-equality test failure is resolved and all s
 Created `docs/e3d-browser-qa.md` with eight checks for: unchanged circuit overview; reversible native dot-inspection button; real dot IDs and click-time readouts; zoom/pan accurate hits and misses; editor selection/drag/Apply/Undo isolation; mutual exclusion with E3-B/C and guide/resize cancellation; mobile/keyboard/reduced-motion and topic reset; and preserved frozen Home/Infographic/Studio functionality.
 
 **E3-D is NOT YET 100% USER-ACCEPTED.** It requires explicit user confirmation of **all eight browser acceptance checks**. No merge, deployment, provider billing or frozen-mode changes have been performed.
+
+## October 18, 2026 — E3-D accepted and closed
+
+The user explicitly confirmed all **eight E3-D browser acceptance checks** after full GREEN (**2,129/2,129 tests in 141 files**, 58/58 dedicated, lint, TypeScript, production build and clean Git). **E3-D Guided Particle Drill-Down is 100% accepted**. Future milestones must be independently scoped and must retain the particle picking contract, actual live DOT IDs, geometry, inspection marker, E3-A/B/C and E2 camera, B3/B4 Apply/Undo, and frozen Infographic/Studio. No merge or deployment authorized.
