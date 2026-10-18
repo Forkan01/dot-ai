@@ -1,6 +1,6 @@
 # DOT AI — E1-C Explore Relationship Inspector (Specification v1)
 
-**Status:** E1-B accepted; E1-C specification and intentionally RED tests prepared; user RED verification pending (2026-10-18).
+**Status:** E1-B 100% accepted; E1-C 41 intentionally RED tests staged across 2 files; user local RED verification pending (2026-10-18).
 
 ## Inherited accepted checkpoint
 
@@ -69,3 +69,13 @@ Select-String -Path "$env:TEMP\dot-e1c-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 If local E1-C branch already exists, `git switch feature/e1c-explore-relationship-inspector` then `git pull --ff-only`. These RED tests intentionally fail; do not commit GREEN source before observing user RED output.
+
+## October 18, 2026 — RED checkpoint prepared
+
+- **41 intentionally RED tests** across 2 new files: `tests/e1cExploreRelationships.test.ts` (**24**) and `tests/e1cExploreRelationshipUi.test.ts` (**17**).
+- Typed inert stub `lib/exploreLessonRelationships.ts` exports the E1-C projector/interface but **does not yet implement it**. Some baseline assertions already pass, others must fail; exact RED failure count requires user terminal evidence.
+- New documentation-only spec `docs/e1c-explore-relationship-inspector-spec-v1.md`.
+- GitHub comparison of `feature/e1c-explore-relationship-inspector` against accepted E1-B shows **only these four new files**; no changes to any accepted application source, renderer, fixture/contract, older test, Infographic or Studio.
+- Baseline **1,691 tests / 123 files**; projected eventual full GREEN count **1,732 tests / 125 files**, **not yet observed**.
+
+**STOP at RED checkpoint.** Await user verification before implementing relationship projection and Explore UI. Use existing T15 selection, B1–B4 safety and one authoritative DOT renderer. E1-C estimated progress **30%**, E1-B **100% accepted**.
