@@ -1,6 +1,6 @@
 # DOT AI — E3-G Guided Two-Dot Measurement Specification v1
 
-**Status (2026-10-18): E3-G RED DESIGN. No GREEN implementation and no changes to accepted runtime.**
+**Status (2026-10-18): E3-G RED STAGED. User-run RED verification pending; no GREEN implementation and no changes to accepted runtime.**
 
 ## Accepted baseline and educational goal
 
@@ -90,3 +90,31 @@ Authorized runtime changes: **only new `lib/exploreDotDistance.ts`**, small addi
 **After E3-G:** Reassess whether E3 interaction foundations are complete before authorizing additional modes. Avoid an endless series of decorative controls; next major steps remain E4 actual API, E5 clean UI, and later real authored object hierarchies/inside views.
 
 **Hard exclusions:** no fabricated physical meaning, electric current simulation, new schema/DB, paid API call, merge, deployment, or modifications to frozen modes.
+
+
+## October 18, 2026 — RED staged and user verification handoff
+
+Created isolated `feature/e3g-guided-two-dot-measurement` from **fully user-accepted E3-F**, with **exactly four added files**, no runtime component edits:
+
+- `docs/e3g-guided-two-dot-measurement-spec-v1.md` — this design contract and out-of-scope boundary.
+- `lib/exploreDotDistance.ts` — typed E3-D-compatible cue, immutable live-group and distance result interfaces; **intentionally throwing RED placeholders**, imported nowhere by accepted runtime.
+- `tests/e3gDotDistanceContract.test.ts` — **40** pure contract tests: reused E3-D authored cue; true DOT current positions and independent dot IDs; deltas and `Math.hypot` pixel distance; zero separation for distinct co-located IDs; symmetry, frozen data, safety/invalid IDs/duplicates, camera range and projection, no mutation/provider.
+- `tests/e3gGuidedDotDistanceUi.test.ts` — **25** source-contract tests: explicit reversible object-only two-click mode, separate from E3-D picking, precise camera projection, one overlay/renderer/loop, lifecycle/exclusivity/Undo safety, accessible result in DOT canvas pixels, frozen routes.
+
+**Total new RED tests: 65 across 2 new files.** Accepted E3-F baseline: **2,250 tests in 145 files** with lint, TypeScript, build, Git clean and explicit 8/8 browser user confirmation. Projected **eventual** E3-G full GREEN target: **2,315 tests across 147 files**; projected E2/E3-A–G focused target: **505 tests across 19 files**. These figures are arithmetic targets, **not passing evidence**. E3-G RED tests have **not** been run by the assistant or user yet.
+
+### Windows PowerShell — run RED locally
+
+```powershell
+git fetch origin
+git switch feature/e3g-guided-two-dot-measurement
+git pull --ff-only
+git status
+
+npx vitest run tests/e3gDotDistanceContract.test.ts tests/e3gGuidedDotDistanceUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3g-red.log"
+Select-String -Path "$env:TEMP\dot-e3g-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If `git switch` cannot locate the newly fetched branch, use `git switch --track origin/feature/e3g-guided-two-dot-measurement`.
+
+Failing tests are **intentionally expected** due to the inert pure API and absent UI. Report the actual **failed/passed/test file counts** plus any unexpected import/compile/setup errors. **Do not start GREEN until the RED output is reviewed.** Protect accepted E1/E2/E3-A–F, B3/B4, one-canvas engine/renderer, Infographic/Studio, persistence and provider routes. No merge, deployment or paid API.
