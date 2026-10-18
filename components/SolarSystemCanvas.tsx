@@ -2070,7 +2070,7 @@ export default function SolarSystemCanvas({
   }, [
     sequenceCommand, pauseForEditing, publishSequence,
     onSequenceStatus, onSequenceSelectionChange,
-    onSceneChange, onPropertiesChange,
+    onSceneChange, onPropertiesChange, stopParticleInspection,
   ]);
 
   useEffect(() => {
