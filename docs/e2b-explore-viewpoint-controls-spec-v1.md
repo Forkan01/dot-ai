@@ -1,0 +1,59 @@
+# DOT AI — E2-B Circuit Explore Viewpoint Controls v1
+
+**Status:** E2-A user-accepted (100%); E2-B spec and intentionally RED tests prepared; local RED verification pending (2026-10-18).
+
+## Accepted baseline
+
+- E0, E1-A, E1-B, E1-C and E2-A: **100% user-accepted**.
+- The user's most recent E2-A evidence: **1,776/1,776 full Vitest tests across 127/127 files**, focused 44/44, ESLint/TypeScript/build GREEN, clean tracked Git, then explicit **"verified, next"** confirming browser smoke. This is user-reported browser verification, not independently executed by the assistant.
+- E2-B isolated branch: `feature/e2b-explore-viewpoint-controls`, based on accepted `feature/e2a-explore-viewpoints-contract`. No merge/deployment, paid API usage, package changes or edits to Infographic/Studio.
+- Frozen core: one original `SolarSystemCanvas` with `viewport` prop, existing camera in `lib/studentCanvasViewport.ts`, E1-A lesson schema, E1-C relationships, B3/B4 user approval/one-use Undo. Preserve SSR/hydration and topic-keyed session resets.
+
+## Scope: real student-facing camera navigation
+
+In `components/StudentExplore.tsx`, for the **circuit-components lesson only**, expose exactly two authored viewpoint choices in the existing **Explore camera controls** area:
+
+1. **Circuit overview** (`circuit-overview`) — restore identity camera zoom 1 and offsets 0; do **not** reset scene, Undo, selected object, or lesson.
+2. **Inspect switch** (`switch-focus`) — use `createExploreViewpointPreview(getCircuitExploreViewpoints(), activeLesson, currentObjects, "switch-focus", width, height)` to frame the real live Switch 2× through the accepted `frameStudentCanvasObject` helper. If Switch was legitimately dragged/edited, target the **current live position**, never its authored original coordinates.
+
+Both are **view-only, immediate camera snaps**—not a 3D inside view, new particle animation/choreography, active electrical simulation, or an AI-generated diagram. E2-C may add camera transitions after a separate gate. **Focus is not selection**; entering a viewpoint must not automatically select Switch, change objects, publish a B3 edit, or consume Undo receipt.
+
+## UI and safety contract
+
+- Import/reuse only accepted `getCircuitExploreViewpoints` and `createExploreViewpointPreview` from E2-A. No duplicate camera math, new canvas instance, engine effect or scene ownership.
+- Author the group with `role="group" aria-label="Authored circuit viewpoints"`. Two native `<button type="button">` controls from the E2-A fixture, clear visible names, focus indicators, accessible labels and native `disabled={!liveSceneReady}` before the matching canvas publishes current scene objects. Use authored titles/copy, not user-provided strings.
+- Source of truth: `liveSceneReady` from existing E1-B exact scene count/order/shape/label guard; derive `currentObjects` from real `onSceneChange` callbacks. User interaction must validate the view against E2-A's canonical lesson/live geometry and allowlisted viewpoint ID; handle failure without changing camera or scene (readable local status).
+- Pass current canvas dimensions at click time: `window.innerWidth`, `window.innerHeight`; `SolarSystemCanvas` already sets its intrinsic width/height from these same values during resize. Never read browser globals during SSR render. No immediate camera jump before a click.
+- On success, call **only** `setViewport(result.camera)` plus a concise status update (view name and authored description). Do **not** call `setSceneCommand`, `setSelectedObjectId`, `setObjects`, approval/Undo refs or their callbacks. Existing pan, zoom, frame-selected, reset-view and topic switching still work.
+- A status region uses `role="status"` / `aria-live="polite"` and explicitly distinguishes this from a physical circuit simulation; no incorrect active pressed state after manual pan/zoom. Message means **last requested viewpoint**, not persistent selection.
+- No authored viewpoint controls for Sun/Earth in E2-B. Its existing Move/Return Earth and E1-C relationship UI remain intact. Circuit-only Infographic remains unsupported.
+- Existing relationship link selection does not change merely because a viewport choice was clicked. No loss of pending B3 proposal/B4 receipt when changing the camera. Topic switches, however, continue to remount `StudentExploreSession` and reset stale state.
+
+## Tests and deliberate legacy-gate update
+
+RED stage: add only this specification and new tests in:
+- `tests/e2bExploreViewpointUi.test.ts` (static/SSR integration, accessibility, gating, one canvas, existing features).
+- `tests/e2bViewpointNavigationSafety.test.ts` (accepted E2-A pure camera behavior, unchanged scene, live-point recenter and regression safety).
+
+Do **not** change existing source or E2-A tests during RED. The test `tests/e2aExploreViewpointFixtures.test.ts` currently asserts `expect(source).not.toContain("createExploreViewpointPreview(")` because E2-A intentionally had no UI. **That assertion becomes obsolete when E2-B integrates the approved viewpoint controls.** In GREEN, change only this one negative assertion to a positive E2-B UI-boundary expectation; keep the other E2-A tests and behavior untouched. This is a transparent, documented supersession—not bypassing accepted safety.
+
+After the user reports a real local RED failure count, implement GREEN as a small additive `StudentExplore.tsx` change, with the one documented E2-A legacy assertion update. Do not modify renderer, camera helpers, E1 contracts, fixtures, backend, dependencies, Infographic/Studio.
+
+## Verification and acceptance gates
+
+1. User runs focused E2-B RED suites and reports actual failed/passing counts.
+2. Assistant implements GREEN on this branch; user reruns new E2-B suites (all passing).
+3. User runs full Vitest regression, lint, TypeScript, production build, clean Git. Baseline **1,776 tests / 127 files** plus new E2-B test count; no totals claimed until RED staged and verified.
+4. Real browser QA at `/explore?topic=circuit-components`: disabled while unloaded, overview, focus, click/keyboard accessibility, live Switch movement recenter, no selection edit, B3 Apply/Undo, topic reset, Sun/Earth regression and untouched Infographic/Studio. User's explicit sign-off required for **E2-B 100%**.
+5. Only after E2-B acceptance discuss E2-C guided viewpoint transitions/inside-view content. No merge, deployment or automatic provider calls.
+
+## PowerShell RED verification
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2b-explore-viewpoint-controls
+npx vitest run tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e2b-red.log"
+Select-String -Path "$env:TEMP\dot-e2b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+RED is expected to fail in the UI integration suites; do not treat a nonzero exit as an accepted regression. Wait for actual local evidence before writing GREEN.
