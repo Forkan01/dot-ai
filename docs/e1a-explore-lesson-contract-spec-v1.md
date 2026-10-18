@@ -1,6 +1,6 @@
 # DOT AI — E1-A Explore Lesson Contract v1 (RED Test Milestone)
 
-**Status:** User-verified automated GREEN (1,643/1,643 tests); browser regression acceptance pending (2026-10-18).
+**Status:** E1-A ACCEPTED — 1,643/1,643 automated GREEN and user-confirmed browser regressions (2026-10-18).
 
 ## Accepted parent and strategy
 
@@ -149,3 +149,9 @@ The user ran the full local verification on `feature/e1a-explore-lesson-contract
 **Automated GREEN checkpoint accepted; E1-A milestone acceptance still requires a user-confirmed smoke test of existing browser behavior.** E1-A adds offline library contracts/fixtures, not visible topic switching. Do **not** expect `circuit-components` to appear as a topic in the current UI. Do not open E1-B implementation or claim E1-A 100% until browser acceptance.
 
 Browser acceptance checklist: `docs/e1a-browser-regression-qa.md`.
+
+## October 18, 2026 — E1-A accepted, E1-B authorized
+
+After 49/49 focused and 1,643/1,643 full local tests across 121 files, clean lint, TypeScript/build and Git, user was asked to verify six browser smoke checks (Explore selection, movement/camera, Apply/Undo, Home, Infographic and Studio). User replied **“yes, done”**, confirming the requested E1-A browser checks. **E1-A is user accepted at 100%.**
+
+Begin E1-B on a new isolated feature branch derived from this accepted E1-A. E1-B must connect the two validated offline educational lessons to the **single authoritative Explore canvas**, with safe route topic resolution, authored teaching and subject-safe controls. No new rendering surface, API integration, paid provider, dependencies, deployment or merges to `main`/`development`. Use RED→local confirmation→GREEN→full regression→browser acceptance.
