@@ -101,7 +101,7 @@ export default function StudentHome(): JSX.Element {
         </form>
 
         <p className="mt-4 max-w-2xl text-xs leading-5 text-slate-500">
-          Offline lessons: Sun &amp; Earth and simple circuit components in Explore. The Infographic view remains Sun/Earth only. Circuit illustrations do not simulate electrical current.
+          Offline demo lessons: Sun &amp; Earth and simple circuit components in Explore. The Infographic view remains Sun/Earth only. Circuit illustrations do not simulate electrical current.
         </p>
 
         <section aria-label="Suggested visual lessons" className="mt-16 w-full max-w-4xl text-left sm:mt-20">
