@@ -1,6 +1,6 @@
 # DOT AI — E3-E Guided Object Isolation Specification v1
 
-**Status: E3-E GREEN IMPLEMENTATION STAGED (2026-10-18). RED verified by user: 36 failed, 21 passed (57 total); user-run GREEN verification and browser acceptance pending.**
+**Status: E3-E ALL VITEST GREEN VERIFIED (2026-10-18): 57/57 dedicated and 2,186/2,186 full tests passed. Two TypeScript typing corrections committed; post-fix typecheck/build and browser acceptance pending.**
 
 ## Accepted Explore baseline and purpose
 
@@ -132,3 +132,34 @@ git status
 ```
 
 If a test or build fails, report the exact failure trace; fix within E3-E and reverify. The existing native Vitest config warning is separately nonblocking. **Do not mark E3-E accepted until full GREEN passes followed by eight browser checks.** No merge, deployment, paid API call, or frozen mode change.
+
+
+## October 18, 2026 — User-run GREEN Vitest passed; two compiler repairs
+
+User pulled implementation to `8a30465` on a synchronized, clean E3-E branch. Their uploaded terminal transcript confirms:
+
+- **Dedicated E3-E:** **57/57 tests passed (2/2 test files)**.
+- **Full regression:** **2,186/2,186 tests passed (143/143 files)** in 43.21 seconds.
+- **ESLint:** `npm run lint` passed.
+- **TypeScript:** **two errors**, so **Next.js production build was not complete** despite successful Turbopack compilation.
+  1. `lib/exploreObjectIsolation.ts:133` TS7006 — inferred callback parameter `dot` implicitly `any`; explicitly annotate it as `Readonly<Dot>`.
+  2. `tests/e3eObjectIsolationContract.test.ts:174` TS2345 — `isolated` test helper inferred a mutable outer group array but the frozen-data test correctly supplies a readonly array. Explicitly type both helper inputs as `readonly ExploreIsolationLiveGroup[]` and `readonly VisualObject[]`.
+
+Fixes committed on **E3-E only**:
+- `9887e7919428bfef233ea63f19785f28ceddb27a` — one callback-parameter type annotation in the pure group transform. No runtime or logic change.
+- `df5e7e98e902d9bf9e18196df152233f5fb765b3` — typed immutable test helper parameters with the needed `VisualObject` import. The original frozen-data assertion and all other tests remain unchanged.
+
+**The post-fix `npx tsc --noEmit` and `npm run build` have NOT been user-verified yet.** Do not claim GREEN production gate complete or start browser acceptance until they pass. The existing Vite `configLoader: 'native'` ESM/CJS warning is non-blocking.
+
+### Finish the automated GREEN gate (PowerShell)
+
+```powershell
+git pull --ff-only
+git status
+npx vitest run tests/e3eObjectIsolationContract.test.ts tests/e3eGuidedObjectIsolationUi.test.ts
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Expected focused tests: 57/57. The previous full 2,186/2,186 run remains valid evidence for the pre-correction logic (only type annotations and test helper signatures changed), but is not a substitute for the post-fix TypeScript/build run. No merge, deployment, provider spending or frozen-mode changes authorized. Browser acceptance checks 1–8 remain pending.
