@@ -1,0 +1,116 @@
+# DOT AI — E4-A Explore AI Planning Contract Specification v1
+
+**Status: E4-A SPEC + RED STAGING (2026-10-19). User-run RED checkpoint pending. GREEN implementation, provider access, UI wiring, merging and deployment NOT authorized.**
+
+## 1. Goal and accepted baseline
+
+The user explicitly approved **E4-A specification and RED-test preparation only** after E3-G acceptance and the E3 completion review. Accepted Explore foundations: E1 lesson semantics, dot budgets and real particle groups; E2 camera viewpoints and guided teaching; E3-A through E3-G real-DOT interaction safety, E3-G user-confirmed eight browser checks. Previous full regression **2,315/2,315 tests in 147 files** (before a one-line stable hook dependency fix); dedicated E3-G **65/65 post-fix**, warning-free lint, TypeScript, production build and clean Git, all user-verified. E3-G interaction foundation is closed; Explore as a whole is not finished.
+
+E4-A answers: **How can an eventual AI output become a bounded, inspectable, never-automatically-applied Explore *teaching proposal*?** It does NOT call a model, charge an API, add UI controls, produce a production lesson by itself, change accepted DOT animation, or claim factual accuracy. No physical internals/current-flow simulations are supported.
+
+## 2. Narrowly supported offline intents
+
+This E4-A v1 contract supports **exactly two** provider-independent intents:
+
+1. **`explain-object`**: request a proposed explanation/question about one existing real semantic object in a **validated authored ExploreLessonV1**. The request binds exact trusted `lessonId` and `objectId`. The output contains *suggested unverified prose only*; it cannot change, delete or add objects, relations, canonical teaching, dots, camera or selection. The proposal is not authoritative teaching text.
+2. **`propose-lesson`**: request a **new candidate** semantic Explore lesson (not the accepted `sun-earth-motion` or `circuit-components` fixture), plus matched camera viewpoints and guided teaching sequence. This is a *complete validated proposal bundle* using existing E1/E2 V1 contracts, not a committed scene or generated object internals. It can include only the currently supported 2D shapes (`dot/circle/square/line/triangle`), E1 relationships and E2 overview/focus steps. It cannot invent unsupported 3D, inside-object hierarchies or physics.
+
+A later separately approved E4-B can connect a **server-only paid provider**; E4-C can wire preview and explicit approval to Explore. Neither is authorized in this task.
+
+## 3. Typed pure API (new module, no current runtime importer)
+
+```ts
+export type ExploreAiPlanningModeV1 = "explain-object" | "propose-lesson";
+export interface ExploreAiPlanningRequestV1 {
+  readonly mode: ExploreAiPlanningModeV1;
+  readonly lessonId: string | null;
+  readonly objectId: string | null;
+  readonly systemInstruction: string;
+  readonly userMessage: string;
+}
+export interface ExploreAiExplainObjectProposalV1 {
+  readonly format: "dot-explore-ai-proposal";
+  readonly version: 1;
+  readonly kind: "explain-object";
+  readonly summary: string;
+  readonly evidenceStatus: "unverified";
+  readonly lessonId: string;
+  readonly objectId: string;
+  readonly explanation: string;
+  readonly question: string;
+}
+export interface ExploreAiNewLessonProposalV1 {
+  readonly format: "dot-explore-ai-proposal";
+  readonly version: 1;
+  readonly kind: "propose-lesson";
+  readonly summary: string;
+  readonly evidenceStatus: "unverified";
+  readonly lesson: ExploreLessonV1;
+  readonly viewpoints: ExploreViewpointSetV1;
+  readonly sequence: ExploreTeachingSequenceV1;
+}
+export type ExploreAiPlanningProposalV1 =
+  | ExploreAiExplainObjectProposalV1 | ExploreAiNewLessonProposalV1;
+export interface ExploreAiPlanningPreviewV1 {
+  readonly proposal: ExploreAiPlanningProposalV1;
+  readonly requiresApproval: true;
+  readonly warning: string;
+}
+export function buildExploreAiPlanningRequest(
+  prompt: string,
+  mode: ExploreAiPlanningModeV1,
+  lesson?: ExploreLessonV1 | null,
+  objectId?: string | null
+): ExploreAiPlanningRequestV1;
+export function parseExploreAiPlanningResponse(
+  rawResponse: string,
+  request: ExploreAiPlanningRequestV1
+): ExploreAiPlanningProposalV1;
+export function previewExploreAiPlanningResponse(
+  rawResponse: string,
+  request: ExploreAiPlanningRequestV1
+): ExploreAiPlanningPreviewV1;
+```
+
+The return types must be detached copies, with no input object/array references. Exact own keys are mandatory for all E4-A envelopes; nested E1/E2 validators own their existing exhaustive checks. No user-controlled `autoApply`, `execute`, URLs, credentials, code/commands, physical dimension/physics claims, extra properties, or arbitrary `reasoning` fields accepted.
+
+## 4. Contract for request construction
+
+- **Pure only**: no `fetch`, clocks, browser APIs, React state, filesystem, storage, keys or external provider calls.
+- `prompt`: string with 1–1,000 characters, nonblank after trim. Reject invalid length/nonstring/control characters. Preserve text as **untrusted user data** in `userMessage`, never concatenate into static `systemInstruction`.
+- `mode`: exact enum; unknown/missing rejected with `RangeError`.
+- `explain-object` requires an E1 `createExploreLesson` validated lesson plus existing exact `objectId`. Include a small allowlisted **semantic** context: lesson ID/title, object ID/label/shape and its currently authored role/explanation/question. DO NOT include actual pixels/targets/opacity, dotCounts, groups, scene editor, secrets or API credentials. Do not mutate/freeze caller inputs.
+- `propose-lesson` requires absent/null lesson and objectId (not even an unused existing scene); `lessonId` and `objectId` are both null. It provides shape/relationship/budget and preview constraints to the future model, with no trusted existing scene serialized.
+- Return exactly the five typed request fields. `systemInstruction` is fixed, clear about preview-only/unverified content, strict JSON and the two valid output envelopes. `userMessage` is a bounded JSON text with named user prompt and **only allowed semantic context**, never system instructions.
+- Request size also bounded (≤ 12,000 characters total `userMessage`). Repeated calls return deterministic equal-but-detached envelopes.
+
+## 5. Strict untrusted response parsing and binding
+
+- `rawResponse` must be nonempty JSON text **≤ 32,768 characters**; no markdown fences/free-form prose, huge payloads, arrays, unsupported versions, null, invalid JSON or additional envelope keys. Whitespace surrounding a single JSON object may be accepted.
+- Request must have the exact five-field schema; `mode`, lessonId/objectId must match contract; systemInstruction and userMessage must be nonblank bounded strings. Reject forged/mismatched modes/identities. This is **structural** request binding, not cryptographic or model provenance attestation; do not claim otherwise.
+- Common output: `format="dot-explore-ai-proposal"`, `version=1`, `kind` exactly matches request.mode; plain-text `summary` 1–240 chars, no control or HTML/markup, `evidenceStatus="unverified"` exactly (never `verified`).
+- **Existing-object explanation:** exactly **9 keys**: `format,version,kind,summary,evidenceStatus,lessonId,objectId,explanation,question`. Lesson/object IDs match request, plain-text explanation 1–500 and question 1–200 characters (same E1 limits). No new scene, geometry or claimed authenticated knowledge. Return a freshly constructed detached record.
+- **New-lesson proposal:** exactly **8 keys**: `format,version,kind,summary,evidenceStatus,lesson,viewpoints,sequence`. Reject lesson ID identical to either accepted authored fixture. Validate/detach `lesson` via **existing `createExploreLesson`** (2–12 semantic objects, dot per-object 1–128, total ≤384, exact teaching coverage and 1–16 relations); `viewpoints` via **`createExploreViewpointSet`** (2–8 views, overview + focus validation); `sequence` via **`createExploreTeachingSequence`** (2–8 ordered steps, overview first, real aligned object/view IDs). Ensure all three lesson IDs align. Reject impossible budgets, forged part IDs, unsupported shapes, relations, nested anatomy/3D, malformed text, duplicate IDs, extra keys and sequence/camera contradictions.
+- Output parser never produces `EditableScene`, `SceneEditorCommand`, render groups, DOT particles, selection changes, approval receipts, provider requests, network operations or arbitrary executable scripts. Source objects, source JSON and fixtures remain immutable.
+- **Fact-checking is NOT solved by parsing**: structurally valid prose remains AI-generated and unverified. No automated semantic truth or safety claims.
+
+## 6. Explicit review gate, no automatic commit
+
+`previewExploreAiPlanningResponse` reparses/validates rather than trusting a caller-created plan. Return exactly `{proposal,requiresApproval:true,warning}`. The warning must clearly say educational content is **unverified** and requires **human review before use**, and never claim "published", "applied", "verified" or "saved". No proposed object can reach current `SolarSystemCanvas` or `StudentExplore` because E4-A introduces **no runtime imports or UI integration**.
+
+Rejected output → `RangeError`, no partial proposal or fallback object, no commit, no provider attempt. Fail closed, including malicious prompt injections or fake confidence/approval signals.
+
+## 7. Test and integration discipline
+
+**RED-only staging in `feature/e4a-explore-ai-planning-contract`:**
+
+- This document.
+- `lib/exploreAiPlanningContract.ts`: typed, **intentionally throwing** pure API placeholders; no effect on existing runtime.
+- `tests/e4aExploreAiPlanningRequest.test.ts`: RED request construction, existing-object explanation parsing, strict envelope handling and pure preview safety.
+- `tests/e4aExploreAiLessonProposal.test.ts`: RED new lesson bundle validation, nested E1/E2 safety and no runtime/provider modifications.
+
+Do not edit previously accepted source or tests, current pages/routes, AI endpoints, `.env`, package dependencies, E3 features, Infographic or Studio. Do **not** silently refactor T20's generic scene command planner as a semantic lesson generator.
+
+After the user reports RED failing/pass counts, request/perform **separately authorized GREEN** on this branch only. Existing test suite baseline **2,315 in 147 files**; eventual full target equals baseline plus count of new tests (a **projection**, not evidence). Run focused/full Vitest, ESLint, TypeScript, Next.js build, clean Git and at most eight appropriately scoped manual browser checks when actual runtime wiring is introduced. A pure contract milestone may instead use review/test acceptance with explicit user approval rather than invent a browser UI that does not exist.
+
+**No E4 provider call, no spending, no merge and no deployment without separate permission.**
