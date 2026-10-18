@@ -8,6 +8,11 @@ import {
   sampleExploreDotEmphasis,
   type ExploreDotEmphasisCueV1,
 } from "@/lib/exploreDotEmphasis";
+import {
+  createExploreDotMotionCue,
+  sampleExploreDotMotion,
+  type ExploreDotMotionCueV1,
+} from "@/lib/exploreDotMotion";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { getCircuitExploreTeachingSequence } from "@/lib/exploreTeachingSequenceFixtures";
 import {
@@ -112,6 +117,12 @@ export interface DotEmphasisCommand {
   readonly cue: ExploreDotEmphasisCueV1;
 }
 
+/** Student-only display-only DOT particle motion, no scene command. */
+export interface DotMotionCommand {
+  readonly revision: number;
+  readonly cue: ExploreDotMotionCueV1;
+}
+
 export interface ObjectPropertyEditCommand {
   readonly revision: number;
   readonly objectId: string;
@@ -210,6 +221,7 @@ interface SolarSystemCanvasProps {
   readonly initialExploreLesson?: ExploreLessonV1;
   /** View-only color pulse; all existing Studio and T12 callers may omit it. */
   readonly dotEmphasisCommand?: DotEmphasisCommand | null;
+  readonly dotMotionCommand?: DotMotionCommand | null;
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
   /** Optional view camera; /studio keeps the original identity canvas. */
@@ -286,6 +298,7 @@ function retainEditorCounters(
 export default function SolarSystemCanvas({
   initialExploreLesson,
   dotEmphasisCommand = null,
+  dotMotionCommand = null,
   earthPosition,
   viewport = DEFAULT_STUDENT_CANVAS_VIEWPORT,
   navigationMode = "select",
@@ -334,6 +347,11 @@ export default function SolarSystemCanvas({
     startTimeMs: number | null;
   } | null>(null);
   const lastDotEmphasisRevisionRef = useRef(0);
+  const dotMotionRef = useRef<{
+    cue: ExploreDotMotionCueV1;
+    startTimeMs: number | null;
+  } | null>(null);
+  const lastDotMotionRevisionRef = useRef(0);
   const dragRef = useRef<ActiveDrag | null>(null);
   const panDragRef = useRef<ActivePanDrag | null>(null);
   const cameraRef = useRef<StudentCanvasViewport>(viewport);
@@ -386,8 +404,9 @@ export default function SolarSystemCanvas({
   }, [publishSequence]);
 
   const pauseForEditing = useCallback(() => {
-    // Editing always takes priority over temporary DOT color emphasis.
+    // Editing always takes priority over view-only color and particle motion.
     dotEmphasisRef.current = null;
+    dotMotionRef.current = null;
     if (playbackRef.current.playing) {
       playbackRef.current = pauseTimeline(playbackRef.current);
       publishTimeline();
@@ -617,8 +636,9 @@ export default function SolarSystemCanvas({
     if (!context) return;
 
     const resize = () => {
-      // Invalidate the temporary cue before dimensions or geometry change.
+      // Invalidate decorative cues before dimensions or geometry change.
       dotEmphasisRef.current = null;
+      dotMotionRef.current = null;
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
       const now = performance.now();
@@ -768,6 +788,46 @@ export default function SolarSystemCanvas({
           }
         }
 
+        // E3-C uses independently cloned view-only particles. The canonical
+        // preview scene and its DOT groups always remain untouched.
+        let renderGroups = preview.groups;
+        const activeMotion = dotMotionRef.current;
+        if (activeMotion !== null) {
+          const now = performance.now();
+          const start = activeMotion.startTimeMs ?? now;
+          activeMotion.startTimeMs = start;
+          const liveObject = preview.scene.objects.find(
+            (object) => object.id === activeMotion.cue.objectId
+          );
+          const liveGroup = preview.groups.find(
+            (group) => group.objectId === activeMotion.cue.objectId
+          );
+          if (!liveObject || !liveGroup) {
+            dotMotionRef.current = null;
+          } else {
+            try {
+              const reducedMotion = typeof window.matchMedia === "function" &&
+                window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+              const frame = sampleExploreDotMotion(
+                activeMotion.cue, liveObject, liveGroup.dots,
+                canvas.width, canvas.height, start, now, reducedMotion
+              );
+              if (frame.complete) {
+                dotMotionRef.current = null;
+              } else if (frame.dots !== null) {
+                renderGroups = preview.groups.map((group) =>
+                  group.objectId === frame.objectId
+                    ? { ...group, dots: [...frame.dots!] }
+                    : group
+                );
+              }
+            } catch {
+              // An invalid or changed live group cancels only decoration.
+              dotMotionRef.current = null;
+            }
+          }
+        }
+
         // View-only transform, full-screen clear, and safe context isolation.
         // All DOT object coordinates and particle IDs remain unchanged.
         context.save();
@@ -778,7 +838,7 @@ export default function SolarSystemCanvas({
           context.translate(camera.offsetX, camera.offsetY);
           context.scale(camera.zoom, camera.zoom);
           renderMultiObjectScene(
-            context, preview.scene, preview.groups,
+            context, preview.scene, renderGroups,
             canvas.width, canvas.height,
             {
               objectColors: {
@@ -807,6 +867,7 @@ export default function SolarSystemCanvas({
       window.removeEventListener("resize", resize);
       loop.stop();
       dotEmphasisRef.current = null;
+      dotMotionRef.current = null;
       dragRef.current = null;
       panDragRef.current = null;
       resizedDuringDragRef.current = false;
@@ -862,6 +923,7 @@ export default function SolarSystemCanvas({
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!prefersReducedMotion) {
+        dotMotionRef.current = null;
         // The first render frame chooses its start time from the same clock.
         dotEmphasisRef.current = { cue: expected, startTimeMs: null };
       }
@@ -870,6 +932,62 @@ export default function SolarSystemCanvas({
       dotEmphasisRef.current = null;
     }
   }, [dotEmphasisCommand]);
+
+  // E3-C: validate all cue data again against the actual mounted canvas.
+  // A UI click never supplies trusted scene or dot data to the renderer.
+  useEffect(() => {
+    if (dotMotionCommand === null) {
+      dotMotionRef.current = null;
+      return;
+    }
+    if (!Number.isSafeInteger(dotMotionCommand.revision) ||
+        dotMotionCommand.revision <= 0 ||
+        dotMotionCommand.revision <= lastDotMotionRevisionRef.current) {
+      return;
+    }
+    lastDotMotionRevisionRef.current = dotMotionCommand.revision;
+    dotMotionRef.current = null;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+    const mountedLesson = initialExploreLessonRef.current;
+    if (!editor || !canvas || !mountedLesson ||
+        mountedLesson.id !== "circuit-components" ||
+        dragRef.current !== null) return;
+    try {
+      const authored = getCircuitExploreTeachingSequence();
+      const stepIndex = authored.steps.findIndex(
+        (step) => step.id === dotMotionCommand.cue.stepId
+      );
+      if (stepIndex <= 0) return;
+      const expected = createExploreDotMotionCue(
+        authored, mountedLesson, getCircuitExploreViewpoints(),
+        editor.scene.objects, stepIndex, canvas.width, canvas.height
+      );
+      if (!expected ||
+          JSON.stringify(dotMotionCommand.cue) !== JSON.stringify(expected)) return;
+      // Strict cue/dot validation occurs before starting, not only on later
+      // frames; an invalid group must not paint even a single moved particle.
+      const object = editor.scene.objects.find(
+        (item) => item.id === expected.objectId
+      );
+      const group = editor.groups.find(
+        (item) => item.objectId === expected.objectId
+      );
+      if (!object || !group) return;
+      sampleExploreDotMotion(
+        expected, object, group.dots, canvas.width, canvas.height, 0, 0
+      );
+      const reducedMotion = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!reducedMotion) {
+        dotEmphasisRef.current = null;
+        // First existing render frame supplies the common clock start.
+        dotMotionRef.current = { cue: expected, startTimeMs: null };
+      }
+    } catch {
+      dotMotionRef.current = null;
+    }
+  }, [dotMotionCommand]);
 
   useEffect(() => {
     const preview = previewRef.current;
@@ -988,6 +1106,9 @@ export default function SolarSystemCanvas({
     const editor = previewRef.current;
     if (sceneCommand === null || !canvas || !editor) return;
 
+    if (sceneCommand.type !== "select") {
+      dotMotionRef.current = null;
+    }
     if (sceneCommand.type === "delete" || sceneCommand.type === "add") {
       pauseForEditing();
     }
@@ -1536,6 +1657,7 @@ export default function SolarSystemCanvas({
     const canvas = canvasRef.current;
     const editor = previewRef.current;
     if (timelineCommand === null || !canvas || !editor) return;
+    dotMotionRef.current = null;
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
@@ -1641,6 +1763,7 @@ export default function SolarSystemCanvas({
     const canvas = canvasRef.current;
     const editor = previewRef.current;
     if (sequenceCommand === null || !canvas || !editor) return;
+    dotMotionRef.current = null;
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
