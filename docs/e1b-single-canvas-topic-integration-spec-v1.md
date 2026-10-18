@@ -1,0 +1,64 @@
+# DOT AI — E1-B Single-Canvas Explore Topic Integration v1
+
+**Status:** Specification approved by E1-A completion; RED tests and typed placeholders pending local RED verification (2026-10-18).
+
+## Accepted baseline and scope
+
+- Parent: E1-A accepted `feature/e1a-explore-lesson-contract`, with 49/49 focused, **1,643/1,643 full tests across 121 files**, passing ESLint, TypeScript, build and clean Git. The user confirmed the six browser smoke checks with **“yes, done.”**
+- Current isolated E1-B branch: `feature/e1b-explore-topic-integration`.
+- E1-B is the **first visible two-topic Explore delivery**. The same DOT Canvas2D renderer must show both the authored **Sun and Earth** (original) and **Simple circuit components** (battery/switch/bulb illustration) scenes, selectable via safe known routes. This is not a general AI scene generator or circuit simulator.
+- Preserve B1–B4 contextual follow-up, read-only preview, explicit Apply/Discard and one-step Undo; preserve existing controls and workflows for Sun/Earth; do not add extra canvas, RAF loop or editor.
+- Infographic and Studio routes, components, and schemas are frozen/preserved. No merges, payments, new dependencies, backend/model/API changes, database, deployment, or feature expansions there.
+
+## E1-B contracts
+
+### 1. Pure allowlisted URL-topic resolver
+
+Add `lib/exploreTopicRouting.ts`:
+
+```ts
+export type ExploreTopicId = "sun-earth-motion" | "circuit-components";
+export interface ExploreTopicResolution {
+  readonly topicId: ExploreTopicId;
+  readonly warning: string | null;
+}
+export function resolveExploreTopicQuery(search: string): ExploreTopicResolution;
+```
+
+- Empty query, missing `topic`, or `topic=sun-earth-motion` resolve to original Sun/Earth without warning.
+- Exactly one `topic=circuit-components` resolves to the circuit lesson without warning.
+- Unsupported IDs, malicious fragments, mixed-case unknown IDs, duplicate topic parameters, oversized query, and non-string inputs **never** become scene or file paths: resolve to Sun/Earth **with a nonempty user-facing warning**.
+- Literal allowlist only. Never execute a query string, treat untrusted text as lesson content, mutate arguments or call `fetch`/browser storage.
+- The resolver is independent of `window`/React/Next.js so it can run in Node and be unit-tested.
+
+### 2. Existing prompt router and Home
+
+Add `/explore?topic=circuit-components` as an additional allowed `StudentLearningPath` in existing `lib/studentLearningRoutes.ts`. Accept explicitly circuit-related prompts (e.g. `circuit`, `battery`, `switch`, `light bulb`) **for Explore only**. Existing Sun/Earth/motion prompts and the original Infographic route stay unchanged. Reject unsupported and circuit-only Infographic prompts; do not claim a new Infographic lesson. Use word boundaries to avoid partial-word false matches and do not interpolate user text into routes. For mixed/ambiguous prompts use a conservative policy (preserve the existing Sun/Earth mapping or reject; specify consistent tests). Update `components/StudentHome.tsx` to show an additional **Explore Circuit Components** link and honest offline/no-simulation copy. Keep the single home prompt.
+
+### 3. Single original canvas initialization
+
+Add **optional** `initialExploreLesson?: ExploreLessonV1` to `components/SolarSystemCanvas.tsx`. On first mount when the original `previewRef` is null, initialize with:
+
+```ts
+initialExploreLesson
+  ? createExploreLessonPreview(initialExploreLesson, width, height)
+  : createSolarSystemPreview(width, height)
+```
+
+Then keep using the same `createEditableSceneFromPreview`, render loop, `renderMultiObjectScene`, resize, pointer selection, camera, live scene publication, B3 Apply/Discard, B4 Undo, timeline/persistence and T14 property edit pathways. Retain exact original fallback expression `createSolarSystemPreview(width, height)` for existing Studio and T12/T25 regressions; do not duplicate Canvas2D or React renderer. Repeated prop changes must not silently overwrite the live canvas; instead re-mount via topic-keyed React element at the student boundary. Keep B4 receipt and counters private to each mounted canvas.
+
+### 4. Student Explore topic/teaching integration
+
+In `components/StudentExplore.tsx`, preserve current server-rendered initial Sun/Earth (hydratable) and inspect the browser query **after mount** using `resolveExploreTopicQuery(window.location.search)`. Load only a validated lesson from `getExploreLessonFixture`. Render exactly **one** `<SolarSystemCanvas key={activeLesson.id} initialExploreLesson={activeLesson} ... />`, preserving all callbacks.
+
+Display the active lesson title, safe navigation for the two allowlisted Explore routes, and `createExploreLessonTeachingState(activeLesson, objects, selectedObjectId, liveProperties)` for authoritative authored explanations. Do not display Sun/Earth-only Move/Return Earth, Sun/Earth-only disclaimer or jump-to-Infographic link in Circuit mode. An unsupported URL must show a visible, accessible warning while safely defaulting to Sun/Earth.
+
+Since topic changes are discrete learning sessions, use regular full-navigation anchors for topic links (or another explicitly tested state-reset boundary) to avoid stale React client state: no old object selection, pending Apply, proposal, undo receipt, zoom or pan retained after switching. Do not read/window-access during SSR render. Ensure loaded circuit appears only after the client selects it, without an attempt to reuse Sun/Earth dot groups.
+
+### 5. Gates
+
+RED must be prepared with **new tests and new inert `lib/exploreTopicRouting.ts` only**; do **not** modify accepted application components/old routing during RED. Then user runs focused RED and reports observed failure counts; implementation starts only afterwards. GREEN may change **only** necessary `SolarSystemCanvas`, `StudentExplore`, `StudentHome`, `studentLearningRoutes` and new topic resolver, plus E1-B docs/tests if justified by exact failures. No edits to accepted E1-A contract/fixtures unless separately diagnosed and authorized.
+
+Test: strict routing/malicious/duplicate query handling; existing Sun/Earth prompt behavior; circuit Explore-only prompt; input bounds/no network; Home visible link; same one canvas and optional existing renderer initialization; authored circuit roles and no Sun/Earth-only UI; subject switching stale-state boundary; original Infographic/Studio SSR; keyboard/accessibility basics; production route compilation.
+
+**Projected target** = `1,643 + (new E1-B tests)` tests over `121 + (new E1-B files)` files; verify the actual count after RED files are written. Passing tests do not alone prove client-side topic switching: user performs browser acceptance with direct URLs, Home prompt, Back/reload, selection and B3/B4 on circuit, then Infographic/Studio regression. E1-B **100%** only upon automated GREEN plus browser sign-off.
