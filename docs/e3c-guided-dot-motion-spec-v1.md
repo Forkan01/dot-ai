@@ -1,6 +1,6 @@
 # DOT AI — E3-C Guided DOT Particle Motion Specification v1
 
-**Status: E3-C RED STAGED (2026-10-18), user-run RED verification pending. Inert contract only; no GREEN implementation or accepted runtime modifications.**
+**Status: E3-C GREEN IMPLEMENTATION STAGED (2026-10-18), user-run automated verification and browser acceptance pending.**
 
 ## Context: approved Explore roadmap and accepted baseline
 
@@ -118,3 +118,37 @@ Select-String -Path "$env:TEMP\dot-e3c-red.log" -Pattern "Test Files|Tests " | S
 If the branch has not been checked out locally yet, `git switch feature/e3c-guided-dot-motion` after `git fetch origin` will generally create and track the remote branch; otherwise use `git switch --track origin/feature/e3c-guided-dot-motion`.
 
 **RED intentionally fails** because both new pure functions are placeholders and UI movement is not wired. Report actual failed/pass counts and any unexpected test setup/import errors. **Do not proceed to GREEN, broad regression or browser QA until RED verification is reviewed.** The accepted code, particles/renderer, E1/E2/E3-A/E3-B behavior, Infographic, Studio, API and dependencies remain unchanged on this branch. No merge/deployment.
+
+
+## October 18, 2026 — RED confirmed, bounded GREEN staged
+
+**User-run RED evidence:** On the synchronized `feature/e3c-guided-dot-motion` branch, E3-C Vitest ran both new test files with **40 failed, 13 passed (53 tests), 2 failed files**, duration **1.06s**. This is an observed intentionally failing checkpoint; no unexpected import error was visible in the supplied summary (full failing traces were not supplied).
+
+**GREEN committed exclusively on E3-C:**
+
+- `lib/exploreDotMotion.ts`: implemented a pure trusted cue built from accepted E3-A guided inspection, exactly five bounded fields, and a deterministic detached-particle `sin(2πp)` radial sampler. At 800×600 and elapsed 0 / 300 / 600 / 900 / 1200 ms, displacement is 0 / +8 / 0 / −8 / 0 px, with no sample after completion. Strict validations cover forged cues, malformed live object/dot data, unique dot IDs, finite geometry, responsive amplitude, timestamps and reduced motion. Source live DOT dots are never altered or reassigned.
+- `components/StudentExplore.tsx`: an explicit **Show DOT movement** button on circuit's real object steps, revision-numbered cue, validated live authored step, user-visible no-physics status. The new action cannot select, pan, edit, change camera or apply/undo. E3-B highlight and E3-C motion are mutually exclusive. Next, Back, Restart and Focus cancel decorative motion, never auto-start it.
+- `components/SolarSystemCanvas.tsx`: optional default-null motion command with strict mounted-lesson/canvas-owned live scene revalidation. The existing single canvas draw loop (one `createAnimationLoop`, one `renderMultiObjectScene`) substitutes **detached view-only copies for only the target dot group's rendered coordinates**. Actual canonical group arrays, target positions, IDs, ownership, scene/editor data, and Undo state are untouched. Drag and property editing, B3/B4 operations, resize, source scene changes and timeline/sequence mutation cancel display-only animation rather than interrupting real DOT editing; unmount clears the motion ref. Motion disables on reduced-motion preferences even if changed mid-demo.
+- E3-A inspection, E3-B color emphasis, E2 camera and authored guide and existing editor/particle motion remain; Infographic, Studio, AI routes, renderer implementation, DOT engine and all accepted regression tests were not changed.
+
+**No post-GREEN automated test pass is claimed yet.** Projected full target **2,071 tests in 139 files**, not yet observed. Do not mark E3-C complete until automated GREEN and separate 8-check browser QA are confirmed by user.
+
+### Local GREEN verification (PowerShell)
+
+```powershell
+git switch feature/e3c-guided-dot-motion
+git pull --ff-only
+git status
+
+npx vitest run tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3c-focused-green.log"
+
+Select-String -Path "$env:TEMP\dot-e3c-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npm run lint
+npx tsc --noEmit
+npx vitest run
+npm run build
+git status
+```
+
+If focused tests fail, review the log and repair only E3-C code/tests. The older Vite native loader warning (ESM in a CJS-loaded `vitest.config.ts`) remains nonblocking. Browser QA follows automated GREEN: the milestone is not user-accepted yet. No merge, deployment or paid API integration is authorized.
