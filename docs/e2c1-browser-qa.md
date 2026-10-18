@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Browser QA: Guided Camera Only
 
-**Status:** Full E2-C1 tests (1,869/1,869), TypeScript and build passed locally; one React purity lint error repaired in source, local retest and browser acceptance pending (2026-10-18).
+**Status (2026-10-18):** User reports browser acceptance checks 1–8 passed. The earlier 1,869/1,869 regression, TypeScript and production build passed **before** the React purity timing repair. Source now uses first-RAF-frame timing. Post-repair lint, focused tests, full regression, TypeScript/build and clean local tree have not yet been supplied; therefore E2-C1 is **browser-accepted, automated final gate pending**, not yet 100% closed.
 
 E2-C1 moves the **existing camera only**. All DOT particles, edited geometry, selection, E1-C relationships, B3 Apply/B4 Undo and the underlying single canvas must behave exactly as before.
 
@@ -32,3 +32,7 @@ Start `npm run dev`; open `http://localhost:3000/explore?topic=circuit-component
 ## Reporting
 
 After automated verification and all browser checks, reply **"E2-C1 browser checks 1–8 passed"** or identify the failing step, observed behavior and any browser console error. E2-C1 only reaches **100% after explicit user acceptance**. E2-C2 guided teaching choreography is deferred until separately authorized. No merge/deployment or paid model API integration.
+
+## October 18, 2026 — Browser acceptance reported
+
+The user explicitly reported: **"E2-C1 browser checks 1–8 passed."** Record those eight browser checks as **user-verified**. This is not an independently captured browser run. The later first-RAF-timestamp lint repair remains subject to user-run local lint/focused/full Vitest/TypeScript/build checks. **Do not declare E2-C1 100% complete until all post-fix automated gates are green.** Keep E2-C2 isolated in its own spec/feature branch until this gate is satisfied.
