@@ -1493,7 +1493,7 @@ export default function SolarSystemCanvas({
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
     refreshSequenceBaseline, pruneSequenceForTracks,
-    stopParticleInspection,
+    stopParticleInspection, stopObjectIsolation,
   ]);
 
   // Process selection/reordering commands before any pending approval, so a
@@ -2043,6 +2043,7 @@ export default function SolarSystemCanvas({
     timelineCommand, pauseForEditing, publishTimeline,
     onSceneChange, onPropertiesChange, onTimelineStatus,
     pauseSequence, pruneSequenceForTracks, stopParticleInspection,
+    stopObjectIsolation,
   ]);
 
   useEffect(() => {
@@ -2174,6 +2175,7 @@ export default function SolarSystemCanvas({
     sequenceCommand, pauseForEditing, publishSequence,
     onSequenceStatus, onSequenceSelectionChange,
     onSceneChange, onPropertiesChange, stopParticleInspection,
+    stopObjectIsolation,
   ]);
 
   useEffect(() => {
