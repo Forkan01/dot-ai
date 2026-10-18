@@ -1266,6 +1266,7 @@ export default function SolarSystemCanvas({
     onSceneChange, onSavedSceneChange, onPersistenceStatus,
     onPropertiesChange, publishTimeline, publishSequence,
     stopParticleInspection, stopObjectIsolation, stopDotConstruction,
+    stopDotDistance,
   ]);
 
   // E3-B: never trust the parent cue alone. Revalidate against the mounted,
