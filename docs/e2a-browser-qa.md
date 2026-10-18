@@ -1,6 +1,6 @@
 # DOT AI — E2-A Viewpoint Contract Regression Acceptance
 
-**Status:** GREEN modules committed; user's focused/full automated tests and browser smoke acceptance pending (2026-10-18).
+**Status:** focused E2-A GREEN verified (44/44); full automated verification and browser smoke acceptance pending (2026-10-18).
 
 E2-A adds only **offline pure authored viewpoint contracts**, a two-view circuit fixture, and the test coverage. It **does not add visible Overview/Switch Focus controls yet**; this is intentional. E2-B is the separately gated camera/UI integration. Do not mark E2-A failed merely because a new viewpoint button does not appear. Do not claim the student can use an E2-A Switch Focus button in this milestone.
 
