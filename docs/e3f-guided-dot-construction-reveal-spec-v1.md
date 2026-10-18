@@ -1,6 +1,6 @@
 # DOT AI — E3-F Guided DOT Construction Reveal Specification v1
 
-**Status (2026-10-18): E3-F RED DESIGN. No implementation or changes to accepted runtime.**
+**Status (2026-10-18): E3-F RED STAGED. User-run RED verification pending; no implementation or changes to accepted runtime.**
 
 ## Context and product intent
 
@@ -89,3 +89,31 @@ Only allow a new pure `lib/exploreDotConstructionReveal.ts` and isolated additiv
 **BROWSER:** After automated GREEN, eight manual checks: object-only action, truthful spatial reveal and restoration, current DOT identity/selection, camera/Undo/edits, E3-B/C/D/E mutual exclusion, cancellation/reduced motion, keyboard/mobile/topic behavior, frozen modes and no runtime errors. Only explicit user-confirmed 8/8 closes E3-F.
 
 **Excluded:** physical/electrical simulations, real authored internals, new scene schema, AI API integration, hidden animations, merges, deployments, Infographic/Studio modifications or paid usage.
+
+
+## October 18, 2026 — RED staging and user handoff
+
+After E3-E acceptance was committed on `feature/e3e-guided-object-isolation`, the assistant branched to `feature/e3f-guided-dot-construction-reveal` and staged exactly **four new files**:
+
+- `docs/e3f-guided-dot-construction-reveal-spec-v1.md`: this bounded contract, acceptance criteria and scope boundary.
+- `lib/exploreDotConstructionReveal.ts`: inert, typed pure API placeholders; both deliberately throw `RangeError` and no application runtime imports them.
+- `tests/e3fDotConstructionContract.test.ts`: **38 RED tests** for authored object validation, spatial order, exact 1,600ms timing, live current dots and immutable display samples, malformed inputs, opacity, reduced motion and safety.
+- `tests/e3fGuidedDotConstructionUi.test.ts`: **26 RED tests** for object-only native action, existing cue exclusivity, input/edit/camera safety, one renderer/loop, lifecycle cancellation, reduced-motion and frozen-mode regression.
+
+**Total new RED: 64 tests across two new test files**. Accepted E3-E full baseline: **2,186 passing tests across 143 files**. **Projected** full E3-F all-GREEN target: **2,250 tests in 145 files**. **Projected** combined focused test set, including the accepted E2/E3-A/B/C/D/E files: **440 tests across 17 files**. These are arithmetic projections and have **not** been run.
+
+### Windows PowerShell — RED checkpoint
+
+```powershell
+git fetch origin
+git switch feature/e3f-guided-dot-construction-reveal
+git pull --ff-only
+git status
+
+npx vitest run tests/e3fDotConstructionContract.test.ts tests/e3fGuidedDotConstructionUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3f-red.log"
+Select-String -Path "$env:TEMP\dot-e3f-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If `git switch` doesn't find the local branch after fetching, use `git switch --track origin/feature/e3f-guided-dot-construction-reveal`.
+
+The RED tests are intentionally expected to fail due to the inert pure functions and missing UI. The user must report the actual failing/passing counts and any unexpected import/compilation errors before GREEN begins. Preserve the accepted E1/E2/E3-A–E runtime, frozen Infographic/Studio, provider routes, editor and DOT engine unchanged. **No merge, deployment or paid AI API use** at this gate.
