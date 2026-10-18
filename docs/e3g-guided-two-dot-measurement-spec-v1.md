@@ -1,6 +1,6 @@
 # DOT AI — E3-G Guided Two-Dot Measurement Specification v1
 
-**Status (2026-10-18): E3-G VITEST/TYPECHECK/BUILD GREEN USER-VERIFIED: 2,315/2,315 full tests, 65/65 dedicated, clean TypeScript/build; one ESLint hook dependency warning corrected in branch. Post-fix lint check and browser acceptance pending.**
+**Status (2026-10-18): E3-G AUTOMATED GREEN VERIFIED: 2,315/2,315 full regression (pre-one-line lint fix), 65/65 dedicated after fix, 0-error/0-warning ESLint, clean TypeScript, production build and Git after fix. Eight manual browser checks PENDING.**
 
 ## Accepted baseline and educational goal
 
@@ -184,3 +184,20 @@ git status
 ```
 
 The full 2,315/2,315 regression was verified before this narrowly scoped hook dependency fix; there is no behavioral code change. Proceed to eight browser checks only after lint is clean and post-fix checks succeed. The milestone is **NOT 100% accepted** before explicit user browser acceptance; no merge, deployment, API charge or frozen mode change.
+
+
+## October 18, 2026 — Post-fix automated GREEN complete; browser acceptance pending
+
+The user pulled one-line `stopDotDistance` dependency fix through `ba319e1`, then repeated the following **twice** in a synchronized clean Git checkout:
+
+- `npm run lint` completed with **0 errors and 0 warnings**.
+- `npx tsc --noEmit` completed with **0 TypeScript errors**.
+- `npm run build` succeeded (Next.js 16.3.5, successful compilation and TypeScript, **7/7 static pages generated**).
+- Dedicated `e3gDotDistanceContract.test.ts` + `e3gGuidedDotDistanceUi.test.ts`: **65/65 tests passed, 2/2 test files**.
+- `git status`: working tree clean and synchronized with origin after build and tests.
+
+The separate earlier **full regression 2,315/2,315 across 147/147 test files** remains evidence from **before** the one-line stable-hook-dependency change; no measurement/renderer behavior or test assertions changed afterward. The existing Vitest native-loader CommonJS/ESM configuration advisory is nonblocking.
+
+The assistant created `docs/e3g-browser-qa.md` with **eight manual acceptance checks**, covering authored object-only activation, genuine two-real-DOT selection, exact canvas-pixel geometry, repeated pair/same-dot/miss and camera zoom, live marker/read-only safety, E3-B/C/D/E/F exclusion, editing/Pan/resize/mobile/reduced motion, topic reset and frozen-route regressions. This documentation-only handoff does not alter application code.
+
+**E3-G is NOT yet 100% accepted.** The user must explicitly confirm all 8/8 browser checks. After acceptance, **review E3 completeness before authorizing more controls or advancing to E4**. No merge, production deployment, paid AI integration or frozen-mode changes authorized.
