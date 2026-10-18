@@ -1,6 +1,6 @@
 # DOT AI — E2-B Circuit Explore Viewpoint Controls v1
 
-**Status:** E2-B full automated GREEN verified (1,808/1,808 tests in 129/129 files); user browser acceptance pending (2026-10-18).
+**Status:** E2-B 100% USER-ACCEPTED — 1,808/1,808 automated GREEN and user-confirmed browser verification (2026-10-18).
 
 ## Accepted baseline
 
@@ -147,3 +147,12 @@ User checked out the E2-B tracking branch, pulled the latest docs, and executed 
 - Prior focused E2-B + E2-A fixture gate: **46/46 tests across 3/3 files passed**.
 
 **Automated E2-B GREEN is now verified.** Remaining acceptance gate: user's real-browser verification of **checks 1–7** in `docs/e2b-browser-qa.md`, especially Circuit Overview/Inspect Switch on one canvas, live moved Switch centering, selection/approved Apply/Undo preservation, responsive keyboard accessibility, and untouched Sun/Earth/Infographic/Studio. Do not declare E2-B 100% or open E2-C before explicit browser acceptance. Estimated E2-B progress: **95%**. No merge/deployment or provider/cost change.
+
+
+## October 18, 2026 — User acceptance / E2-B closed
+
+After verifying focused **46/46**, full **1,808/1,808 tests in 129/129 files**, ESLint, TypeScript, Next.js production build and a clean synchronized Git working tree, the user was asked to check all seven browser acceptance areas in `docs/e2b-browser-qa.md`. The user replied **"Verified"**, confirming browser acceptance. This is **user-reported** browser verification, not independent browser execution by the assistant.
+
+**E2-B is 100% accepted.** The accepted `feature/e2b-explore-viewpoint-controls` feature includes the two Circuit camera-only buttons, reuses the original viewport and canvas, preserves real DOT object state, and retains the approved Apply/Undo pathways. E0, E1-A, E1-B, E1-C and E2-A remain accepted.
+
+**No merge, deployment, dependency change or new model API integration has occurred.** E2-C (guided camera transitions, accessibility and cancellation) is the suggested next separately gated milestone; do not create an E2-C implementation branch or make code changes without the user's agreement.
