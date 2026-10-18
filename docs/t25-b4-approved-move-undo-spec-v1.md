@@ -1,6 +1,6 @@
 # DOT AI — T25-B4: One-Step Undo for Explicitly Approved Moves
 
-Status: **T25-B4 RED verified; GREEN committed; local automated and browser verification pending** (2026-10-17).
+Status: **T25-B4 automated GREEN verified; user browser acceptance pending** (2026-10-17).
 
 ## Accepted baseline
 
@@ -113,3 +113,15 @@ User's PowerShell logs on commit `232f5cc` showed:
 The only failed assertion was `tests/t25ApprovedMoveUndoUi.test.ts` in **“wires Undo after B3 approval in the original Explore inspector”**. Its `indexOf("<StudentApprovedMoveUndo")` incorrectly hit the **TypeScript generic type** `useState<StudentApprovedMoveUndoReceipt | null>` at source offset **2940**, rather than the actual **JSX component** `<StudentApprovedMoveUndo\n` at offset **16358**. The B3 approval JSX is at offset **16059**, so the real component ordering was correct. This is a test selector false-positive, not an observed browser or Undo implementation fault.
 
 A **test-only patch** narrows the substring to `"<StudentApprovedMoveUndo\\n"` (the literal JS string representing a tag followed by a newline), preserving strict ordering semantics. No application, particle, canvas, B1/B2/B3 or Infographic/Studio source files were changed in this patch. **Re-run focused and full test suites, lint, TS, build, Git**, then perform B4 browser QA. Do not label B4 GREEN or accepted until independently confirmed by the user's local and browser output.
+
+ 
+## October 18, 2026 — Full automated GREEN verified locally
+
+User confirmed Windows PowerShell verification on the B4 feature branch after the final test-selector correction:
+- Focused B4 tests **40/40 passing**, 2/2 files (previous terminal output).
+- Entire Vitest regression suite **1,594/1,594 passing in 119/119 files** (39.89 s).
+- `npm run lint`: passed; `npx tsc --noEmit`: passed.
+- `npm run build`: successful Next.js 16.3.5 Turbopack optimized build, TypeScript, 7/7 static pages and existing dynamic routes.
+- `git status`: clean working tree and synchronized with `origin/feature/t25-b4-undo-approved-move`.
+
+**B4 automated GREEN is accepted. Browser acceptance remains pending.** Perform live Explore Apply→Undo, single-use, stale drag/selection/preset refusal, repeat approvals, mobile/keyboard, Infographic/Studio regressions using `docs/t25-b4-browser-qa.md`. Do not mark B4 fully accepted or begin actual E0 code modifications until the user confirms browser behavior.
