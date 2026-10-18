@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type JSX } from "react";
+import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import Link from "next/link";
 import StudentNavigation from "@/components/StudentNavigation";
 import StudentSceneFollowUp from "@/components/StudentSceneFollowUp";
@@ -16,9 +16,16 @@ import SolarSystemCanvas, {
   type ApprovedVisualMoveCommand,
   type UndoApprovedMoveCommand,
 } from "@/components/SolarSystemCanvas";
+import { createStudentExploreLessonState } from "@/lib/studentExploreLearning";
 import {
-  createStudentExploreLessonState,
-} from "@/lib/studentExploreLearning";
+  createExploreLessonTeachingState,
+  type ExploreLessonV1,
+} from "@/lib/exploreLessonContract";
+import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
+import {
+  resolveExploreTopicQuery,
+  type ExploreTopicResolution,
+} from "@/lib/exploreTopicRouting";
 import type { PreviewObjectProperties } from "@/lib/objectProperties";
 import type { VisualObject } from "@/lib/visualObjects";
 import {
@@ -38,7 +45,12 @@ type InspectorView = "understand" | "properties";
  * selection, live properties and particle transitions. No copies of DOT
  * physics/geometry or new DOM-driven scene representation are created.
  */
-export default function StudentExplore(): JSX.Element {
+interface ExploreSessionProps {
+  readonly activeLesson: ExploreLessonV1;
+  readonly topicWarning: string | null;
+}
+
+function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionProps): JSX.Element {
   const [earthMoved, setEarthMoved] = useState(false);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [selectedProperties, setSelectedProperties] =
@@ -121,13 +133,38 @@ export default function StudentExplore(): JSX.Element {
   // The canvas publishes selection and properties in the same event. Ignore
   // transitional old snapshots rather than presenting one object's numeric
   // properties under another object's name.
-  const liveProperties = selectedProperties?.id === selectedObjectId
-    ? selectedProperties : null;
-  const lesson = createStudentExploreLessonState(
-    objects, selectedObjectId, liveProperties
+  // The old mounted session may publish a final callback while a topic is
+  // resolving. Never project its objects, selection or stale receipt into a
+  // different authored lesson.
+  const liveSceneReady =
+    objects.length === activeLesson.scene.objects.length &&
+    objects.every((object, index) =>
+      object.id === activeLesson.scene.objects[index].id &&
+      object.shape === activeLesson.scene.objects[index].shape &&
+      object.label === activeLesson.scene.objects[index].label
+    );
+  const currentObjects = liveSceneReady ? objects : [];
+  const currentSelectedId = liveSceneReady ? selectedObjectId : null;
+  const selectedObject = currentObjects.find(
+    (object) => object.id === currentSelectedId
   );
+  const candidate = selectedProperties?.id === currentSelectedId
+    ? selectedProperties : null;
+  const liveProperties = selectedObject && candidate &&
+    candidate.label === (selectedObject.label ?? selectedObject.id) &&
+    candidate.x === selectedObject.position.x &&
+    candidate.y === selectedObject.position.y &&
+    candidate.scale === selectedObject.scale &&
+    Math.abs(candidate.rotationDegrees -
+      selectedObject.rotation * (180 / Math.PI)) <= 1e-10
+      ? candidate : null;
+  const lesson = liveSceneReady
+    ? createExploreLessonTeachingState(
+        activeLesson, currentObjects, currentSelectedId, liveProperties
+      )
+    : createStudentExploreLessonState([], null, null);
   const followUpContext = createStudentSceneFollowUpContext(
-    objects, selectedObjectId, liveProperties
+    currentObjects, currentSelectedId, liveProperties
   );
 
   const selectObject = (objectId: string) => {
@@ -158,7 +195,8 @@ export default function StudentExplore(): JSX.Element {
     <main aria-label="DOT Explore learning workspace"
       className="relative h-[100dvh] min-h-[570px] w-full overflow-hidden bg-[#070f1d] text-white">
       <div className="absolute inset-0 z-0">
-        <SolarSystemCanvas
+        <SolarSystemCanvas key={activeLesson.id}
+          initialExploreLesson={activeLesson}
           earthPosition={earthMoved ? { x: 0.56, y: 0.35 } : { x: 0.72, y: 0.53 }}
           onSelectionChange={setSelectedObjectId}
           onSceneChange={setObjects}
@@ -182,7 +220,9 @@ export default function StudentExplore(): JSX.Element {
         <div className="max-w-xl rounded-full border border-blue-300/15 bg-[#0a1729]/85 px-5 py-2.5 text-center text-sm text-slate-200 backdrop-blur-xl">
           <span className="font-medium text-cyan-200">Live DOT scene</span>
           <span className="mx-2 text-slate-500">•</span>
-          Select or drag Sun and Earth to explore
+          {activeLesson.id === "sun-earth-motion"
+            ? "Select or drag Sun and Earth to explore"
+            : "Explore the battery, switch and bulb in a conceptual DOT diagram"}
         </div>
       </div>
 
@@ -236,6 +276,28 @@ export default function StudentExplore(): JSX.Element {
           <span className="rounded-full border border-emerald-400/25 bg-emerald-400/[0.07] px-2 py-1 text-[10px] text-emerald-200">Interactive</span>
         </div>
 
+        <p className="mt-3 text-xs font-medium text-cyan-200">
+          {activeLesson.title}
+        </p>
+        <div role="group" aria-label="Choose an Explore lesson"
+          className="mt-3 flex flex-wrap gap-2 text-xs">
+          <a href="/explore?topic=sun-earth-motion"
+            aria-current={activeLesson.id === "sun-earth-motion" ? "page" : undefined}
+            className="rounded-lg border border-white/20 px-3 py-2 text-blue-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+            Sun &amp; Earth
+          </a>
+          <a href="/explore?topic=circuit-components"
+            aria-current={activeLesson.id === "circuit-components" ? "page" : undefined}
+            className="rounded-lg border border-white/20 px-3 py-2 text-blue-100 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+            Simple circuit components
+          </a>
+        </div>
+        {topicWarning && (
+          <p role="status" aria-live="polite"
+            className="mt-2 text-xs leading-5 text-amber-200">
+            {topicWarning}
+          </p>
+        )}
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white" aria-live="polite">
           {lesson.heading}
         </h1>
@@ -272,7 +334,7 @@ export default function StudentExplore(): JSX.Element {
           <section aria-label="Understand selected object" className="mt-4 space-y-3">
             <p className="min-h-14 text-sm leading-6 text-slate-300">
               {lesson.selected?.explanation ??
-                "Select Sun or Earth on the canvas or use an object button to learn how the visual scene is constructed."}
+                "Select a scene object on the canvas or use an object button to learn how the visual scene is constructed."}
             </p>
             {lesson.selected && (
               <div className="rounded-xl border border-cyan-300/10 bg-cyan-400/[0.05] p-3">
@@ -305,7 +367,7 @@ export default function StudentExplore(): JSX.Element {
               </p>
             )}
             <p className="mt-3 text-xs leading-5 text-slate-500">
-              Coordinates are normalized to this DOT canvas (0–1), not astronomical distances.
+              Coordinates are normalized to this DOT canvas (0–1), not physical distances.
             </p>
           </section>
         )}
@@ -335,6 +397,8 @@ export default function StudentExplore(): JSX.Element {
           pending={undoPending || visualMovePending}
         />
 
+        {activeLesson.id === "sun-earth-motion" && (
+          <>
         <button type="button"
           aria-label={earthMoved ? "Return Earth to start" : "Move Earth"}
           onClick={() => setEarthMoved((value) => !value)}
@@ -350,14 +414,58 @@ export default function StudentExplore(): JSX.Element {
           className="mt-3 inline-block rounded-md text-sm font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 sm:hidden">
           Learn step by step <span aria-hidden="true">↗</span>
         </Link>
+          </>
+        )}
+        {activeLesson.id === "circuit-components" && (
+          <p className="mt-3 text-xs leading-5 text-slate-500">
+            Authored circuit-components diagram — not a working electrical or current-flow simulation.
+            {objects.length > 0 ? " " + objects.length + " scene objects loaded." : ""}
+          </p>
+        )}
       </aside>
 
+      {activeLesson.id === "sun-earth-motion" && (
       <div className="pointer-events-auto absolute bottom-5 right-4 z-20 hidden max-w-[240px] rounded-2xl border border-white/10 bg-[#0d192b]/90 px-4 py-3 text-xs text-slate-300 backdrop-blur-lg sm:bottom-6 sm:right-6">
         <Link href="/infographic?topic=sun-earth-motion"
           className="font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
           Learn step by step <span aria-hidden="true">↗</span>
         </Link>
       </div>
+      )}
     </main>
+  );
+}
+
+/**
+ * One learning session per topic. React remounts the entire session on topic
+ * changes, discarding selection, camera state, pending B3 proposals and B4
+ * receipts; the existing single canvas is keyed by the same lesson identity.
+ * The server and first hydrated render always use the accepted Sun/Earth scene.
+ */
+export default function StudentExplore(): JSX.Element {
+  const [topicInfo, setTopicInfo] = useState<ExploreTopicResolution>({
+    topicId: "sun-earth-motion", warning: null,
+  });
+  useEffect(() => {
+    const syncTopic = () => {
+      setTopicInfo(resolveExploreTopicQuery(window.location.search));
+    };
+    // Read the browser URL after hydration, never during server rendering.
+    const timer = window.setTimeout(syncTopic, 0);
+    window.addEventListener("popstate", syncTopic);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("popstate", syncTopic);
+    };
+  }, []);
+
+  const activeLesson = useMemo(
+    () => getExploreLessonFixture(topicInfo.topicId)
+      ?? getExploreLessonFixture("sun-earth-motion")!,
+    [topicInfo.topicId]
+  );
+  return (
+    <StudentExploreSession key={activeLesson.id}
+      activeLesson={activeLesson} topicWarning={topicInfo.warning} />
   );
 }
