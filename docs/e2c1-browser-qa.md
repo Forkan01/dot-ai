@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Browser QA: Guided Camera Only
 
-**Status (2026-10-18):** User reports browser acceptance checks 1–8 passed. The earlier 1,869/1,869 regression, TypeScript and production build passed **before** the React purity timing repair. Source now uses first-RAF-frame timing. Post-repair lint, focused tests, full regression, TypeScript/build and clean local tree have not yet been supplied; therefore E2-C1 is **browser-accepted, automated final gate pending**, not yet 100% closed.
+**Status (2026-10-18): E2-C1 100% user-accepted.** Post-fix ESLint, TypeScript, all 1,869/1,869 Vitest tests across 131/131 files, production build, and clean synchronized Git working tree were reported passed. Browser checks 1–8 were previously user-confirmed passed.
 
 E2-C1 moves the **existing camera only**. All DOT particles, edited geometry, selection, E1-C relationships, B3 Apply/B4 Undo and the underlying single canvas must behave exactly as before.
 
@@ -36,3 +36,7 @@ After automated verification and all browser checks, reply **"E2-C1 browser chec
 ## October 18, 2026 — Browser acceptance reported
 
 The user explicitly reported: **"E2-C1 browser checks 1–8 passed."** Record those eight browser checks as **user-verified**. This is not an independently captured browser run. The later first-RAF-timestamp lint repair remains subject to user-run local lint/focused/full Vitest/TypeScript/build checks. **Do not declare E2-C1 100% complete until all post-fix automated gates are green.** Keep E2-C2 isolated in its own spec/feature branch until this gate is satisfied.
+
+## October 18, 2026 — Final post-repair GREEN and E2-C1 acceptance
+
+User supplied local PowerShell output after pulling E2-C1 branch commit `70b0ed2`: `npm run lint` **passed** (no errors); `npx tsc --noEmit` **passed**; `npx vitest run` **1,869/1,869 passed, 131/131 files, 45.75s**; `npm run build` **passed** (Next.js 16.3.5, seven static pages); `git status` **clean** and tracking origin. Vitest emitted a non-blocking Vite future-native config warning. Together with earlier user confirmation **"E2-C1 browser checks 1–8 passed"**, this meets all E2-C1 acceptance criteria: **100% closed**. This is user-supplied local evidence; not an independent assistant-run build/browser session. E2-C2 RED may now begin on its isolated feature branch. No merge/deployment authorized.
