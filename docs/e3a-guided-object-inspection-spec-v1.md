@@ -1,6 +1,6 @@
 # DOT AI — E3-A Guided Object Inspection Specification v1
 
-**Status: E3-A AUTOMATED GREEN VERIFIED (2026-10-18). Browser acceptance checks 1–8 pending.**
+**Status: E3-A 100% USER-ACCEPTED (2026-10-18).** Full automated GREEN and 8/8 browser checks passed by user report.
 
 ## 1. Accepted context and roadmap
 
@@ -137,3 +137,7 @@ User supplied local PowerShell output after pulling the E3-A branch to commit `e
 - The future Vite config-loader warning is not a failing gate.
 
 **These are user-reported local results, not independent assistant browser testing.** E3-A still requires explicit user confirmation of **all 8 browser checks**. A dedicated `docs/e3a-browser-qa.md` was created with the manual QA procedure. Added/updated documentation does not change any runtime application code or tests. On completion, continue the remaining bounded E3 interaction milestones, preserving the previously accepted DOT renderer, Infographic and Studio modes. Do not merge/deploy/spend paid provider credits unless separately authorized.
+
+## October 18, 2026 — E3-A accepted and closed
+
+User confirmed all **eight E3-A browser acceptance checks** after **155/155 focused and 1,965/1,965 full tests in 135 files**, lint, TypeScript, build and clean Git. **E3-A is 100% accepted** as a bounded explicit-object-inspection slice of E3. Subsequent E3 work must remain isolated: no changes to accepted DOT engine, renderer, camera, E1/E2 teaching, B3/B4 Apply/Undo, frozen Infographic/Studio, providers or dependencies absent separately authorized and regression-verified implementation. No merge or deployment.
