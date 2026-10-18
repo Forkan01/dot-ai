@@ -28,8 +28,16 @@ describe("T25-A2-A RED — real-scene educational Explore interaction wiring", (
   });
 
   it("uses the pure validated lesson model instead of hardcoded selected labels", () => {
-    expect(source).toContain("createStudentExploreLessonState");
-    expect(source).toMatch(/const (?:lesson|inspector)\s*=\s*createStudentExploreLessonState\(/);
+    // E1-B adds authored, topic-aware copy. Its teaching projection delegates
+    // to the original validated StudentExploreLessonState model; the empty
+    // fallback remains explicitly unselected while the canvas initializes.
+    expect(source).toMatch(
+      /const lesson\s*=\s*liveSceneReady\s*\?\s*createExploreLessonTeachingState\(/
+    );
+    expect(source).toContain(
+      "activeLesson, currentObjects, currentSelectedId, liveProperties"
+    );
+    expect(source).toContain("createStudentExploreLessonState([], null, null)");
   });
 
   it("renders object selection actions from the live scene-owned list", () => {
