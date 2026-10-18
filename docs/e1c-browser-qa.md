@@ -1,6 +1,6 @@
 # DOT AI — E1-C Relationship Inspector Browser Acceptance
 
-**Status:** E1-C GREEN source committed; local tests and real browser verification pending (2026-10-18).
+**Status:** E1-C full automated GREEN verified; user browser checks 1–8 pending (2026-10-18).
 
 ## Automated gates first
 
@@ -10,7 +10,7 @@ Before browser checks, on `feature/e1c-explore-relationship-inspector` verify:
 - `npx vitest run --reporter=dot` — projected **1,732/1,732 over 125 files** (E1-B 1,691/123 plus E1-C 41/2).
 - `npm run lint`, `npx tsc --noEmit`, `npm run build`, `git status` — all green and synchronized.
 
-These are **projected, not yet user-verified results**. An unsuccessful gate means do not accept E1-C.
+**All automated gates are now user-verified:** 41/41 focused tests (2/2 files); **1,732/1,732 full tests (125/125 files)**; lint, TypeScript, production build and clean synchronized Git. The only remaining acceptance gate is real-browser verification of the eight checks below.
 
 ## Browser manual checks
 
