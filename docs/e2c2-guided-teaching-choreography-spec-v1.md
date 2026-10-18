@@ -1,6 +1,6 @@
 # DOT AI — E2-C2 Guided Teaching Choreography Specification v1
 
-**Status: E2-C2 automated GREEN VERIFIED (2026-10-18); browser acceptance checks 1–8 pending.**  
+**Status: E2-C2 100% USER-ACCEPTED (2026-10-18).** Focused/full GREEN, lint, TypeScript, build, Git and all 8 browser checks passed by user report.  
 **Prerequisite fulfilled:** User provided post-first-RAF-timestamp local verification: lint clean, TypeScript passed, 1,869/1,869 tests across 131/131 files, production build passed, Git clean; browser checks 1–8 were previously reported passed. **E2-C1 is 100% user-accepted.**
 
 ## 1. Scope and product behavior
@@ -165,3 +165,7 @@ After fast-forwarding feature branch `feature/e2c2-guided-teaching-choreography`
 - **Nonblocking warning:** future Vite native config-loader warning about ESM syntax in CommonJS loaded `vitest.config.ts`; no failing test or build.
 
 This is user-run automated proof, **not browser acceptance**. Documented browser QA in `docs/e2c2-browser-qa.md` covers 8 explicit manual checks. **E2-C2 remains pending acceptance**, and no further feature, merge, deployment or AI API expenses are authorized before user confirms browser QA. The browser QA documentation addition does not modify executable source or tests.
+
+## October 18, 2026 — E2-C2 final acceptance
+
+The user explicitly confirmed **"E2-C2 browser checks 1–8 passed"** after the full local automated GREEN verification (**146/146 focused; 1,922/1,922 full in 133 files; lint/TypeScript/build and clean Git**). **E2-C2 100% accepted**, completing the E2 guided-camera/teaching sequence. Preserve this accepted implementation unchanged during **E3 Explore interactions** development on a separate feature branch; keep Infographic/Studio frozen and no merge, deployment or paid AI integration.
