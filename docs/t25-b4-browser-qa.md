@@ -1,6 +1,6 @@
 # DOT AI — T25-B4 Browser Acceptance: One-Step Undo
 
-Status: **automated GREEN verified; real browser acceptance pending** (2026-10-17).
+Status: **T25-B4 accepted — automated GREEN plus user-confirmed browser checks** (2026-10-17).
 
 ## Precondition
 
@@ -27,3 +27,10 @@ The user has approved **E0 — Explore-First Development Strategy** as the next 
 ## October 18, 2026 — Automated preconditions complete
 
 Verified locally by user: 40/40 focused, 1,594/1,594 full suite, 119/119 files, clean lint and TypeScript, successful production build, synchronized clean Git. No known remaining automated failures. The final requirement is browser verification of B4-1 through B4-8 and user acceptance. Preserve the planned immediate E0 Explore-First transition after B4 browser sign-off.
+
+ 
+## October 18, 2026 — Browser acceptance
+
+User confirmed that all **six compact browser checks** passed: preview-only before Apply, explicitly approved move and actual one-step Undo animation, single-use protection, latest-approved-move reversal, stale-selection/drag/preset refusal, and previously accepted behavior/regressions. This is user-provided browser verification, not an independent itemized assertion of every detail in the earlier eight-point extended checklist.
+
+**T25-B4 is accepted.** E0 Explore-First Strategy begins next, from the B4 accepted branch checkpoint.
