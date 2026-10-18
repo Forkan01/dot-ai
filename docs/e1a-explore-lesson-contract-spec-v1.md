@@ -74,3 +74,30 @@ Select-String -Path "$env:TEMP\dot-e1a-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 If already on E1-A locally, use `git switch feature/e1a-explore-lesson-contract` and `git pull --ff-only`. RED failures are expected and intentional. **Do not implement GREEN until user shows RED results.** No merges, provider/API purchases, Studio/Infographic modifications, deployments or new packages authorized.
+
+ 
+## 2026-10-18 — E1-A RED checkpoint staged
+
+New files (no accepted application code changed):
+
+1. `lib/exploreLessonContract.ts` — **intentionally RED**, typed `ExploreLessonV1`, relation/teaching/dot-count interfaces and inert functions `createExploreLesson`, `createExploreLessonPreview`, `createExploreLessonTeachingState`.
+2. `lib/exploreLessonFixtures.ts` — **intentionally RED**, typed offline fixture getters returning null/empty until implemented.
+3. `tests/e1ExploreLessonContract.test.ts` — **31 tests** for strict lesson validation, full identity/metadata, particle geometry, teaching projection and no network.
+4. `tests/e1ExploreLessonFixtures.test.ts` — **18 tests** for exact accepted T12 Sun/Earth baseline, the new circuit-components lesson and the paused-route regressions.
+
+**Total: 49 new RED tests over 2 new test files.** Based on last verified E0/B4 baseline (**1,594 tests, 119 files**), the **projected future GREEN full-suite count is 1,643 tests across 121 files**; this is NOT user-verified yet. The RED run should intentionally show failures; do not claim or guess an exact failed/passed split before the user's local test result.
+
+GitHub blob comparison between E1-A and accepted E0 confirmed **identical** `components/SolarSystemCanvas.tsx`, `components/StudentExplore.tsx`, `components/StudentInfographic.tsx`, `components/DotWorkspace.tsx`, `lib/dotEngine.ts`, `lib/studentApprovedMoveUndo.ts` and `package.json`. No merge, dependency, deployment or paid API action.
+
+### Local Windows RED commands
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e1a-explore-lesson-contract
+
+npx vitest run tests/e1ExploreLessonContract.test.ts tests/e1ExploreLessonFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e1a-red.log"
+
+Select-String -Path "$env:TEMP\dot-e1a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If already on the branch, use `git switch feature/e1a-explore-lesson-contract` and `git pull --ff-only`. The typed placeholders are not complete code and should not be used to start E1-A GREEN until RED is confirmed by the user's terminal. **E1-A progress: 30% estimated (RED ready). E0: 100% accepted.**
