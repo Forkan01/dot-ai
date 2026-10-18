@@ -100,7 +100,9 @@ export function sampleExploreCameraTransition(
   const eased = progress < 0.5
     ? 4 * progress ** 3
     : 1 - (-2 * progress + 2) ** 3 / 2;
-  const interpolate = (a: number, b: number) => a + (b - a) * eased;
+  // Weighted interpolation avoids overflow in (b - a) when two individually
+  // finite offsets are very large and have opposite signs.
+  const interpolate = (a: number, b: number) => a * (1 - eased) + b * eased;
   return {
     camera: {
       zoom: interpolate(from.zoom, to.zoom),
