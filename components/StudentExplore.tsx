@@ -18,6 +18,10 @@ import SolarSystemCanvas, {
 } from "@/components/SolarSystemCanvas";
 import { createStudentExploreLessonState } from "@/lib/studentExploreLearning";
 import {
+  createExploreRelationshipView,
+  type ExploreRelationshipView,
+} from "@/lib/exploreLessonRelationships";
+import {
   createExploreLessonTeachingState,
   type ExploreLessonV1,
 } from "@/lib/exploreLessonContract";
@@ -166,6 +170,13 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
   const followUpContext = createStudentSceneFollowUpContext(
     currentObjects, currentSelectedId, liveProperties
   );
+  // Relationship text is authored metadata, never inferred connections.
+  // Do not project until the live canvas has published this lesson's objects.
+  const relationshipView: ExploreRelationshipView = liveSceneReady
+    ? createExploreRelationshipView(
+        activeLesson, currentObjects, currentSelectedId
+      )
+    : { selectedObjectId: null, selectedObjectLabel: null, items: [] };
 
   const selectObject = (objectId: string) => {
     if (!lesson.objects.some((object) => object.id === objectId)) return;
@@ -342,6 +353,41 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 <p className="text-sm leading-5 text-slate-200">{lesson.selected.question}</p>
               </div>
             )}
+            <section aria-label="Explore scene relationships"
+              className="rounded-xl border border-blue-300/15 bg-blue-400/[0.04] p-3">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-blue-200">
+                Object relationships
+              </h2>
+              {relationshipView.selectedObjectId === null ? (
+                <p className="text-xs leading-5 text-slate-400">
+                  Select an object to see its relationships
+                </p>
+              ) : relationshipView.items.length === 0 ? (
+                <p className="text-xs leading-5 text-slate-400">
+                  No authored relationships for this selected object.
+                </p>
+              ) : (
+                <ul className="space-y-2">
+                  {relationshipView.items.map((item) => (
+                    <li key={item.id}
+                      className="rounded-lg border border-white/10 bg-white/[0.03] p-3">
+                      <button type="button" onClick={() => selectObject(item.relatedObjectId)}
+                        aria-label={`Select related object ${item.relatedObjectLabel}`}
+                        className="min-w-0 rounded-md text-left text-sm font-medium text-cyan-200 underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-cyan-300">
+                        {item.relatedObjectLabel}
+                      </button>
+                      <p className="mt-1 text-[11px] text-slate-400">
+                        {item.direction === "outgoing" ? "To" : "From"}{" · "}
+                        {item.kind.replace(/-/g, " ")}
+                      </p>
+                      <p className="mt-1 text-xs leading-5 text-slate-300">
+                        {item.description}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           </section>
         ) : (
           <section aria-label="Selected object properties" className="mt-4">
