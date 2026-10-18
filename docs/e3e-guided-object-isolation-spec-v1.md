@@ -1,6 +1,6 @@
 # DOT AI — E3-E Guided Object Isolation Specification v1
 
-**Status: E3-E RED DESIGN (2026-10-18). No accepted runtime modifications or GREEN implementation.**
+**Status: E3-E RED STAGED (2026-10-18). User-run RED verification pending; no accepted runtime modifications or GREEN implementation.**
 
 ## Accepted Explore baseline and purpose
 
@@ -21,7 +21,7 @@ Accepted DOT canvas behavior: `SolarSystemCanvas` owns exactly one `createAnimat
 
 ## Pure E3-E contract: RED before GREEN
 
-New `lib/exploreObjectIsolation.ts` exports:
+New `lib/exploreObjectIsolation.ts` exports (the read-only input type also accepts deeply frozen groups):
 
 ```ts
 export interface ExploreObjectIsolationCueV1 {
@@ -40,10 +40,14 @@ export function createExploreObjectIsolationCue(
   width: number,
   height: number
 ): ExploreObjectIsolationCueV1 | null;
+export type ExploreIsolationLiveGroup = Readonly<{
+  objectId: string;
+  dots: readonly Readonly<Dot>[];
+}>;
 export function buildExploreObjectIsolationGroups(
   cue: ExploreObjectIsolationCueV1,
   liveObjects: readonly VisualObject[],
-  liveGroups: readonly SceneDotGroup[]
+  liveGroups: readonly ExploreIsolationLiveGroup[]
 ): readonly SceneDotGroup[];
 ```
 
@@ -70,3 +74,23 @@ Return **a new group array** in original order. The isolated target group and it
 **Browser acceptance:** Explicit eight-check user QA covering object-only toggle and exit, genuine alpha dimming with unchanged target/live dots, selection/picking/exiting, B3/B4/drag/edit readiness, camera/guide/topic/resize cancellation, reduced motion/mobile/accessibility, and full frozen-mode regressions. Do not mark accepted without user-confirmed 8/8.
 
 **Out of scope:** Real component inside view, interior anatomy data, circuit current, voltage, electron motion, per-object particle edits, physics, new AI routes, E4 API usage, merge or deployment. E3-E is a **visual isolation foundation**, not an invented internal scene.
+
+
+## October 18, 2026 — E3-E RED checkpoint staged
+
+On the isolated `feature/e3e-guided-object-isolation` branch, exactly **four new files** are staged: this specification; `lib/exploreObjectIsolation.ts` with **intentionally throwing, fully typed and inert** cue and renderer-group adapter placeholders; `tests/e3eObjectIsolationContract.test.ts` (**35** pure/authorship/immutability/security tests); and `tests/e3eGuidedObjectIsolationUi.test.ts` (**22** guided action, canvas integration, existing-mode isolation, cancellation and regression safety tests).
+
+**Total staged RED: 57 new tests in 2 new test files.** Accepted E3-D all-GREEN baseline: **2,129 tests in 141 files**, and explicit user 8/8 browser acceptance. Projected eventual all-GREEN E3-E target: **2,186 tests across 143 files** (not run; not a claim). This checkpoint **has not executed** new RED tests, and accepted runtime components, existing tests and renderer have not changed.
+
+### Windows PowerShell — user-run RED verification
+
+```powershell
+git fetch origin
+git switch feature/e3e-guided-object-isolation
+git pull --ff-only
+git status
+npx vitest run tests/e3eObjectIsolationContract.test.ts tests/e3eGuidedObjectIsolationUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3e-red.log"
+Select-String -Path "$env:TEMP\dot-e3e-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+**RED is expected to fail** until the pure functions and UI are implemented. Report the actual failed/passed counts and any unexpected TypeScript/import errors before proceeding. The intentionally inert placeholder should *not* be treated as working functionality. Do not implement GREEN, merge or deploy before RED is verified. Keep E3-A/B/C/D, E1/E2, frozen Infographic/Studio, DOT engine/renderer and provider routes unchanged.
