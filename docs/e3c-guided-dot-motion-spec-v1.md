@@ -1,6 +1,6 @@
 # DOT AI — E3-C Guided DOT Particle Motion Specification v1
 
-**Status: E3-C FULL VITEST GREEN (2,071/2,071) AND FOCUSED GREEN (261/261) VERIFIED (2026-10-18). TypeScript fixture-cast correction staged; rerun typecheck/build still pending. Browser acceptance pending.**
+**Status: E3-C AUTOMATED GREEN VERIFIED (2026-10-18): 2,071/2,071 full tests, 261/261 combined focused tests, 53/53 post-fix E3-C tests, clean lint/TypeScript/build/Git. Manual browser acceptance checks 1–8 PENDING.**
 
 ## Context: approved Explore roadmap and accepted baseline
 
@@ -177,3 +177,13 @@ git status
 ```
 
 If these pass, the E3-C automated GREEN gate is complete. E3-C still needs **eight explicit browser checks**, including live actual render-only expansion/contraction, unchanged live scene IDs/targets, E3-B color exclusivity, camera and inspection isolation, drag/B3/B4 Undo, viewport resize, reduced motion and frozen mode regressions. Do not claim E3-C at 100% or continue to another milestone before explicit user acceptance.
+
+## October 18, 2026 — Completed post-fix GREEN and browser QA handoff
+
+User pulled the one-line E3-C test-fixture cast fix on the clean synchronized branch. **After the fix**, they ran `npx tsc --noEmit` successfully, `npm run build` successfully (Next.js 16.3.5; 7/7 static pages), and ran the two new focused E3-C test files twice, each time confirming **53/53 tests passed**. Prior full-suite and combined focused results were **2,071/2,071 in 139 files** and **261/261 in 11 files**, with `npm run lint` passing. No runtime source changed after those project-wide runs: only the test's explicit cast `flag as unknown as boolean` and documentation changed. Git status was clean.
+
+The three yellow VS Code diagnostics in `StudentNavigation.tsx` are advisory Tailwind canonical class suggestions (`border-white/8`, `bg-linear-to-br`, `hover:bg-white/6`), **not** errors; they do not justify changing accepted navigation UI during E3-C. The older Vitest native-loader warning is nonblocking.
+
+Created `docs/e3c-browser-qa.md`: eight dedicated tests covering genuine rendered out/in movement, unchanged canonical DOT particles and inspector state, E3-A/E3-B interactions, repeat/cancellation, editing/B3/B4, reduced motion, topic/mobile accessibility and frozen mode regression.
+
+**E3-C remains browser-acceptance pending, not 100% accepted** until user explicitly reports all eight checks passed. No merges, deployments, paid APIs or frozen-mode changes.
