@@ -1,6 +1,6 @@
 # DOT AI — E3-E Guided Object Isolation Specification v1
 
-**Status: E3-E ALL VITEST GREEN VERIFIED (2026-10-18): 57/57 dedicated and 2,186/2,186 full tests passed. Two TypeScript typing corrections committed; post-fix typecheck/build and browser acceptance pending.**
+**Status: E3-E AUTOMATED GREEN VERIFIED (2026-10-18): 2,186/2,186 full regression (pre-type-only fixes), 57/57 dedicated E3-E post-fix, ESLint passed, post-fix TypeScript and production build passed, clean Git. Eight browser acceptance checks PENDING.**
 
 ## Accepted Explore baseline and purpose
 
@@ -163,3 +163,20 @@ git status
 ```
 
 Expected focused tests: 57/57. The previous full 2,186/2,186 run remains valid evidence for the pre-correction logic (only type annotations and test helper signatures changed), but is not a substitute for the post-fix TypeScript/build run. No merge, deployment, provider spending or frozen-mode changes authorized. Browser acceptance checks 1–8 remain pending.
+
+
+## October 18, 2026 — Post-fix GREEN completed; manual browser QA staged
+
+The user pulled two type-only corrections through commit `15295f7` on a clean and synchronized `feature/e3e-guided-object-isolation` branch and provided local verification:
+
+- **Dedicated E3-E Vitest after fix:** **57/57 tests passed in 2 files** (702ms).
+- **Complete Vitest regression before fix:** **2,186/2,186 passed across 143 files**, 43.21s. The fixes did not change executable behavior or assertions: one explicit `Readonly<Dot>` annotation in the pure adapter and readonly helper parameter signatures in E3-E tests.
+- **ESLint:** `npm run lint` previously passed, with no runtime logic modifications afterward.
+- **Post-fix TypeScript:** `npx tsc --noEmit` completed successfully, no TypeScript errors.
+- **Post-fix production build:** `npm run build` succeeded on Next.js 16.3.5; Turbopack compilation and TypeScript passed; **7/7 static pages generated**.
+- **Git:** clean and synchronized with origin after the build.
+- Known Vite native-loader ESM/CJS advisory is nonblocking.
+
+These are user-executed automated gates, **not yet browser acceptance**. Following verification, the assistant created `docs/e3e-browser-qa.md` with eight manual checks covering: original scene/overview, object-only native toggle, dimming of non-target DOT groups at 0.16 without live writes, selection and camera safety, exclusion from E3-B/C/D effects, drag/Apply/Undo/resize cancellation, reduced-motion/accessibility/mobile/topic reset, and frozen-mode regression.
+
+**E3-E must NOT be marked 100% accepted until user explicitly confirms browser checks 1–8.** These documentation-only updates do not change the verified application implementation. No merge, deployment, paid provider call, frozen-mode or accepted scene-engine changes.
