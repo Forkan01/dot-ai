@@ -26,6 +26,8 @@ import {
   type ExploreLessonV1,
 } from "@/lib/exploreLessonContract";
 import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
+import { createExploreViewpointPreview } from "@/lib/exploreViewpointContract";
+import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import {
   resolveExploreTopicQuery,
   type ExploreTopicResolution,
@@ -63,6 +65,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
   const [view, setView] = useState<InspectorView>("understand");
   const [sceneCommand, setSceneCommand] = useState<SceneEditorCommand | null>(null);
   const [viewport, setViewport] = useState(createStudentCanvasViewport);
+  const [viewpointFeedback, setViewpointFeedback] = useState("");
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
   const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
   const [previewReset, setPreviewReset] = useState(0);
@@ -178,6 +181,31 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       )
     : { selectedObjectId: null, selectedObjectLabel: null, items: [] };
 
+  // Only the authored circuit lesson has E2-A viewpoints. Keep the scene,
+  // current selection, proposal and Undo receipt independent of camera moves.
+  const circuitViewpoints = activeLesson.id === "circuit-components"
+    ? getCircuitExploreViewpoints()
+    : null;
+
+  const navigateToViewpoint = (viewpointId: string) => {
+    if (!liveSceneReady || !circuitViewpoints) return;
+    try {
+      // The canvas uses the same intrinsic dimensions on resize. Calculate
+      // the camera from its currently published DOT objects, only on click.
+      const result = createExploreViewpointPreview(
+        circuitViewpoints, activeLesson, currentObjects, viewpointId,
+        window.innerWidth, window.innerHeight
+      );
+      setViewport(result.camera);
+      setViewpointFeedback(
+        `Camera-only view: ${result.title}. ${result.description} No circuit physics simulation.`
+      );
+    } catch {
+      // A stale or invalid view may not change any camera/scene state.
+      setViewpointFeedback("View unavailable for the current DOT scene. Try again after it loads.");
+    }
+  };
+
   const selectObject = (objectId: string) => {
     if (!lesson.objects.some((object) => object.id === objectId)) return;
     setSceneCommand((previous) => ({
@@ -278,6 +306,31 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
           Reset
         </button>
+        {circuitViewpoints && (
+          <div role="group" aria-label="Authored circuit viewpoints"
+            className="w-full border-t border-white/10 pt-3">
+            <p className="mb-2 text-xs font-semibold text-cyan-200">
+              Explore viewpoints
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {circuitViewpoints.views.map((viewpoint) => (
+                <button key={viewpoint.id} type="button"
+                  onClick={() => navigateToViewpoint(viewpoint.id)}
+                  disabled={!liveSceneReady}
+                  aria-label={viewpoint.title}
+                  className="min-w-0 flex-1 rounded-lg border border-blue-300/20 bg-blue-400/[0.07] px-2.5 py-2 text-xs font-semibold text-blue-100 hover:border-cyan-300/50 hover:bg-blue-400/15 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                  {viewpoint.title}
+                </button>
+              ))}
+            </div>
+            <p aria-label="Viewpoint navigation feedback"
+              role="status" aria-live="polite"
+              className="mt-2 text-xs leading-5 text-slate-400">
+              {viewpointFeedback ||
+                "Camera-only views of the DOT illustration; no circuit physics simulation."}
+            </p>
+          </div>
+        )}
       </div>
 
       <aside aria-label="Object inspector"
