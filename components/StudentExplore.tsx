@@ -33,6 +33,7 @@ import { createExploreGuidedInspectionIntent } from "@/lib/exploreGuidedInspecti
 import { createExploreDotEmphasisCue, type ExploreDotEmphasisCueV1 } from "@/lib/exploreDotEmphasis";
 import { createExploreDotMotionCue, type ExploreDotMotionCueV1 } from "@/lib/exploreDotMotion";
 import { createExploreParticleDrillDownCue, type ExploreParticleDrillDownCueV1, type ExploreParticleSnapshotV1 } from "@/lib/exploreParticleDrillDown";
+import { createExploreObjectIsolationCue, type ExploreObjectIsolationCueV1 } from "@/lib/exploreObjectIsolation";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -98,6 +99,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     readonly cue: ExploreParticleDrillDownCueV1;
   } | null>(null);
   const dotInspectionRevisionRef = useRef(0);
+  const [dotIsolationCommand, setDotIsolationCommand] = useState<{
+    readonly revision: number;
+    readonly cue: ExploreObjectIsolationCueV1;
+  } | null>(null);
+  const dotIsolationRevisionRef = useRef(0);
+  const cancelGuidedObjectIsolation = useCallback(() => {
+    setDotIsolationCommand(null);
+  }, []);
   const [particleSnapshot, setParticleSnapshot] =
     useState<ExploreParticleSnapshotV1 | null>(null);
   // Stable cancellation lets actual edits/resize stop the inspection safely.
@@ -351,6 +360,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       cancelGuidedDotEmphasis();
       cancelGuidedDotMotion();
       cancelGuidedParticleDrillDown();
+      cancelGuidedObjectIsolation();
       teachingStepIndexRef.current = targetIndex;
       setTeachingStepIndex(targetIndex);
       setTeachingFeedback(
@@ -416,6 +426,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       }
       const reducedMotion = typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      cancelGuidedObjectIsolation();
       if (reducedMotion) {
         setDotEmphasisCommand(null);
         setTeachingFeedback(
@@ -453,6 +464,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       const reducedMotion = typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setDotEmphasisCommand(null);
+      cancelGuidedObjectIsolation();
       if (reducedMotion) {
         setDotMotionCommand(null);
         setTeachingFeedback(
@@ -494,6 +506,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       }
       setDotEmphasisCommand(null);
       setDotMotionCommand(null);
+      cancelGuidedObjectIsolation();
       setParticleSnapshot(null);
       setNavigationMode("select");
       dotInspectionRevisionRef.current += 1;
@@ -503,6 +516,41 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       );
     } catch {
       setTeachingFeedback("Particle inspection unavailable for the live DOT scene.");
+    }
+  };
+
+  // E3-E: an explicit student action temporarily fades *rendered* other
+  // components without selecting, moving or editing canonical DOT geometry.
+  const toggleGuidedObjectIsolation = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("Solo View requires a ready live DOT scene.");
+      return;
+    }
+    if (dotIsolationCommand !== null) {
+      setDotIsolationCommand(null);
+      setTeachingFeedback("Solo View closed. Every illustration is visible normally.");
+      return;
+    }
+    try {
+      const cue = createExploreObjectIsolationCue(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (cue === null) {
+        setTeachingFeedback("The circuit overview has no component for Solo View.");
+        return;
+      }
+      setDotEmphasisCommand(null);
+      setDotMotionCommand(null);
+      cancelGuidedParticleDrillDown();
+      setNavigationMode("select");
+      dotIsolationRevisionRef.current += 1;
+      setDotIsolationCommand({ revision: dotIsolationRevisionRef.current, cue });
+      setTeachingFeedback(
+        "Solo View: other illustrated components are faded, not deleted, not electrically disconnected. DOT positions are unchanged."
+      );
+    } catch {
+      setTeachingFeedback("Solo View unavailable for the current DOT scene.");
     }
   };
 
@@ -533,6 +581,8 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           dotEmphasisCommand={dotEmphasisCommand}
           dotMotionCommand={dotMotionCommand}
           dotInspectionCommand={dotInspectionCommand}
+          dotIsolationCommand={dotIsolationCommand}
+          onDotIsolationCancel={cancelGuidedObjectIsolation}
           onParticleInspectionChange={setParticleSnapshot}
           onParticleInspectionCancel={cancelGuidedParticleDrillDown}
           earthPosition={earthMoved ? { x: 0.56, y: 0.35 } : { x: 0.72, y: 0.53 }}
@@ -582,7 +632,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           </button>
           <button type="button" aria-label="Pan mode"
             aria-pressed={navigationMode === "pan"}
-            onClick={() => { cancelGuidedParticleDrillDown(); setNavigationMode("pan"); }}
+            onClick={() => { cancelGuidedParticleDrillDown(); cancelGuidedObjectIsolation(); setNavigationMode("pan"); }}
             className={"flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 " +
               (navigationMode === "pan" ? "border-cyan-400/50 bg-blue-500/25 text-white" : "border-white/10 text-slate-300 hover:bg-white/10")}>
             Pan
@@ -722,6 +772,15 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 onClick={() => toggleGuidedParticleDrillDown(teachingStepIndexRef.current)}
                 className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                 {dotInspectionCommand ? "Exit dot inspection" : "Inspect individual dots"}
+              </button>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Isolate guided DOT component"
+                aria-pressed={dotIsolationCommand !== null}
+                disabled={!liveSceneReady}
+                onClick={() => toggleGuidedObjectIsolation(teachingStepIndexRef.current)}
+                className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                {dotIsolationCommand !== null ? "Exit solo view" : "Isolate this component"}
               </button>
             )}
             {dotInspectionCommand && (
