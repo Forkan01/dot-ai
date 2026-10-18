@@ -85,7 +85,10 @@ describe("E2-A RED — one safe 2D Switch-focus viewpoint fixture",()=>{
     const source=file("components/StudentExplore.tsx");
     expect(source).toContain("frameStudentCanvasObject(");
     expect(source).toContain("createExploreLessonTeachingState(");
-    expect(source).not.toContain("createExploreViewpointPreview(");
+    // E2-B now wires the accepted pure E2-A camera preview into Explore.
+    // This replaces only E2-A's obsolete "no controls yet" assertion;
+    // the one-canvas, unchanged-lesson and safe camera regressions stay intact.
+    expect(source).toContain("createExploreViewpointPreview(");
   });
   it("retains T25 approved move and one-use Undo with no E2-A UI edits",()=>{
     const source=file("components/StudentExplore.tsx");
