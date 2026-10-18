@@ -242,7 +242,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     : null;
 
   const navigateToViewpoint = (viewpointId: string) => {
-    if (!liveSceneReady || !circuitViewpoints) return false;
+    if (!liveSceneReady || !circuitViewpoints) return;
     try {
       // Validate the authored target against actual live objects at click time.
       const result = createExploreViewpointPreview(
