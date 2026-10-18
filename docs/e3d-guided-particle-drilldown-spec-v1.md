@@ -1,0 +1,93 @@
+# DOT AI — E3-D Guided Particle Drill-Down Specification v1
+
+**Status: E3-D RED DESIGN (2026-10-18). No GREEN implementation or accepted runtime changes.**
+
+## 1. Scope and accepted baseline
+
+Continue the accepted Explore-first roadmap **E0 audit → E1 learning/scene foundations → E2 camera and guided teaching → E3 Explore interactions → E4 real AI API → E5 minimal Explore UI → E6 end-to-end verification**. E3-A (Inspect real object), E3-B (color emphasis), and E3-C (display-only radial particle movement) are fully user-accepted. E3-C accepted test baseline: **2,071/2,071 full tests in 139 files**, **261/261 combined focused**, lint/tsc/build, **8/8 user-confirmed browser checks**.
+
+The accepted DOT architecture already has independently owned particle groups (`SceneDotGroup`), stable numeric per-particle IDs, real live `Dot` x/y and targetX/Y, inverse-camera `clientPointToStudentScene`, one shared `SolarSystemCanvas` and a single `createAnimationLoop`/renderer. E3-D adds the first **explicit learner interaction with individual existing DOT particles**, without inventing internals, electrical physics, subsystems, deep scene schemas, a new renderer or editor commands.
+
+**Student goal:** After inspecting/highlighting/animating Battery/Switch/Bulb, enter **Inspect individual dots** mode, click a real visible dot in the guided component, and see its **real immutable snapshot at click time**: numeric dot ID, current X/Y, target X/Y, rendered radius, opacity and number of dots in that object's group. These values describe the DOT illustration, **not an electron, circuit state, physical component part, charge, energy or voltage**.
+
+## 2. Contract and pure hit testing
+
+Add `lib/exploreParticleDrillDown.ts` exporting:
+
+```ts
+export interface ExploreParticleDrillDownCueV1 {
+  readonly lessonId: string;
+  readonly stepId: string;
+  readonly objectId: string;
+  readonly tolerancePx: 12;
+  readonly maxDots: 8192;
+}
+
+export interface ExploreParticleSnapshotV1 {
+  readonly lessonId: string;
+  readonly stepId: string;
+  readonly objectId: string;
+  readonly dotId: number;
+  readonly x: number;
+  readonly y: number;
+  readonly targetX: number;
+  readonly targetY: number;
+  readonly radius: number;
+  readonly opacity: number;
+  readonly groupDotCount: number;
+}
+
+export function createExploreParticleDrillDownCue(
+  sequence: ExploreTeachingSequenceV1,
+  lesson: ExploreLessonV1,
+  viewpoints: ExploreViewpointSetV1,
+  liveObjects: readonly VisualObject[],
+  stepIndex: number,
+  width: number,
+  height: number
+): ExploreParticleDrillDownCueV1 | null;
+
+export function pickExploreLiveParticle(
+  cue: ExploreParticleDrillDownCueV1,
+  object: VisualObject,
+  group: SceneDotGroup,
+  point: CanvasPoint,
+  width: number,
+  height: number,
+  cameraZoom: number
+): ExploreParticleSnapshotV1 | null;
+```
+
+The cue creator must delegate to the **accepted E3-A `createExploreGuidedInspectionIntent`** and produce exactly five detached trusted fields (authored IDs + fixed pixel tolerance/cap). Overview returns null **after validation**. Only the circuit teaching's three object steps expose the action; the Sun/Earth scene has no guided drill-down control.
+
+### Validation
+
+`pickExploreLiveParticle` is a **pure read-only** function; no DOM, clock, fetch, animation loop, scene/particle change, camera update or randomness. It strictly validates exact own cue keys; safe identifier syntax and bound constants; a supported visual object whose ID matches cue; the requested `group.objectId` matches cue and contains a real readonly array of **<=8192** dots; unique safe integer nonnegative dot IDs; non-shared, non-null dot records; finite x/y/targets; finite nonnegative radius and 0..1 opacity; finite width/height >0; finite point x/y; finite `cameraZoom` within existing accepted zoom range **0.5 to 3**. All invalid inputs cause `RangeError`, *including if pointer misses*. Preserve input objects, frozen data, group and particle identities; no mutation.
+
+### Canonical dot picking
+
+- The point supplied is already in **scene coordinates**, transformed using the accepted `clientPointToStudentScene` and currently mounted `cameraRef.current` at the canvas on pointer-down.
+- Evaluate **only the authored target object's actual live group dots**, using their current `x, y` and their rendered radius. If target primitive shape is a single `dot`, use accepted `getDotPrimitiveRadius(object.scale,width,height)`, otherwise use the particle `radius`.
+- Accessible hit threshold for each dot is **rendered radius + 12/cameraZoom** scene pixels. Find the **nearest live dot** by squared Euclidean distance inside its own threshold; on exact distance ties choose smaller numeric dot ID, regardless of input order. No hit → `null` (no fake ID or selecting a nearby other object).
+- Snapshot is **detached**, records the dot at **click time**, returns exactly the 11 fields above, and uses the actual rendered radius; do not capture mutable particle references, overwrite targets, or reinterpret x/y as normalized coordinates. Current position may differ from target during accepted T06/T17/T18 transitions.
+- Empty target group returns null; malformed input never returns a plausible object.
+
+## 3. Student and canvas wiring (only after verified RED)
+
+GREEN runtime file scope: new `lib/exploreParticleDrillDown.ts`, additive isolated changes in `components/StudentExplore.tsx` and `components/SolarSystemCanvas.tsx`. Never modify the accepted `Dot` interface, renderer, `dotTransition`, E1/E2/E3-A/B/C modules, T17/T18 editor, geometry schema, persistence, Infographic/Studio or app routes.
+
+- Student: add an accessible, keyboard-operable **Inspect individual dots** toggle only on object-specific guided steps. Enter requires current live scene plus accepted lesson/step validation. Provide a **revision-numbered optional `dotInspectionCommand`** to existing canvas, using a detached cue; no automatic selection/focus/move/edit. Provide `onParticleInspectionChange` callback to display **snapshot at click** in a small `role="status"` readout inside the existing guided inspector, with clear non-physics language. Show instructions to click a dot. Exit/Next/Back/Restart/Focus and topic changes clear the snapshot and mode. Adding this affordance must not duplicate the canvas or replace the existing inspector. Keep it lightweight; no global UI restructuring until E5.
+- Canvas: optional `dotInspectionCommand = null` and `onParticleInspectionChange`. Revalidate the trusted cue against the **mounted authored circuit lesson, live scene objects and actual group** at command receipt, not solely parent state. If enabled, **only an explicit primary pointer-down** in select mode attempts to pick a real dot via `pickExploreLiveParticle`; this intercepts *only inspection-mode* pointers so no selection, dragging, B3/B4 receipt invalidation or geometry changes occur. A miss clears the snapshot but stays in inspection mode. The normal canvas pointer handler remains exactly as before outside the mode. Pan mode remains ordinary pan; switch to pan cancels drill-down mode. Ignore secondary mouse and multipointer events.
+- Draw a single **view-only marker/ring** at the currently selected live particle's current x/y inside the existing Canvas 2D draw pass after existing renderer, with existing context save/restore, respecting camera. The marker is identified by actual objectId/dotId on each render; it disappears if the live dot is gone. Never alter the dot or the normal object-selection ring; no extra canvas, renderer, RAF or timer. Snapshot text remains captured-at-click and clearly distinguishes this from continually moving live coordinates.
+- **Safe lifecycle**: cue from one topic/step cannot survive change of authored step, resize, unmount, drag, approved edit, undo, or timeline/sequence edits. If real editing begins, drop the read-only inspection without disrupting it; preserve accepted B3 Apply/B4 Undo. E3-B color highlight and E3-C movement are mutually exclusive with dot-inspection mode at activation: enable one → cancel others; enabling E3-B/C exits dot inspection; E3-A Inspect and E2 camera-only focus continue unchanged. Reduced motion has no bearing on a static ring; no automatic animation.
+- Mode must be explicit and reversible; preserve selection/inspector, camera zoom, and canonical particle coordinates throughout. Verify keyboard, mobile/touch and accessible status.
+
+## 4. Staged RED → GREEN → browser gates
+
+**RED:** Commit this spec plus inert typed pure API placeholders and **new test files only**, no existing runtime changes. User runs focused RED and reports actual failed/passed counts and import/TS errors; do not claim a count before logs.
+
+**GREEN (only after RED):** Implement the pure cue/picker, wire toggle + readout + input interception + decorative live marker in accepted single canvas. Run focused E3-D/E3-C/E3-B/E3-A/E2 tests, full Vitest, ESLint, `tsc --noEmit`, Next.js production build and Git cleanliness.
+
+**Browser acceptance (after GREEN):** 8 checks: overview unchanged; object-only toggle; real dot ID/snapshot by click; nearest/tolerance/camera zoom; no changes to object selection/drag/Apply/Undo; correct cancellation on mode/step/topic/resize/edits, E3-B/C exclusivity and E2 camera; keyboard/accessibility/mobile; frozen Home/Infographic/Studio and console. **Only user-confirmed 8/8 completes E3-D.**
+
+**Hard exclusions:** no fake circuit internals, electron physics, new AI calls, arbitrary object anatomy, simulation data, editor commands, persistence, migration, merge, production deployment or changes to accepted modes. This milestone inspects **actual DOT engine particles**, not conceptual physical components.
