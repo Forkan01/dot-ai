@@ -19,7 +19,6 @@ import {
   type ExploreParticleDrillDownCueV1,
   type ExploreParticleSnapshotV1,
 } from "@/lib/exploreParticleDrillDown";
-import { getDotPrimitiveRadius } from "@/lib/visualObjects";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { getCircuitExploreTeachingSequence } from "@/lib/exploreTeachingSequenceFixtures";
 import {
@@ -81,7 +80,7 @@ import {
   resizeSolarSystemPreview,
   type SolarSystemPreview,
 } from "@/lib/solarSystemPreview";
-import type { ObjectPosition, VisualObject } from "@/lib/visualObjects";
+import { getDotPrimitiveRadius, type ObjectPosition, type VisualObject } from "@/lib/visualObjects";
 import { createStudentSceneFollowUpContext } from "@/lib/studentSceneFollowUp";
 import {
   validateStudentApprovedVisualMove,
