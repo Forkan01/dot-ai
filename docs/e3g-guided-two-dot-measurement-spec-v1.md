@@ -1,6 +1,6 @@
 # DOT AI — E3-G Guided Two-Dot Measurement Specification v1
 
-**Status (2026-10-18): E3-G AUTOMATED GREEN VERIFIED: 2,315/2,315 full regression (pre-one-line lint fix), 65/65 dedicated after fix, 0-error/0-warning ESLint, clean TypeScript, production build and Git after fix. Eight manual browser checks PENDING.**
+**Status (2026-10-18): E3-G 100% USER-ACCEPTED.** All 8/8 browser checks passed by user report; 2,315/2,315 full regression (pre-lint-only correction), 65/65 post-fix dedicated tests, warning-free lint, TypeScript, production build and clean Git.
 
 ## Accepted baseline and educational goal
 
@@ -201,3 +201,7 @@ The separate earlier **full regression 2,315/2,315 across 147/147 test files** r
 The assistant created `docs/e3g-browser-qa.md` with **eight manual acceptance checks**, covering authored object-only activation, genuine two-real-DOT selection, exact canvas-pixel geometry, repeated pair/same-dot/miss and camera zoom, live marker/read-only safety, E3-B/C/D/E/F exclusion, editing/Pan/resize/mobile/reduced motion, topic reset and frozen-route regressions. This documentation-only handoff does not alter application code.
 
 **E3-G is NOT yet 100% accepted.** The user must explicitly confirm all 8/8 browser checks. After acceptance, **review E3 completeness before authorizing more controls or advancing to E4**. No merge, production deployment, paid AI integration or frozen-mode changes authorized.
+
+## October 18, 2026 — E3-G accepted, E3 review required next
+
+The user explicitly confirmed **E3-G browser checks 1–8 passed**. The accepted outcome is a view-only measurement between two real live DOT particle IDs with a temporary line and click-time distance in DOT canvas pixels. The user previously supplied passing dedicated and full Vitest results, warning-free lint, TypeScript, successful production build and clean Git (see the automated GREEN section). **E3-G is now 100% user-accepted.** Preserve E1/E2 and E3-A through E3-G. The next action is a **roadmap review** of E3 completeness and E4 readiness, not automatic further E3 coding, a merge, a provider call or a production deployment. Infographic and Studio remain frozen.
