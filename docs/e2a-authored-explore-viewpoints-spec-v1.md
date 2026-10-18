@@ -1,6 +1,6 @@
 # DOT AI — E2-A Authored 2D Explore Viewpoints Contract v1
 
-**Status:** E2-A user-verified RED (32 failed, 12 passed, 44 total); GREEN implementation in progress (2026-10-18).
+**Status:** E2-A RED verified; GREEN modules committed, source-reviewed; local focused/full/browser verification pending (2026-10-18).
 
 ## Accepted starting point
 
@@ -111,3 +111,26 @@ Select-String -Path "$env:TEMP\dot-e2a-red.log" -Pattern "Test Files|Tests " | S
 ## October 18, 2026 — User-verified RED gate
 
 The user fetched and checked out the isolated `feature/e2a-explore-viewpoints-contract` branch and executed both new E2-A suites. Actual local result: **2 test files failed; 32 tests failed and 12 passed (44 total), 1.67 seconds**. This is the expected RED checkpoint. Proceed with GREEN **only** in `lib/exploreViewpointContract.ts` and `lib/exploreViewpointFixtures.ts`, leaving the accepted E1-A/B/C app, renderer, tests, camera helpers, Infographic/Studio and dependencies unchanged. No test pass claims until the user runs GREEN locally. Estimated E2-A progress **40%** before implementation.
+
+
+## October 18, 2026 — GREEN modules committed, verification pending
+
+After the locally verified RED (32 failed/12 passed out of 44), the GREEN implementation was committed in the *same isolated* `feature/e2a-explore-viewpoints-contract` branch:
+
+- `lib/exploreViewpointContract.ts` now canonicalizes the original strict E1-A lesson, enforces exactly the four set keys and six per-view keys, checks lesson ID, safe unique view IDs, 2–8 ordered views, one identity overview, other validated focus object IDs, bounded plain text and valid finite camera zoom. It returns detached viewpoint records and does not modify a lesson or a scene.
+- `createExploreViewpointPreview` checks the viewport and allowlisted view ID, validates live scene identity and current geometry through accepted `createExploreLessonTeachingState`, then produces **only a camera preview**. Overview reuses `createStudentCanvasViewport`; Focus reuses `frameStudentCanvasObject` with **live** normalized object coordinates and authored zoom. The returned record cannot apply a scene edit, select an object, draw a new canvas, or simulate physics.
+- `lib/exploreViewpointFixtures.ts` now assembles two validated offline viewpoints for the accepted circuit: `circuit-overview` (identity camera) and `switch-focus` (2× toward actual Switch DOT line). Both are accurate conceptual explanations, not 3D interiors or electrical simulations.
+- Added `docs/e2a-browser-qa.md` clarifying that E2-A has **no new user-facing viewpoint buttons** and only tests existing browser regressions; E2-B is the later separately gated camera/UI integration.
+- The **44 original RED tests are unchanged**. No existing E1-A/B/C scene contract, renderer, current student UI, approved-move/Undo, original tests, Infographic, Studio, `package.json` or backend was changed. GitHub comparison against E1-C shows **six new E2-A files** and zero pre-existing-file changes.
+
+**Source review and comparison are not local test results.** Focused GREEN is expected to pass **44/44 in 2 files**, then projected complete GREEN is **1,776/1,776 in 127 files**. These counts are not yet user-verified. Pending: local focused test, full regression, lint, TypeScript, production build, Git and user browser smoke confirmation. E2-A estimated progress **85%**, never 100% until explicit acceptance. No merge, deployment or E2-B branch yet.
+
+### GREEN focused handoff
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e2aExploreViewpointContract.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2a-focused.log"
+Select-String -Path "$env:TEMP\dot-e2a-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If any focused tests fail, provide their assertions from `$env:TEMP\dot-e2a-focused.log` and repair this branch before proceeding to the full suite.
