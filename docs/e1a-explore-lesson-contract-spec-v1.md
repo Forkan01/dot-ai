@@ -1,6 +1,6 @@
 # DOT AI — E1-A Explore Lesson Contract v1 (RED Test Milestone)
 
-**Status:** User-verified RED; GREEN library source committed; local GREEN tests and browser regressions pending (2026-10-18).
+**Status:** User-verified automated GREEN (1,643/1,643 tests); browser regression acceptance pending (2026-10-18).
 
 ## Accepted parent and strategy
 
@@ -135,3 +135,17 @@ git status
 After automated GREEN, inspect `/explore` for the original Sun/Earth scene and Apply/Undo behavior, verify `/infographic` and `/studio` still operate; do **not** expect circuit-components to appear in the UI yet because E1-B owns that integration. E1-A acceptance requires real user verification.
 
 **Status estimate: E1-A 80% after implementation, local GREEN and acceptance pending. E0 remains 100%.**
+
+## October 18, 2026 — Automated GREEN independently verified by user
+
+The user ran the full local verification on `feature/e1a-explore-lesson-contract` after pulling the GREEN commits:
+
+- Focused E1-A tests: **49 passed / 49 total, 2 of 2 test files**.
+- Full regression: **1,643 passed / 1,643 total, 121 of 121 test files**.
+- `npm run lint`: passed; `npx tsc --noEmit`: passed.
+- `npm run build`: passed Next.js 16.3.5 (Turbopack), including TypeScript, optimized compilation and route generation.
+- `git status`: clean working tree, synchronized with `origin/feature/e1a-explore-lesson-contract`.
+
+**Automated GREEN checkpoint accepted; E1-A milestone acceptance still requires a user-confirmed smoke test of existing browser behavior.** E1-A adds offline library contracts/fixtures, not visible topic switching. Do **not** expect `circuit-components` to appear as a topic in the current UI. Do not open E1-B implementation or claim E1-A 100% until browser acceptance.
+
+Browser acceptance checklist: `docs/e1a-browser-regression-qa.md`.
