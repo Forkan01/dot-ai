@@ -1,6 +1,6 @@
 # DOT AI — E3-F Guided DOT Construction Reveal Specification v1
 
-**Status (2026-10-18): E3-F GREEN IMPLEMENTATION STAGED. User-verified RED: 46 failed, 18 passed (64 total); user-run automated GREEN and browser acceptance pending.**
+**Status (2026-10-18): E3-F AUTOMATED GREEN USER-VERIFIED. 2,250/2,250 regression tests in 145 files; 64/64 focused, lint, TypeScript, production build, clean Git. Browser acceptance checks 1–8 PENDING.**
 
 ## Context and product intent
 
@@ -153,3 +153,20 @@ git status
 ```
 
 If focused/full Vitest, ESLint, TypeScript or build fails, provide the exact error and keep E3-F open for scoped repair. The existing advisory `configLoader: 'native'` Vite configuration warning remains nonblocking. **Eight independent browser acceptance checks are required after automated GREEN**; do not claim E3-F user acceptance until they pass. No merge/deployment/paid AI API integration or frozen mode modification authorized.
+
+
+## October 18, 2026 — Automated GREEN verified and browser QA handoff
+
+The user supplied a complete local PowerShell transcript on `feature/e3f-guided-dot-construction-reveal` (head `80d5c59`, clean Git) confirming:
+
+- **E3-F dedicated tests:** **64/64 passed across 2 files**; `e3fDotConstructionContract` 38 and `e3fGuidedDotConstructionUi` 26 (822ms).
+- **Full Vitest regression:** **2,250/2,250 tests passed, 145/145 test files** (40.60s).
+- **ESLint:** `npm run lint` completed successfully with no errors.
+- **TypeScript:** `npx tsc --noEmit` completed successfully with no errors.
+- **Next.js 16.3.5 production build:** `npm run build` compiled successfully, finished TypeScript and generated **7/7 static pages**.
+- **Git:** branch synchronized with origin; working tree clean after build.
+- The existing Vite native-config ESM/CommonJS warning is advisory, not a test failure.
+
+No runtime code changes are required for the browser-acceptance handoff. **Only docs** are changed after this verified GREEN. The assistant created `docs/e3f-browser-qa.md` with eight manual checks: original overview; object-only accessible control; visually accurate 1600ms left-to-right live-dot reveal; repeat/no persistent edits; exclusivity with E3-B/C/D/E; cancellation by guide/edit/Undo/resize; reduced motion/mobile/topic changes; and frozen route/E1/E2/E3 regressions.
+
+These passing automated results were **user-run**, and browser checks have **not** yet been reported. **E3-F is not 100% accepted** until the user explicitly confirms all 8/8 browser checks. No merge, deployment, paid API use or changes to accepted DOT engine/Infographic/Studio have been performed.
