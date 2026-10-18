@@ -1,0 +1,92 @@
+# DOT AI — E3-G Guided Two-Dot Measurement Specification v1
+
+**Status (2026-10-18): E3-G RED DESIGN. No GREEN implementation and no changes to accepted runtime.**
+
+## Accepted baseline and educational goal
+
+The agreed Explore-first roadmap remains E0 → E1 → E2 → E3 Explore interactions → E4 real AI API → E5 minimal Explore UI → E6 full validation. **E3-A, B, C, D, E and F are 100% user-accepted**. E3-F baseline: **2,250/2,250 Vitest tests in 145 files**, **64/64 dedicated**, ESLint/TypeScript/Next.js production build (7/7 static pages), clean Git and **8/8 browser checks confirmed by the user**.
+
+E3-G extends *genuine interaction* rather than adding another automatic visual effect. On the Battery, Switch and Bulb guided object steps, the learner explicitly enables **Measure between two dots**, clicks two different **existing real DOT particles belonging to the guided object**, and sees their separation along the canvas coordinate plane. The existing canvas draws a thin, temporary line and two rings between their real live positions, with an accessible text result in **DOT canvas pixels**, not centimeters or physical distance. **No electrical, manufacturing, physics, anatomical or real-world size claim.** There is no per-dot edit, scene change, new AI route or additional render loop.
+
+## Approved E3 reuse and strict scope
+
+- Reuse `createExploreParticleDrillDownCue` and `pickExploreLiveParticle` from accepted E3-D. The accepted picker already checks authored identity, live DOT IDs/groups, nearest hit, per-dot radius and camera zoom tolerance using accepted `clientPointToStudentScene`. **Do not rewrite or modify it.**
+- Reuse existing guide-step validation, DOT group's current live `x/y`, single `renderMultiObjectScene`, one `createAnimationLoop`, selected-object ring and accepted E3-D visual language.
+- Reuse existing buttons, inspector and proper Pan/Select handling. E3-G never selects/changes an object and never starts dragging from a measurement-mode primary pointer click.
+- No persistent measurement schema, custom physics, inferred semantic relationships, or fabricated connections between dots. The two-dot line is a geometric overlay only.
+- Keep **E3-A/B/C/D/E/F** intact and frozen Infographic/Studio unchanged.
+
+## Pure E3-G contract
+
+New `lib/exploreDotDistance.ts` exports:
+
+```ts
+export type ExploreDotDistanceCueV1 = ExploreParticleDrillDownCueV1;
+export type ExploreDotDistanceLiveGroup = Readonly<{
+  objectId: string;
+  dots: readonly Readonly<Dot>[];
+}>;
+export interface ExploreDotDistanceV1 {
+  readonly lessonId: string;
+  readonly stepId: string;
+  readonly objectId: string;
+  readonly firstDotId: number;
+  readonly secondDotId: number;
+  readonly firstX: number;
+  readonly firstY: number;
+  readonly secondX: number;
+  readonly secondY: number;
+  readonly dx: number;
+  readonly dy: number;
+  readonly distancePx: number;
+}
+export function createExploreDotDistanceCue(
+  sequence: ExploreTeachingSequenceV1,
+  lesson: ExploreLessonV1,
+  viewpoints: ExploreViewpointSetV1,
+  liveObjects: readonly VisualObject[],
+  stepIndex: number,
+  width: number,
+  height: number
+): ExploreDotDistanceCueV1 | null;
+export function measureExploreLiveDotPair(
+  cue: ExploreDotDistanceCueV1,
+  object: VisualObject,
+  group: ExploreDotDistanceLiveGroup,
+  firstDotId: number,
+  secondDotId: number,
+  width: number,
+  height: number,
+  cameraZoom: number
+): ExploreDotDistanceV1;
+```
+
+### Pure validations and results
+
+1. **Cue:** Delegate to `createExploreParticleDrillDownCue`. The validated overview returns null; object steps return exactly its five detached, trusted fields: authored `lessonId`, `stepId`, `objectId`, `tolerancePx: 12` and `maxDots: 8192`. Invalid metadata and viewport reject as accepted E3-D does.
+2. **Pair measurement:** Pure and synchronous; no DOM, browser clock, mutable cache, random values, render commands, network or scene writes. Validate cue using accepted `pickExploreLiveParticle` with a guaranteed far-away pointer, so group/object/dot ownership, finite geometry, exact five cue keys, 8192 cap and camera range **0.5..3** are checked even before measuring. Dimension validation remains the accepted picker rule. Validate both IDs are distinct nonnegative safe integers, and both actual dots are **currently present in the validated guided target group**. Missing, duplicate, stale, forged, mismatched, malformed, nonfinite or out-of-bounds input throws `RangeError` rather than producing a plausible measurement.
+3. **Real geometry:** `firstX/Y` and `secondX/Y` copy the **current live DOT coordinates**, not targetX/Y or past snapshots. `dx = secondX - firstX`, `dy = secondY - firstY`, and `distancePx = Math.hypot(dx, dy)`. All three must be finite (reject overflow). Distinct dots may legitimately overlap and measure **zero**, whereas selecting the same dot ID twice is rejected as a pair.
+4. **Detached output:** exactly the 12 keys shown, independent and immutable-by-convention. Input can be deeply frozen; never alter object, group, dot, IDs, opacity, radius, geometry, targets, drawing order or the original scene. Repeated pure calls return equal but nonidentical result objects. Reversing dot IDs preserves distance magnitude but reverses dx/dy signs. No unit conversion or normalized-position reinterpretation.
+5. **Click-time result vs live overlay:** The readout reflects the actual distance at the **second click**. The view-only canvas marker uses live dot IDs and draws between their **current frame** positions while active, without ever storing a new authoritative coordinate or recomputing a persistent edit. If dots later move independently, the marker follows; the text should clearly say it is a click-time snapshot.
+
+## E3-G UI/canvas wiring after observed RED only
+
+Authorized runtime changes: **only new `lib/exploreDotDistance.ts`**, small additive changes in `components/StudentExplore.tsx` and `components/SolarSystemCanvas.tsx`.
+
+- **Student:** a native, keyboard-operable **Measure between two dots** toggle, only on Battery/Switch/Bulb teaching steps when the genuine scene is ready, absent on overview and Sun/Earth. Enter changes label to **Exit dot measurement** and displays instructions/status in the existing scrollable inspector. A revision-numbered nullable `dotDistanceCommand` carries only the trusted cue. The canvas emits a typed click-time `onDotDistanceChange` outcome so the UI can show **first dot chosen**, **distance measured** or **no hit**. A second click on the same ID keeps that dot anchored and prompts for a *different dot*. After a completed pair, a new click begins a fresh pair; exit clears all. Feedback clearly says canvas pixels, not physical units.
+- **Canvas:** optional null-default command/callback and ref-owned measurement state, revalidate cue against **mounted authored circuit lesson, current real objects and group**. On an **explicit primary pointer down in Select mode only**, intercept solely measurement mode before existing E3-D/ordinary selection/drag handling. Use accepted E3-D's nearest real-dot picker with inverse camera. First hit anchors ID; second **different** real dot ID produces a detached distance snapshot from the current live group, without selection, drag, B3/B4 receipt mutation or pan. Miss clears any existing result but keeps measurement mode active. A same-ID click never yields a false zero-length measurement.
+- **Live visuals:** in the *existing drawing pass after the existing renderer*, draw only a small static ring around each selected actual live dot; if two IDs have been chosen, draw a thin camera-scaled line connecting the **current actual x/y**, then two rings; use `context.save/restore`, existing camera transform and stable dot IDs. One dot → one marker, two dots → one line/two markers; no extra RAF, canvas, renderer, DOM overlay or canonical geometry modification. If either dot disappears, exit/clear rather than connecting unrelated dots.
+- **Exclusivity/lifecycle:** New mode cancels E3-B Highlight, E3-C Movement, E3-D Inspect individual dots, E3-E Solo View and E3-F Reveal; starting any of those cancels measurement. E3-A object Inspect and E2 camera remain separate; Back/Next/Restart/Focus, Pan, topic change, drag/real property/scene edit, Apply/Undo, resize, timeline/sequence, unmount cancel. A static marker is compatible with reduced-motion. Exit must restore normal selection behavior; don't steal keyboard focus.
+- **No additions** to accepted `Dot` type, DOT renderer, camera math, existing particle picker, E3-A/B/C/D/E/F modules, scene schema, persistence, AI routes, dependencies, Home/Infographic/Studio.
+
+## RED → GREEN → browser gates
+
+**RED:** Stage this spec, a typed intentionally throwing `lib/exploreDotDistance.ts` and new pure/UI contract tests only. User runs RED and reports actual failed/pass counts. Do not implement GREEN before observed RED.
+
+**GREEN:** Add bounded pure logic and existing-canvas UI only after RED verified; run dedicated + accepted E3/A–F/E2 focused tests, full Vitest, ESLint, `npx tsc --noEmit`, Next.js build and clean Git. All target counts are projections until user logs prove them.
+
+**Browser acceptance:** eight checks for: unchanged overview and object-only native action; two real DOT hit/measurement results at camera zooms; accurate current distance + canvas-pixel language; primary pointer select isolation; one/two live camera-scaled overlays; cancellation/exclusivity; mobile/keyboard/reduced-motion/topic reset; frozen routes and prior modes. Only explicit **user-confirmed 8/8** closes E3-G.
+
+**After E3-G:** Reassess whether E3 interaction foundations are complete before authorizing additional modes. Avoid an endless series of decorative controls; next major steps remain E4 actual API, E5 clean UI, and later real authored object hierarchies/inside views.
+
+**Hard exclusions:** no fabricated physical meaning, electric current simulation, new schema/DB, paid API call, merge, deployment, or modifications to frozen modes.
