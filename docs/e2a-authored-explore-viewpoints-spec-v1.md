@@ -1,0 +1,90 @@
+# DOT AI — E2-A Authored 2D Explore Viewpoints Contract v1
+
+**Status:** E1-C accepted; E2-A spec and intentionally RED tests being prepared. No GREEN implementation or UI change (2026-10-18).
+
+## Accepted starting point
+
+- E0/E1-A/E1-B/E1-C are **100% user-accepted**. Current baseline from E1-C: **1,732/1,732 Vitest tests in 125/125 files**, lint, TypeScript, production build and clean Git, plus user-reported 8-check browser acceptance.
+- New isolated branch: `feature/e2a-explore-viewpoints-contract`, derived from E1-C. Do not merge/deploy or add new dependencies or paid AI calls.
+- E2-A is the **first bounded slice of E2** from `docs/e0-explore-first-checkpoint-and-audit-v1.md`: validated authored viewpoints over real DOT object positions. Do not attempt 3D interior geometry, electric physics, artificial anatomical interiors or arbitrary AI scene creation.
+
+## Why viewpoints before inside view?
+
+Explore's two current lessons have canonical 2D DOT primitives, authored conceptual relationships and one authoritative canvas. They do **not** have scene geometry for an actual “inside Sun,” “inside Earth,” or circuit component cross-section. The reliable next layer is an additive pure viewpoint plan:
+
+1. **Overview:** show a canonical lesson as a whole, preserving the existing camera identity and scene.
+2. **Focus:** deliberately frame an existing object at authored zoom, with descriptive text explaining what the student is looking at.
+
+The first fixture must refer to the existing **Simple circuit components** scene and focus on **Switch**. It is an inspectable educational 2D close-up, **not** an anatomical cutaway or active circuit simulation. E2-B (separately gated) will wire this plan into the existing Explore camera/selection; later E2 increments may introduce genuinely authored internal layers, explicit transitions and meaningful choreographies.
+
+## API — new additive modules, no E1 schema changes
+
+`lib/exploreViewpointContract.ts`:
+```ts
+export type ExploreViewpointKindV1 = "overview" | "focus";
+export interface ExploreViewpointV1 {
+  readonly id: string;                         // safe unique ID
+  readonly kind: ExploreViewpointKindV1;
+  readonly title: string;                      // bounded plain text
+  readonly description: string;                // bounded plain text, accurate
+  readonly focusObjectId: string | null;       // actual lesson object ID, or null
+  readonly zoom: number;                       // bounded finite [0.5, 3]
+}
+export interface ExploreViewpointSetV1 {
+  readonly format: "dot-explore-viewpoints";
+  readonly version: 1;
+  readonly lessonId: string;
+  readonly views: readonly ExploreViewpointV1[];
+}
+export interface ExploreViewpointPreview {
+  readonly viewpointId: string;
+  readonly kind: ExploreViewpointKindV1;
+  readonly title: string;
+  readonly description: string;
+  readonly focusObjectId: string | null;
+  readonly camera: StudentCanvasViewport;    // pure, detached camera preview
+}
+export function createExploreViewpointSet(
+  value: ExploreViewpointSetV1, lesson: ExploreLessonV1
+): ExploreViewpointSetV1;
+export function createExploreViewpointPreview(
+  value: ExploreViewpointSetV1,
+  lesson: ExploreLessonV1,
+  liveObjects: readonly VisualObject[],
+  viewpointId: string, width: number, height: number
+): ExploreViewpointPreview;
+```
+
+`lib/exploreViewpointFixtures.ts`:
+```ts
+export function getCircuitExploreViewpoints(): ExploreViewpointSetV1;
+```
+
+Contract requirements:
+
+- Validate canonical lesson first via `createExploreLesson(lesson)`, preserving strict E1-A v1 lesson contract **without changing it**. Validate exact six keys for every view and exact four set keys; reject additional metadata.
+- Set must contain **2–8** ordered views: index 0 is **exactly one** `overview`, with `focusObjectId:null`, `zoom:1`; remaining views are `focus` with a real lesson object ID and zoom **strictly greater than 1** through 3. Reject duplicate view IDs, duplicate overview, unknown objects, malformed IDs, unsupported kinds, NaN/Infinity, markup/control characters, missing/extra fields, and lesson-ID mismatch via `RangeError`.
+- All IDs safe `/^[A-Za-z][A-Za-z0-9_-]{0,63}$/`, title ≤120 characters, description ≤300 characters, nonblank plain text; no DOM markup or control bytes.
+- `createExploreViewpointSet` returns detached records, never shares views with incoming object, and never mutates lessons, geometry or particles.
+- `createExploreViewpointPreview` validates set and live scene identity through **existing** `createExploreLessonTeachingState(validLesson,liveObjects,null,null)`. This must accept legitimate moved/scaled/rotated objects while rejecting missing/reordered/forged objects, labels, and invalid geometry.
+- Overview returns exactly `createStudentCanvasViewport()` (camera zoom1, offsets0). Focus uses the **existing** `frameStudentCanvasObject` with the selected real object's **current normalized live position** and the viewpoint's zoom, centered in the given finite positive dimensions. No particle updates, object selection command, timeline activity or browser globals.
+- Unknown viewpoint IDs and invalid viewport dimensions reject before calculation. Changing a live object's position changes the *preview camera* but not the authored description, fixture, renderer or particles.
+- Only known authored fixture (`circuit-components`) for E2-A: views `circuit-overview` (overview) and `switch-focus` (focus targeting `switch`, zoom2). Accurate copy: conceptual DOT sketch of battery, switch and bulb; switch is represented by a simple line (not a standardized electrical schematic symbol).
+- Do not use APIs, browser storage, fetch, mutable global caches, model calls or a second canvas. No E2-A UI; E2-B will render viewpoint controls after RED/GREEN/acceptance.
+
+## Required gates
+
+1. **RED (this checkpoint):** add only E2-A spec, new typed inert contract/fixture modules, and E2-A tests. Do not change existing application, E1-A/B/C contracts, renderer, tests or dependencies. User verifies actual RED failure/passing count locally.
+2. **GREEN:** implement the pure viewpoint validator, pure camera preview and authored circuit fixture, **only after user's RED confirmation**. No application wiring.
+3. User verifies focused GREEN, full regression (baseline 1,732/125 plus new test counts), lint, typecheck, build, clean Git and browser smoke unchanged. E2-A **100%** only after explicit user acceptance. E2-B camera/UI integration is a later separately gated milestone.
+
+## Windows RED handoff
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2a-explore-viewpoints-contract
+npx vitest run tests/e2aExploreViewpointContract.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2a-red.log"
+Select-String -Path "$env:TEMP\dot-e2a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+A nonzero Vitest exit is **expected** at RED; send the failure summary. Do not claim an exact RED count before user verification.
