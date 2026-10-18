@@ -1,6 +1,6 @@
 # DOT AI — E3-C Guided DOT Particle Motion Specification v1
 
-**Status: E3-C RED DESIGN (2026-10-18), no GREEN implementation or accepted runtime modifications.**
+**Status: E3-C RED STAGED (2026-10-18), user-run RED verification pending. Inert contract only; no GREEN implementation or accepted runtime modifications.**
 
 ## Context: approved Explore roadmap and accepted baseline
 
@@ -91,3 +91,30 @@ Authorized runtime files only: new `lib/exploreDotMotion.ts`, bounded additive c
 **Accepted full baseline before E3-C:** 2,018 tests in 137 files. Add new RED test count when known; projected all-GREEN totals are never observed claims.
 
 **Exclusions:** no simulated physics, true circuit current, electron flow, electrical dynamics, API integration, new tour/lesson planning, AI-generated geometry, scene serialization changes, merged branches or deployments. Advanced inside-object exploration and scientific simulations remain later separately scoped E3 tasks.
+
+
+## October 18, 2026 — E3-C RED checkpoint staged
+
+The E3-B acceptance was recorded on its prior branch. This E3-C branch includes **exactly four new files**:
+
+- `docs/e3c-guided-dot-motion-spec-v1.md` (this specification).
+- `lib/exploreDotMotion.ts` (typed **RED-only inert** cue and sampler functions, intentionally throwing RangeError).
+- `tests/e3cDotMotionContract.test.ts` (**31** tests for trusted authored cue, exact motion formula, fresh live DOT positions, immutability, reduced motion, validation, finite geometry and responsive view-only clones).
+- `tests/e3cGuidedDotMotionUi.test.ts` (**22** tests for explicit native button, single existing canvas loop/renderer, cancels on lesson/edit/resizes, E3-A/B/E2 isolation, frozen modes).
+
+**E3-C new RED test total: 53 tests in 2 files.** The accepted pre-E3-C baseline is **2,018 tests across 137 files**; the projected all-GREEN target is **2,071 tests across 139 files**, **not observed**.
+
+### User-run RED handoff
+
+```powershell
+git fetch origin
+git switch feature/e3c-guided-dot-motion
+git pull --ff-only
+git status
+npx vitest run tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3c-red.log"
+Select-String -Path "$env:TEMP\dot-e3c-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the branch has not been checked out locally yet, `git switch feature/e3c-guided-dot-motion` after `git fetch origin` will generally create and track the remote branch; otherwise use `git switch --track origin/feature/e3c-guided-dot-motion`.
+
+**RED intentionally fails** because both new pure functions are placeholders and UI movement is not wired. Report actual failed/pass counts and any unexpected test setup/import errors. **Do not proceed to GREEN, broad regression or browser QA until RED verification is reviewed.** The accepted code, particles/renderer, E1/E2/E3-A/E3-B behavior, Infographic, Studio, API and dependencies remain unchanged on this branch. No merge/deployment.
