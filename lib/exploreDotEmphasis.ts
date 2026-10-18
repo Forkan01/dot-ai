@@ -31,12 +31,12 @@ function validatedCue(value: ExploreDotEmphasisCueV1): ExploreDotEmphasisCueV1 {
   if (Object.keys(source).length !== CUE_KEYS.length ||
       Object.keys(source).some((key) => !CUE_KEYS.includes(key as typeof CUE_KEYS[number])) ||
       source.durationMs !== 960 || source.cycles !== 2 ||
-      !SAFE_ID.test(source.lessonId as string) ||
-      !SAFE_ID.test(source.stepId as string) ||
-      !SAFE_ID.test(source.objectId as string) ||
       typeof source.lessonId !== "string" ||
       typeof source.stepId !== "string" ||
-      typeof source.objectId !== "string") {
+      typeof source.objectId !== "string" ||
+      !SAFE_ID.test(source.lessonId) ||
+      !SAFE_ID.test(source.stepId) ||
+      !SAFE_ID.test(source.objectId)) {
     throw new RangeError("Unsupported or malformed DOT emphasis cue");
   }
   return {
