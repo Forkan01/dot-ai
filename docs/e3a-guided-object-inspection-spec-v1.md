@@ -1,6 +1,6 @@
 # DOT AI — E3-A Guided Object Inspection Specification v1
 
-**Status: E3-A RED STAGED (2026-10-18). Inert contract and 43 RED tests committed; local RED verification pending. No E3-A GREEN implementation.**
+**Status: E3-A GREEN IMPLEMENTATION STAGED (2026-10-18), user-run verification pending.**
 
 ## 1. Accepted context and roadmap
 
@@ -94,3 +94,32 @@ Select-String -Path "$env:TEMP\dot-e3a-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 If the branch is not local yet, use `git switch --track origin/feature/e3a-guided-object-inspection` instead of `git switch feature/e3a-guided-object-inspection`. A nonzero RED Vitest exit code is **expected**; do not equate planned failure with an accidental regression. Please report actual failed/passing counts, and any unexpected compile/import errors. **Stop after RED verification** until GREEN is separately staged. No merge, deployment or paid API usage.
+
+## October 18, 2026 — RED confirmed and bounded GREEN staged
+
+**User-run RED verification:** On clean synchronized `feature/e3a-guided-object-inspection`, focused Vitest executed both E3-A files with **22 failed, 21 passed (43 total), 2 failed files**, duration **943ms**. This satisfies the requested RED checkpoint. The provided summary has no visible import/compile failure; full failure traces were not supplied.
+
+**GREEN implementation now committed:**
+
+- `lib/exploreGuidedInspection.ts`: pure `createExploreGuidedInspectionIntent` calls the accepted `createExploreTeachingStepPreview` to validate sequence/lesson/viewpoints/live objects/index/viewport. Returns **null for overview**, otherwise a detached seven-field selection intent grounded in the validated teaching step and actual live object label. Does not mutate a scene, schedule a camera transition, choose an object without user intent or invoke a provider.
+- `components/StudentExplore.tsx`: a circuit-only, accessible **Inspect this component** button on each object teaching step. A click calls `inspectTeachingObject`, validates the currently live lesson and authored step and delegates to the existing `selectObject(intent.objectId)`. The UI reports **selection requested**, not synchronously confirmed; the canvas's existing callbacks remain the source of verified selection and properties.
+- Existing E1/E2 tests/source contracts and E2-C1/C2 camera/guide handlers preserved. No code changes in renderer, particle engine, scene editing/Undo, Infographic, Studio, external API, dependencies or persistence. A source and inherited-assertion review confirmed one canvas, accepted E2-B guard/signature, and no camera/selection side-effects from advancing a guide step.
+
+**No GREEN test count is claimed as verified yet.** If all 43 new tests pass, the **projected** full suite is 1,965 tests across 135 files; these are not actual post-GREEN results. Do not declare E3-A complete until full automated GREEN and eight browser checks are user-confirmed.
+
+### Post-GREEN verification (PowerShell)
+
+```powershell
+git switch feature/e3a-guided-object-inspection
+git pull --ff-only
+git status
+npx vitest run tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3a-focused-green.log"
+Select-String -Path "$env:TEMP\dot-e3a-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npx vitest run
+npm run build
+git status
+```
+
+If the focused test command fails, inspect errors rather than claiming an all-GREEN result. After all local automated checks pass, execute E3-A browser acceptance, separately. No merge/deployment/provider integration is authorized.
