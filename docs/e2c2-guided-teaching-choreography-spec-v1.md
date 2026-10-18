@@ -1,7 +1,7 @@
 # DOT AI — E2-C2 Guided Teaching Choreography Specification v1
 
-**Status: SPEC-ONLY STAGED (2026-10-18). No E2-C2 source or tests implemented.**  
-**Prerequisite:** E2-C1 manual browser checks 1–8 are user-reported passed, but full **post-first-RAF-timestamp** lint/tests/TypeScript/build/clean-tree evidence is still pending. Do not start E2-C2 RED/GREEN implementation or call E2-C1 100% accepted until those checks pass.
+**Status: E2-C2 RED STAGED (2026-10-18). Typed inert contract, offline authored fixture and new tests committed; no GREEN implementation.**  
+**Prerequisite fulfilled:** User provided post-first-RAF-timestamp local verification: lint clean, TypeScript passed, 1,869/1,869 tests across 131/131 files, production build passed, Git clean; browser checks 1–8 were previously reported passed. **E2-C1 is 100% user-accepted.**
 
 ## 1. Scope and product behavior
 
@@ -84,7 +84,7 @@ The preview's camera MUST be computed through the accepted `createExploreViewpoi
 
 ## 5. Testing and verification (separate RED→GREEN→acceptance)
 
-**Prerequisite gate:** On latest E2-C1 branch, user runs: `npm run lint`, focused camera tests, full `npx vitest run` (expected baseline 1,869/1,869), `npx tsc --noEmit`, `npm run build`, `git status`. Do not infer those results from the earlier pre-repair tests.
+**Prerequisite gate SATISFIED:** After first-RAF fix, user supplied `npm run lint` (pass), `npx tsc --noEmit` (pass), full `npx vitest run` (**1,869/1,869** in **131/131 files**), `npm run build` (pass), `git status` (clean), plus earlier browser checks 1–8 (pass).
 
 **RED stage only after prerequisite:** Add inert typed pure placeholder `lib/exploreTeachingSequence.ts`, authored fixture `lib/exploreTeachingSequenceFixtures.ts` and tests under `tests/e2c2*.test.ts` on this branch. Leave all accepted files untouched at RED. Record actual failing/passing tests before GREEN. Test strict schema/ids/references/text bounds, detachment, stale live scene and viewport safety, camera preview equivalence, current edited Switch location, and absence of scene/selection/Undo/provider side effects. Add UI integration expectation tests (guide controls, explicit activation, no duplicate RAF/canvas, reduced motion, cancellation and accessible status).
 
@@ -98,4 +98,26 @@ The preview's camera MUST be computed through the accepted `createExploreViewpoi
 
 No merge, deployment, API expense, new scene semantics, inner-object view, circuit physics, autonomous camera tours, AI model-generated lessons, animations of electrical current, modifications to frozen modes or DOT particle engine. E2-C2 creates only a safe authored, **student-invoked teaching layer on top of the existing view-only camera**.
 
-**Next action:** Complete the E2-C1 post-repair green gates. Then begin E2-C2 RED on this feature branch, report actual results, and proceed to GREEN only after the RED checkpoint is recorded.
+**Next action:** User pulls this RED-only E2-C2 branch, runs the two focused RED test files and reports actual passed/failed counts. Proceed to GREEN only after the failed RED checkpoint is recorded.
+
+## October 18, 2026 — E2-C2 RED staged, local test run pending
+
+The accepted E2-C1 branch passed all post-repair gates as recorded above. A separate `feature/e2c2-guided-teaching-choreography` branch contains only these **new E2-C2 files** in addition to this spec:
+
+- `lib/exploreTeachingSequence.ts`: typed pure-contract API with **intentionally inert, throwing RED-only implementations**; must not be mistaken for completed feature code.
+- `lib/exploreTeachingSequenceFixtures.ts`: four-step offline authored circuit sequence (overview → battery → switch → bulb), reusing existing Overview/Switch E2 viewpoints and E1 authored object teaching metadata. No new camera target or physics.
+- `tests/e2c2ExploreTeachingSequence.test.ts`: **33 new** validation/fixture/preview contract tests.
+- `tests/e2c2GuidedTeachingUi.test.ts`: **20 new** explicit learner UI integration and safety tests.
+
+**Total 53 newly authored RED tests across 2 new test files**. Baseline is 1,869/131; if all new tests are implemented later, projected full suite would be **1,922 tests across 133 files**, not a verified GREEN result. RED currently has no recorded local execution; do not claim exact passed/failed counts. Accepted source files, existing tests, canvas renderer, E2-C1 camera interpolation, Infographic and Studio were left untouched.
+
+### User-run RED checkpoint (PowerShell)
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2c2-guided-teaching-choreography
+npx vitest run tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts --reporter=dot *> "$env:TEMP\dot-e2c2-red.log"
+Select-String -Path "$env:TEMP\dot-e2c2-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+A nonzero RED exit code is intentional, because `createExploreTeachingSequence`, `createExploreTeachingStepPreview` and guided UI are not implemented. Capture unexpected compile or import errors separately; those are not valid RED evidence. **STOP after reporting the actual RED results**. No GREEN changes, deployment, merge or API billing are authorized at this checkpoint.
