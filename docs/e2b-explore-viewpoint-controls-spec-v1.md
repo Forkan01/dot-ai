@@ -1,6 +1,6 @@
 # DOT AI — E2-B Circuit Explore Viewpoint Controls v1
 
-**Status:** E2-A 100% accepted; E2-B RED locally verified (16 failed, 16 passed / 32 tests), GREEN implementation authorized (2026-10-18).
+**Status:** E2-B RED verified; GREEN code committed and source-reviewed; local focused/full and browser acceptance pending (2026-10-18).
 
 ## Accepted baseline
 
@@ -85,3 +85,26 @@ The user fetched and checked out `feature/e2b-explore-viewpoint-controls` and ra
 **GREEN authorization:** implement strictly the existing Explore view-only camera controls; alter only `components/StudentExplore.tsx` and the one explicitly superseded E2-A no-UI assertion in `tests/e2aExploreViewpointFixtures.test.ts`. Preserve both new E2-B RED suites unchanged. Existing E2-A camera/fixture contract, renderer, Infographic/Studio and B3/B4 actions remain frozen. Do not assert tests passing until user local GREEN execution.
 
 E2-B progress estimate **40%** at this gate.
+
+
+## October 18, 2026 — GREEN committed; local GREEN not yet run
+
+E2-B implementation now committed on `feature/e2b-explore-viewpoint-controls` after the user's **16 failed/16 passed RED** checkpoint.
+
+**Committed source changes:**
+- `components/StudentExplore.tsx`: import the accepted E2-A pure `createExploreViewpointPreview` and authored `getCircuitExploreViewpoints`; add a session-local viewpoint status; derive circuit-only options; expose native keyboard-friendly buttons in the existing Explore camera panel, disabled until `liveSceneReady`; call `createExploreViewpointPreview(circuitViewpoints, activeLesson, currentObjects, viewpointId, window.innerWidth, window.innerHeight)` only inside an explicit click handler. Success invokes **only** `setViewport(result.camera)` and `setViewpointFeedback`. Errors update feedback and leave camera/scene unchanged. Buttons never issue selection, edit or approval/Undo commands. Sun/Earth has no circuit-only buttons.
+- `tests/e2aExploreViewpointFixtures.test.ts`: replace its **single obsolete negative** assertion `not.toContain("createExploreViewpointPreview(")` with a positive `toContain` assertion, with a rationale comment. The other E2-A fixture/renderer/camera regressions remain untouched.
+- `docs/e2b-browser-qa.md`: seven browser checks focusing on identity overview, live switch recentering, view-only selection/Undo safety, keyboard/mobile, topic reset and frozen modes.
+- Original **32 E2-B RED tests are unchanged**. Static GitHub preflight checked the guarded handler, exact E2-A call, accessible circuit-only fixture options, one original canvas, no editor state setters in the new handler, the one documented assertion repair, and preserved legacy behavior. Static checks are **not executable Vitest or browser evidence**.
+
+GitHub comparison to E2-A shows **only** those two existing files altered; other E2-B additions are its specification, 2 test files and browser QA. The renderer, underlying lesson/camera/viewpoint contracts and fixtures, original safety implementation, Infographic, Studio, APIs and dependencies remain unchanged.
+
+**Next checkpoint:** user pulls this branch and runs the E2-B 32 tests **plus** the changed 14-test E2-A fixture suite: projected **46/46 in 3 files**. Only after focused GREEN, run the full project suite (projected **1,808/1,808 in 129 files**), lint, TS, build, clean Git and seven real browser checks. **E2-B is estimated ~85%, not accepted until explicit user sign-off.**
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2b-focused.log"
+Select-String -Path "$env:TEMP\dot-e2b-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If any tests fail, inspect the exact assertion messages before attempting the smallest bounded repair; no merge/deployment/provider/next-stage work is authorized.
