@@ -271,6 +271,8 @@ export function createExploreLessonTeachingState(
         current.label !== source.label ||
         !current.position || !Number.isFinite(current.position.x) ||
         !Number.isFinite(current.position.y) ||
+        current.position.x < 0 || current.position.x > 1 ||
+        current.position.y < 0 || current.position.y > 1 ||
         !Number.isFinite(current.scale) || current.scale <= 0 ||
         !Number.isFinite(current.rotation)) {
       throw new RangeError("Explore live object identity is stale or mismatched");
