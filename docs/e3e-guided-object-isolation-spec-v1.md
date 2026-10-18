@@ -1,6 +1,6 @@
 # DOT AI — E3-E Guided Object Isolation Specification v1
 
-**Status: E3-E RED STAGED (2026-10-18). User-run RED verification pending; no accepted runtime modifications or GREEN implementation.**
+**Status: E3-E GREEN IMPLEMENTATION STAGED (2026-10-18). RED verified by user: 36 failed, 21 passed (57 total); user-run GREEN verification and browser acceptance pending.**
 
 ## Accepted Explore baseline and purpose
 
@@ -94,3 +94,41 @@ Select-String -Path "$env:TEMP\dot-e3e-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 **RED is expected to fail** until the pure functions and UI are implemented. Report the actual failed/passed counts and any unexpected TypeScript/import errors before proceeding. The intentionally inert placeholder should *not* be treated as working functionality. Do not implement GREEN, merge or deploy before RED is verified. Keep E3-A/B/C/D, E1/E2, frozen Infographic/Studio, DOT engine/renderer and provider routes unchanged.
+
+
+## October 18, 2026 — RED observed, bounded GREEN implementation committed
+
+The user checked out clean and synchronized `feature/e3e-guided-object-isolation` and ran both dedicated RED test files:
+
+- **RED: 2 test files failed; 36 tests failed, 21 passed, 57 total**, duration **1.50 seconds**.
+- This is an observed failing checkpoint. No import/setup error was visible in the summary; the individual failure traces were not provided.
+- The original accepted E3-D baseline was **2,129/2,129 tests in 141 files**, lint/TypeScript/build clean, and eight browser checks user-confirmed.
+
+E3-E GREEN implementation now staged **only on the isolated E3-E branch**, modifying exactly three authorized runtime paths:
+
+1. `lib/exploreObjectIsolation.ts`: pure trusted authored cue based on E3-A's validated live inspection; strictly checked five fields and immutable per-frame group construction. Exactly the selected group is **reused by reference**; other groups receive detached, opacity-scaled `Dot` copies. All live objects, group owners, dot ID uniqueness, finite attributes, 8192-dot cap and strict bounds are validated **before** any cloned output is returned. The existing renderer's standard alpha path remains unchanged.
+2. `components/StudentExplore.tsx`: explicit **Isolate this component** / **Exit solo view** native accessible toggle on circuit object-specific steps, revision-numbered nullable command and clear no-physics feedback. Validates current authored step/live scene. Cancels on guide navigation, Pan, E3-B highlight, E3-C motion and E3-D particle inspection. Solo View itself cancels other decorative read-only modes and never selects, pans, edits or mutates actual particles.
+3. `components/SolarSystemCanvas.tsx`: optional default-null command, stable cancellation callback/ref and latest revision guard. Revalidates cue against actual mounted lesson, semantic objects and canonical DOT groups. Each frame of the **same single render loop** uses the pure adapter to supply view-only `renderGroups` to the **same existing `renderMultiObjectScene` call**, never assigning detached dots to `previewRef` or the editor. Clears on resize, unmount, drag/property edit, B3/B4 through pauseForEditing, scene/timeline/sequence edits, Pan, topic change and other E3 cues.
+
+**Source-only review** confirms one existing `<SolarSystemCanvas>`, one `createAnimationLoop(` and one `renderMultiObjectScene(`; E3-A/E3-B/E3-C/E3-D, E2 camera, B3/B4, Home, Infographic and Studio are not edited. The original accepted test files and dependencies remain untouched.
+
+**All E3-E GREEN tests are still unverified** until a user runs the following commands. The projected focused regression is **376/376 tests across 15 files**; projected full regression is **2,186/2,186 across 143 files**. These are projections, **not** actual passing results.
+
+### Local PowerShell GREEN verification
+
+```powershell
+git switch feature/e3e-guided-object-isolation
+git pull --ff-only
+git status
+
+npx vitest run tests/e3eObjectIsolationContract.test.ts tests/e3eGuidedObjectIsolationUi.test.ts tests/e3dParticleDrillDownContract.test.ts tests/e3dParticleDrillDownUi.test.ts tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3e-focused-green.log"
+Select-String -Path "$env:TEMP\dot-e3e-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npm run lint
+npx tsc --noEmit
+npx vitest run
+npm run build
+git status
+```
+
+If a test or build fails, report the exact failure trace; fix within E3-E and reverify. The existing native Vitest config warning is separately nonblocking. **Do not mark E3-E accepted until full GREEN passes followed by eight browser checks.** No merge, deployment, paid API call, or frozen mode change.
