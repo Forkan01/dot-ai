@@ -157,10 +157,14 @@ describe("E3-C RED — pure render-only DOT motion sampler",()=>{
     });
   });
   it("scales displacement responsively using original 800x600 geometry",()=>{
+    // 400x300: center (200,150), current dot exactly 20px to the right.
+    const halfDots:Dot[]=[{
+      id:17,x:220,y:150,targetX:221,targetY:152,radius:3,opacity:0.8,
+    }];
     const result=sampleExploreDotMotion(
-      cue(),shape(),dots(),400,300,0,300
+      cue(),shape(),halfDots,400,300,0,300
     );
-    expect(result.dots?.[0]).toMatchObject({x:424,y:300});
+    expect(result.dots?.[0]).toMatchObject({x:224,y:150});
   });
   it("uses current live dot positions even when targets are distant",()=>{
     const current=dots();
