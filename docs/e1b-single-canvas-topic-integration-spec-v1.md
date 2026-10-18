@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** Specification approved by E1-A completion; RED tests and typed placeholders pending local RED verification (2026-10-18).
+**Status:** E1-B specification and 48 intentionally RED tests staged; user local RED verification pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -62,3 +62,24 @@ RED must be prepared with **new tests and new inert `lib/exploreTopicRouting.ts`
 Test: strict routing/malicious/duplicate query handling; existing Sun/Earth prompt behavior; circuit Explore-only prompt; input bounds/no network; Home visible link; same one canvas and optional existing renderer initialization; authored circuit roles and no Sun/Earth-only UI; subject switching stale-state boundary; original Infographic/Studio SSR; keyboard/accessibility basics; production route compilation.
 
 **Projected target** = `1,643 + (new E1-B tests)` tests over `121 + (new E1-B files)` files; verify the actual count after RED files are written. Passing tests do not alone prove client-side topic switching: user performs browser acceptance with direct URLs, Home prompt, Back/reload, selection and B3/B4 on circuit, then Infographic/Studio regression. E1-B **100%** only upon automated GREEN plus browser sign-off.
+
+## October 18, 2026 — RED staged, no application changes
+
+- New `lib/exploreTopicRouting.ts` contains an **inert typed RED placeholder**, returning the original Sun/Earth topic. It is not GREEN and must not be used as evidence of circuit routing.
+- `tests/e1bExploreTopicRouting.test.ts`: **24** tests for allowlisted query/topic safety, warning/fallback, unsupported IDs, duplicate/malicious inputs, Home circuit prompts, preserving solar/Infographic routing and no external API.
+- `tests/e1bExploreTopicUi.test.ts`: **24** tests for the original single canvas/renderer, optional lesson initialization, selected teaching, full-navigation reset boundary, circuit-specific UI controls, accessible warning, B3/B4 callbacks and preserved Infographic/Studio regressions.
+- **48 additional tests in 2 additional files.** After GREEN, projected full suite is **1,691 tests in 123 files** (previous accepted E1-A: 1,643 in 121). This count is projected and NOT user verified.
+- GitHub blob comparison against accepted E1-A confirms **no changes** to `SolarSystemCanvas`, `StudentExplore`, `StudentHome`, `studentLearningRoutes`, `StudentInfographic`, `DotWorkspace`, E1-A lesson contract/fixtures or `package.json`. No merges, deps, paid AI, backend deployment or other mode work.
+- **Await user-run RED.** Do not add GREEN application code or claim exact RED failure count before observed user output.
+
+### Windows RED checkpoint
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e1b-explore-topic-integration
+
+npx vitest run tests/e1bExploreTopicRouting.test.ts tests/e1bExploreTopicUi.test.ts --reporter=dot *> "$env:TEMP\\dot-e1b-red.log"
+Select-String -Path "$env:TEMP\\dot-e1b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If a local E1-B branch exists, use `git switch feature/e1b-explore-topic-integration` and `git pull --ff-only`. Failures are **expected**; send observed file/test counts. E1-B progress: **30% estimated, RED prepared**. E1-A: **100% accepted**.
