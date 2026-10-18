@@ -1,6 +1,6 @@
 # DOT AI — E3-G Guided Two-Dot Measurement Specification v1
 
-**Status (2026-10-18): E3-G GREEN IMPLEMENTATION STAGED. RED user-verified: 43 failed, 22 passed (65 total); GREEN automated and browser acceptance pending.**
+**Status (2026-10-18): E3-G VITEST/TYPECHECK/BUILD GREEN USER-VERIFIED: 2,315/2,315 full tests, 65/65 dedicated, clean TypeScript/build; one ESLint hook dependency warning corrected in branch. Post-fix lint check and browser acceptance pending.**
 
 ## Accepted baseline and educational goal
 
@@ -155,3 +155,32 @@ git status
 Expected/projection **only**: **65/65 dedicated E3-G** and **2,315/2,315 full Vitest across 147 files**. The extended E2/E3-A–G focused regression is projected **505 tests across 19 files**. Do not claim GREEN until the user's local logs prove it. If failures occur, share the exact error and stop before browser QA. A successful automated gate will be followed by eight user-performed browser acceptance checks; **E3-G is not 100% accepted** until all 8/8 pass.
 
 There are no merges, deployment, paid API integration, frozen Infographic/Studio changes or new circuit-physics claims.
+
+
+## October 18, 2026 — User-run full GREEN evidence and single lint correction
+
+The user uploaded local PowerShell logs from a clean and synchronized `feature/e3g-guided-two-dot-measurement` checkout at `cb96fe7`. These confirm:
+
+- **Dedicated E3-G tests:** **65/65 passed in 2 files** (40 contract + 25 UI), 937ms.
+- **Complete Vitest regression:** **2,315/2,315 passed across 147/147 test files**, duration 61.98s.
+- **TypeScript:** `npx tsc --noEmit` passed with no errors.
+- **Next.js 16.3.5 production build:** `npm run build` passed compilation and TypeScript, generated **7/7 static pages**.
+- **Git:** branch synchronized and working tree clean after build.
+- **ESLint:** `npm run lint` exited with **0 errors and one warning**, `react-hooks/exhaustive-deps` at `components/SolarSystemCanvas.tsx:1265:6`: the existing canvas-rendering `useEffect` dependency list omitted stable `stopDotDistance`. This is **not a warning-free lint result**.
+- Existing Vite native config-loader ESM/CommonJS advisory during Vitest is nonblocking.
+
+**Bounded fix:** commit `11a5f114a89f3f5d5ca6d0bbacb28a1cad7b8beb` adds **only `stopDotDistance`** to the existing rendering effect dependency array. Callback identity is already stabilized with `useCallback`, so no new renderer/RAF/geometry/picking logic was changed. Source compare with the user-verified implementation shows **one changed line in `components/SolarSystemCanvas.tsx`**. The fix still needs user-run lint/typecheck/build validation; do not claim warning-free ESLint yet.
+
+### Next short local verification
+
+```powershell
+git pull --ff-only
+git status
+npm run lint
+npx tsc --noEmit
+npm run build
+npx vitest run tests/e3gDotDistanceContract.test.ts tests/e3gGuidedDotDistanceUi.test.ts
+git status
+```
+
+The full 2,315/2,315 regression was verified before this narrowly scoped hook dependency fix; there is no behavioral code change. Proceed to eight browser checks only after lint is clean and post-fix checks succeed. The milestone is **NOT 100% accepted** before explicit user browser acceptance; no merge, deployment, API charge or frozen mode change.
