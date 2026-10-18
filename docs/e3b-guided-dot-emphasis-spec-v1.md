@@ -1,6 +1,6 @@
 # DOT AI — E3-B Guided DOT Emphasis Specification v1
 
-**Status: E3-B RED STAGED (2026-10-18), local RED verification pending. No GREEN implementation or accepted runtime modification.**
+**Status: E3-B GREEN IMPLEMENTATION STAGED (2026-10-18); user-run automated verification and browser acceptance pending.**
 
 ## 1. Agreed Explore-first roadmap and accepted baseline
 
@@ -97,3 +97,37 @@ Select-String -Path "$env:TEMP\dot-e3b-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 An intentionally failing RED outcome is expected. Record the number of failed/passed tests **and any unexpected import or compile errors**; the latter are harness problems, not satisfactory RED evidence. **Stop before E3-B GREEN implementation** until the test result is reported. No merge, deployment, paid provider calls or frozen mode changes.
+
+## October 18, 2026 — RED verified, bounded GREEN implementation staged
+
+User's RED run on a clean, synchronized `feature/e3b-guided-dot-emphasis` branch verified **2 failed files, 34 failed tests, 19 passed tests, 53 total**, duration **1.04s**. Failures are expected while the pure cue/sampler are inert and UI/canvas integration absent. The summary does not show unexpected import errors, although individual failure traces were not provided.
+
+**GREEN staged on this branch:**
+
+1. `lib/exploreDotEmphasis.ts`: pure validated authored cue reuses the accepted E3-A real-object inspection intent, returning only five trusted fields (or null overview). Sampler validates exact cue fields, bounded fixed duration/cycles, types and finite nonnegative timestamps, returns isolated RGB color override pulses and reduced-motion no-flash behavior. No DOT object or particle mutations, provider, clock or DOM access.
+2. `components/StudentExplore.tsx`: optional **Highlight this component** action on circuit object steps only; validates live scene and authored teaching step, issues a revision-numbered cue, produces clear non-physics feedback, handles reduced-motion opt-out, and cancels a decorative cue on explicit guide navigation via a small separate helper. No auto-start, selection, camera or B3/B4 mutation.
+3. `components/SolarSystemCanvas.tsx`: backward-compatible optional default-null command; validates against actual mounted lesson/current canvas scene and current authored step; queues at most one cue ref; samples inside the **existing single canvas animation loop and single renderer call** via the existing per-object color style. Repeated clicks replace the cue; resize, editing and drag invalidate it; keyed session and canvas unmount clear it. No new RAF, timers, changing geometry or dot ownership.
+4. No edits to DOT engine, renderer implementation, particle transition, scene schema, E1/E2/E3-A contracts/fixtures, accepted regression tests, Infographic, Studio, package dependencies or API/provider routes.
+
+Source-level compatibility inspection confirms the same single `<SolarSystemCanvas>`, same accepted E2 camera timing signature, only one `createAnimationLoop(` and `renderMultiObjectScene(` in shared canvas source, intact E3-A Inspect and E2-C2 Focus controls, and no direct selection/camera/scene-edit commands in Highlight handler.
+
+**All GREEN tests are still unverified** until user runs them. **Projected** complete regression is **2,018 tests across 137 files**, not yet an observed result. E3-B remains unaccepted until full automated GREEN plus separate browser QA.
+
+### User-run GREEN verification (PowerShell)
+
+```powershell
+git switch feature/e3b-guided-dot-emphasis
+git pull --ff-only
+git status
+
+npx vitest run tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3b-focused-green.log"
+Select-String -Path "$env:TEMP\dot-e3b-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npm run lint
+npx tsc --noEmit
+npx vitest run
+npm run build
+git status
+```
+
+If the focused test run fails, review its saved log before interpreting failures or running browser acceptance. The `vitest.config.ts` native-config warning from earlier milestones is non-blocking but still tracked. No merge, deployment, paid API integration or frozen-mode modification has been performed.
