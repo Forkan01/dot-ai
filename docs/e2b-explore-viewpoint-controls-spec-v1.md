@@ -1,6 +1,6 @@
 # DOT AI — E2-B Circuit Explore Viewpoint Controls v1
 
-**Status:** E2-B RED verified; GREEN code committed and source-reviewed; local focused/full and browser acceptance pending (2026-10-18).
+**Status:** E2-B focused GREEN locally verified (46/46 tests in 3/3 files); full regression and browser acceptance pending (2026-10-18).
 
 ## Accepted baseline
 
@@ -108,3 +108,28 @@ Select-String -Path "$env:TEMP\dot-e2b-focused.log" -Pattern "Test Files|Tests "
 ```
 
 If any tests fail, inspect the exact assertion messages before attempting the smallest bounded repair; no merge/deployment/provider/next-stage work is authorized.
+
+
+## October 18, 2026 — Focused GREEN locally verified
+
+The user pulled E2-B GREEN code from the tracking feature branch and ran:
+
+```powershell
+npx vitest run tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2b-focused.log"
+```
+
+Actual local result: **3/3 test files passed; 46/46 tests passed** (32 new E2-B + 14 E2-A fixtures), duration **1.92 seconds**. This verifies the focused GREEN checkpoint and the intentionally superseded E2-A no-UI assertion.
+
+**Still pending:** complete regression (projected 1,808/1,808 across 129 files), `npm run lint`, `npx tsc --noEmit`, `npm run build`, synchronized clean `git status`, and user browser checks 1–7 in `docs/e2b-browser-qa.md`. Do not claim E2-B 100% or start E2-C before both remaining gates pass. **Estimated E2-B progress: 90%.**
+
+Next local verification:
+
+```powershell
+git pull --ff-only
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e2b-full.log"
+Select-String -Path "$env:TEMP\dot-e2b-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
