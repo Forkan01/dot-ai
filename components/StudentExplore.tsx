@@ -32,6 +32,7 @@ import { createExploreTeachingStepPreview } from "@/lib/exploreTeachingSequence"
 import { createExploreGuidedInspectionIntent } from "@/lib/exploreGuidedInspection";
 import { createExploreDotEmphasisCue, type ExploreDotEmphasisCueV1 } from "@/lib/exploreDotEmphasis";
 import { createExploreDotMotionCue, type ExploreDotMotionCueV1 } from "@/lib/exploreDotMotion";
+import { createExploreParticleDrillDownCue, type ExploreParticleDrillDownCueV1, type ExploreParticleSnapshotV1 } from "@/lib/exploreParticleDrillDown";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -92,6 +93,18 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     readonly cue: ExploreDotMotionCueV1;
   } | null>(null);
   const dotMotionRevisionRef = useRef(0);
+  const [dotInspectionCommand, setDotInspectionCommand] = useState<{
+    readonly revision: number;
+    readonly cue: ExploreParticleDrillDownCueV1;
+  } | null>(null);
+  const dotInspectionRevisionRef = useRef(0);
+  const [particleSnapshot, setParticleSnapshot] =
+    useState<ExploreParticleSnapshotV1 | null>(null);
+  // Stable cancellation lets actual edits/resize stop the inspection safely.
+  const cancelGuidedParticleDrillDown = useCallback(() => {
+    setDotInspectionCommand(null);
+    setParticleSnapshot(null);
+  }, []);
   // Decorative cues never survive an authored guide navigation.
   const cancelGuidedDotEmphasis = () => setDotEmphasisCommand(null);
   const cancelGuidedDotMotion = () => setDotMotionCommand(null);
@@ -337,6 +350,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       }
       cancelGuidedDotEmphasis();
       cancelGuidedDotMotion();
+      cancelGuidedParticleDrillDown();
       teachingStepIndexRef.current = targetIndex;
       setTeachingStepIndex(targetIndex);
       setTeachingFeedback(
@@ -410,6 +424,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         return;
       }
       setDotMotionCommand(null);
+      cancelGuidedParticleDrillDown();
       dotEmphasisRevisionRef.current += 1;
       setDotEmphasisCommand({ revision: dotEmphasisRevisionRef.current, cue });
       setTeachingFeedback(
@@ -445,6 +460,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         );
         return;
       }
+      cancelGuidedParticleDrillDown();
       dotMotionRevisionRef.current += 1;
       setDotMotionCommand({ revision: dotMotionRevisionRef.current, cue });
       setTeachingFeedback(
@@ -452,6 +468,41 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       );
     } catch {
       setTeachingFeedback("DOT motion unavailable for this live scene.");
+    }
+  };
+
+  // E3-D: read-only particle picking is entirely separate from drag/selection.
+  const toggleGuidedParticleDrillDown = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("DOT particle inspection requires a ready live scene.");
+      return;
+    }
+    if (dotInspectionCommand !== null) {
+      setDotInspectionCommand(null);
+      setParticleSnapshot(null);
+      setTeachingFeedback("Individual DOT particle inspection closed.");
+      return;
+    }
+    try {
+      const cue = createExploreParticleDrillDownCue(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (cue === null) {
+        setTeachingFeedback("The circuit overview has no one component's dots to inspect.");
+        return;
+      }
+      setDotEmphasisCommand(null);
+      setDotMotionCommand(null);
+      setParticleSnapshot(null);
+      setNavigationMode("select");
+      dotInspectionRevisionRef.current += 1;
+      setDotInspectionCommand({ revision: dotInspectionRevisionRef.current, cue });
+      setTeachingFeedback(
+        "Click a real dot in this component to inspect DOT illustration data, not electrons or circuit physics."
+      );
+    } catch {
+      setTeachingFeedback("Particle inspection unavailable for the live DOT scene.");
     }
   };
 
@@ -481,6 +532,9 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           initialExploreLesson={activeLesson}
           dotEmphasisCommand={dotEmphasisCommand}
           dotMotionCommand={dotMotionCommand}
+          dotInspectionCommand={dotInspectionCommand}
+          onParticleInspectionChange={setParticleSnapshot}
+          onParticleInspectionCancel={cancelGuidedParticleDrillDown}
           earthPosition={earthMoved ? { x: 0.56, y: 0.35 } : { x: 0.72, y: 0.53 }}
           onSelectionChange={setSelectedObjectId}
           onSceneChange={setObjects}
@@ -528,7 +582,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           </button>
           <button type="button" aria-label="Pan mode"
             aria-pressed={navigationMode === "pan"}
-            onClick={() => setNavigationMode("pan")}
+            onClick={() => { cancelGuidedParticleDrillDown(); setNavigationMode("pan"); }}
             className={"flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 " +
               (navigationMode === "pan" ? "border-cyan-400/50 bg-blue-500/25 text-white" : "border-white/10 text-slate-300 hover:bg-white/10")}>
             Pan
@@ -660,6 +714,33 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                 Show DOT movement
               </button>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Inspect individual DOT particles"
+                aria-pressed={dotInspectionCommand !== null}
+                disabled={!liveSceneReady}
+                onClick={() => toggleGuidedParticleDrillDown(teachingStepIndexRef.current)}
+                className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                {dotInspectionCommand ? "Exit dot inspection" : "Inspect individual dots"}
+              </button>
+            )}
+            {dotInspectionCommand && (
+              <div role="status" aria-live="polite"
+                aria-label="DOT particle inspection result"
+                className="mt-2 rounded-xl border border-cyan-300/20 p-3 text-xs leading-5 text-slate-200">
+                {particleSnapshot ? (
+                  <p>
+                    DOT illustration particle #{particleSnapshot.dotId} in {particleSnapshot.objectId}.
+                    Current X {particleSnapshot.x.toFixed(1)}, Y {particleSnapshot.y.toFixed(1)};
+                    target X {particleSnapshot.targetX.toFixed(1)}, Y {particleSnapshot.targetY.toFixed(1)};
+                    radius {particleSnapshot.radius.toFixed(1)}, opacity {particleSnapshot.opacity.toFixed(2)};
+                    {particleSnapshot.groupDotCount} dots in this illustrated group.
+                    Snapshot at click time, not electrons or simulated circuit physics.
+                  </p>
+                ) : (
+                  <p>Click a visible dot in this component. These are DOT illustration particles, not physical circuit internals.</p>
+                )}
+              </div>
             )}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" aria-label="Back teaching step"
