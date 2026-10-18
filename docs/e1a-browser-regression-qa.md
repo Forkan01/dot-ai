@@ -1,6 +1,6 @@
 # DOT AI — E1-A Browser Regression Acceptance
 
-**Status:** User browser checks pending (2026-10-18).
+**Status:** User browser acceptance confirmed (2026-10-18).
 
 ## Verified automated prerequisites
 
@@ -28,3 +28,7 @@ Report `E1-A-1 through E1-A-6 PASS` or the failing check, observed behavior and 
 ## After acceptance
 
 Once the user confirms browser smoke checks, record E1-A as **100% accepted**, then open **E1-B** on a new isolated branch from that accepted checkpoint. E1-B will connect safe topic selection and authored teaching metadata to the existing single Explore canvas without a new renderer or changing accepted B4 behavior. Begin E1-B with design/specification and intentional RED tests; require real RED verification before GREEN.
+
+## October 18, 2026 — E1-A browser QA accepted
+
+Following the six-check browser regression checklist, the user confirmed **“yes, done”**. Record the six compact manual smoke checks as user-reported passing, without claiming independent direct browser execution by the assistant. E1-A acceptance complete; begin E1-B RED on an isolated branch.
