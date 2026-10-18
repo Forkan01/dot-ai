@@ -1203,7 +1203,7 @@ export default function SolarSystemCanvas({
               dot => dot.id === probe.firstDotId
             );
             const second = probe.secondDotId === null ? null :
-              group?.dots.find(dot => dot.id === probe.secondDotId);
+              (group?.dots.find(dot => dot.id === probe.secondDotId) ?? null);
             if (!object || !group || !first ||
                 (probe.secondDotId !== null && !second)) {
               stopDotDistance();
@@ -1219,7 +1219,7 @@ export default function SolarSystemCanvas({
                   context.stroke();
                 }
                 for (const dot of [first, second].filter(
-                  (value): value is typeof first => value !== null
+                  (value): value is NonNullable<typeof first> => value != null
                 )) {
                   const radius = object.shape === "dot"
                     ? getDotPrimitiveRadius(object.scale, canvas.width, canvas.height)
@@ -1871,7 +1871,7 @@ export default function SolarSystemCanvas({
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
     refreshSequenceBaseline, pruneSequenceForTracks,
-    stopParticleInspection, stopObjectIsolation, stopDotConstruction,
+    stopParticleInspection, stopObjectIsolation, stopDotConstruction, stopDotDistance,
   ]);
 
   // Process selection/reordering commands before any pending approval, so a
@@ -2323,6 +2323,7 @@ export default function SolarSystemCanvas({
     stopParticleInspection();
     stopObjectIsolation();
     stopDotConstruction();
+    stopDotDistance();
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
@@ -2422,7 +2423,7 @@ export default function SolarSystemCanvas({
     timelineCommand, pauseForEditing, publishTimeline,
     onSceneChange, onPropertiesChange, onTimelineStatus,
     pauseSequence, pruneSequenceForTracks, stopParticleInspection,
-    stopObjectIsolation, stopDotConstruction,
+    stopObjectIsolation, stopDotConstruction, stopDotDistance,
   ]);
 
   useEffect(() => {
@@ -2433,6 +2434,7 @@ export default function SolarSystemCanvas({
     stopParticleInspection();
     stopObjectIsolation();
     stopDotConstruction();
+    stopDotDistance();
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
@@ -2555,7 +2557,7 @@ export default function SolarSystemCanvas({
     sequenceCommand, pauseForEditing, publishSequence,
     onSequenceStatus, onSequenceSelectionChange,
     onSceneChange, onPropertiesChange, stopParticleInspection,
-    stopObjectIsolation, stopDotConstruction,
+    stopObjectIsolation, stopDotConstruction, stopDotDistance,
   ]);
 
   useEffect(() => {
