@@ -1,6 +1,6 @@
 # DOT AI — E2-A Viewpoint Contract Regression Acceptance
 
-**Status:** focused E2-A GREEN verified (44/44); full automated verification and browser smoke acceptance pending (2026-10-18).
+**Status:** focused 44/44 and full 1,776/1,776 automated GREEN verified; browser regression smoke acceptance pending (2026-10-18).
 
 E2-A adds only **offline pure authored viewpoint contracts**, a two-view circuit fixture, and the test coverage. It **does not add visible Overview/Switch Focus controls yet**; this is intentional. E2-B is the separately gated camera/UI integration. Do not mark E2-A failed merely because a new viewpoint button does not appear. Do not claim the student can use an E2-A Switch Focus button in this milestone.
 
@@ -13,7 +13,7 @@ npx vitest run tests/e2aExploreViewpointContract.test.ts tests/e2aExploreViewpoi
 Select-String -Path "$env:TEMP\dot-e2a-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
 ```
 
-Target **44/44 focused passing in 2/2 files**, then **1,776/1,776 full tests in 127/127 files**, `npm run lint`, `npx tsc --noEmit`, `npm run build`, and clean synchronized Git. Counts are projected until confirmed by user output.
+**User verified:** 44/44 focused tests in 2/2 files, then **1,776/1,776 full tests in 127/127 files**, passing `npm run lint`, `npx tsc --noEmit`, `npm run build` and clean synchronized Git. Browser smoke remains to be confirmed.
 
 ## Browser smoke, accepted functionality only
 
