@@ -1,6 +1,6 @@
 # DOT AI — E2-A Authored 2D Explore Viewpoints Contract v1
 
-**Status:** E2-A full automated GREEN locally verified (1,776/1,776 tests in 127/127 files); browser regression acceptance pending (2026-10-18).
+**Status:** E2-A ACCEPTED — 1,776/1,776 automated GREEN and user-confirmed browser regression acceptance (2026-10-18).
 
 ## Accepted starting point
 
@@ -172,3 +172,10 @@ After focused **44/44 GREEN** in 2/2 files, the user pulled the latest E2-A docs
 - `git status`: on tracking `feature/e2a-explore-viewpoints-contract`, synchronized and working tree clean.
 
 **E2-A automated GREEN is complete.** The only remaining milestone gate is user-confirmed browser smoke as defined in `docs/e2a-browser-qa.md`. No visible Switch Focus button is expected in E2-A; E2-B adds camera/UI controls separately **after** E2-A acceptance. Do not merge or deploy. **E2-A estimated progress: 95%.**
+
+
+## October 18, 2026 — E2-A acceptance
+
+After user-verified focused **44/44**, full **1,776/1,776** in **127/127 files**, lint, TypeScript, build and clean synchronized branch, user was asked to complete the six-check E2-A browser regression verification of the existing Home, Sun/Earth, circuit lessons, approved Apply/Undo, Infographic/Studio and keyboard/mobile access. The user replied **"verified, next"**. This counts as **user-reported browser acceptance**, not an independently executed assistant browser test.
+
+**E2-A is 100% accepted**. E2-B may begin only on a new isolated branch with docs and intentionally RED tests first. Preserve E2-A's pure viewpoint contract and fixture, accepted E1-A/B/C, single canvas and B3/B4 safety. No merge/deployment, AI spend, new dependencies or modifications to frozen Infographic/Studio.
