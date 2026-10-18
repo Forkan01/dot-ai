@@ -597,6 +597,9 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         );
         return;
       }
+      // Enter the established non-pan inspection navigation mode so a prior
+      // Pan preference does not silently reject the requested reveal.
+      setNavigationMode("select");
       dotConstructionRevisionRef.current += 1;
       setDotConstructionCommand({
         revision: dotConstructionRevisionRef.current, cue,
