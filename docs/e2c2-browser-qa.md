@@ -1,6 +1,6 @@
 # DOT AI — E2-C2 Browser QA: Guided Teaching Choreography
 
-**Status (2026-10-18): Automated GREEN user-verified, browser acceptance pending.**
+**Status (2026-10-18): E2-C2 100% USER-ACCEPTED.** All eight browser checks passed by user report; all automated GREEN checks already passed.
 
 **Verified local automated gates on this feature branch:** focused E2-C2/E2-C1/E2-B **146/146 tests in 6/6 files passed** (2.57s); complete Vitest **1,922/1,922 tests in 133/133 files passed** (53.54s); `npm run lint` passed; `npx tsc --noEmit` passed; `npm run build` passed (Next.js 16.3.5, seven static pages); Git synchronized, working tree clean. One future Vite config-loader warning was non-blocking. These are **user-supplied PowerShell logs**, not an independent assistant-run browser test.
 
@@ -39,3 +39,7 @@ Open `http://localhost:3000/explore?topic=circuit-components` in a desktop brows
 If all pass, report **"E2-C2 browser checks 1–8 passed."** Otherwise report the check number(s), what happened, expected behavior and browser console error if any; provide a screenshot if the issue is visual.
 
 **Acceptance gate:** Full automated GREEN is recorded, but E2-C2 stays **browser acceptance pending** until the user explicitly confirms the eight checks. Do not merge, deploy or start the next Explore Engine milestone before this acceptance.
+
+## October 18, 2026 — Final E2-C2 browser acceptance
+
+User explicitly confirmed: **"E2-C2 browser checks 1–8 passed. Complete the E2-C2 acceptance review and continue the agreed Explore Engine roadmap."** This records manual browser checks **8/8 passed**. Together with verified GREEN: **146/146 focused in 6 files**, **1,922/1,922 full Vitest in 133 files**, clean ESLint/TypeScript/build and clean Git branch, **E2-C2 is 100% complete and accepted**. This is user-supplied local/browser evidence; the assistant did not independently run the browser. Advance to the agreed **E3 Explore interactions** milestone on a new isolated branch. No merge/deployment/paid provider integration or frozen Infographic/Studio changes authorized.
