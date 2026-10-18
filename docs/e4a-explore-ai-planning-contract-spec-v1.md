@@ -1,6 +1,6 @@
 # DOT AI — E4-A Explore AI Planning Contract Specification v1
 
-**Status: E4-A SPEC + RED STAGING (2026-10-19). User-run RED checkpoint pending. GREEN implementation, provider access, UI wiring, merging and deployment NOT authorized.**
+**Status: E4-A SPEC + RED TESTS STAGED (2026-10-19). User-run RED checkpoint pending. GREEN implementation, provider access, UI wiring, merging and deployment NOT authorized.**
 
 ## 1. Goal and accepted baseline
 
@@ -114,3 +114,31 @@ Do not edit previously accepted source or tests, current pages/routes, AI endpoi
 After the user reports RED failing/pass counts, request/perform **separately authorized GREEN** on this branch only. Existing test suite baseline **2,315 in 147 files**; eventual full target equals baseline plus count of new tests (a **projection**, not evidence). Run focused/full Vitest, ESLint, TypeScript, Next.js build, clean Git and at most eight appropriately scoped manual browser checks when actual runtime wiring is introduced. A pure contract milestone may instead use review/test acceptance with explicit user approval rather than invent a browser UI that does not exist.
 
 **No E4 provider call, no spending, no merge and no deployment without separate permission.**
+
+
+## 8. October 19, 2026 — Isolated RED staging completed; user handoff
+
+Branch `feature/e4a-explore-ai-planning-contract` created from fully user-accepted `feature/e3g-guided-two-dot-measurement` with **exactly four NEW files**:
+
+- This E4-A contract specification: distinguishes object explanation from new lesson proposal, unverified semantics, strict JSON, existing E1/E2 shape budgets and human approval; prohibits new provider access.
+- `lib/exploreAiPlanningContract.ts`: typed pure API with **three intentionally throwing placeholders** (`buildExploreAiPlanningRequest`, `parseExploreAiPlanningResponse`, `previewExploreAiPlanningResponse`); NO accepted runtime imports it.
+- `tests/e4aExploreAiPlanningRequest.test.ts`: **29 new RED tests** for provider-independent request construction, genuine E1 object ownership, safe/unprivileged context, hostile prompts, strict explanation proposals, unverified evidence, human-review preview and immutable/no-network behavior.
+- `tests/e4aExploreAiLessonProposal.test.ts`: **32 new RED tests** for complete semantic lesson/viewpoint/sequence proposal validation, exact E1/E2 reuse, safe topic IDs, geometry/dot-count/relations, camera/teaching binding, unsupported internals rejection, immutable/no-network behavior, and acceptance of pre-existing Explore/T20/T21/frozen-mode source boundaries.
+
+**New total: 61 tests across 2 new files.** Accepted full regression before these new files: **2,315 tests across 147 files**. Eventual GREEN projection **2,376 tests across 149 files**; this is arithmetic, NOT an observed passing test run.
+
+### PowerShell RED checkpoint
+
+```powershell
+git fetch origin
+git switch feature/e4a-explore-ai-planning-contract
+git pull --ff-only
+git status
+
+npx vitest run tests/e4aExploreAiPlanningRequest.test.ts tests/e4aExploreAiLessonProposal.test.ts --reporter=dot *> "$env:TEMP\dot-e4a-red.log"
+Select-String -Path "$env:TEMP\dot-e4a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If local branch is unknown after fetching, use `git switch --track origin/feature/e4a-explore-ai-planning-contract` instead. Expect **intentional RED failures** because the three exported functions currently throw. The actual number of failed/passed tests is unknown until user-run Vitest. Report the exact summary and any unexpected import/TypeScript/setup error. **Do not run tests in a production environment or place an API key in source.**
+
+**STOP after RED results.** Do not start GREEN, API access, E4 UI, any merge or deployment until the user reviews this scoped contract and separately authorizes implementation. RED failures are not a product regression; accepted E1/E2/E3 files remain untouched.
