@@ -1,6 +1,6 @@
 # DOT AI — E2-A Viewpoint Contract Regression Acceptance
 
-**Status:** focused 44/44 and full 1,776/1,776 automated GREEN verified; browser regression smoke acceptance pending (2026-10-18).
+**Status:** E2-A automated GREEN and user-reported six-check browser smoke accepted (2026-10-18).
 
 E2-A adds only **offline pure authored viewpoint contracts**, a two-view circuit fixture, and the test coverage. It **does not add visible Overview/Switch Focus controls yet**; this is intentional. E2-B is the separately gated camera/UI integration. Do not mark E2-A failed merely because a new viewpoint button does not appear. Do not claim the student can use an E2-A Switch Focus button in this milestone.
 
@@ -29,3 +29,8 @@ Run `npm run dev`, then test:
 No new browser actions are needed to exercise the pure E2-A preview API; its coordinate and validation behavior is covered by the automated tests.
 
 **Acceptance:** only after focused/full tests, quality gates and user-reported browser smoke, E2-A may become **100%**. Do not merge/deploy or start E2-B until accepted.
+
+
+## October 18, 2026 — Browser sign-off
+
+The user responded **"verified, next"** after being asked to verify the six browser smoke regressions. Record this as **user-reported** passing browser acceptance. No assistant-run browser evidence or independently itemized checks are claimed. **E2-A 100% accepted; E2-B isolated RED preparation authorized.**
