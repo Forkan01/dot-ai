@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** Focused GREEN 48/48 verified; full regression has 2 failures (1,689 passed / 1,691 total); lint, TypeScript, build and Git clean; root-cause investigation pending (2026-10-18).
+**Status:** 48/48 focused GREEN verified; two full-regression assertion mismatches identified and corrected in isolated branch; user rerun pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -139,3 +139,14 @@ User's local PowerShell results after focused **48/48** passing:
 - `git status`: clean, synchronized `feature/e1b-explore-topic-integration`.
 
 **Do not claim full GREEN or accept E1-B.** Collect the names and assertions for both failing tests from the user's saved `$env:TEMP\dot-e1b-full.log`, diagnose before changing application or tests. The source is unchanged at this point. Re-run focused affected tests, then full suite, build gates and manual browser QA before acceptance.
+
+## October 18, 2026 — Targeted repair for the two full-suite failures
+
+User pasted exact failing-test output from `dot-e1b-full.log` showing **two** failures and 1,689 passing tests (1,691 total):
+
+1. `tests/t25ExploreStudentUi.test.ts` — legacy source-shape assertion required the lesson variable to be assigned directly from `createStudentExploreLessonState(`. In E1-B the verified teaching contract now uses `const lesson = liveSceneReady ? createExploreLessonTeachingState(activeLesson, ... ) : createStudentExploreLessonState([], null, null)`. The E1-A `createExploreLessonTeachingState` function itself calls the original validated `createStudentExploreLessonState`. **Updated only that legacy assertion** to check the real lesson projection and fallback. No compatibility behavior was removed.
+2. `tests/t25StudentEntryUi.test.ts` — Home SSR contract required visible text containing `demo`. The E1-B home blurb accidentally removed that word while expanding from one lesson to two. Restored **`Offline demo lessons: Sun & Earth and simple circuit components in Explore.`** in the always-visible disclaimer. Did **not** alter the test or suggest unavailable AI generation.
+
+Correction commits: `9b3be863` (legacy source assertion) and `22a06aeb` (Home wording). Verified directly against the GitHub head that the revised regex matches actual source and Home contains the required always-rendered demo wording. A compare of these targeted corrections versus `f9f7f3b` shows changes only to `tests/t25ExploreStudentUi.test.ts`, `components/StudentHome.tsx`, and this documentation. DOT renderer, accepted B3/B4 logic, E1-A contracts, Studio and Infographic are unchanged by the corrections.
+
+**Do not claim full GREEN until user confirms rerun.** First run `npx vitest run tests/t25ExploreStudentUi.test.ts tests/t25StudentEntryUi.test.ts tests/e1bExploreTopicRouting.test.ts tests/e1bExploreTopicUi.test.ts --reporter=dot`. Then full 1,691-test suite, lint, TypeScript, build, clean git and browser acceptance. E1-B estimate remains **90%** pending that evidence.
