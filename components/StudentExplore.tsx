@@ -241,7 +241,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     ? activeLesson.teaching.find((item) => item.objectId === teachingStep.objectId)
     : null;
 
-  const navigateToViewpoint = (viewpointId: string): boolean => {
+  const navigateToViewpoint = (viewpointId: string) => {
     if (!liveSceneReady || !circuitViewpoints) return false;
     try {
       // Validate the authored target against actual live objects at click time.
