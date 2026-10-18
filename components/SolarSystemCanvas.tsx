@@ -812,12 +812,13 @@ export default function SolarSystemCanvas({
                 activeMotion.cue, liveObject, liveGroup.dots,
                 canvas.width, canvas.height, start, now, reducedMotion
               );
+              const viewDots = frame.dots;
               if (frame.complete) {
                 dotMotionRef.current = null;
-              } else if (frame.dots !== null) {
+              } else if (viewDots !== null) {
                 renderGroups = preview.groups.map((group) =>
                   group.objectId === frame.objectId
-                    ? { ...group, dots: [...frame.dots!] }
+                    ? { ...group, dots: [...viewDots] }
                     : group
                 );
               }
