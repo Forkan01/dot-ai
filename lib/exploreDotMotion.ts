@@ -114,6 +114,9 @@ export function sampleExploreDotMotion(
   reducedMotion = false
 ): ExploreDotMotionSample {
   const trusted = validateCue(cue);
+  if (object === null || typeof object !== "object" || Array.isArray(object)) {
+    throw new RangeError("DOT motion target must be a live visual object");
+  }
   const liveObject = createVisualObject(object);
   if (liveObject.id !== trusted.objectId) {
     throw new RangeError("DOT motion cue target does not match live object");
@@ -146,10 +149,16 @@ export function sampleExploreDotMotion(
   }
   const centerX = liveObject.position.x * width;
   const centerY = liveObject.position.y * height;
+  if (!Number.isFinite(centerX) || !Number.isFinite(centerY)) {
+    throw new RangeError("DOT motion center is outside finite canvas geometry");
+  }
   const detachedDots = liveDots.map((dot) => {
     const dx = dot.x - centerX;
     const dy = dot.y - centerY;
     const magnitude = Math.hypot(dx, dy);
+    if (!Number.isFinite(magnitude)) {
+      throw new RangeError("DOT motion radial distance must be finite");
+    }
     const ux = magnitude === 0 ? 1 : dx / magnitude;
     const uy = magnitude === 0 ? 0 : dy / magnitude;
     return {
