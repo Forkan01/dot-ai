@@ -1,6 +1,6 @@
 # DOT AI — E3-E Guided Object Isolation Specification v1
 
-**Status: E3-E AUTOMATED GREEN VERIFIED (2026-10-18): 2,186/2,186 full regression (pre-type-only fixes), 57/57 dedicated E3-E post-fix, ESLint passed, post-fix TypeScript and production build passed, clean Git. Eight browser acceptance checks PENDING.**
+**Status: E3-E 100% USER-ACCEPTED (2026-10-18): full automated GREEN with 2,186/2,186 regression tests and 8/8 manual browser checks by user report.**
 
 ## Accepted Explore baseline and purpose
 
@@ -180,3 +180,7 @@ The user pulled two type-only corrections through commit `15295f7` on a clean an
 These are user-executed automated gates, **not yet browser acceptance**. Following verification, the assistant created `docs/e3e-browser-qa.md` with eight manual checks covering: original scene/overview, object-only native toggle, dimming of non-target DOT groups at 0.16 without live writes, selection and camera safety, exclusion from E3-B/C/D effects, drag/Apply/Undo/resize cancellation, reduced-motion/accessibility/mobile/topic reset, and frozen-mode regression.
 
 **E3-E must NOT be marked 100% accepted until user explicitly confirms browser checks 1–8.** These documentation-only updates do not change the verified application implementation. No merge, deployment, paid provider call, frozen-mode or accepted scene-engine changes.
+
+## October 18, 2026 — E3-E closed at 100%
+
+User confirmed **all eight E3-E browser acceptance checks passed** after automated GREEN: **2,186/2,186 full tests across 143 files** (before type-only corrections), **57/57 dedicated after corrections**, ESLint, post-fix TypeScript/production build (7/7 static pages) and clean Git. **E3-E Guided Object Isolation is accepted.** The accepted implementation is reversible draw-only opacity for non-target DOT groups, not scene mutation, physics or real inside-object anatomy. Do not edit or merge accepted functionality without separately scoped user authorization; continue E3 independently, leave Infographic/Studio frozen, and do not deploy or invoke paid providers.
