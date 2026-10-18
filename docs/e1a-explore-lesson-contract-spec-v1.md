@@ -1,6 +1,6 @@
 # DOT AI — E1-A Explore Lesson Contract v1 (RED Test Milestone)
 
-**Status:** Specification and RED artifacts prepared; user local RED verification pending (2026-10-18).
+**Status:** User-verified RED; GREEN library source committed; local GREEN tests and browser regressions pending (2026-10-18).
 
 ## Accepted parent and strategy
 
@@ -101,3 +101,37 @@ Select-String -Path "$env:TEMP\dot-e1a-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 If already on the branch, use `git switch feature/e1a-explore-lesson-contract` and `git pull --ff-only`. The typed placeholders are not complete code and should not be used to start E1-A GREEN until RED is confirmed by the user's terminal. **E1-A progress: 30% estimated (RED ready). E0: 100% accepted.**
+
+ 
+## October 18, 2026 — RED observed and GREEN committed (not yet run locally)
+
+User's Windows terminal confirmed **2 failed test files, 26 expected RED failures and 23 passes, 49 total**. Expected test-first checkpoint is now satisfied.
+
+New GREEN source on **`feature/e1a-explore-lesson-contract`**:
+
+- `lib/exploreLessonContract.ts`: detached and tightly validated educational scene/role/relation/dot-budget contract; independently generated object-owned DOT targets from `createVisualObjectTargets` and existing `DOT_RADIUS`, with original T12 particle IDs and positions; read-only authored lesson projection grounded in real object identities, positions, scale/rotation and selected live properties; no network, browser I/O or manual canvas mutation.
+- `lib/exploreLessonFixtures.ts`: exactly two local fixtures, original Sun/Earth with same original authored role/explanation/question text, and a **conceptual** battery/switch/bulb three-object lesson. The latter **does not** implement electrical simulation, current-flow animation or actual wires; only known exact IDs are resolved, copies are detached.
+- The original **49** RED tests are unchanged. Original `components/SolarSystemCanvas.tsx`, `components/StudentExplore.tsx`, `components/StudentInfographic.tsx`, `components/DotWorkspace.tsx`, `lib/dotEngine.ts`, `lib/studentApprovedMoveUndo.ts` and `package.json` are unchanged. E1-B, not E1-A, will wire scene/topic switching into the visible Explore UI.
+
+**These source commits alone are not test results.** Next confirm focused **49/49** passing (2 files), projected full suite **1,643/1,643** tests (121 files), lint, TypeScript, production build, clean Git. If a focused gate fails, paste the exact assertion/error and repair this E1-A branch only; do not claim GREEN or proceed to E1-B until verified.
+
+### Windows GREEN verification
+
+```powershell
+git pull --ff-only
+
+npx vitest run tests/e1ExploreLessonContract.test.ts tests/e1ExploreLessonFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e1a-focused.log"
+Select-String -Path "$env:TEMP\dot-e1a-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e1a-full.log"
+Select-String -Path "$env:TEMP\dot-e1a-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+After automated GREEN, inspect `/explore` for the original Sun/Earth scene and Apply/Undo behavior, verify `/infographic` and `/studio` still operate; do **not** expect circuit-components to appear in the UI yet because E1-B owns that integration. E1-A acceptance requires real user verification.
+
+**Status estimate: E1-A 80% after implementation, local GREEN and acceptance pending. E0 remains 100%.**
