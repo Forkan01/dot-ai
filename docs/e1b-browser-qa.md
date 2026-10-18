@@ -1,6 +1,6 @@
 # DOT AI — E1-B Browser Acceptance: Two Offline Explore Lessons
 
-**Status:** Automated GREEN verified; user real-browser acceptance pending (2026-10-18).
+**Status:** Automated GREEN and user browser acceptance confirmed (2026-10-18).
 
 ## Prerequisite: automated GREEN — verified
 
@@ -26,3 +26,8 @@ Run `npm run dev` and use the Next.js local app:
 Reply with `E1-B browser checks 1–10 passed` or name the failed check and observed behavior (including console error). Source changes alone cannot establish browser acceptance.
 
 **E1-B acceptance:** focused/full GREEN, lint/TS/build/Git, all relevant browser checks, user's explicit sign-off. **No E1-C branch/merge/deployment before that.**
+
+
+## October 18, 2026 — Browser acceptance
+
+The user confirmed completion of browser verification with **"ok, done"** after the automated GREEN report and the 10-check browser guide were provided. This is **user-reported acceptance** of E1-B; no assistant-run browser session or independent per-item measurements are claimed. Milestone **E1-B 100% accepted**. Preserve accepted two-topic experience during future E1/E2 work.
