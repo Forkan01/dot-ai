@@ -1,6 +1,6 @@
 # DOT AI — T25-B4 Browser Acceptance: One-Step Undo
 
-Status: **automated GREEN and real browser verification pending** (2026-10-17).
+Status: **automated GREEN verified; real browser acceptance pending** (2026-10-17).
 
 ## Precondition
 
@@ -22,3 +22,8 @@ Report `B4-1–B4-8 PASS` or the failed item with expected/actual behavior. Sour
 ## Next after acceptance
 
 The user has approved **E0 — Explore-First Development Strategy** as the next product-level checkpoint. After browser acceptance of this already-started B4 milestone, **stop adding T25 feature branches**, begin E0 with a safe Git checkpoint, full engine inventory and regression audit, and refocus exclusively on Explore Mode. Preserve Infographic/Studio code without active new development. Then follow agreed E1–E6 Explore-First sequence. No merge/public deployment/provider cost without separate authorization.
+
+ 
+## October 18, 2026 — Automated preconditions complete
+
+Verified locally by user: 40/40 focused, 1,594/1,594 full suite, 119/119 files, clean lint and TypeScript, successful production build, synchronized clean Git. No known remaining automated failures. The final requirement is browser verification of B4-1 through B4-8 and user acceptance. Preserve the planned immediate E0 Explore-First transition after B4 browser sign-off.
