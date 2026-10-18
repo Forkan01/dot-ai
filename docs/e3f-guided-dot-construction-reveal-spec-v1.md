@@ -1,6 +1,6 @@
 # DOT AI — E3-F Guided DOT Construction Reveal Specification v1
 
-**Status (2026-10-18): E3-F RED STAGED. User-run RED verification pending; no implementation or changes to accepted runtime.**
+**Status (2026-10-18): E3-F GREEN IMPLEMENTATION STAGED. User-verified RED: 46 failed, 18 passed (64 total); user-run automated GREEN and browser acceptance pending.**
 
 ## Context and product intent
 
@@ -117,3 +117,39 @@ Select-String -Path "$env:TEMP\dot-e3f-red.log" -Pattern "Test Files|Tests " | S
 If `git switch` doesn't find the local branch after fetching, use `git switch --track origin/feature/e3f-guided-dot-construction-reveal`.
 
 The RED tests are intentionally expected to fail due to the inert pure functions and missing UI. The user must report the actual failing/passing counts and any unexpected import/compilation errors before GREEN begins. Preserve the accepted E1/E2/E3-A–E runtime, frozen Infographic/Studio, provider routes, editor and DOT engine unchanged. **No merge, deployment or paid AI API use** at this gate.
+
+
+## October 18, 2026 — RED verified; scoped GREEN committed
+
+The user ran RED in a synchronized, clean `feature/e3f-guided-dot-construction-reveal` checkout:
+
+- **Test Files: 2 failed (2); Tests: 46 failed | 18 passed (64); Duration: 928ms**. The summary shows the expected intentionally failing RED gate, with no individually supplied stack traces; no unexpected setup errors were reported.
+- Accepted E3-E baseline: **2,186/2,186 passing full regression tests across 143 files**; 57/57 E3-E post-type-only fixes, successful lint, TypeScript/build and user-confirmed browser 8/8.
+
+The E3-F GREEN implementation was committed exclusively within the isolated feature branch:
+
+1. `lib/exploreDotConstructionReveal.ts`: pure trusted authored cue using E3-A inspection; exact five-field schema and bounded 1600ms duration/group cap; complete validation of cue/object/owner/dots/timestamps/reduced-motion, including pre-start/complete paths; deterministic live-position ranking and detached per-frame opacity masks with *no canonical particle writes*.
+2. `components/StudentExplore.tsx`: one explicit **Reveal DOT structure** action on authored Battery, Switch, Bulb steps only. A revision-numbered optional cue validates the current live scene; gives a truthful DOT illustration status, respects reduced motion, cancels E3-B color, E3-C radial movement, E3-D individual dot inspection and E3-E Solo View. Existing guided Next/Back/Restart/Focus, Pan mode, and alternate cue activations cancel reveal. Switching from Pan to Select navigation mode on explicit reveal avoids a silently rejected request; this is **not** an object-selection or scene edit command.
+3. `components/SolarSystemCanvas.tsx`: optional default-null command and cancellation callback; checks authored step vs the mounted lesson and actual scene+DOT group, validates pure sample before arming the cue; samples current live DOT coordinates in the **existing single `createAnimationLoop`**, substituting clones for only the target group inside the **one `renderMultiObjectScene` call**. No extra canvas, RAF or renderer. React lifecycle cleanup and real drag/edits/resize/scene/timeline/sequence/B3/B4 cancel without storing/overwriting any live particle array; reduced motion cancels mid-frame. E3-A/B/C/D/E and E2 camera, dot inspector/selection, relationship state and frozen modes remain.
+4. Original RED tests, older accepted tests, DOT engine, shared renderer and schema, persistence, Infographic/Studio, dependencies and AI routes remain unmodified.
+
+**This is source-reviewed GREEN only. User-run GREEN tests/typecheck/build have NOT yet been observed.** The projected complete regression target is **2,250/2,250 in 145 test files**; the projected combined focused target is **440/440 in 17 files**. These numbers are *not* passing evidence.
+
+### User-run Windows PowerShell GREEN verification
+
+```powershell
+git switch feature/e3f-guided-dot-construction-reveal
+git pull --ff-only
+git status
+
+npx vitest run tests/e3fDotConstructionContract.test.ts tests/e3fGuidedDotConstructionUi.test.ts tests/e3eObjectIsolationContract.test.ts tests/e3eGuidedObjectIsolationUi.test.ts tests/e3dParticleDrillDownContract.test.ts tests/e3dParticleDrillDownUi.test.ts tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3f-focused-green.log"
+Select-String -Path "$env:TEMP\dot-e3f-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npm run lint
+npx tsc --noEmit
+npx vitest run
+npm run build
+git status
+```
+
+If focused/full Vitest, ESLint, TypeScript or build fails, provide the exact error and keep E3-F open for scoped repair. The existing advisory `configLoader: 'native'` Vite configuration warning remains nonblocking. **Eight independent browser acceptance checks are required after automated GREEN**; do not claim E3-F user acceptance until they pass. No merge/deployment/paid AI API integration or frozen mode modification authorized.
