@@ -1,6 +1,6 @@
 # DOT AI — E3-A Guided Object Inspection Specification v1
 
-**Status: SPEC STAGED (2026-10-18). E3-A RED test checkpoint not yet verified. No E3-A GREEN implementation.**
+**Status: E3-A RED STAGED (2026-10-18). Inert contract and 43 RED tests committed; local RED verification pending. No E3-A GREEN implementation.**
 
 ## 1. Accepted context and roadmap
 
@@ -70,3 +70,27 @@ Within **`components/StudentExplore.tsx`** only:
 This E3-A slice **does not complete E3**. It establishes safe, explicit guided-object inspection and preserves the independently authored teaching UX. More advanced meaningful object animation, transitions, inside-object exploration, or scientific simulation are not claimed as complete or included. E4 paid/real AI API, E5 UI refinement and E6 full-system acceptance remain later roadmap phases. No accepted milestone renamed or altered.
 
 **Next step:** stage an inert RED contract and tests, then user runs and reports the failing RED checkpoint before any GREEN implementation.
+
+## October 18, 2026 — E3-A RED checkpoint staged
+
+The E2-C2 baseline is user-accepted, with **1,922/1,922 tests across 133 files** and all eight browser checks passed. E3-A work is isolated on `feature/e3a-guided-object-inspection`. Exactly four **new** files have been staged (including this specification):
+
+- `lib/exploreGuidedInspection.ts`: typed, inert RED-only placeholder. On any call it intentionally throws `RangeError` and must not be treated as implemented functionality.
+- `tests/e3aGuidedInspectionIntent.test.ts`: **25 new tests** covering trusted teaching/lesson/scene identity, valid and invalid states, detachment, explicit intent-only result and isolation from camera/selection/Undo/AI.
+- `tests/e3aGuidedInspectionUi.test.ts`: **18 new tests** enforcing an explicit, accessible student action through existing `selectObject`, without auto-selection, scene edits or independent camera scheduling.
+- `docs/e3a-guided-object-inspection-spec-v1.md`: this scope and verification plan.
+
+**Total new E3-A RED tests: 43 in 2 files**. Full GREEN target, if all new tests eventually pass, is **1,965 tests in 135 files** (projected only, not observed). No accepted renderer, engine, camera, teaching, UI, tests, Infographic, Studio, dependency, API or persistence file has been modified.
+
+### RED-only PowerShell handoff
+
+```powershell
+git fetch origin
+git switch feature/e3a-guided-object-inspection
+git pull --ff-only
+git status
+npx vitest run tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3a-red.log"
+Select-String -Path "$env:TEMP\dot-e3a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the branch is not local yet, use `git switch --track origin/feature/e3a-guided-object-inspection` instead of `git switch feature/e3a-guided-object-inspection`. A nonzero RED Vitest exit code is **expected**; do not equate planned failure with an accidental regression. Please report actual failed/passing counts, and any unexpected compile/import errors. **Stop after RED verification** until GREEN is separately staged. No merge, deployment or paid API usage.
