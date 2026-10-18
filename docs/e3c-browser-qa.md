@@ -1,6 +1,6 @@
 # DOT AI — E3-C Browser QA: Guided DOT Particle Motion
 
-**Status (2026-10-18): Automated GREEN USER-VERIFIED; eight browser checks PENDING.**
+**Status (2026-10-18): E3-C 100% USER-ACCEPTED.** All eight browser checks passed by explicit user confirmation.
 
 ## Evidence and boundaries
 
@@ -54,3 +54,7 @@ If all pass, send **"E3-C browser checks 1–8 passed. Complete E3-C acceptance 
 If a check fails, share the check number, steps to reproduce, expected vs actual movement/behavior, optional screenshot and any browser console errors. Do not assume automated tests prove animated pixels or runtime interaction.
 
 **Scope:** E3-C adds opt-in view-only particle movement, not true physical simulation or a new canonical motion engine. No merge, deployment, paid provider usage or Infographic/Studio modification is authorized.
+
+## October 18, 2026 — Final E3-C browser acceptance
+
+User explicitly confirmed **"E3-C browser checks 1–8 passed. Complete E3-C acceptance and continue the agreed E3 Explore interaction roadmap."** This records **8/8 browser acceptance checks passed**, in addition to **2,071/2,071 full tests in 139 files**, **261/261 combined focused tests**, **53/53 post-TypeScript-fix E3-C tests**, successful lint/typecheck/Next production build (7/7 static pages), and clean synchronized Git. E3-C is **100% user-accepted**. Browser evidence is reported by the user; no claim is made that the assistant independently executed the browser. Continue E3 in a separate bounded branch with RED → GREEN → browser acceptance; preserve accepted runtime features. No merge, deployment or paid API integration.
