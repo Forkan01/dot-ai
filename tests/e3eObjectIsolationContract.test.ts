@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Dot } from "@/lib/dotEngine";
-import { createVisualObject } from "@/lib/visualObjects";
+import { createVisualObject, type VisualObject } from "@/lib/visualObjects";
 import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { getCircuitExploreTeachingSequence } from "@/lib/exploreTeachingSequenceFixtures";
@@ -28,7 +28,7 @@ const groups=():ExploreIsolationLiveGroup[]=>[
   {objectId:"switch",dots:[makeDot(3,0.5),makeDot(4,1)]},
   {objectId:"bulb",dots:[makeDot(5,0.25),makeDot(6,0)]},
 ];
-const isolated=(liveGroups=groups(),liveObjects=objects())=>
+const isolated=(liveGroups: readonly ExploreIsolationLiveGroup[]=groups(),liveObjects: readonly VisualObject[]=objects())=>
   buildExploreObjectIsolationGroups(cue(),liveObjects,liveGroups);
 const forged=(item:unknown)=>item as ExploreObjectIsolationCueV1;
 
