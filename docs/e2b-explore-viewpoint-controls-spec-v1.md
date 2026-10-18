@@ -1,6 +1,6 @@
 # DOT AI — E2-B Circuit Explore Viewpoint Controls v1
 
-**Status:** E2-A 100% user-accepted; E2-B RED checkpoint with 32 new tests staged, local RED verification pending (2026-10-18).
+**Status:** E2-A 100% accepted; E2-B RED locally verified (16 failed, 16 passed / 32 tests), GREEN implementation authorized (2026-10-18).
 
 ## Accepted baseline
 
@@ -76,3 +76,12 @@ Select-String -Path "$env:TEMP\dot-e2b-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 Estimated E2-B progress **30%** at RED handoff. E2-A remains **100% accepted**.
+
+
+## October 18, 2026 — Locally verified RED checkpoint
+
+The user fetched and checked out `feature/e2b-explore-viewpoint-controls` and ran `npx vitest run tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot`. Their local output confirms **2/2 test files failed, 16 tests failed and 16 passed (32 total), duration 1.65 seconds**. This is the deliberate RED state.
+
+**GREEN authorization:** implement strictly the existing Explore view-only camera controls; alter only `components/StudentExplore.tsx` and the one explicitly superseded E2-A no-UI assertion in `tests/e2aExploreViewpointFixtures.test.ts`. Preserve both new E2-B RED suites unchanged. Existing E2-A camera/fixture contract, renderer, Infographic/Studio and B3/B4 actions remain frozen. Do not assert tests passing until user local GREEN execution.
+
+E2-B progress estimate **40%** at this gate.
