@@ -1,6 +1,6 @@
 # DOT AI — E3-D Guided Particle Drill-Down Specification v1
 
-**Status: E3-D RED DESIGN (2026-10-18). No GREEN implementation or accepted runtime changes.**
+**Status: E3-D RED STAGED (2026-10-18). User-run RED verification pending; no GREEN implementation or accepted runtime changes.**
 
 ## 1. Scope and accepted baseline
 
@@ -91,3 +91,30 @@ GREEN runtime file scope: new `lib/exploreParticleDrillDown.ts`, additive isolat
 **Browser acceptance (after GREEN):** 8 checks: overview unchanged; object-only toggle; real dot ID/snapshot by click; nearest/tolerance/camera zoom; no changes to object selection/drag/Apply/Undo; correct cancellation on mode/step/topic/resize/edits, E3-B/C exclusivity and E2 camera; keyboard/accessibility/mobile; frozen Home/Infographic/Studio and console. **Only user-confirmed 8/8 completes E3-D.**
 
 **Hard exclusions:** no fake circuit internals, electron physics, new AI calls, arbitrary object anatomy, simulation data, editor commands, persistence, migration, merge, production deployment or changes to accepted modes. This milestone inspects **actual DOT engine particles**, not conceptual physical components.
+
+## October 18, 2026 — E3-D RED staging and handoff
+
+Accepted E3-C baseline: **2,071/2,071 tests across 139 files**, successful lint, TypeScript, build and **8/8 browser checks**, user-confirmed; acceptance is recorded in E3-C docs.
+
+The isolated `feature/e3d-guided-particle-drilldown` branch contains **exactly four new files**, not runtime modifications:
+
+- `docs/e3d-guided-particle-drilldown-spec-v1.md` — this contract and guardrails.
+- `lib/exploreParticleDrillDown.ts` — fully typed **intentionally inert** pure cue and nearest-dot picker, currently throwing `RangeError`.
+- `tests/e3dParticleDrillDownContract.test.ts` — **33** RED tests for actual E3-A authored object identity; real DOT ownership and stable IDs; nearest-particle/tie-break algorithm; inverse camera mapping and zoom tolerance; true-dot glyph radius; frozen data, detached snapshot, malicious input, no mutation/provider calls.
+- `tests/e3dParticleDrillDownUi.test.ts` — **25** RED source-acceptance tests for explicit toggle, accessible live snapshots, scene and drag safety, one canvas and one render loop, accepted E3-A/B/C, E2 camera and frozen-mode protection.
+
+**Total E3-D new RED tests: 58 across 2 new files.** Full all-GREEN **projection**, *not observed*: **2,129 tests across 141 files**. Existing application runtime, accepted tests, DOT renderer, camera, B3/B4, Infographic/Studio and API have not changed. Do not assert a RED failure count until user-supplied logs exist.
+
+### RED run on local Windows PowerShell
+
+```powershell
+git fetch origin
+git switch feature/e3d-guided-particle-drilldown
+git pull --ff-only
+git status
+
+npx vitest run tests/e3dParticleDrillDownContract.test.ts tests/e3dParticleDrillDownUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3d-red.log"
+Select-String -Path "$env:TEMP\dot-e3d-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+Expected result: **intentionally failing RED tests**, since the picker is inert and no UI/canvas wiring exists. Report the actual failed/passed counts and unexpected import/compiler errors (if any). **Stop before GREEN until the RED output is reviewed**. This checkpoint does not change accepted functionality, merge branches, deploy, spend on API calls, or create invented physical circuit internals.
