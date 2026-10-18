@@ -1,6 +1,6 @@
 # DOT AI — E2-A Authored 2D Explore Viewpoints Contract v1
 
-**Status:** E1-C accepted; E2-A spec and intentionally RED tests being prepared. No GREEN implementation or UI change (2026-10-18).
+**Status:** E1-C accepted; E2-A intentionally RED with 44 new tests across 2 files staged; local RED verification pending (2026-10-18).
 
 ## Accepted starting point
 
@@ -88,3 +88,22 @@ Select-String -Path "$env:TEMP\dot-e2a-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 A nonzero Vitest exit is **expected** at RED; send the failure summary. Do not claim an exact RED count before user verification.
+
+
+## October 18, 2026 — RED checkpoint staged, not locally run
+
+- **30 E2-A contract tests** in `tests/e2aExploreViewpointContract.test.ts` and **14 fixture/regression tests** in `tests/e2aExploreViewpointFixtures.test.ts` = **44 new tests across 2 new files**.
+- New `lib/exploreViewpointContract.ts` is an explicitly **inert, typed RED placeholder** (does not validate or frame viewpoints yet). `lib/exploreViewpointFixtures.ts` returns only the circuit overview, deliberately missing the required Switch focus until GREEN.
+- Compare against accepted `feature/e1c-explore-relationship-inspector` shows exactly **five new E2-A files**: these two modules, two tests and this specification. **No accepted application component, existing renderer, lesson v1 contract, E1 relationship inspector, existing tests, Infographic, Studio or `package.json` is changed.**
+- Accepted baseline: **1,732/1,732 tests in 125 files**. Projected GREEN target after implementing these 44 new tests is **1,776 tests in 127 files**; actual counts remain unverified.
+- **Do not start GREEN until the user runs focused RED and reports the observed failures.** A nonzero test exit is expected and does not establish a broken accepted baseline.
+- E2-A estimated progress at RED handoff: **30%**. After RED, implement only two new modules first; E2-B later adds visible viewpoint controls with a separately gated feature branch.
+
+Focused Windows RED verification:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2a-explore-viewpoints-contract
+npx vitest run tests/e2aExploreViewpointContract.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2a-red.log"
+Select-String -Path "$env:TEMP\dot-e2a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
