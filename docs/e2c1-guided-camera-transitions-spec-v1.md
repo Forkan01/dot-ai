@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Smooth, Interruptible Explore Camera Transitions v1
 
-**Status:** E2-C1 spec and intentionally RED tests preparation; no GREEN code or user-visible changes. Local RED checkpoint pending (2026-10-18).
+**Status:** E2-C1 intentionally RED checkpoint staged (61 tests across 2 files); user RED verification pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -82,3 +82,23 @@ Select-String -Path "$env:TEMP\dot-e2c1-red.log" -Pattern "Test Files|Tests " | 
 ```
 
 RED exit status nonzero is intentionally expected. Do not start GREEN until user reports actual results.
+
+
+## October 18, 2026 — RED checkpoint staged
+
+The new `feature/e2c1-guided-camera-transitions` branch was created from accepted E2-B and contains **exactly four new files**, with **no changes to existing application, renderer, camera, lessons, tests, Infographic/Studio, dependencies or provider settings**.
+
+- `lib/exploreCameraTransition.ts`: typed **inert RED placeholder**; the factory deliberately retains the start camera and the sampler reports no progress. This must not be treated as an implemented transition.
+- `tests/e2c1ExploreCameraTransition.test.ts`: **34 tests** for finite/bounded cameras, input detachment, timestamp/duration validation, deterministic cubic ease-in-out, endpoints, zero-distance views, and no scene/Undo/AI side effects.
+- `tests/e2c1CameraTransitionUi.test.ts`: **27 tests** for an explicit-click RAF camera path, reduced motion, cancellation on repeated clicks/manual zoom/pan/reset/frame/resize/unmount, current displayed camera retargeting, no edit/Undo side effects, and original one-canvas, Sun/Earth/Infographic/Studio regression.
+- Total **61 new RED tests in 2 test files**. Accepted base: **1,808 tests/129 files**; projected fully GREEN: **1,869 tests/131 files**. These are **targets**, not verified test results.
+- **Stop at RED.** The user must run focused tests and report the actual failed/passing counts. Do not start pure transition GREEN or `StudentExplore.tsx` UI wiring until RED verification.
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2c1-guided-camera-transitions
+npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts --reporter=dot *> "$env:TEMP\dot-e2c1-red.log"
+Select-String -Path "$env:TEMP\dot-e2c1-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+Estimated E2-C1 progress **30%** at this spec/RED handoff; E2-B remains **100% accepted**.
