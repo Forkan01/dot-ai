@@ -1,6 +1,6 @@
 # DOT AI — E3-G Guided Two-Dot Measurement Specification v1
 
-**Status (2026-10-18): E3-G RED STAGED. User-run RED verification pending; no GREEN implementation and no changes to accepted runtime.**
+**Status (2026-10-18): E3-G GREEN IMPLEMENTATION STAGED. RED user-verified: 43 failed, 22 passed (65 total); GREEN automated and browser acceptance pending.**
 
 ## Accepted baseline and educational goal
 
@@ -118,3 +118,40 @@ Select-String -Path "$env:TEMP\dot-e3g-red.log" -Pattern "Test Files|Tests " | S
 If `git switch` cannot locate the newly fetched branch, use `git switch --track origin/feature/e3g-guided-two-dot-measurement`.
 
 Failing tests are **intentionally expected** due to the inert pure API and absent UI. Report the actual **failed/passed/test file counts** plus any unexpected import/compile/setup errors. **Do not start GREEN until the RED output is reviewed.** Protect accepted E1/E2/E3-A–F, B3/B4, one-canvas engine/renderer, Infographic/Studio, persistence and provider routes. No merge, deployment or paid API.
+
+
+## October 18, 2026 — RED observed; scoped GREEN committed
+
+The user checked out `feature/e3g-guided-two-dot-measurement`, confirmed the branch is clean/synchronized, and ran both new RED files:
+
+- **RED Test Files: 2 failed (2); Tests: 43 failed, 22 passed (65 total)**, duration **837ms**.
+- The expected RED failures occurred against deliberately inert two-dot APIs and unimplemented UI; the full individual trace was not provided.
+- Accepted E3-F baseline remains **2,250/2,250 full tests in 145 files**, successful lint/TypeScript/Next build, and 8/8 user-confirmed browser checks.
+
+**E3-G GREEN implementation staged only on its feature branch** (three authorized runtime paths):
+
+1. `lib/exploreDotDistance.ts`: pure delegated E3-D cue and live-group verification; strict distinct safe integer actual IDs, finite live x/y, `dx/dy/Math.hypot` separation in **DOT canvas pixels**, detached exact 12-field result, no scene writes/network/browser clock. Reuses the accepted E3-D nearest-dot picker for all live group, ownership, cue, canvas and zoom validation.
+2. `components/StudentExplore.tsx`: native object-step-only **Measure between two dots / Exit dot measurement** control, `aria-pressed`/focus, revision-numbered optional cue, accessible first-dot and completed-distance readout, clear DOT canvas pixel/physical-unit distinction, mutually exclusive with E3-B/C/D/E/F. Back/Next/Restart/Focus/Pan cancel. Existing inspector, selection and camera controls remain.
+3. `components/SolarSystemCanvas.tsx`: optional null-by-default measurement cue/readout/cancel callbacks; revalidates authored lesson against canvas-owned live scene/groups. Only opt-in Select-mode primary pointer clicks intercept before ordinary drag/select: first real picked ID anchors, same ID prompts different dot, second distinct ID creates a detached pure distance snapshot; a miss clears anchors, and after a completed pair a new click starts a fresh pair. The accepted camera-inverse projection and E3-D picker are reused. A thin line and one/two rings are drawn **view-only** between current actual live dot IDs, after the one existing renderer call and within its current camera transform; no extra loop/canvas/RAF. Real edit/drag/Apply/Undo, guide navigation, Pan, scene/timeline/sequence edits, resize, unmount/topic changes and switching E3 cue cancel safely. E3-A/B/C/D/E/F logic, renderer, schema, camera and frozen modes are unchanged.
+
+**Source-level integration review** confirmed one `<SolarSystemCanvas>`, one `createAnimationLoop(`, one `renderMultiObjectScene(`, accepted E3-D/E/F rendering, no new network/provider access and **65 new tests unchanged (40 pure +25 UI)**. **This is NOT an observed passing GREEN result.**
+
+### Local PowerShell GREEN verification
+
+```powershell
+git switch feature/e3g-guided-two-dot-measurement
+git pull --ff-only
+git status
+
+npx vitest run tests/e3gDotDistanceContract.test.ts tests/e3gGuidedDotDistanceUi.test.ts
+npx tsc --noEmit
+
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+Expected/projection **only**: **65/65 dedicated E3-G** and **2,315/2,315 full Vitest across 147 files**. The extended E2/E3-A–G focused regression is projected **505 tests across 19 files**. Do not claim GREEN until the user's local logs prove it. If failures occur, share the exact error and stop before browser QA. A successful automated gate will be followed by eight user-performed browser acceptance checks; **E3-G is not 100% accepted** until all 8/8 pass.
+
+There are no merges, deployment, paid API integration, frozen Infographic/Studio changes or new circuit-physics claims.
