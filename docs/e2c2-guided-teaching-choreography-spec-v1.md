@@ -1,6 +1,6 @@
 # DOT AI — E2-C2 Guided Teaching Choreography Specification v1
 
-**Status: E2-C2 RED STAGED (2026-10-18). Typed inert contract, offline authored fixture and new tests committed; no GREEN implementation.**  
+**Status: E2-C2 GREEN IMPLEMENTATION STAGED (2026-10-18), user-run verification pending.**  
 **Prerequisite fulfilled:** User provided post-first-RAF-timestamp local verification: lint clean, TypeScript passed, 1,869/1,869 tests across 131/131 files, production build passed, Git clean; browser checks 1–8 were previously reported passed. **E2-C1 is 100% user-accepted.**
 
 ## 1. Scope and product behavior
@@ -98,7 +98,7 @@ The preview's camera MUST be computed through the accepted `createExploreViewpoi
 
 No merge, deployment, API expense, new scene semantics, inner-object view, circuit physics, autonomous camera tours, AI model-generated lessons, animations of electrical current, modifications to frozen modes or DOT particle engine. E2-C2 creates only a safe authored, **student-invoked teaching layer on top of the existing view-only camera**.
 
-**Next action:** User pulls this RED-only E2-C2 branch, runs the two focused RED test files and reports actual passed/failed counts. Proceed to GREEN only after the failed RED checkpoint is recorded.
+**Next action:** User pulls the staged GREEN implementation, reruns focused E2-C2 plus E2-C1/E2-B regressions, lint, TypeScript, full Vitest, build and Git status. Browser acceptance follows a fully green automated gate.
 
 ## October 18, 2026 — E2-C2 RED staged, local test run pending
 
@@ -121,3 +121,33 @@ Select-String -Path "$env:TEMP\dot-e2c2-red.log" -Pattern "Test Files|Tests " | 
 ```
 
 A nonzero RED exit code is intentional, because `createExploreTeachingSequence`, `createExploreTeachingStepPreview` and guided UI are not implemented. Capture unexpected compile or import errors separately; those are not valid RED evidence. **STOP after reporting the actual RED results**. No GREEN changes, deployment, merge or API billing are authorized at this checkpoint.
+
+## October 18, 2026 — RED verified, GREEN implementation staged
+
+**User-run RED evidence:** On a clean, synchronized `feature/e2c2-guided-teaching-choreography` branch, Vitest reported **2 failed files, 28 failed tests, 25 passed tests, 53 total** in 898ms. This is the expected RED checkpoint from typed inert stubs plus absent guide UI. No unexpected import/compile failure appeared in the supplied summary. Full failure stack traces were not supplied.
+
+**GREEN staged now:**
+
+1. `lib/exploreTeachingSequence.ts` implements a pure, versioned separate contract with exact-key enforcement, bounded safe IDs/text, 2–8 ordered steps, trusted E1 lesson/teaching metadata and E2 viewpoint references, detached copies, and no camera/scene edit side effects.
+2. `createExploreTeachingStepPreview` validates the authored sequence and step index, invokes the accepted `createExploreViewpointPreview` on current live objects, and returns only educational copy plus a view-only camera.
+3. `components/StudentExplore.tsx` adds an optional circuit-only student-activated guide (Back, Next, Restart, Focus this step) with progress text, E1 explanations, status feedback and disabled states until the live scene is ready. Only E2-C1's existing `navigateToViewpoint` schedules/cancels RAF. Teaching state does not own DOT objects, selection, approval or Undo. The original E2-B/E2-C1 handler declaration and readiness guard text are intentionally retained for accepted regression source-inspection checks.
+4. No edits to `SolarSystemCanvas.tsx`, dot/particle engine, existing viewport or E2-C1 camera interpolator, E1 fixtures, Infographic, Studio, dependencies, provider configuration or accepted E1/E2 tests.
+
+**All GREEN results are currently unverified until the user runs them locally.** Projected full Vitest count is **1,922 in 133 test files**; do not present as passed before actual output.
+
+### GREEN focused and full verification (PowerShell)
+
+```powershell
+git switch feature/e2c2-guided-teaching-choreography
+git pull --ff-only
+npx vitest run tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e2c2-focused-green.log"
+Select-String -Path "$env:TEMP\dot-e2c2-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e2c2-full-green.log"
+Select-String -Path "$env:TEMP\dot-e2c2-full-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run build
+git status
+```
+
+If focused tests fail, inspect error lines in the saved log before performing additional changes. Do not claim E2-C2 acceptance or deploy/merge until automated verification and subsequent browser QA are user-approved.
