@@ -1,6 +1,6 @@
 # DOT AI — E3-F Guided DOT Construction Reveal Specification v1
 
-**Status (2026-10-18): E3-F AUTOMATED GREEN USER-VERIFIED. 2,250/2,250 regression tests in 145 files; 64/64 focused, lint, TypeScript, production build, clean Git. Browser acceptance checks 1–8 PENDING.**
+**Status (2026-10-18): E3-F 100% USER-ACCEPTED. 2,250/2,250 full automated GREEN tests in 145 files and 8/8 manual browser checks passed by user report.**
 
 ## Context and product intent
 
@@ -170,3 +170,7 @@ The user supplied a complete local PowerShell transcript on `feature/e3f-guided-
 No runtime code changes are required for the browser-acceptance handoff. **Only docs** are changed after this verified GREEN. The assistant created `docs/e3f-browser-qa.md` with eight manual checks: original overview; object-only accessible control; visually accurate 1600ms left-to-right live-dot reveal; repeat/no persistent edits; exclusivity with E3-B/C/D/E; cancellation by guide/edit/Undo/resize; reduced motion/mobile/topic changes; and frozen route/E1/E2/E3 regressions.
 
 These passing automated results were **user-run**, and browser checks have **not** yet been reported. **E3-F is not 100% accepted** until the user explicitly confirms all 8/8 browser checks. No merge, deployment, paid API use or changes to accepted DOT engine/Infographic/Studio have been performed.
+
+## October 18, 2026 — E3-F milestone closed
+
+The user explicitly reported **all eight manual E3-F checks passed** after automated GREEN of **2,250/2,250 full tests across 145 files**, **64/64 E3-F tests**, ESLint, TypeScript, production build and clean Git. **E3-F is 100% accepted.** This is a view-only left-to-right reveal of *existing DOT particles*, not an authored physical inside view or circuit simulation. Continue the agreed Explore-first roadmap on separately scoped branches without changing accepted features, frozen Infographic/Studio, DOT engine or API behavior. No merge/deployment authorized.
