@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** User RED verified (29 failed / 19 passed); GREEN source committed; focused/full/browser user verification pending (2026-10-18).
+**Status:** RED verified; focused GREEN 48/48 locally verified; full regression and browser acceptance pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -123,3 +123,7 @@ git status
 ```
 
 Then perform browser checks in `docs/e1b-browser-qa.md`. Do not accept E1-B or start E1-C without user-verified automated GREEN and browser evidence. **Estimated E1-B: 85% committed, verification pending. E1-A 100% accepted.**
+
+## October 18, 2026 — Focused E1-B GREEN verified
+
+User confirmed after `git pull --ff-only` (already synchronized) that the two E1-B focused suites passed: **2/2 test files, 48/48 tests**, duration **1.37 s**. This verifies focused GREEN only, not the entire regression or manual browser behavior. Next run full Vitest (projected **1,691 tests / 123 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git status`. After automated GREEN, complete `docs/e1b-browser-qa.md` and user acceptance. Source code unchanged by this checkpoint documentation.
