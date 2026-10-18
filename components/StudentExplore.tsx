@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type JSX } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type JSX } from "react";
 import Link from "next/link";
 import StudentNavigation from "@/components/StudentNavigation";
 import StudentSceneFollowUp from "@/components/StudentSceneFollowUp";
@@ -28,6 +28,10 @@ import {
 import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
 import { createExploreViewpointPreview } from "@/lib/exploreViewpointContract";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
+import {
+  createExploreCameraTransition,
+  sampleExploreCameraTransition,
+} from "@/lib/exploreCameraTransition";
 import {
   resolveExploreTopicQuery,
   type ExploreTopicResolution,
@@ -65,6 +69,9 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
   const [view, setView] = useState<InspectorView>("understand");
   const [sceneCommand, setSceneCommand] = useState<SceneEditorCommand | null>(null);
   const [viewport, setViewport] = useState(createStudentCanvasViewport);
+  const latestViewportRef = useRef(viewport);
+  const cameraFrameRef = useRef<number | null>(null);
+  const cameraGenerationRef = useRef(0);
   const [viewpointFeedback, setViewpointFeedback] = useState("");
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
   const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
@@ -131,10 +138,42 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     setPreviewReset((value) => value + 1);
   };
 
+  // Camera-only RAF scheduling is independent from the DOT particle loop.
+  // Invalidate even callbacks queued just before cancellation.
+  const cancelCameraTransition = useCallback((): boolean => {
+    cameraGenerationRef.current += 1;
+    const wasAnimating = cameraFrameRef.current !== null;
+    if (cameraFrameRef.current !== null) {
+      window.cancelAnimationFrame(cameraFrameRef.current);
+      cameraFrameRef.current = null;
+    }
+    return wasAnimating;
+  }, []);
+
+  // The keyed Explore session removes old scene ownership on topic switches.
+  // Cancel callbacks on resize or unmount, without touching scene/Undo state.
+  useEffect(() => {
+    const onResize = () => {
+      if (cancelCameraTransition()) {
+        setViewpointFeedback("Camera-only movement interrupted by resize.");
+      }
+    };
+    window.addEventListener("resize", onResize);
+    return () => {
+      window.removeEventListener("resize", onResize);
+      cancelCameraTransition();
+    };
+  }, [cancelCameraTransition]);
+
   const zoomBy = (factor: number) => {
-    setViewport((current) =>
-      zoomStudentCanvasViewport(current, factor, window.innerWidth, window.innerHeight)
+    if (cancelCameraTransition()) {
+      setViewpointFeedback("Camera-only movement interrupted by manual zoom.");
+    }
+    const next = zoomStudentCanvasViewport(
+      latestViewportRef.current, factor, window.innerWidth, window.innerHeight
     );
+    latestViewportRef.current = next;
+    setViewport(next);
   };
 
   // The canvas publishes selection and properties in the same event. Ignore
@@ -190,18 +229,55 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
   const navigateToViewpoint = (viewpointId: string) => {
     if (!liveSceneReady || !circuitViewpoints) return;
     try {
-      // The canvas uses the same intrinsic dimensions on resize. Calculate
-      // the camera from its currently published DOT objects, only on click.
+      // Validate the authored target against actual live objects at click time.
       const result = createExploreViewpointPreview(
         circuitViewpoints, activeLesson, currentObjects, viewpointId,
         window.innerWidth, window.innerHeight
       );
-      setViewport(result.camera);
+      // A second viewpoint click retargets from the currently displayed frame.
+      cancelCameraTransition();
+      const prefersReducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const start = latestViewportRef.current;
+      const sameCamera =
+        start.zoom === result.camera.zoom &&
+        start.offsetX === result.camera.offsetX &&
+        start.offsetY === result.camera.offsetY;
+
+      if (prefersReducedMotion || sameCamera) {
+        latestViewportRef.current = result.camera;
+        setViewport(result.camera);
+        setViewpointFeedback(
+          `Camera-only view: ${result.title}. ${result.description} No circuit physics simulation.`
+        );
+        return;
+      }
+
+      const transition = createExploreCameraTransition(
+        start, result.camera, performance.now()
+      );
+      const generation = cameraGenerationRef.current;
+      const animate = (nowMs: number) => {
+        if (generation !== cameraGenerationRef.current) return;
+        const frame = sampleExploreCameraTransition(transition, nowMs);
+        latestViewportRef.current = frame.camera;
+        setViewport(frame.camera);
+        if (frame.complete) {
+          cameraFrameRef.current = null;
+          setViewpointFeedback(
+            `Camera-only view: ${result.title}. ${result.description} No circuit physics simulation.`
+          );
+          return;
+        }
+        cameraFrameRef.current = window.requestAnimationFrame(animate);
+      };
+      cameraFrameRef.current = window.requestAnimationFrame(animate);
       setViewpointFeedback(
-        `Camera-only view: ${result.title}. ${result.description} No circuit physics simulation.`
+        `Camera-only guided movement toward ${result.title}. No circuit physics simulation.`
       );
     } catch {
-      // A stale or invalid view may not change any camera/scene state.
+      // Invalid live data must never alter the camera or scene/Undo state.
       setViewpointFeedback("View unavailable for the current DOT scene. Try again after it loads.");
     }
   };
@@ -217,12 +293,15 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
 
   const frameSelected = () => {
     if (!lesson.properties) return;
+    if (cancelCameraTransition()) {
+      setViewpointFeedback("Camera-only movement interrupted by Frame selected.");
+    }
     const { x, y } = lesson.properties;
-    setViewport((current) =>
-      frameStudentCanvasObject(
-        current, { x, y }, window.innerWidth, window.innerHeight
-      )
+    const next = frameStudentCanvasObject(
+      latestViewportRef.current, { x, y }, window.innerWidth, window.innerHeight
     );
+    latestViewportRef.current = next;
+    setViewport(next);
   };
 
   const tabClass = (active: boolean) =>
@@ -248,9 +327,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           onApprovedMoveUndoStatus={finishUndoMove}
           viewport={viewport}
           navigationMode={navigationMode}
-          onPanRequest={(dx, dy) =>
-            setViewport((current) => panStudentCanvasViewport(current, dx, dy))
-          }
+          onPanRequest={(dx, dy) => {
+            if (cancelCameraTransition()) {
+              setViewpointFeedback("Camera-only movement interrupted by manual pan.");
+            }
+            const next = panStudentCanvasViewport(latestViewportRef.current, dx, dy);
+            latestViewportRef.current = next;
+            setViewport(next);
+          }}
         />
       </div>
       <StudentNavigation active="explore" />
@@ -302,7 +386,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           Frame selected
         </button>
         <button type="button" aria-label="Reset view"
-          onClick={() => setViewport(resetStudentCanvasViewport())}
+          onClick={() => {
+            if (cancelCameraTransition()) {
+              setViewpointFeedback("Camera-only movement interrupted by Reset.");
+            }
+            const next = resetStudentCanvasViewport();
+            latestViewportRef.current = next;
+            setViewport(next);
+          }}
           className="rounded-lg border border-white/10 px-3 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
           Reset
         </button>
