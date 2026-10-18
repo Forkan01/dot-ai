@@ -1103,6 +1103,72 @@ export default function SolarSystemCanvas({
     }
   }, [dotMotionCommand]);
 
+  // E3-D: a student cue alone is never trusted. Validate it against the
+  // authored lesson and the actual mounted canvas-owned DOT scene/groups.
+  useEffect(() => {
+    if (dotInspectionCommand === null) {
+      dotInspectionRef.current = null;
+      inspectedParticleRef.current = null;
+      return;
+    }
+    if (!Number.isSafeInteger(dotInspectionCommand.revision) ||
+        dotInspectionCommand.revision <= 0 ||
+        dotInspectionCommand.revision <= lastDotInspectionRevisionRef.current) {
+      return;
+    }
+    lastDotInspectionRevisionRef.current = dotInspectionCommand.revision;
+    dotInspectionRef.current = null;
+    inspectedParticleRef.current = null;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+    const mountedLesson = initialExploreLessonRef.current;
+    if (!editor || !canvas || !mountedLesson ||
+        mountedLesson.id !== "circuit-components" ||
+        navigationMode === "pan" || dragRef.current !== null) {
+      onParticleInspectionCancelRef.current?.();
+      return;
+    }
+    try {
+      const authored = getCircuitExploreTeachingSequence();
+      const stepIndex = authored.steps.findIndex(
+        (step) => step.id === dotInspectionCommand.cue.stepId
+      );
+      if (stepIndex <= 0) throw new RangeError("Unknown particle guide step");
+      const expected = createExploreParticleDrillDownCue(
+        authored, mountedLesson, getCircuitExploreViewpoints(),
+        previewRef.current.scene.objects, stepIndex, canvas.width, canvas.height
+      );
+      if (!expected ||
+          JSON.stringify(dotInspectionCommand.cue) !== JSON.stringify(expected)) {
+        throw new RangeError("Stale or forged particle inspection cue");
+      }
+      const object = editor.scene.objects.find(
+        (item) => item.id === expected.objectId
+      );
+      const group = editor.groups.find(
+        (item) => item.objectId === expected.objectId
+      );
+      if (!object || !group) throw new RangeError("Missing actual DOT group");
+      // A guaranteed far-away point validates the entire group. Its result is
+      // discarded; no dot is selected until an actual pointer click.
+      pickExploreLiveParticle(
+        expected, object, group, { x: -1e9, y: -1e9 },
+        canvas.width, canvas.height, cameraRef.current.zoom
+      );
+      dotEmphasisRef.current = null;
+      dotMotionRef.current = null;
+      dotInspectionRef.current = expected;
+    } catch {
+      dotInspectionRef.current = null;
+      inspectedParticleRef.current = null;
+      onParticleInspectionCancelRef.current?.();
+    }
+  }, [dotInspectionCommand, navigationMode]);
+
+  useEffect(() => {
+    if (navigationMode === "pan") stopParticleInspection();
+  }, [navigationMode, stopParticleInspection]);
+
   useEffect(() => {
     const preview = previewRef.current;
     const canvas = canvasRef.current;
