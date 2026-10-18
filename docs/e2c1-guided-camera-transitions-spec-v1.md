@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Smooth, Interruptible Explore Camera Transitions v1
 
-**Status:** E2-C1 GREEN source implemented and reviewed; local focused/full tests and browser acceptance pending (2026-10-18).
+**Status:** E2-C1 user-verified focused GREEN (93/93 tests across 4/4 files); full regression and browser acceptance pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -137,3 +137,26 @@ Select-String -Path "$env:TEMP\dot-e2c1-focused.log" -Pattern "Test Files|Tests 
 ```
 
 If any focused tests fail, use the assertion details from the same log to make the smallest bounded E2-C1 repair *before* running full regression.
+
+
+## October 18, 2026 — Focused GREEN locally verified by user
+
+The user pulled current E2-C1 GREEN on `feature/e2c1-guided-camera-transitions` and executed:
+
+```powershell
+npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e2c1-focused.log"
+```
+
+**Actual local results: 4/4 test files passed, 93/93 tests passed, duration 2.44s** (61 new E2-C1 + 32 accepted E2-B regression). Focused GREEN is user-verified. This does not yet prove full project regression or live browser behavior.
+
+**Next gates:** full Vitest `1,869/1,869` projected tests in `131/131` projected files, `npm run lint`, `npx tsc --noEmit`, `npm run build`, clean synchronized `git status`, then user-confirmed eight browser QA checks in `docs/e2c1-browser-qa.md`. Do not declare E2-C1 accepted or start E2-C2 before these gates and explicit user acceptance. **Estimated E2-C1 progress: 90%.**
+
+```powershell
+git pull --ff-only
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e2c1-full.log"
+Select-String -Path "$env:TEMP\dot-e2c1-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
