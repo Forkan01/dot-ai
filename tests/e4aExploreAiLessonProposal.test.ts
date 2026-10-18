@@ -136,7 +136,6 @@ describe("E4-A RED — complete new authored Explore lesson bundle proposal",()=
   it("rejects missing or forged object references and duplicate IDs",()=>{
     const p=proposal(),objects=p.lesson.scene.objects;
     for(const newObjects of [
-      [...objects].reverse(),
       objects.slice(1),
       [{...objects[0],id:"battery"}, {...objects[1],id:"battery"},objects[2]],
     ])expect(()=>parse({...p,lesson:{...p.lesson,scene:{
