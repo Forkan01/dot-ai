@@ -1,0 +1,71 @@
+# DOT AI — E1-C Explore Relationship Inspector (Specification v1)
+
+**Status:** E1-B accepted; E1-C specification and intentionally RED tests prepared; user RED verification pending (2026-10-18).
+
+## Inherited accepted checkpoint
+
+E1-B `feature/e1b-explore-topic-integration` is **100% user-accepted** after 1,691/1,691 full Vitest tests across 123 files, clean ESLint, TypeScript, Next.js build, Git and the user's confirmation of browser checks. E1-C is isolated on **`feature/e1c-explore-relationship-inspector`**. No merge, deployment, paid AI integration, dependencies or freeze changes to Infographic/Studio.
+
+## Motivation
+
+The versioned, validated E1-A offline `ExploreLessonV1.relations` already describes relationships between real object IDs, but E1-B shows only per-object authored roles/explanations. A student inspecting Battery, Switch, Bulb or Earth cannot yet see **how the selected objects are connected conceptually**. E1-C surfaces that existing data without inventing current flow, orbital physics or a new visual engine.
+
+## Pure read-only projector
+
+Create `lib/exploreLessonRelationships.ts` with:
+
+```ts
+interface ExploreRelatedObject {
+  readonly id: string;
+  readonly kind: ExploreLessonRelationKindV1;
+  readonly direction: "outgoing" | "incoming";
+  readonly relatedObjectId: string;
+  readonly relatedObjectLabel: string;
+  readonly description: string;
+}
+interface ExploreRelationshipView {
+  readonly selectedObjectId: string | null;
+  readonly selectedObjectLabel: string | null;
+  readonly items: readonly ExploreRelatedObject[];
+}
+function createExploreRelationshipView(
+  lesson: ExploreLessonV1,
+  liveSceneObjects: readonly VisualObject[],
+  selectedId: string | null
+): ExploreRelationshipView;
+```
+
+Behavior:
+- Reuse `createExploreLessonTeachingState(lesson, liveSceneObjects, selectedId, null)` to verify the original E1-A contract, exact scene object IDs/order/shape/labels and known selected object, while **allowing legitimate position/scale/rotation changes**.
+- For selected object, select only relations whose `from` or `to` matches; retain **authored relation order**. `outgoing` if selected is `from`, `incoming` if selected is `to`. `relatedObjectId` points to the other endpoint and `relatedObjectLabel` comes from the **actual matching live object**, never from a guessed label.
+- No selected object -> `{selectedObjectId:null,selectedObjectLabel:null,items:[]}` even for a valid multiobject lesson; the panel must not fabricate a selected relationship.
+- For a valid selected object with no relationships, return `items:[]`; this is a real supported state, not a failure.
+- Reject malformed lessons, unknown IDs and different/misordered/mismatched live objects via existing `RangeError`. Do not mutate inputs; return detached item/list records. No network, browser, I/O, animation, scene or target changes.
+- A relation is **authored conceptual metadata** only. Do not automatically draw wires, imply physics, create DOT objects, infer physical connectivity, add 3D or an AI service.
+
+## Student Explore UI
+
+In `components/StudentExplore.tsx`, after E1-C RED is verified, add a compact accessible `<section aria-label="Explore scene relationships">` near the existing inspector's Understand mode (but not inside Properties). Display the current selected object's authored connections; for each related object, a keyboard-native `<button type="button">` uses the **existing `selectObject(item.relatedObjectId)`** T15 scene command to focus that object. Retain current B1/B2/B3/B4 follow-up and explicit Apply/Undo controls unchanged. When no scene/selection, show a neutral “Select an object to see its relationships” hint; no unsafe interim state while the canvas publishes.
+
+Expected examples:
+- Sun/Earth: Earth selection -> one *outgoing* `relative-to` relation with **Sun**; Sun -> one *incoming* relation with **Earth**.
+- Circuit: Battery -> outgoing `connects-to` **Switch**; Switch -> incoming Battery plus outgoing `controls` **Bulb**; Bulb -> incoming Switch.
+- Changes in a selected object's live position may alter the canvas, **not** the authored relationship description, selection identity or particle ownership.
+
+## Gates
+
+1. RED stage: **only** new specification, typed inert projector stub and new E1-C tests. Old application/renderer/fixtures remain untouched.
+2. User runs RED and sends actual failing/passing counts. **Only then** implement GREEN in new relationship projector and minimally in existing `StudentExplore`, keeping all other files unchanged unless exact failures require justified repair.
+3. User runs focused E1-C tests, full suite (baseline **1,691 tests in 123 files** plus new E1-C tests/files), ESLint, TypeScript, Next.js build, clean Git; perform browser QA for both lesson relationships and previous controls.
+4. E1-C **100%** only after verified automated GREEN plus explicit user browser acceptance; no E2 or additional UI before that.
+
+## Local RED verification
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e1c-explore-relationship-inspector
+npx vitest run tests/e1cExploreRelationships.test.ts tests/e1cExploreRelationshipUi.test.ts --reporter=dot *> "$env:TEMP\dot-e1c-red.log"
+Select-String -Path "$env:TEMP\dot-e1c-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If local E1-C branch already exists, `git switch feature/e1c-explore-relationship-inspector` then `git pull --ff-only`. These RED tests intentionally fail; do not commit GREEN source before observing user RED output.
