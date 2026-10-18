@@ -1136,7 +1136,7 @@ export default function SolarSystemCanvas({
       if (stepIndex <= 0) throw new RangeError("Unknown particle guide step");
       const expected = createExploreParticleDrillDownCue(
         authored, mountedLesson, getCircuitExploreViewpoints(),
-        previewRef.current.scene.objects, stepIndex, canvas.width, canvas.height
+        editor.scene.objects, stepIndex, canvas.width, canvas.height
       );
       if (!expected ||
           JSON.stringify(dotInspectionCommand.cue) !== JSON.stringify(expected)) {
