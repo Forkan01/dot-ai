@@ -1,0 +1,84 @@
+# DOT AI — E2-C1 Smooth, Interruptible Explore Camera Transitions v1
+
+**Status:** E2-C1 spec and intentionally RED tests preparation; no GREEN code or user-visible changes. Local RED checkpoint pending (2026-10-18).
+
+## Accepted baseline and scope
+
+- E0, E1-A, E1-B, E1-C, E2-A, E2-B: **100% user-accepted**.
+- E2-B baseline: locally verified **1,808/1,808 Vitest tests in 129/129 files**, focused **46/46**, lint/TypeScript/build and clean Git; user replied **"Verified"** to browser checks 1–7. Browser acceptance was user-reported, not independently browser-run by the assistant.
+- Feature branch: `feature/e2c1-guided-camera-transitions` created from accepted `feature/e2b-explore-viewpoint-controls`. No merges, deployments, dependencies, API calls or changes to frozen Infographic/Studio.
+- This is **stage 1 of E2-C**. E2-C1 introduces safe smooth *camera* movement only. **E2-C2** may choreograph authored teaching text and steps after a separate spec/RED/GREEN/acceptance gate. E2-C1 does not create object internals, electric physics, 3D geometry, particle choreography or AI visuals.
+- Preserve one `SolarSystemCanvas`, original `studentCanvasViewport` camera transforms, E1 authored lessons and relationships, E2-A validated preview destinations, E2-B circuit-only Overview/Inspect Switch controls, B3 approval/B4 Undo, Sun/Earth, Studio/Infographic.
+
+## New pure contract — `lib/exploreCameraTransition.ts`
+
+```ts
+import type { StudentCanvasViewport } from "@/lib/studentCanvasViewport";
+
+export const EXPLORE_CAMERA_TRANSITION_MS = 480;
+
+export interface ExploreCameraTransition {
+  readonly from: StudentCanvasViewport;
+  readonly to: StudentCanvasViewport;
+  readonly startedAtMs: number;
+  readonly durationMs: number;
+}
+
+export interface ExploreCameraTransitionFrame {
+  readonly camera: StudentCanvasViewport;
+  readonly progress: number;    // linear elapsed fraction clamped [0,1]
+  readonly complete: boolean;
+}
+
+export function createExploreCameraTransition(
+  from: StudentCanvasViewport,
+  to: StudentCanvasViewport,
+  startedAtMs: number,
+  durationMs?: number
+): ExploreCameraTransition;
+
+export function sampleExploreCameraTransition(
+  transition: ExploreCameraTransition,
+  nowMs: number
+): ExploreCameraTransitionFrame;
+```
+
+Rules:
+
+- Strict finite numeric camera components. Camera zoom must remain within the **existing** [0.5,3] limits; offsets finite. Reject null, invalid/missing components, NaN, Infinity, negative/non-finite start times and duration outside **120–1200 ms** with `RangeError`. No clamping invalid input into accepting it. `startedAtMs >= 0`.
+- `createExploreCameraTransition` validates and **detaches** start/end camera objects, with default duration **480 ms**, no mutation, clocks, scheduler, DOM, global mutable state, browser storage or network calls.
+- Sampling requires finite `nowMs >= 0`, validates transition, returns independent values; `progress = clamp((now-start)/duration,0,1)` with no time-driven side effects. For even a past timestamp, camera exactly equals `from`; at or after end, camera exactly equals `to` and `complete:true`. Monotonic times produce monotonic progress; deterministic under repeat/reordered samples.
+- Use **ease-in-out cubic** for zoom and offsets: `ease(p) = p<0.5 ? 4*p^3 : 1-(-2*p+2)^3/2`. Sample path always respects zoom limits; no overshoot. `progress` reports actual linear elapsed fraction, not eased fraction.
+- The result is purely a **view camera**, never selection, DOT particle geometry, object state, B3 proposal, Undo receipt or instruction to update any scene.
+- Zero-distance (equal source/destination cameras) is allowed: all samples remain at the same camera, completion still follows elapsed time; UI may skip RAF for identical cameras.
+
+## E2-C1 UI integration (GREEN only, after verified RED)
+
+Within **`components/StudentExplore.tsx` only**, retain the accepted E2-B `navigateToViewpoint` click path and its exact validation against `activeLesson`, **live** `currentObjects`, E2-A `getCircuitExploreViewpoints` / `createExploreViewpointPreview`, and same window-based intrinsic canvas dimensions. Before acting, cancel any previous transition. Then:
+
+1. Respect `window.matchMedia("(prefers-reduced-motion: reduce)").matches` (with safe feature availability check) to **snap exactly** to the E2-A destination `setViewport(result.camera)` without scheduling frames. The existing E2-B snap path must remain as a reduced-motion fallback.
+2. Otherwise start a transition from the **current displayed camera** (ref synchronized with viewport state and RAF updates) to `result.camera`, with `performance.now()` at the click and **480-ms default duration**. A single `requestAnimationFrame` chain samples the pure module at the supplied RAF timestamps, calls `setViewport(frame.camera)`, and ends on an exact destination. Never queue competing RAF chains.
+3. Cancellation must stop the frame request and invalidate stale callbacks on: another viewpoint click, **Zoom ±**, **Pan mode pointer movement** through `onPanRequest`, **Frame selected**, **Reset**, resizing, unmount/topic switch; ideally when object dragging publishes a changed scene. Cancellation must preserve the camera at its most recent sampled frame so manual navigation continues naturally (except Reset/new viewpoint, which explicitly chooses a different camera). Never cancel B3/B4 edits or suppress their receipts.
+4. Use refs for request IDs, latest camera and generation; release pending frames on cleanup (e.g., `cancelAnimationFrame`). Handle quick repeated click, late RAF callbacks and topic switches safely.
+5. Keep status messaging accurate: a transition is a **camera-only guided movement**; `role="status"` and `aria-live="polite"` remain. Do not announce "completed" until final frame; interruption may show an interrupted status. Reduced motion and same-camera requests are immediate.
+6. No browser clock or media-query read during SSR. No use of CSS transform on a second canvas, no independent RAF particle loop. The existing canvas renderer reads `viewport` prop, only camera changes.
+7. E2-B's existing static test expects literal `setViewport(result.camera)` within the click handler; keep that legitimate reduced-motion path. Other E1/E2 tests should remain untouched unless one narrowly proven obsolete assertion requires documented supersession (do not edit at RED stage).
+
+## RED → GREEN verification gates
+
+1. RED: add only **this spec**, a typed **inert** `lib/exploreCameraTransition.ts` placeholder and **new test files**, leaving all accepted code/tests unchanged. User runs focused RED, shares actual failure counts and any unexpected compile errors.
+2. GREEN: implement pure timing/validation and wire it into existing `StudentExplore.tsx`; add manual QA documentation. User verifies focused GREEN before full regression.
+3. Full Vitest against E2-B **1,808 tests/129 files** plus newly staged tests; run lint, `tsc --noEmit`, Next.js production build, clean Git. Totals should be reported as **projected** before user evidence.
+4. Browser QA: circuit overview→switch-focus smoothly moves/zooms, fast repeated clicks retarget from current view, manually pan/zoom or reset interrupts immediately, resize/topic switch cleanup, reduced-motion snap, keyboard/mobile, no object/Undo changes, Sun/Earth and frozen Infographic/Studio smoke. E2-C1 **100% only after user confirms**.
+5. **Do not** merge/deploy, install dependencies, call paid AI, build E2-C2 choreography or alter particle engine without subsequent explicit approval.
+
+## PowerShell RED handoff
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2c1-guided-camera-transitions
+npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts --reporter=dot *> "$env:TEMP\dot-e2c1-red.log"
+Select-String -Path "$env:TEMP\dot-e2c1-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+RED exit status nonzero is intentionally expected. Do not start GREEN until user reports actual results.
