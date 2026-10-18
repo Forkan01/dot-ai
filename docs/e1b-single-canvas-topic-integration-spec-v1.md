@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** E1-B automated GREEN locally verified (1,691/1,691 tests); browser acceptance pending (2026-10-18).
+**Status:** E1-B ACCEPTED — 1,691/1,691 automated GREEN and user-confirmed browser acceptance (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -166,3 +166,10 @@ The user pulled correction commit `24fecf3` and ran the affected suites and comp
 The nonblocking Vitest/Vite native config-loader warning did not prevent test completion. **All automated GREEN gates are now user-verified**, and the previous two compatibility failures are resolved.
 
 **E1-B is not yet fully accepted.** The remaining gate is real-browser verification of the two Explore topics and the safety/regression checklist in `docs/e1b-browser-qa.md`. In particular verify actual circuit scene behavior, Apply/Undo, session reset when changing topics, unsupported query fallback, Home, Infographic/Studio and narrow mobile/keyboard usability. Only after explicit user sign-off mark E1-B **100%**, then begin E1-C on a new isolated branch. No merging, backend/API, paid provider or deployment is authorized.
+
+
+## October 18, 2026 — E1-B officially accepted
+
+After user-confirmed **1,691/1,691 tests passing in 123/123 files** (including 78/78 affected regression tests), successful ESLint, `npx tsc --noEmit`, Next.js production build and a clean synchronized Git tree, the user was asked to complete the real-browser acceptance checklist for Sun/Earth, Circuit Components, topic switching, Apply/Undo, invalid queries, Home and frozen Infographic/Studio. The user responded **"ok, done"**. Record this as **user-reported browser acceptance**, not independently executed assistant browser tests.
+
+**E1-B is accepted at 100%.** The next Explore-first increment may now be prepared on a new isolated feature branch. Do not merge into `main`/`development`, deploy, add paid providers or modify frozen Infographic/Studio or the DOT particle renderer without separate authorization.
