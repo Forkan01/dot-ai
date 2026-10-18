@@ -1211,9 +1211,64 @@ export default function SolarSystemCanvas({
     }
   }, [dotInspectionCommand, navigationMode, stopObjectIsolation]);
 
+  // E3-E: the canvas checks both the authored lesson and its own live DOT
+  // groups before entering Solo View; the parent cue is not authority.
   useEffect(() => {
-    if (navigationMode === "pan") stopParticleInspection();
-  }, [navigationMode, stopParticleInspection]);
+    if (dotIsolationCommand === null) {
+      dotIsolationRef.current = null;
+      return;
+    }
+    if (!Number.isSafeInteger(dotIsolationCommand.revision) ||
+        dotIsolationCommand.revision <= 0 ||
+        dotIsolationCommand.revision <= lastDotIsolationRevisionRef.current) {
+      return;
+    }
+    lastDotIsolationRevisionRef.current = dotIsolationCommand.revision;
+    dotIsolationRef.current = null;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+    const mountedLesson = initialExploreLessonRef.current;
+    if (!editor || !canvas || !mountedLesson ||
+        mountedLesson.id !== "circuit-components" ||
+        navigationMode === "pan" || dragRef.current !== null) {
+      onDotIsolationCancelRef.current?.();
+      return;
+    }
+    try {
+      const authored = getCircuitExploreTeachingSequence();
+      const stepIndex = authored.steps.findIndex(
+        (step) => step.id === dotIsolationCommand.cue.stepId
+      );
+      if (stepIndex <= 0) throw new RangeError("Unknown Solo View guide step");
+      const expected = createExploreObjectIsolationCue(
+        authored, mountedLesson, getCircuitExploreViewpoints(),
+        editor.scene.objects, stepIndex, canvas.width, canvas.height
+      );
+      // The group adapter validates the strict cue schema, full live group
+      // ownership, particle IDs, targets and opacity before any view change.
+      buildExploreObjectIsolationGroups(
+        dotIsolationCommand.cue, editor.scene.objects, editor.groups
+      );
+      if (!expected ||
+          JSON.stringify(dotIsolationCommand.cue) !== JSON.stringify(expected)) {
+        throw new RangeError("Untrusted Solo View cue");
+      }
+      dotEmphasisRef.current = null;
+      dotMotionRef.current = null;
+      stopParticleInspection();
+      dotIsolationRef.current = expected;
+    } catch {
+      dotIsolationRef.current = null;
+      onDotIsolationCancelRef.current?.();
+    }
+  }, [dotIsolationCommand, navigationMode, stopParticleInspection]);
+
+  useEffect(() => {
+    if (navigationMode === "pan") {
+      stopParticleInspection();
+      stopObjectIsolation();
+    }
+  }, [navigationMode, stopParticleInspection, stopObjectIsolation]);
 
   useEffect(() => {
     const preview = previewRef.current;
