@@ -1,6 +1,6 @@
 # DOT AI — E3-E Browser QA: Guided Object Isolation (Solo View)
 
-**Status (2026-10-18): AUTOMATED GREEN USER-VERIFIED; EIGHT BROWSER ACCEPTANCE CHECKS PENDING.**
+**Status (2026-10-18): E3-E 100% USER-ACCEPTED.** All eight browser acceptance checks passed by explicit user report.
 
 ## Automated gate evidence
 
@@ -54,3 +54,7 @@ If all eight checks pass, send exactly:
 Otherwise report failed check number(s), the actual topic/step, action performed, expected vs actual appearance/behavior and browser console error or screenshot if relevant. Fix within E3-E and re-verify rather than treating this manual gate as automatically complete.
 
 **Scope boundary:** E3-E is reversible *view-only* fading of existing DOT groups. It is not a true object-inside scene, physics simulation, electrical disconnection, persisted visibility edit, DOT engine rewrite, API feature, merge or deployment.
+
+## October 18, 2026 — E3-E final acceptance
+
+The user explicitly confirmed **"E3-E browser checks 1–8 passed. Complete E3-E acceptance and continue the agreed E3 Explore interaction roadmap."** The reported **8/8 browser checks** cover Solo View's correct real-group fading and restoration, accepted inspection/motion exclusivity, camera and scene isolation, B3/B4 safety, reduced motion, keyboard/mobile, topic reset and frozen routes. Previously user-run automated GREEN: **2,186/2,186 full Vitest tests in 143 files** before two type-only fixes; **57/57 dedicated E3-E tests after fixes**; ESLint passed; post-fix TypeScript/Next.js production build passed (7/7 static pages); Git clean and synchronized. **E3-E is 100% user-accepted.** Browser evidence is user-reported, not independently executed by the assistant. Further work stays on a separate E3 branch, with accepted runtime protected; no merge, deployment or paid provider usage.
