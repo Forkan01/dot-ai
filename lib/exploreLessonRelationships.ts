@@ -1,6 +1,8 @@
-import type {
-  ExploreLessonRelationKindV1,
-  ExploreLessonV1,
+import {
+  createExploreLesson,
+  createExploreLessonTeachingState,
+  type ExploreLessonRelationKindV1,
+  type ExploreLessonV1,
 } from "@/lib/exploreLessonContract";
 import type { VisualObject } from "@/lib/visualObjects";
 
@@ -19,14 +21,58 @@ export interface ExploreRelationshipView {
   readonly items: readonly ExploreRelatedObject[];
 }
 
-/** E1-C intentionally RED — relationship projector is not implemented yet. */
+/**
+ * Project validated authored relationships over the actual live scene.
+ * This does not draw connections, apply a move or claim physical effects.
+ * Only selection changes can be requested by the student UI.
+ */
 export function createExploreRelationshipView(
   lesson: ExploreLessonV1,
   liveSceneObjects: readonly VisualObject[],
   selectedId: string | null
 ): ExploreRelationshipView {
-  void lesson;
-  void liveSceneObjects;
-  void selectedId;
-  return { selectedObjectId: null, selectedObjectLabel: null, items: [] };
+  // Canonicalize untrusted lesson data before using authored relation records.
+  const validated = createExploreLesson(lesson);
+  // Delegate live scene identity, order, labels and geometry checks to E1-A.
+  // Live positions, scales and rotations may legitimately change after edits.
+  const teaching = createExploreLessonTeachingState(
+    validated, liveSceneObjects, selectedId, null
+  );
+
+  const selected = teaching.selected;
+  if (!selected) {
+    return { selectedObjectId: null, selectedObjectLabel: null, items: [] };
+  }
+
+  const realObjects = new Map(
+    teaching.objects.map((object) => [object.id, object] as const)
+  );
+
+  // Keep authored order. Direction describes relation metadata, not motion.
+  const items: ExploreRelatedObject[] = validated.relations
+    .filter((relation) =>
+      relation.from === selected.id || relation.to === selected.id
+    )
+    .map((relation): ExploreRelatedObject => {
+      const outgoing = relation.from === selected.id;
+      const relatedObjectId = outgoing ? relation.to : relation.from;
+      const related = realObjects.get(relatedObjectId);
+      if (!related) {
+        throw new RangeError("Explore relationship references an unknown live object");
+      }
+      return {
+        id: relation.id,
+        kind: relation.kind,
+        direction: outgoing ? "outgoing" : "incoming",
+        relatedObjectId,
+        relatedObjectLabel: related.label,
+        description: relation.description,
+      };
+    });
+
+  return {
+    selectedObjectId: selected.id,
+    selectedObjectLabel: selected.label,
+    items,
+  };
 }
