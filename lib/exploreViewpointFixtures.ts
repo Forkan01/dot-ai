@@ -1,11 +1,20 @@
-import type { ExploreViewpointSetV1 } from "@/lib/exploreViewpointContract";
+import {
+  createExploreViewpointSet,
+  type ExploreViewpointSetV1,
+} from "@/lib/exploreViewpointContract";
+import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
 
 /**
- * E2-A deliberately RED: the authored circuit focus fixture is pending
- * the user's observed RED failures. E1-A circuit lesson is unchanged.
+ * Offline authored camera viewpoints over the accepted E1-A circuit sketch.
+ * Focus is on the *existing* DOT line representing Switch; no new geometry,
+ * current-flow simulation, inside view, model provider or storage.
  */
 export function getCircuitExploreViewpoints(): ExploreViewpointSetV1 {
-  return {
+  const circuit = getExploreLessonFixture("circuit-components");
+  if (!circuit) {
+    throw new RangeError("The authored circuit lesson is unavailable");
+  }
+  return createExploreViewpointSet({
     format: "dot-explore-viewpoints",
     version: 1,
     lessonId: "circuit-components",
@@ -14,10 +23,20 @@ export function getCircuitExploreViewpoints(): ExploreViewpointSetV1 {
         id: "circuit-overview",
         kind: "overview",
         title: "Circuit overview",
-        description: "Overview of the conceptual DOT circuit illustration.",
+        description:
+          "See the battery, switch and bulb together in a conceptual DOT circuit sketch.",
         focusObjectId: null,
         zoom: 1,
       },
+      {
+        id: "switch-focus",
+        kind: "focus",
+        title: "Inspect switch",
+        description:
+          "Focus on the switch illustrated by a simple DOT line, not a standardized electrical schematic symbol.",
+        focusObjectId: "switch",
+        zoom: 2,
+      },
     ],
-  };
+  }, circuit);
 }
