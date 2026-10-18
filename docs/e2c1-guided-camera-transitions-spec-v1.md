@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Smooth, Interruptible Explore Camera Transitions v1
 
-**Status:** E2-C1 user-verified focused GREEN (93/93 tests across 4/4 files); full regression and browser acceptance pending (2026-10-18).
+**Status:** E2-C1 full tests 1,869/1,869, TypeScript and build user-verified; ESLint purity failure repaired in source, local re-verification and browser acceptance pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -57,7 +57,7 @@ Rules:
 Within **`components/StudentExplore.tsx` only**, retain the accepted E2-B `navigateToViewpoint` click path and its exact validation against `activeLesson`, **live** `currentObjects`, E2-A `getCircuitExploreViewpoints` / `createExploreViewpointPreview`, and same window-based intrinsic canvas dimensions. Before acting, cancel any previous transition. Then:
 
 1. Respect `window.matchMedia("(prefers-reduced-motion: reduce)").matches` (with safe feature availability check) to **snap exactly** to the E2-A destination `setViewport(result.camera)` without scheduling frames. The existing E2-B snap path must remain as a reduced-motion fallback.
-2. Otherwise start a transition from the **current displayed camera** (ref synchronized with viewport state and RAF updates) to `result.camera`, with `performance.now()` at the click and **480-ms default duration**. A single `requestAnimationFrame` chain samples the pure module at the supplied RAF timestamps, calls `setViewport(frame.camera)`, and ends on an exact destination. Never queue competing RAF chains.
+2. Otherwise start a transition from the **current displayed camera** (ref synchronized with viewport state and RAF updates) to `result.camera`, using the **first `requestAnimationFrame` callback timestamp** as the transition start and **480-ms default duration**. The first frame begins at progress 0. A single `requestAnimationFrame` chain samples the pure module at subsequent RAF timestamps, calls `setViewport(frame.camera)`, and ends on an exact destination. Never queue competing RAF chains; avoid impure `performance.now()` reads inside the React component.
 3. Cancellation must stop the frame request and invalidate stale callbacks on: another viewpoint click, **Zoom ±**, **Pan mode pointer movement** through `onPanRequest`, **Frame selected**, **Reset**, resizing, unmount/topic switch; ideally when object dragging publishes a changed scene. Cancellation must preserve the camera at its most recent sampled frame so manual navigation continues naturally (except Reset/new viewpoint, which explicitly chooses a different camera). Never cancel B3/B4 edits or suppress their receipts.
 4. Use refs for request IDs, latest camera and generation; release pending frames on cleanup (e.g., `cancelAnimationFrame`). Handle quick repeated click, late RAF callbacks and topic switches safely.
 5. Keep status messaging accurate: a transition is a **camera-only guided movement**; `role="status"` and `aria-live="polite"` remain. Do not announce "completed" until final frame; interruption may show an interrupted status. Reduced motion and same-camera requests are immediate.
@@ -158,5 +158,32 @@ Select-String -Path "$env:TEMP\dot-e2c1-full.log" -Pattern "Test Files|Tests " |
 npm run lint
 npx tsc --noEmit
 npm run build
+git status
+```
+
+
+## October 18, 2026 — Full regression GREEN; React purity lint repair pending local retest
+
+User local run on E2-C1 commit `3041bba`:
+
+- `npx vitest run --reporter=dot`: **1,869/1,869 tests passed across 131/131 files**, duration 41.66s.
+- `npx tsc --noEmit`: **passed**.
+- `npm run build`: **passed** (Next.js 16.3.5 Turbopack, static pages 7/7).
+- `git status`: clean, tracking feature branch.
+- `npm run lint`: **FAILED** with one `react-hooks/purity` error in `components/StudentExplore.tsx:258`, where `performance.now()` was called in the React component's `navigateToViewpoint` handler. This means the automated quality gate **had not passed** despite the passing tests/build.
+
+**Bounded remedy committed after error report:** Do not disable or suppress ESLint. Instead initialize the pure `createExploreCameraTransition(start, result.camera, nowMs)` lazily using the timestamp of the first `requestAnimationFrame` callback, and sample with the same clock in subsequent frames. This avoids impure clock reads during React render while preserving the strict 480ms duration, current camera retargeting, cancellation, reduced-motion snap and view-only state changes. The first RAF frame starts at progress zero. Adjust only the **single obsolete source-inspection test** in `tests/e2c1CameraTransitionUi.test.ts` that demanded the old `performance.now()` implementation; it now requires the first-frame RAF timestamp and explicitly rejects `performance.now()`. No other E2-C1 or accepted tests changed. No renderer/particles/Infographic/Studio/dependency/paid provider edits.
+
+**Retest required:** after pulling the repair, run `npm run lint`, focused camera tests, `npx tsc --noEmit`, and `npm run build`, then full Vitest to confirm **1,869/1,869** still passes on the repaired SHA and Git remains clean. Those are unverified on the fix until the user runs them. After all automation is green, perform browser QA 1–8. **E2-C1 ~92%, not accepted**.
+
+```powershell
+git pull --ff-only
+npm run lint
+npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e2c1-focused-retest.log"
+Select-String -Path "$env:TEMP\dot-e2c1-focused-retest.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx tsc --noEmit
+npm run build
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e2c1-full-retest.log"
+Select-String -Path "$env:TEMP\dot-e2c1-full-retest.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
 git status
 ```
