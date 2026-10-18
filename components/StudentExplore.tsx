@@ -31,6 +31,7 @@ import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { createExploreTeachingStepPreview } from "@/lib/exploreTeachingSequence";
 import { createExploreGuidedInspectionIntent } from "@/lib/exploreGuidedInspection";
 import { createExploreDotEmphasisCue, type ExploreDotEmphasisCueV1 } from "@/lib/exploreDotEmphasis";
+import { createExploreDotMotionCue, type ExploreDotMotionCueV1 } from "@/lib/exploreDotMotion";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -86,8 +87,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     readonly cue: ExploreDotEmphasisCueV1;
   } | null>(null);
   const dotEmphasisRevisionRef = useRef(0);
-  // Navigation cancels only the decorative cue, not the scene or selection.
+  const [dotMotionCommand, setDotMotionCommand] = useState<{
+    readonly revision: number;
+    readonly cue: ExploreDotMotionCueV1;
+  } | null>(null);
+  const dotMotionRevisionRef = useRef(0);
+  // Decorative cues never survive an authored guide navigation.
   const cancelGuidedDotEmphasis = () => setDotEmphasisCommand(null);
+  const cancelGuidedDotMotion = () => setDotMotionCommand(null);
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
   const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
   const [previewReset, setPreviewReset] = useState(0);
@@ -329,6 +336,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         return;
       }
       cancelGuidedDotEmphasis();
+      cancelGuidedDotMotion();
       teachingStepIndexRef.current = targetIndex;
       setTeachingStepIndex(targetIndex);
       setTeachingFeedback(
@@ -401,6 +409,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         );
         return;
       }
+      setDotMotionCommand(null);
       dotEmphasisRevisionRef.current += 1;
       setDotEmphasisCommand({ revision: dotEmphasisRevisionRef.current, cue });
       setTeachingFeedback(
@@ -408,6 +417,41 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       );
     } catch {
       setTeachingFeedback("Highlight unavailable for the current DOT scene.");
+    }
+  };
+
+  // E3-C: explicitly demonstrate view-only particle motion, never a DOT edit.
+  const playGuidedDotMotion = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("DOT motion unavailable until the live scene is ready.");
+      return;
+    }
+    try {
+      const cue = createExploreDotMotionCue(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (cue === null) {
+        setTeachingFeedback("Overview has no single component for DOT motion.");
+        return;
+      }
+      const reducedMotion = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setDotEmphasisCommand(null);
+      if (reducedMotion) {
+        setDotMotionCommand(null);
+        setTeachingFeedback(
+          "DOT motion skipped for reduced motion. This is visual teaching only, not simulated electricity or physics."
+        );
+        return;
+      }
+      dotMotionRevisionRef.current += 1;
+      setDotMotionCommand({ revision: dotMotionRevisionRef.current, cue });
+      setTeachingFeedback(
+        "View-only DOT motion requested: particles expand and contract without changing actual geometry or simulating circuit physics."
+      );
+    } catch {
+      setTeachingFeedback("DOT motion unavailable for this live scene.");
     }
   };
 
@@ -436,6 +480,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         <SolarSystemCanvas key={activeLesson.id}
           initialExploreLesson={activeLesson}
           dotEmphasisCommand={dotEmphasisCommand}
+          dotMotionCommand={dotMotionCommand}
           earthPosition={earthMoved ? { x: 0.56, y: 0.35 } : { x: 0.72, y: 0.53 }}
           onSelectionChange={setSelectedObjectId}
           onSceneChange={setObjects}
@@ -606,6 +651,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 onClick={() => playGuidedDotEmphasis(teachingStepIndexRef.current)}
                 className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                 Highlight this component
+              </button>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Show guided DOT movement"
+                disabled={!liveSceneReady}
+                onClick={() => playGuidedDotMotion(teachingStepIndexRef.current)}
+                className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                Show DOT movement
               </button>
             )}
             <div className="mt-3 grid grid-cols-2 gap-2">
