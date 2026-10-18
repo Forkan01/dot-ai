@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Smooth, Interruptible Explore Camera Transitions v1
 
-**Status:** E2-C1 user-verified RED (42 failing, 19 passing / 61 tests); GREEN implementation authorized (2026-10-18).
+**Status:** E2-C1 GREEN source implemented and reviewed; local focused/full tests and browser acceptance pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -115,3 +115,25 @@ npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransit
 Reported local result: **2/2 files failed; 42 tests failed, 19 passed (61 total)**, duration **2.40s**. This is the deliberate RED checkpoint. GREEN is authorized **now**, limited to `lib/exploreCameraTransition.ts` and `components/StudentExplore.tsx` plus a new E2-C1 browser QA document. Preserve original E2-C1 tests, all E1/E2 accepted renderer/camera/viewpoint helpers, Infographic/Studio, package manifest and API paths. No merges/deployments.
 
 E2-C1 estimated progress **40%** at this verified RED gate.
+
+
+## October 18, 2026 — GREEN committed, focused local verification pending
+
+Following **user-verified RED (42 failed, 19 passed, 61 total)**:
+
+1. `lib/exploreCameraTransition.ts` now implements strict finite/bounded source/destination camera validation, 120–1200ms durations (default 480ms), deterministic clamped timestamps, cubic ease-in-out interpolation and exact detached endpoint cameras. Pure functions own no DOM/RAF/network/objects/particles. Weighted offset interpolation avoids overflow for very large but individually finite input offsets.
+2. `components/StudentExplore.tsx` still uses only the E2-A authored circuit preview destination and original `SolarSystemCanvas`. E2-C1 adds one camera-only RAF scheduler, refs for latest displayed camera, pending frame ID and stale-callback generation. Clicking another viewpoint cancels and retargets from the **displayed** frame. Zoom ±, pan, Frame selected, Reset, resize and unmount/topic switch cancel guided motion. Reduced-motion and equal-camera clicks snap exactly using the accepted `setViewport(result.camera)` fallback. Only camera state and viewpoint feedback are updated by viewpoint navigation, with no selection/Apply/Undo changes.
+3. `docs/e2c1-browser-qa.md` stages browser verification for transition timing, rapid retargeting, manual cancellation, reduced-motion preferences, object/Undo isolation, topic and frozen-mode regressions.
+4. The **original 61 E2-C1 RED tests in 2 new files remain unchanged**. GitHub compare against accepted E2-B shows only `StudentExplore.tsx` changed among existing source files; the renderer, viewport helpers, accepted scene/lesson/viewpoint contracts, tests, Infographic/Studio, APIs and dependencies are untouched.
+
+**Static source review is not executable test evidence.** Focused GREEN target: new **61 E2-C1 tests + 32 accepted E2-B tests = 93/93 across 4 files**. Complete regression target: **1,869/1,869 across 131 files**. User must run those gates plus lint, TypeScript, production build, clean Git and 8 browser QA checks. **Estimated E2-C1 progress: 85%; not user-accepted.** No merge, deployment or E2-C2 work.
+
+### Focused GREEN handoff
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e2c1-focused.log"
+Select-String -Path "$env:TEMP\dot-e2c1-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If any focused tests fail, use the assertion details from the same log to make the smallest bounded E2-C1 repair *before* running full regression.
