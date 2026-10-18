@@ -1,6 +1,6 @@
 # DOT AI — E3-A Guided Object Inspection Specification v1
 
-**Status: E3-A GREEN IMPLEMENTATION STAGED (2026-10-18), user-run verification pending.**
+**Status: E3-A AUTOMATED GREEN VERIFIED (2026-10-18). Browser acceptance checks 1–8 pending.**
 
 ## 1. Accepted context and roadmap
 
@@ -123,3 +123,17 @@ git status
 ```
 
 If the focused test command fails, inspect errors rather than claiming an all-GREEN result. After all local automated checks pass, execute E3-A browser acceptance, separately. No merge/deployment/provider integration is authorized.
+
+## October 18, 2026 — User-verified automated GREEN complete
+
+User supplied local PowerShell output after pulling the E3-A branch to commit `ef731f3`:
+
+- Focused E3-A and inherited E2 tests: **155/155 passed across 7/7 files** (3.68s).
+- Full project Vitest: **1,965/1,965 passed across 135/135 test files** (48.81s).
+- **ESLint** `npm run lint`: passed.
+- **TypeScript** `npx tsc --noEmit`: passed.
+- **Next.js production build** `npm run build`: passed, 7/7 static pages.
+- **Git** synchronized with origin and working tree clean.
+- The future Vite config-loader warning is not a failing gate.
+
+**These are user-reported local results, not independent assistant browser testing.** E3-A still requires explicit user confirmation of **all 8 browser checks**. A dedicated `docs/e3a-browser-qa.md` was created with the manual QA procedure. Added/updated documentation does not change any runtime application code or tests. On completion, continue the remaining bounded E3 interaction milestones, preserving the previously accepted DOT renderer, Infographic and Studio modes. Do not merge/deploy/spend paid provider credits unless separately authorized.
