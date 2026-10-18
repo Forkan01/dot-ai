@@ -9,6 +9,7 @@ import {
 
 const suggestedTopics = [
   { title: "Sun & Earth", subtitle: "Understand movement with an interactive scene", icon: "☀", href: "/explore?topic=sun-earth-motion", tag: "Explore" },
+  { title: "Circuit components", subtitle: "Inspect a battery, switch and bulb as a DOT diagram (not an electrical simulation)", icon: "⚡", href: "/explore?topic=circuit-components", tag: "Explore" },
   { title: "How DOT explains motion", subtitle: "Watch a guided, step-by-step visual explanation", icon: "◌", href: "/infographic?topic=sun-earth-motion", tag: "Infographic" },
 ] as const;
 
@@ -25,11 +26,15 @@ export default function StudentHome(): JSX.Element {
       setStatus(
         prompt.trim().length === 0
           ? "Enter a topic to begin. Try “How does Earth move?”"
-          : "This local demo currently supports Sun, Earth and motion. AI-generated lessons are coming later."
+          : "This offline demo currently supports Sun/Earth motion and simple circuit components in Explore. The Infographic lesson remains Sun/Earth only."
       );
       return;
     }
-    setStatus("Opening the verified Sun & Earth learning scene.");
+    setStatus(
+      route === "/explore?topic=circuit-components"
+        ? "Opening the authored circuit-components DOT diagram."
+        : "Opening the verified Sun & Earth learning scene."
+    );
     // A fixed allowlisted path only: never send the typed prompt to a server,
     // place it in navigation parameters, or assume an AI-generated response.
     window.location.assign(route);
@@ -96,7 +101,7 @@ export default function StudentHome(): JSX.Element {
         </form>
 
         <p className="mt-4 max-w-2xl text-xs leading-5 text-slate-500">
-          Local demo: currently supports Sun, Earth and motion. More lessons and AI generation will follow.
+          Offline lessons: Sun &amp; Earth and simple circuit components in Explore. The Infographic view remains Sun/Earth only. Circuit illustrations do not simulate electrical current.
         </p>
 
         <section aria-label="Suggested visual lessons" className="mt-16 w-full max-w-4xl text-left sm:mt-20">
