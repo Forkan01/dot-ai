@@ -1,6 +1,6 @@
 # DOT AI — E2-C2 Guided Teaching Choreography Specification v1
 
-**Status: E2-C2 GREEN IMPLEMENTATION STAGED (2026-10-18), user-run verification pending.**  
+**Status: E2-C2 automated GREEN VERIFIED (2026-10-18); browser acceptance checks 1–8 pending.**  
 **Prerequisite fulfilled:** User provided post-first-RAF-timestamp local verification: lint clean, TypeScript passed, 1,869/1,869 tests across 131/131 files, production build passed, Git clean; browser checks 1–8 were previously reported passed. **E2-C1 is 100% user-accepted.**
 
 ## 1. Scope and product behavior
@@ -151,3 +151,17 @@ git status
 ```
 
 If focused tests fail, inspect error lines in the saved log before performing additional changes. Do not claim E2-C2 acceptance or deploy/merge until automated verification and subsequent browser QA are user-approved.
+
+## October 18, 2026 — Full GREEN verified locally by user
+
+After fast-forwarding feature branch `feature/e2c2-guided-teaching-choreography` to `fbfdf4d`, user supplied local PowerShell verification:
+
+- **Focused E2-C2 + E2-C1 + E2-B:** **146/146 tests in 6/6 test files passed** in 2.57s.
+- **Full project Vitest:** **1,922/1,922 tests in 133/133 test files passed** in 53.54s.
+- **ESLint:** `npm run lint` passed without errors.
+- **TypeScript:** `npx tsc --noEmit` passed without errors.
+- **Production build:** `npm run build` passed (Next.js 16.3.5, static pages 7/7).
+- **Git:** clean working tree, local branch synchronized with origin.
+- **Nonblocking warning:** future Vite native config-loader warning about ESM syntax in CommonJS loaded `vitest.config.ts`; no failing test or build.
+
+This is user-run automated proof, **not browser acceptance**. Documented browser QA in `docs/e2c2-browser-qa.md` covers 8 explicit manual checks. **E2-C2 remains pending acceptance**, and no further feature, merge, deployment or AI API expenses are authorized before user confirms browser QA. The browser QA documentation addition does not modify executable source or tests.
