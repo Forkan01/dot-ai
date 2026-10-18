@@ -28,6 +28,8 @@ import {
 import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
 import { createExploreViewpointPreview } from "@/lib/exploreViewpointContract";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
+import { createExploreTeachingStepPreview } from "@/lib/exploreTeachingSequence";
+import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
   sampleExploreCameraTransition,
@@ -73,6 +75,10 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
   const cameraFrameRef = useRef<number | null>(null);
   const cameraGenerationRef = useRef(0);
   const [viewpointFeedback, setViewpointFeedback] = useState("");
+  // The teaching guide only tracks lesson progress, never selection or geometry.
+  const [teachingStepIndex, setTeachingStepIndex] = useState(0);
+  const teachingStepIndexRef = useRef(0);
+  const [teachingFeedback, setTeachingFeedback] = useState("");
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
   const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
   const [previewReset, setPreviewReset] = useState(0);
@@ -226,8 +232,17 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     ? getCircuitExploreViewpoints()
     : null;
 
-  const navigateToViewpoint = (viewpointId: string) => {
-    if (!liveSceneReady || !circuitViewpoints) return;
+  const teachingSequence = activeLesson.id === "circuit-components"
+    ? getExploreTeachingSequenceFixture(activeLesson.id)
+    : null;
+  const teachingStep = teachingSequence?.steps[teachingStepIndex] ?? null;
+  // Authored metadata is shown separately from whichever object is selected.
+  const teachingEntry = teachingStep?.objectId
+    ? activeLesson.teaching.find((item) => item.objectId === teachingStep.objectId)
+    : null;
+
+  const navigateToViewpoint = (viewpointId: string): boolean => {
+    if (!liveSceneReady || !circuitViewpoints) return false;
     try {
       // Validate the authored target against actual live objects at click time.
       const result = createExploreViewpointPreview(
@@ -251,7 +266,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         setViewpointFeedback(
           `Camera-only view: ${result.title}. ${result.description} No circuit physics simulation.`
         );
-        return;
+        return true;
       }
 
       const generation = cameraGenerationRef.current;
@@ -280,9 +295,38 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setViewpointFeedback(
         `Camera-only guided movement toward ${result.title}. No circuit physics simulation.`
       );
+      return true;
     } catch {
       // Invalid live data must never alter the camera or scene/Undo state.
       setViewpointFeedback("View unavailable for the current DOT scene. Try again after it loads.");
+      return false;
+    }
+  };
+
+  // E2-C2: explicit user navigation only. Validate live preview before updating
+  // the progress indicator; E2-C1 alone owns camera timing and cancellation.
+  const enterTeachingStep = (targetIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("Guided lesson unavailable until the DOT scene finishes loading.");
+      return;
+    }
+    try {
+      const preview = createExploreTeachingStepPreview(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        targetIndex, window.innerWidth, window.innerHeight
+      );
+      if (!navigateToViewpoint(preview.viewpointId)) {
+        setTeachingFeedback("Could not focus this teaching step. Try again.");
+        return;
+      }
+      teachingStepIndexRef.current = targetIndex;
+      setTeachingStepIndex(targetIndex);
+      setTeachingFeedback(
+        `Step ${preview.stepIndex + 1} of ${preview.stepCount}: ${preview.title}.`
+      );
+    } catch {
+      // A stale/invalid step must not change the current step or scene.
+      setTeachingFeedback("Teaching step unavailable for this DOT scene.");
     }
   };
 
@@ -456,6 +500,56 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
             className="mt-2 text-xs leading-5 text-amber-200">
             {topicWarning}
           </p>
+        )}
+        {teachingSequence && teachingStep && (
+          <section aria-label="Guided lesson"
+            className="mt-4 rounded-2xl border border-blue-300/20 bg-blue-400/[0.05] p-3">
+            <h2 className="text-xs font-semibold uppercase tracking-[0.12em] text-cyan-200">
+              Guided lesson
+            </h2>
+            <p className="mt-2 text-xs font-medium text-blue-200" aria-label="Guided teaching progress">
+              Step {teachingStepIndex + 1} of {teachingSequence.steps.length}
+            </p>
+            <h3 className="mt-2 text-base font-semibold text-white">{teachingStep.title}</h3>
+            <p className="mt-1 text-sm leading-5 text-slate-300">{teachingStep.summary}</p>
+            {teachingEntry && (
+              <div className="mt-3 space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-3">
+                <p className="text-xs font-semibold text-cyan-200">{teachingEntry.role}</p>
+                <p className="text-sm leading-5 text-slate-200">{teachingEntry.explanation}</p>
+                <p className="text-xs leading-5 text-blue-200">{teachingEntry.question}</p>
+              </div>
+            )}
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <button type="button" aria-label="Back teaching step"
+                disabled={!liveSceneReady || teachingStepIndex === 0}
+                onClick={() => enterTeachingStep(teachingStepIndexRef.current - 1)}
+                className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Back
+              </button>
+              <button type="button" aria-label="Next teaching step"
+                disabled={!liveSceneReady || teachingStepIndex >= teachingSequence.steps.length - 1}
+                onClick={() => enterTeachingStep(teachingStepIndexRef.current + 1)}
+                className="rounded-lg border border-blue-300/30 bg-blue-500/20 px-3 py-2 text-xs font-semibold text-blue-100 hover:bg-blue-500/30 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Next
+              </button>
+              <button type="button" aria-label="Restart teaching guide"
+                disabled={!liveSceneReady}
+                onClick={() => enterTeachingStep(0)}
+                className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Restart
+              </button>
+              <button type="button" aria-label="Focus this step"
+                disabled={!liveSceneReady}
+                onClick={() => enterTeachingStep(teachingStepIndexRef.current)}
+                className="rounded-lg border border-white/15 px-3 py-2 text-xs font-semibold text-white hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Focus this step
+              </button>
+            </div>
+            <p role="status" aria-live="polite"
+              className="mt-2 text-xs leading-5 text-slate-400">
+              {teachingFeedback || "Use Next to follow this authored DOT lesson. Camera movement does not simulate circuit physics."}
+            </p>
+          </section>
         )}
         <h1 className="mt-4 text-2xl font-semibold tracking-tight text-white" aria-live="polite">
           {lesson.heading}
