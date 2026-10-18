@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** RED verified; focused GREEN 48/48 locally verified; full regression and browser acceptance pending (2026-10-18).
+**Status:** Focused GREEN 48/48 verified; full regression has 2 failures (1,689 passed / 1,691 total); lint, TypeScript, build and Git clean; root-cause investigation pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -127,3 +127,15 @@ Then perform browser checks in `docs/e1b-browser-qa.md`. Do not accept E1-B or s
 ## October 18, 2026 — Focused E1-B GREEN verified
 
 User confirmed after `git pull --ff-only` (already synchronized) that the two E1-B focused suites passed: **2/2 test files, 48/48 tests**, duration **1.37 s**. This verifies focused GREEN only, not the entire regression or manual browser behavior. Next run full Vitest (projected **1,691 tests / 123 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build`, and `git status`. After automated GREEN, complete `docs/e1b-browser-qa.md` and user acceptance. Source code unchanged by this checkpoint documentation.
+
+## October 18, 2026 — Full regression found two remaining failures
+
+User's local PowerShell results after focused **48/48** passing:
+
+- Full Vitest: **2 failing, 1,689 passing, 1,691 total; 2 failed test files, 121 passed, 123 total**.
+- `npm run lint`: passed.
+- `npx tsc --noEmit`: passed.
+- `npm run build`: passed (Next.js 16.3.5/Turbopack; 7/7 static pages as reported).
+- `git status`: clean, synchronized `feature/e1b-explore-topic-integration`.
+
+**Do not claim full GREEN or accept E1-B.** Collect the names and assertions for both failing tests from the user's saved `$env:TEMP\dot-e1b-full.log`, diagnose before changing application or tests. The source is unchanged at this point. Re-run focused affected tests, then full suite, build gates and manual browser QA before acceptance.
