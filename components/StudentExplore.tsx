@@ -35,6 +35,11 @@ import { createExploreDotMotionCue, type ExploreDotMotionCueV1 } from "@/lib/exp
 import { createExploreParticleDrillDownCue, type ExploreParticleDrillDownCueV1, type ExploreParticleSnapshotV1 } from "@/lib/exploreParticleDrillDown";
 import { createExploreObjectIsolationCue, type ExploreObjectIsolationCueV1 } from "@/lib/exploreObjectIsolation";
 import { createExploreDotConstructionCue, type ExploreDotConstructionCueV1 } from "@/lib/exploreDotConstructionReveal";
+import {
+  createExploreDotDistanceCue,
+  type ExploreDotDistanceCueV1,
+  type ExploreDotDistanceV1,
+} from "@/lib/exploreDotDistance";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -110,6 +115,18 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     readonly cue: ExploreDotConstructionCueV1;
   } | null>(null);
   const dotConstructionRevisionRef = useRef(0);
+  const [dotDistanceCommand, setDotDistanceCommand] = useState<{
+    readonly revision: number;
+    readonly cue: ExploreDotDistanceCueV1;
+  } | null>(null);
+  const dotDistanceRevisionRef = useRef(0);
+  const [dotDistanceResult, setDotDistanceResult] = useState<
+    ExploreDotDistanceV1 | { readonly firstDotId: number; readonly status: "first" | "same" } | null
+  >(null);
+  const cancelGuidedDotDistance = useCallback(() => {
+    setDotDistanceCommand(null);
+    setDotDistanceResult(null);
+  }, []);
   const cancelGuidedDotConstruction = useCallback(() => {
     setDotConstructionCommand(null);
   }, []);
@@ -371,6 +388,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       cancelGuidedParticleDrillDown();
       cancelGuidedObjectIsolation();
       cancelGuidedDotConstruction();
+      cancelGuidedDotDistance();
       teachingStepIndexRef.current = targetIndex;
       setTeachingStepIndex(targetIndex);
       setTeachingFeedback(
@@ -438,6 +456,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       cancelGuidedObjectIsolation();
       cancelGuidedDotConstruction();
+      cancelGuidedDotDistance();
       if (reducedMotion) {
         setDotEmphasisCommand(null);
         setTeachingFeedback(
@@ -477,6 +496,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setDotEmphasisCommand(null);
       cancelGuidedObjectIsolation();
       cancelGuidedDotConstruction();
+      cancelGuidedDotDistance();
       if (reducedMotion) {
         setDotMotionCommand(null);
         setTeachingFeedback(
@@ -520,6 +540,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setDotMotionCommand(null);
       cancelGuidedObjectIsolation();
       cancelGuidedDotConstruction();
+      cancelGuidedDotDistance();
       setParticleSnapshot(null);
       setNavigationMode("select");
       dotInspectionRevisionRef.current += 1;
@@ -557,6 +578,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setDotMotionCommand(null);
       cancelGuidedParticleDrillDown();
       cancelGuidedDotConstruction();
+      cancelGuidedDotDistance();
       setNavigationMode("select");
       dotIsolationRevisionRef.current += 1;
       setDotIsolationCommand({ revision: dotIsolationRevisionRef.current, cue });
@@ -590,6 +612,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setDotMotionCommand(null);
       cancelGuidedParticleDrillDown();
       cancelGuidedObjectIsolation();
+      cancelGuidedDotDistance();
       if (reducedMotion) {
         setDotConstructionCommand(null);
         setTeachingFeedback(
@@ -609,6 +632,44 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       );
     } catch {
       setTeachingFeedback("DOT structure reveal unavailable for the live scene.");
+    }
+  };
+
+  // E3-G: a reversible two-click measure mode, entirely read-only.
+  const toggleGuidedDotDistance = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("DOT distance measurement requires a ready live scene.");
+      return;
+    }
+    if (dotDistanceCommand !== null) {
+      setDotDistanceCommand(null);
+      setDotDistanceResult(null);
+      setTeachingFeedback("DOT distance measurement closed.");
+      return;
+    }
+    try {
+      const cue = createExploreDotDistanceCue(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (cue === null) {
+        setTeachingFeedback("The overview has no component dots to measure.");
+        return;
+      }
+      setDotEmphasisCommand(null);
+      setDotMotionCommand(null);
+      cancelGuidedParticleDrillDown();
+      cancelGuidedObjectIsolation();
+      cancelGuidedDotConstruction();
+      setDotDistanceResult(null);
+      setNavigationMode("select");
+      dotDistanceRevisionRef.current += 1;
+      setDotDistanceCommand({ revision: dotDistanceRevisionRef.current, cue });
+      setTeachingFeedback(
+        "Choose two different existing dots in this DOT illustration. Distance is measured in DOT canvas pixels, not physical dimensions."
+      );
+    } catch {
+      setTeachingFeedback("Measurement unavailable for the current live DOT scene.");
     }
   };
 
@@ -641,6 +702,9 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           dotInspectionCommand={dotInspectionCommand}
           dotIsolationCommand={dotIsolationCommand}
           dotConstructionCommand={dotConstructionCommand}
+          dotDistanceCommand={dotDistanceCommand}
+          onDotDistanceChange={setDotDistanceResult}
+          onDotDistanceCancel={cancelGuidedDotDistance}
           onDotConstructionCancel={cancelGuidedDotConstruction}
           onDotIsolationCancel={cancelGuidedObjectIsolation}
           onParticleInspectionChange={setParticleSnapshot}
@@ -692,7 +756,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           </button>
           <button type="button" aria-label="Pan mode"
             aria-pressed={navigationMode === "pan"}
-            onClick={() => { cancelGuidedParticleDrillDown(); cancelGuidedObjectIsolation(); cancelGuidedDotConstruction(); setNavigationMode("pan"); }}
+            onClick={() => { cancelGuidedParticleDrillDown(); cancelGuidedObjectIsolation(); cancelGuidedDotConstruction(); cancelGuidedDotDistance(); setNavigationMode("pan"); }}
             className={"flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 " +
               (navigationMode === "pan" ? "border-cyan-400/50 bg-blue-500/25 text-white" : "border-white/10 text-slate-300 hover:bg-white/10")}>
             Pan
@@ -850,6 +914,39 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                 Reveal DOT structure
               </button>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Measure between two DOT particles"
+                aria-pressed={dotDistanceCommand !== null}
+                disabled={!liveSceneReady}
+                onClick={() => toggleGuidedDotDistance(teachingStepIndexRef.current)}
+                className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                {dotDistanceCommand !== null ? "Exit dot measurement" : "Measure between two dots"}
+              </button>
+            )}
+            {dotDistanceCommand !== null && (
+              <div role="status" aria-live="polite"
+                aria-label="DOT distance measurement result"
+                className="mt-2 rounded-xl border border-cyan-300/20 p-3 text-xs leading-5 text-slate-200">
+                {dotDistanceResult && "distancePx" in dotDistanceResult ? (
+                  <p>
+                    First dot #{dotDistanceResult.firstDotId}, second dot #{dotDistanceResult.secondDotId}.
+                    Separation: {dotDistanceResult.distancePx.toFixed(2)} DOT canvas pixels
+                    (Δx {dotDistanceResult.dx.toFixed(2)}, Δy {dotDistanceResult.dy.toFixed(2)}).
+                    Click-time snapshot from real DOT illustration dots, not physical distance.
+                    Click a dot again to begin a new pair.
+                  </p>
+                ) : dotDistanceResult ? (
+                  <p>
+                    First dot #{dotDistanceResult.firstDotId} chosen.
+                    {dotDistanceResult.status === "same"
+                      ? " Choose a different dot — a second click on the same dot cannot complete the pair."
+                      : " Choose a second, different real DOT particle."}
+                  </p>
+                ) : (
+                  <p>Click the first real dot, then a different dot in this component. Result in DOT canvas pixels, not physical distance.</p>
+                )}
+              </div>
             )}
             {dotInspectionCommand && (
               <div role="status" aria-live="polite"
