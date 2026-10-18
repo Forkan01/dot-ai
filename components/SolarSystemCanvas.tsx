@@ -19,6 +19,11 @@ import {
   type ExploreParticleDrillDownCueV1,
   type ExploreParticleSnapshotV1,
 } from "@/lib/exploreParticleDrillDown";
+import {
+  createExploreObjectIsolationCue,
+  buildExploreObjectIsolationGroups,
+  type ExploreObjectIsolationCueV1,
+} from "@/lib/exploreObjectIsolation";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { getCircuitExploreTeachingSequence } from "@/lib/exploreTeachingSequenceFixtures";
 import {
@@ -59,7 +64,7 @@ import {
   type SceneSequence,
   type SequenceClip,
 } from "@/lib/sceneSequence";
-import type { MultiObjectScene } from "@/lib/multiObjectScenes";
+import type { MultiObjectScene, SceneDotGroup } from "@/lib/multiObjectScenes";
 import {
   deserializeSequenceProject,
   loadSequenceProjectFromLocalStorage,
@@ -133,6 +138,12 @@ export interface DotMotionCommand {
 export interface DotInspectionCommand {
   readonly revision: number;
   readonly cue: ExploreParticleDrillDownCueV1;
+}
+
+/** Student-only view-mode cue. No canonical DOT opacity changes. */
+export interface DotIsolationCommand {
+  readonly revision: number;
+  readonly cue: ExploreObjectIsolationCueV1;
 }
 
 export interface ObjectPropertyEditCommand {
@@ -235,6 +246,8 @@ interface SolarSystemCanvasProps {
   readonly dotEmphasisCommand?: DotEmphasisCommand | null;
   readonly dotMotionCommand?: DotMotionCommand | null;
   readonly dotInspectionCommand?: DotInspectionCommand | null;
+  readonly dotIsolationCommand?: DotIsolationCommand | null;
+  readonly onDotIsolationCancel?: () => void;
   readonly onParticleInspectionChange?: (snapshot: ExploreParticleSnapshotV1 | null) => void;
   readonly onParticleInspectionCancel?: () => void;
   /** Preserve the T12 Move/Return Earth button behavior. */
@@ -315,6 +328,8 @@ export default function SolarSystemCanvas({
   dotEmphasisCommand = null,
   dotMotionCommand = null,
   dotInspectionCommand = null,
+  dotIsolationCommand = null,
+  onDotIsolationCancel,
   onParticleInspectionChange,
   onParticleInspectionCancel,
   earthPosition,
@@ -373,6 +388,17 @@ export default function SolarSystemCanvas({
   const dotInspectionRef = useRef<ExploreParticleDrillDownCueV1 | null>(null);
   const inspectedParticleRef = useRef<{objectId:string;dotId:number} | null>(null);
   const lastDotInspectionRevisionRef = useRef(0);
+  const dotIsolationRef = useRef<ExploreObjectIsolationCueV1 | null>(null);
+  const lastDotIsolationRevisionRef = useRef(0);
+  const onDotIsolationCancelRef = useRef(onDotIsolationCancel);
+  useEffect(() => {
+    onDotIsolationCancelRef.current = onDotIsolationCancel;
+  }, [onDotIsolationCancel]);
+  const stopObjectIsolation = useCallback(() => {
+    const wasActive = dotIsolationRef.current !== null;
+    dotIsolationRef.current = null;
+    if (wasActive) onDotIsolationCancelRef.current?.();
+  }, []);
   const onParticleInspectionCancelRef = useRef(onParticleInspectionCancel);
   useEffect(() => {
     onParticleInspectionCancelRef.current = onParticleInspectionCancel;
@@ -440,12 +466,13 @@ export default function SolarSystemCanvas({
     dotEmphasisRef.current = null;
     dotMotionRef.current = null;
     stopParticleInspection();
+    stopObjectIsolation();
     if (playbackRef.current.playing) {
       playbackRef.current = pauseTimeline(playbackRef.current);
       publishTimeline();
     }
     pauseSequence();
-  }, [publishTimeline, pauseSequence, stopParticleInspection]);
+  }, [publishTimeline, pauseSequence, stopParticleInspection, stopObjectIsolation]);
 
   // A clip retains the initial pose of every animated object, regardless of
   // which direction the user scrubs. Unanimated objects may still be edited.
@@ -716,6 +743,7 @@ export default function SolarSystemCanvas({
       dotEmphasisRef.current = null;
       dotMotionRef.current = null;
       stopParticleInspection();
+      stopObjectIsolation();
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
       const now = performance.now();
@@ -867,7 +895,7 @@ export default function SolarSystemCanvas({
 
         // E3-C uses independently cloned view-only particles. The canonical
         // preview scene and its DOT groups always remain untouched.
-        let renderGroups = preview.groups;
+        let renderGroups: readonly SceneDotGroup[] = preview.groups;
         const activeMotion = dotMotionRef.current;
         if (activeMotion !== null) {
           const now = performance.now();
@@ -903,6 +931,20 @@ export default function SolarSystemCanvas({
               // An invalid or changed live group cancels only decoration.
               dotMotionRef.current = null;
             }
+          }
+        }
+
+        // E3-E Solo View fades only detached display copies. The isolated
+        // target and the underlying live groups always retain their identity.
+        const activeIsolation = dotIsolationRef.current;
+        if (activeIsolation !== null) {
+          try {
+            renderGroups = buildExploreObjectIsolationGroups(
+              activeIsolation, preview.scene.objects, preview.groups
+            );
+          } catch {
+            stopObjectIsolation();
+            renderGroups = preview.groups;
           }
         }
 
@@ -979,6 +1021,7 @@ export default function SolarSystemCanvas({
       dotMotionRef.current = null;
       dotInspectionRef.current = null;
       inspectedParticleRef.current = null;
+      dotIsolationRef.current = null;
       dragRef.current = null;
       panDragRef.current = null;
       resizedDuringDragRef.current = false;
@@ -990,7 +1033,7 @@ export default function SolarSystemCanvas({
   }, [
     onSceneChange, onSavedSceneChange, onPersistenceStatus,
     onPropertiesChange, publishTimeline, publishSequence,
-    stopParticleInspection,
+    stopParticleInspection, stopObjectIsolation,
   ]);
 
   // E3-B: never trust the parent cue alone. Revalidate against the mounted,
@@ -1036,6 +1079,7 @@ export default function SolarSystemCanvas({
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!prefersReducedMotion) {
         stopParticleInspection();
+        stopObjectIsolation();
         dotMotionRef.current = null;
         // The first render frame chooses its start time from the same clock.
         dotEmphasisRef.current = { cue: expected, startTimeMs: null };
@@ -1044,7 +1088,7 @@ export default function SolarSystemCanvas({
       // Invalid/stale cues must not affect the canvas's selection or geometry.
       dotEmphasisRef.current = null;
     }
-  }, [dotEmphasisCommand, stopParticleInspection]);
+  }, [dotEmphasisCommand, stopParticleInspection, stopObjectIsolation]);
 
   // E3-C: validate all cue data again against the actual mounted canvas.
   // A UI click never supplies trusted scene or dot data to the renderer.
@@ -1094,6 +1138,7 @@ export default function SolarSystemCanvas({
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reducedMotion) {
         stopParticleInspection();
+        stopObjectIsolation();
         dotEmphasisRef.current = null;
         // First existing render frame supplies the common clock start.
         dotMotionRef.current = { cue: expected, startTimeMs: null };
@@ -1101,7 +1146,7 @@ export default function SolarSystemCanvas({
     } catch {
       dotMotionRef.current = null;
     }
-  }, [dotMotionCommand, stopParticleInspection]);
+  }, [dotMotionCommand, stopParticleInspection, stopObjectIsolation]);
 
   // E3-D: a student cue alone is never trusted. Validate it against the
   // authored lesson and the actual mounted canvas-owned DOT scene/groups.
@@ -1157,13 +1202,14 @@ export default function SolarSystemCanvas({
       );
       dotEmphasisRef.current = null;
       dotMotionRef.current = null;
+      stopObjectIsolation();
       dotInspectionRef.current = expected;
     } catch {
       dotInspectionRef.current = null;
       inspectedParticleRef.current = null;
       onParticleInspectionCancelRef.current?.();
     }
-  }, [dotInspectionCommand, navigationMode]);
+  }, [dotInspectionCommand, navigationMode, stopObjectIsolation]);
 
   useEffect(() => {
     if (navigationMode === "pan") stopParticleInspection();
@@ -1289,6 +1335,7 @@ export default function SolarSystemCanvas({
     if (sceneCommand.type !== "select") {
       dotMotionRef.current = null;
       stopParticleInspection();
+      stopObjectIsolation();
     }
     if (sceneCommand.type === "delete" || sceneCommand.type === "add") {
       pauseForEditing();
@@ -1841,6 +1888,7 @@ export default function SolarSystemCanvas({
     if (timelineCommand === null || !canvas || !editor) return;
     dotMotionRef.current = null;
     stopParticleInspection();
+    stopObjectIsolation();
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
@@ -1948,6 +1996,7 @@ export default function SolarSystemCanvas({
     if (sequenceCommand === null || !canvas || !editor) return;
     dotMotionRef.current = null;
     stopParticleInspection();
+    stopObjectIsolation();
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
