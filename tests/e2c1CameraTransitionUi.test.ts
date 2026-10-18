@@ -40,12 +40,13 @@ describe("E2-C1 RED — one safe guided camera transition in existing Explore",(
     expect(s).toContain("const cancelCameraTransition = ");
     expect(s).toContain("cancelCameraTransition()");
   });
-  it("starts a transition from the displayed camera rather than the authored origin",()=>{
+  it("starts from the displayed camera using the first RAF timestamp, not an impure render clock",()=>{
     const body=handler("navigateToViewpoint");
     expect(body).toContain("latestViewportRef.current");
-    expect(body).toContain("createExploreCameraTransition(");
-    expect(body).toContain("result.camera");
-    expect(body).toContain("performance.now()");
+    expect(body).toContain("createExploreCameraTransition(start, result.camera, nowMs)");
+    expect(body).toContain("sampleExploreCameraTransition(transition, nowMs)");
+    expect(body).toContain("if (transition === null)");
+    expect(body).not.toContain("performance.now()");
   });
   it("continues to use only the accepted authored circuit viewpoint destination",()=>{
     const body=handler("navigateToViewpoint");
