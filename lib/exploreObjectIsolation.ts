@@ -130,7 +130,7 @@ export function buildExploreObjectIsolationGroups(
     }
     return {
       objectId: group.objectId,
-      dots: group.dots.map(dot => ({
+      dots: group.dots.map((dot: Readonly<Dot>) => ({
         id: dot.id, x: dot.x, y: dot.y,
         targetX: dot.targetX, targetY: dot.targetY,
         radius: dot.radius,
