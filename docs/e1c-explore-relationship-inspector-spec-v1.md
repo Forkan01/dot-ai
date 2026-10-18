@@ -1,6 +1,6 @@
 # DOT AI — E1-C Explore Relationship Inspector (Specification v1)
 
-**Status:** E1-C focused GREEN locally verified (41/41 tests); full regression and browser acceptance pending (2026-10-18).
+**Status:** E1-C full automated GREEN verified (1,732/1,732 tests); final real-browser acceptance pending (2026-10-18).
 
 ## Inherited accepted checkpoint
 
@@ -135,3 +135,19 @@ git status
 ```
 
 After complete automated GREEN, follow `docs/e1c-browser-qa.md` for real-browser acceptance of both lesson relationship views, keyboard navigation, preserved B3/B4 and frozen Infographic/Studio. **E1-C progress estimate: 90%.**
+
+
+## October 18, 2026 — Full automated GREEN verified
+
+The user ran all E1-C gates locally after the 41/41 focused checkpoint. Verified results:
+
+- Full `npx vitest run --reporter=dot`: **1,732/1,732 tests passed in 125/125 files**, duration **30.28 s**.
+- `npm run lint`: passed.
+- `npx tsc --noEmit`: passed.
+- `npm run build`: passed (Next.js 16.3.5 Turbopack, optimized compilation, TypeScript, page generation 7/7).
+- `git status`: clean and synchronized with `origin/feature/e1c-explore-relationship-inspector`.
+- Previous focused E1-C suites remained **41/41 passing in 2/2 files**.
+
+**E1-C automated GREEN complete; milestone acceptance remains pending until the user reports real-browser E1-C checks 1–8.** Do not claim E1-C 100% or merge/deploy/start E2 until explicit confirmation. Remaining checks: both authored relationship panels; activating related-object buttons; correct incoming/outgoing direction; preservation of B2/B3/B4 and session reset; keyboard and narrow-viewport behavior; untouched Infographic and Studio.
+
+Estimated E1-C progress: **95%**, awaiting browser acceptance.
