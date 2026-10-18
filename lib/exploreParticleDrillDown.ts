@@ -1,4 +1,5 @@
 import type { CanvasPoint } from "@/lib/objectInteraction";
+import type { Dot } from "@/lib/dotEngine";
 import type { ExploreLessonV1 } from "@/lib/exploreLessonContract";
 import type { ExploreTeachingSequenceV1 } from "@/lib/exploreTeachingSequence";
 import type { ExploreViewpointSetV1 } from "@/lib/exploreViewpointContract";
@@ -88,7 +89,9 @@ export function createExploreParticleDrillDownCue(
 export function pickExploreLiveParticle(
   cue: ExploreParticleDrillDownCueV1,
   object: VisualObject,
-  group: SceneDotGroup,
+  group: Readonly<Pick<SceneDotGroup, "objectId">> & {
+    readonly dots: readonly Readonly<Dot>[];
+  },
   point: CanvasPoint,
   width: number,
   height: number,
@@ -117,7 +120,7 @@ export function pickExploreLiveParticle(
   }
   const seenIds=new Set<number>();
   const seenDots=new Set<object>();
-  let best: {dot:SceneDotGroup["dots"][number];radius:number;distanceSq:number}|null=null;
+  let best: {dot:Readonly<Dot>;radius:number;distanceSq:number}|null=null;
   const glyphRadius=actual.shape==="dot" ?
     getDotPrimitiveRadius(actual.scale,width,height) : null;
   for(const dot of group.dots){
