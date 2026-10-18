@@ -1,6 +1,6 @@
 # DOT AI — E1-C Relationship Inspector Browser Acceptance
 
-**Status:** E1-C full automated GREEN verified; user browser checks 1–8 pending (2026-10-18).
+**Status:** User-reported browser acceptance complete; E1-C 100% accepted (2026-10-18).
 
 ## Automated gates first
 
@@ -30,3 +30,8 @@ This is authored relationship teaching for 2D DOT scenes, **not** animated wires
 ## Reporting
 
 User replies **“E1-C browser checks 1–8 passed”**, or supplies a failing check and observed behavior. Only automated GREEN **plus explicit user browser acceptance** advances E1-C to 100%. No merge/deployment or next milestone until then.
+
+
+## October 18, 2026 — Browser QA sign-off
+
+After the eight requested checks, user replied **"done, next"**. Record E1-C browser verification as **user-reported passing**. No independent automated browser test or per-item measurements are claimed. This closes the E1-C acceptance gate at **100%** and authorizes preparation of the isolated E2-A RED checkpoint.
