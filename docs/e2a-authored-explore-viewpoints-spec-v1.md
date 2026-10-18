@@ -1,6 +1,6 @@
 # DOT AI — E2-A Authored 2D Explore Viewpoints Contract v1
 
-**Status:** E2-A RED verified; GREEN modules committed, source-reviewed; local focused/full/browser verification pending (2026-10-18).
+**Status:** E2-A focused GREEN locally verified (44/44 tests in 2/2 files); full regression and browser acceptance pending (2026-10-18).
 
 ## Accepted starting point
 
@@ -134,3 +134,28 @@ Select-String -Path "$env:TEMP\dot-e2a-focused.log" -Pattern "Test Files|Tests "
 ```
 
 If any focused tests fail, provide their assertions from `$env:TEMP\dot-e2a-focused.log` and repair this branch before proceeding to the full suite.
+
+
+## October 18, 2026 — User-verified E2-A focused GREEN
+
+User pulled source commit `3756e30` into the tracking `feature/e2a-explore-viewpoints-contract` branch and ran:
+
+```powershell
+npx vitest run tests/e2aExploreViewpointContract.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2a-focused.log"
+```
+
+Reported local outcome: **2/2 test files passed, 44/44 tests passed, duration 1.40s**. This confirms the first GREEN checkpoint for the E2-A strict authored viewpoint contract and offline circuit viewpoint fixture.
+
+**Not yet verified:** full `npx vitest run` (projected **1,776/1,776 tests, 127/127 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build`, `git status`, and browser regression checks. Do not claim E2-A completed or begin E2-B before user-reported acceptance. Estimated E2-A progress: **90%**.
+
+Suggested user handoff:
+
+```powershell
+git pull --ff-only
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e2a-full.log"
+Select-String -Path "$env:TEMP\dot-e2a-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
