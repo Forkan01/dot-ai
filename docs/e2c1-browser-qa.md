@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Browser QA: Guided Camera Only
 
-**Status:** E2-C1 GREEN source committed; local focused/full quality gates and user browser acceptance pending (2026-10-18).
+**Status:** E2-C1 focused GREEN user-verified (93/93 in 4/4 files); full automated verification and browser acceptance pending (2026-10-18).
 
 E2-C1 moves the **existing camera only**. All DOT particles, edited geometry, selection, E1-C relationships, B3 Apply/B4 Undo and the underlying single canvas must behave exactly as before.
 
@@ -14,7 +14,7 @@ npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransit
 Select-String -Path "$env:TEMP\dot-e2c1-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
 ```
 
-**Projected focused target:** 61 new E2-C1 + 32 accepted E2-B = **93/93 tests across 4 files** (not locally verified yet). After focused GREEN, run the full regression (projected **1,869/1,869 tests in 131/131 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build` and `git status`.
+**User-verified focused GREEN:** 61 new E2-C1 + 32 accepted E2-B = **93/93 tests across 4/4 files** (2.44s). Next: full regression (projected **1,869/1,869 tests in 131/131 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build` and `git status`. Full project GREEN and browser checks remain **unverified**.
 
 ## Browser acceptance
 
