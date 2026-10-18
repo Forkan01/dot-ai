@@ -1,6 +1,6 @@
 # DOT AI — E1-C Explore Relationship Inspector (Specification v1)
 
-**Status:** E1-C RED verified; GREEN code committed and source-reviewed; user focused/full tests and browser acceptance pending (2026-10-18).
+**Status:** E1-C focused GREEN locally verified (41/41 tests); full regression and browser acceptance pending (2026-10-18).
 
 ## Inherited accepted checkpoint
 
@@ -108,3 +108,30 @@ Select-String -Path "$env:TEMP\dot-e1c-focused.log" -Pattern "Test Files|Tests "
 If **41/41 focused** pass, run full `npx vitest run --reporter=dot` (projected **1,732/1,732**, 125 files), `npm run lint`, `npx tsc --noEmit`, `npm run build`, `git status` and the E1-C browser checklist. If focused/full failures occur, collect errors, diagnose and repair **only this feature branch** before acceptance.
 
 **Estimated E1-C progress: 85% after GREEN source commit, pending local tests and browser acceptance. E1-B remains 100% accepted.**
+
+
+## October 18, 2026 — Focused GREEN verified by user
+
+The user pulled the E1-C GREEN implementation to their local tracking branch and ran:
+
+```powershell
+npx vitest run tests/e1cExploreRelationships.test.ts tests/e1cExploreRelationshipUi.test.ts --reporter=dot *> "$env:TEMP\dot-e1c-focused.log"
+```
+
+The user's test summary confirms **41 of 41 passed**, **2 of 2 test files passed**, duration **1.45 seconds**. E1-C's focused GREEN milestone is verified.
+
+**Full regression, lint, TypeScript, production build, clean Git and browser acceptance are not yet verified for E1-C.** The projected full-suite target is **1,732 tests across 125 files**. Do not declare E1-C 100% or start another milestone without those checks and explicit user acceptance.
+
+Next local commands:
+
+```powershell
+git pull --ff-only
+npx vitest run --reporter=dot *> "$env:TEMP\dot-e1c-full.log"
+Select-String -Path "$env:TEMP\dot-e1c-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+After complete automated GREEN, follow `docs/e1c-browser-qa.md` for real-browser acceptance of both lesson relationship views, keyboard navigation, preserved B3/B4 and frozen Infographic/Studio. **E1-C progress estimate: 90%.**
