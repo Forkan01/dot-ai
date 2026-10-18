@@ -1,6 +1,6 @@
 # DOT AI — E3-D Guided Particle Drill-Down Specification v1
 
-**Status: E3-D RED STAGED (2026-10-18). User-run RED verification pending; no GREEN implementation or accepted runtime changes.**
+**Status: E3-D GREEN IMPLEMENTATION STAGED (2026-10-18); user-run automated GREEN and browser checks pending.**
 
 ## 1. Scope and accepted baseline
 
@@ -118,3 +118,36 @@ Select-String -Path "$env:TEMP\dot-e3d-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 Expected result: **intentionally failing RED tests**, since the picker is inert and no UI/canvas wiring exists. Report the actual failed/passed counts and unexpected import/compiler errors (if any). **Stop before GREEN until the RED output is reviewed**. This checkpoint does not change accepted functionality, merge branches, deploy, spend on API calls, or create invented physical circuit internals.
+
+## October 18, 2026 — RED observed; bounded GREEN implementation staged
+
+User's local RED results on the synchronized E3-D branch: **2 failing test files; 40 failed + 18 passed = 58 tests**, duration **926ms**. The intentionally inert pure API and absent UI produced the expected RED failure gate; the summary contains no evidence of unexpected import failures, although full traces were not supplied.
+
+**GREEN scope (exactly three authorized runtime files):**
+
+1. `lib/exploreParticleDrillDown.ts` — pure authored cue delegates to E3-A trusted inspection, returning exactly five fields with fixed tolerance and group cap. Pure picker uses real current positions, nearest distance with stable numeric-ID tie break, existing zoom-aware inverse camera and single-dot radius, stringent cue/object/group/dot validation, and an 11-field detached click-time snapshot. No DOM, fetch, animation calls or writes to particles.
+2. `components/StudentExplore.tsx` — explicit object-step-only **Inspect individual dots** toggle with live scene validation, accessible snapshot readout, revision-numbered optional command, proper mutual exclusion with E3-B color and E3-C decorative motion, exit on lesson change / Pan mode, and no object-selection/scene-edit/camera requests from the particle-mode handler.
+3. `components/SolarSystemCanvas.tsx` — optional default-null command and read-only status callback, revalidation against the *actual mounted DOT lesson, semantic scene and owned live DOT group*, explicit primary-pointer interception only while the mode is enabled, actual `clientPointToStudentScene` projection and pure picker. Outside the mode the accepted drag/selection handler is untouched. Exactly one existing canvas loop and renderer call remain. One static camera-scaled ring follows the actual dot's live ID/current coordinates without changing it; input miss removes only the ring. Real edits, timeline/sequence changes, resize, unmount and navigation clear the mode/snapshot; B3/B4 remain authoritative.
+4. Accepted DOT engine/renderer, transition, scene serialization, E1/E2/E3-A/B/C modules, Studio, Infographic, routes, dependencies and all prior tests are **unchanged**.
+
+**Automated GREEN has NOT yet been observed.** The projected all-GREEN target is **2,129/2,129 tests across 141 files**, compared with the user-accepted E3-C baseline **2,071/2,071 across 139 files**. After automated GREEN, eight separate browser checks must be user-confirmed before final E3-D acceptance.
+
+### Windows PowerShell — GREEN verification
+
+```powershell
+git switch feature/e3d-guided-particle-drilldown
+git pull --ff-only
+git status
+
+npx vitest run tests/e3dParticleDrillDownContract.test.ts tests/e3dParticleDrillDownUi.test.ts tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts tests/e3aGuidedInspectionIntent.test.ts tests/e3aGuidedInspectionUi.test.ts tests/e2c2ExploreTeachingSequence.test.ts tests/e2c2GuidedTeachingUi.test.ts tests/e2c1CameraTransitionUi.test.ts tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e3d-focused-green.log"
+
+Select-String -Path "$env:TEMP\dot-e3d-focused-green.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+
+npm run lint
+npx tsc --noEmit
+npx vitest run
+npm run build
+git status
+```
+
+If a focused test, lint or typecheck fails, report the exact error and do not advance to browser acceptance. The pre-existing Vite native loader ESM/CJS warning is non-blocking. No merge, deployment, billing, or frozen-mode changes were authorized.
