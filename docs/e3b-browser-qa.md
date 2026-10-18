@@ -1,6 +1,6 @@
 # DOT AI — E3-B Browser QA: Guided DOT Emphasis
 
-**Status (2026-10-18): AUTOMATED GREEN USER-VERIFIED; BROWSER ACCEPTANCE PENDING.**
+**Status (2026-10-18): E3-B 100% USER-ACCEPTED.** All eight browser checks passed by explicit user report following GREEN automated verification.
 
 ## Automated GREEN evidence
 
@@ -49,3 +49,7 @@ Open `http://localhost:3000/explore?topic=circuit-components`. The guided lesson
 If all pass, send **"E3-B browser checks 1–8 passed. Complete E3-B acceptance and continue the agreed E3 Explore roadmap."** Otherwise report the number, observed vs expected behavior, browser errors and optional screenshot.
 
 **Boundary:** E3-B implements color emphasis only, **not movement-based DOT simulations**. After acceptance, E3 continues with separate scoped RED → GREEN → browser QA. No merge/deploy, paid AI API, Infographic or Studio changes are authorized.
+
+## October 18, 2026 — Final manual acceptance
+
+User explicitly confirmed **"E3-B browser checks 1–8 passed. Complete E3-B acceptance and continue the agreed E3 Explore interaction roadmap."** The reported eight browser checks covered the real two-pulse DOT emphasis, isolation from selection/camera, cancellation and restart, reduced motion, B3/B4 safety, accessibility/topic changes and frozen modes. Together with user-run **208/208 focused tests**, **2,018/2,018 full tests in 137 files**, clean lint/typecheck/build and Git, **E3-B is 100% complete and user-accepted**. This is user-supplied browser evidence, not independent assistant browser execution. E3 continues on an isolated new feature branch; no merge, deployment or paid API integration.
