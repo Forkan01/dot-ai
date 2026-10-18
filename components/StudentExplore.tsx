@@ -29,6 +29,7 @@ import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
 import { createExploreViewpointPreview } from "@/lib/exploreViewpointContract";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { createExploreTeachingStepPreview } from "@/lib/exploreTeachingSequence";
+import { createExploreGuidedInspectionIntent } from "@/lib/exploreGuidedInspection";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -339,6 +340,33 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     }));
   };
 
+  // E3-A: only an explicit click may request selection of the currently
+  // authored guide object. The canvas remains the source of selection truth.
+  const inspectTeachingObject = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("Inspection unavailable until the DOT scene finishes loading.");
+      return;
+    }
+    try {
+      const intent = createExploreGuidedInspectionIntent(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (!intent) {
+        setTeachingFeedback("The overview has no single component to inspect.");
+        return;
+      }
+      selectObject(intent.objectId);
+      // Request only; selected ID/properties are acknowledged by live canvas.
+      setTeachingFeedback(
+        `Inspecting ${intent.objectLabel} requested. Read its verified selection and properties in the Object inspector.`
+      );
+    } catch {
+      // Never issue a selection command on stale or untrusted scene metadata.
+      setTeachingFeedback("Component inspection unavailable for this DOT scene.");
+    }
+  };
+
   const frameSelected = () => {
     if (!lesson.properties) return;
     if (cancelCameraTransition()) {
@@ -518,6 +546,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 <p className="text-sm leading-5 text-slate-200">{teachingEntry.explanation}</p>
                 <p className="text-xs leading-5 text-blue-200">{teachingEntry.question}</p>
               </div>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Inspect guided component"
+                disabled={!liveSceneReady}
+                onClick={() => inspectTeachingObject(teachingStepIndexRef.current)}
+                className="mt-3 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                Inspect this component
+              </button>
             )}
             <div className="mt-3 grid grid-cols-2 gap-2">
               <button type="button" aria-label="Back teaching step"
