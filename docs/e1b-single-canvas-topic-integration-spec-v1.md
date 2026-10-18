@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** E1-B specification and 48 intentionally RED tests staged; user local RED verification pending (2026-10-18).
+**Status:** Local RED verified (29 failed, 19 passed, 48 total); GREEN implementation in progress (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -83,3 +83,7 @@ Select-String -Path "$env:TEMP\\dot-e1b-red.log" -Pattern "Test Files|Tests " | 
 ```
 
 If a local E1-B branch exists, use `git switch feature/e1b-explore-topic-integration` and `git pull --ff-only`. Failures are **expected**; send observed file/test counts. E1-B progress: **30% estimated, RED prepared**. E1-A: **100% accepted**.
+
+## 2026-10-18 — User RED verification
+
+User fetched and checked out `feature/e1b-explore-topic-integration`, then ran the 48 new E1-B tests. **2 test files failed as expected; 29 tests failed and 19 passed (48 total), 2.50 seconds.** This satisfies RED. GREEN may proceed in the isolated E1-B branch with the allowlisted resolver, existing Home routing, original canvas optional lesson initialization, and Student Explore wiring. No tests are claimed to have passed GREEN yet. Do not merge or proceed to E1-C until 48/48 focused, projected 1,691/1,691 full, lint, TS, build, clean Git, and the browser QA are user-confirmed.
