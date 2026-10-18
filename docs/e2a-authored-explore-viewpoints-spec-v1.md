@@ -1,6 +1,6 @@
 # DOT AI — E2-A Authored 2D Explore Viewpoints Contract v1
 
-**Status:** E1-C accepted; E2-A intentionally RED with 44 new tests across 2 files staged; local RED verification pending (2026-10-18).
+**Status:** E2-A user-verified RED (32 failed, 12 passed, 44 total); GREEN implementation in progress (2026-10-18).
 
 ## Accepted starting point
 
@@ -107,3 +107,7 @@ git switch --track origin/feature/e2a-explore-viewpoints-contract
 npx vitest run tests/e2aExploreViewpointContract.test.ts tests/e2aExploreViewpointFixtures.test.ts --reporter=dot *> "$env:TEMP\dot-e2a-red.log"
 Select-String -Path "$env:TEMP\dot-e2a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
 ```
+
+## October 18, 2026 — User-verified RED gate
+
+The user fetched and checked out the isolated `feature/e2a-explore-viewpoints-contract` branch and executed both new E2-A suites. Actual local result: **2 test files failed; 32 tests failed and 12 passed (44 total), 1.67 seconds**. This is the expected RED checkpoint. Proceed with GREEN **only** in `lib/exploreViewpointContract.ts` and `lib/exploreViewpointFixtures.ts`, leaving the accepted E1-A/B/C app, renderer, tests, camera helpers, Infographic/Studio and dependencies unchanged. No test pass claims until the user runs GREEN locally. Estimated E2-A progress **40%** before implementation.
