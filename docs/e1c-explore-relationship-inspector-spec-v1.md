@@ -1,6 +1,6 @@
 # DOT AI — E1-C Explore Relationship Inspector (Specification v1)
 
-**Status:** E1-B 100% accepted; E1-C 41 intentionally RED tests staged across 2 files; user local RED verification pending (2026-10-18).
+**Status:** E1-C user-verified RED (31 failed, 10 passed / 41 tests); GREEN implementation authorized and in progress (2026-10-18).
 
 ## Inherited accepted checkpoint
 
@@ -79,3 +79,7 @@ If local E1-C branch already exists, `git switch feature/e1c-explore-relationshi
 - Baseline **1,691 tests / 123 files**; projected eventual full GREEN count **1,732 tests / 125 files**, **not yet observed**.
 
 **STOP at RED checkpoint.** Await user verification before implementing relationship projection and Explore UI. Use existing T15 selection, B1–B4 safety and one authoritative DOT renderer. E1-C estimated progress **30%**, E1-B **100% accepted**.
+
+## October 18, 2026 — User-verified RED checkpoint
+
+User fetched and checked out `feature/e1c-explore-relationship-inspector`, then ran both focused E1-C suites. Actual PowerShell summary: **2 test files failed; 31 tests failed, 10 passed (41 total), duration 1.64 seconds**. RED is now confirmed. GREEN is authorized only for pure authored relationship projection and the minimal selected-object Understand inspector, while preserving the accepted E1-B one-canvas architecture and B3/B4 safety. No new paid APIs, packages or renderer changes. E1-C progress estimate **40% before GREEN implementation**.
