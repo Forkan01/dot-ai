@@ -34,6 +34,7 @@ import { createExploreDotEmphasisCue, type ExploreDotEmphasisCueV1 } from "@/lib
 import { createExploreDotMotionCue, type ExploreDotMotionCueV1 } from "@/lib/exploreDotMotion";
 import { createExploreParticleDrillDownCue, type ExploreParticleDrillDownCueV1, type ExploreParticleSnapshotV1 } from "@/lib/exploreParticleDrillDown";
 import { createExploreObjectIsolationCue, type ExploreObjectIsolationCueV1 } from "@/lib/exploreObjectIsolation";
+import { createExploreDotConstructionCue, type ExploreDotConstructionCueV1 } from "@/lib/exploreDotConstructionReveal";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -104,6 +105,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     readonly cue: ExploreObjectIsolationCueV1;
   } | null>(null);
   const dotIsolationRevisionRef = useRef(0);
+  const [dotConstructionCommand, setDotConstructionCommand] = useState<{
+    readonly revision: number;
+    readonly cue: ExploreDotConstructionCueV1;
+  } | null>(null);
+  const dotConstructionRevisionRef = useRef(0);
+  const cancelGuidedDotConstruction = useCallback(() => {
+    setDotConstructionCommand(null);
+  }, []);
   const cancelGuidedObjectIsolation = useCallback(() => {
     setDotIsolationCommand(null);
   }, []);
@@ -361,6 +370,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       cancelGuidedDotMotion();
       cancelGuidedParticleDrillDown();
       cancelGuidedObjectIsolation();
+      cancelGuidedDotConstruction();
       teachingStepIndexRef.current = targetIndex;
       setTeachingStepIndex(targetIndex);
       setTeachingFeedback(
@@ -427,6 +437,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       const reducedMotion = typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       cancelGuidedObjectIsolation();
+      cancelGuidedDotConstruction();
       if (reducedMotion) {
         setDotEmphasisCommand(null);
         setTeachingFeedback(
@@ -465,6 +476,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       setDotEmphasisCommand(null);
       cancelGuidedObjectIsolation();
+      cancelGuidedDotConstruction();
       if (reducedMotion) {
         setDotMotionCommand(null);
         setTeachingFeedback(
@@ -507,6 +519,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setDotEmphasisCommand(null);
       setDotMotionCommand(null);
       cancelGuidedObjectIsolation();
+      cancelGuidedDotConstruction();
       setParticleSnapshot(null);
       setNavigationMode("select");
       dotInspectionRevisionRef.current += 1;
@@ -543,6 +556,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       setDotEmphasisCommand(null);
       setDotMotionCommand(null);
       cancelGuidedParticleDrillDown();
+      cancelGuidedDotConstruction();
       setNavigationMode("select");
       dotIsolationRevisionRef.current += 1;
       setDotIsolationCommand({ revision: dotIsolationRevisionRef.current, cue });
@@ -551,6 +565,47 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       );
     } catch {
       setTeachingFeedback("Solo View unavailable for the current DOT scene.");
+    }
+  };
+
+  // E3-F: replay a deterministic view-only spatial sweep over the existing
+  // particles of one authored component. Never change scene/edit state.
+  const playGuidedDotConstruction = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("DOT construction reveal requires a ready scene.");
+      return;
+    }
+    try {
+      const cue = createExploreDotConstructionCue(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (cue === null) {
+        setTeachingFeedback("The overview has no component DOT structure to reveal.");
+        return;
+      }
+      const reducedMotion = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setDotEmphasisCommand(null);
+      setDotMotionCommand(null);
+      cancelGuidedParticleDrillDown();
+      cancelGuidedObjectIsolation();
+      if (reducedMotion) {
+        setDotConstructionCommand(null);
+        setTeachingFeedback(
+          "DOT construction reveal skipped for reduced motion. This DOT illustration is not physical construction or circuit physics."
+        );
+        return;
+      }
+      dotConstructionRevisionRef.current += 1;
+      setDotConstructionCommand({
+        revision: dotConstructionRevisionRef.current, cue,
+      });
+      setTeachingFeedback(
+        "Reveal requested: existing DOT illustration particles appear left to right. This is not a real construction sequence or electrical simulation."
+      );
+    } catch {
+      setTeachingFeedback("DOT structure reveal unavailable for the live scene.");
     }
   };
 
@@ -582,6 +637,8 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           dotMotionCommand={dotMotionCommand}
           dotInspectionCommand={dotInspectionCommand}
           dotIsolationCommand={dotIsolationCommand}
+          dotConstructionCommand={dotConstructionCommand}
+          onDotConstructionCancel={cancelGuidedDotConstruction}
           onDotIsolationCancel={cancelGuidedObjectIsolation}
           onParticleInspectionChange={setParticleSnapshot}
           onParticleInspectionCancel={cancelGuidedParticleDrillDown}
@@ -632,7 +689,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           </button>
           <button type="button" aria-label="Pan mode"
             aria-pressed={navigationMode === "pan"}
-            onClick={() => { cancelGuidedParticleDrillDown(); cancelGuidedObjectIsolation(); setNavigationMode("pan"); }}
+            onClick={() => { cancelGuidedParticleDrillDown(); cancelGuidedObjectIsolation(); cancelGuidedDotConstruction(); setNavigationMode("pan"); }}
             className={"flex-1 rounded-lg border px-3 py-2 text-xs font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300 " +
               (navigationMode === "pan" ? "border-cyan-400/50 bg-blue-500/25 text-white" : "border-white/10 text-slate-300 hover:bg-white/10")}>
             Pan
@@ -781,6 +838,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 onClick={() => toggleGuidedObjectIsolation(teachingStepIndexRef.current)}
                 className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                 {dotIsolationCommand !== null ? "Exit solo view" : "Isolate this component"}
+              </button>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Reveal guided DOT structure"
+                disabled={!liveSceneReady}
+                onClick={() => playGuidedDotConstruction(teachingStepIndexRef.current)}
+                className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                Reveal DOT structure
               </button>
             )}
             {dotInspectionCommand && (
