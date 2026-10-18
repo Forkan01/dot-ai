@@ -991,6 +991,7 @@ export default function SolarSystemCanvas({
   }, [
     onSceneChange, onSavedSceneChange, onPersistenceStatus,
     onPropertiesChange, publishTimeline, publishSequence,
+    stopParticleInspection,
   ]);
 
   // E3-B: never trust the parent cue alone. Revalidate against the mounted,
@@ -1044,7 +1045,7 @@ export default function SolarSystemCanvas({
       // Invalid/stale cues must not affect the canvas's selection or geometry.
       dotEmphasisRef.current = null;
     }
-  }, [dotEmphasisCommand]);
+  }, [dotEmphasisCommand, stopParticleInspection]);
 
   // E3-C: validate all cue data again against the actual mounted canvas.
   // A UI click never supplies trusted scene or dot data to the renderer.
@@ -1101,7 +1102,7 @@ export default function SolarSystemCanvas({
     } catch {
       dotMotionRef.current = null;
     }
-  }, [dotMotionCommand]);
+  }, [dotMotionCommand, stopParticleInspection]);
 
   // E3-D: a student cue alone is never trusted. Validate it against the
   // authored lesson and the actual mounted canvas-owned DOT scene/groups.
@@ -1391,6 +1392,7 @@ export default function SolarSystemCanvas({
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
     refreshSequenceBaseline, pruneSequenceForTracks,
+    stopParticleInspection,
   ]);
 
   // Process selection/reordering commands before any pending approval, so a
@@ -1938,7 +1940,7 @@ export default function SolarSystemCanvas({
   }, [
     timelineCommand, pauseForEditing, publishTimeline,
     onSceneChange, onPropertiesChange, onTimelineStatus,
-    pauseSequence, pruneSequenceForTracks,
+    pauseSequence, pruneSequenceForTracks, stopParticleInspection,
   ]);
 
   useEffect(() => {
