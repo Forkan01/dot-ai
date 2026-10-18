@@ -1,6 +1,6 @@
 # DOT AI — E2-B Circuit Explore Viewpoint Controls v1
 
-**Status:** E2-A user-accepted (100%); E2-B spec and intentionally RED tests prepared; local RED verification pending (2026-10-18).
+**Status:** E2-A 100% user-accepted; E2-B RED checkpoint with 32 new tests staged, local RED verification pending (2026-10-18).
 
 ## Accepted baseline
 
@@ -57,3 +57,22 @@ Select-String -Path "$env:TEMP\dot-e2b-red.log" -Pattern "Test Files|Tests " | S
 ```
 
 RED is expected to fail in the UI integration suites; do not treat a nonzero exit as an accepted regression. Wait for actual local evidence before writing GREEN.
+
+
+## October 18, 2026 — RED checkpoint staged
+
+GitHub compare against accepted `feature/e2a-explore-viewpoints-contract` shows **exactly three new files**: this specification and **two new test files**. No existing application, E2-A contract, canvas renderer, accepted test, project manifest, Infographic or Studio has been edited.
+
+- `tests/e2bExploreViewpointUi.test.ts`: **19 tests**, including intentionally failing camera control wiring, scene readiness, circuit-only gating, accessible status, single canvas and the documented E2-A no-UI assertion supersession.
+- `tests/e2bViewpointNavigationSafety.test.ts`: **13 tests**, covering real Switch camera centering, moved scene positions, no selected-object or mutation command, scene identity rejection, no provider access, original Apply/Undo and new click-handler safeguards.
+- Total **32 new E2-B tests across two files**. The old accepted baseline is **1,776 tests across 127 files**. Projected fully GREEN after E2-B is **1,808 tests across 129 files**. Do not present predicted local RED failure counts as verified.
+- **STOP at RED checkpoint:** user must run tests and supply the real failed/passing counts. Only then may GREEN change `components/StudentExplore.tsx` and that single obsolete negative assertion in `tests/e2aExploreViewpointFixtures.test.ts`; no frozen files, providers or dependencies.
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e2b-explore-viewpoint-controls
+npx vitest run tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationSafety.test.ts --reporter=dot *> "$env:TEMP\dot-e2b-red.log"
+Select-String -Path "$env:TEMP\dot-e2b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+Estimated E2-B progress **30%** at RED handoff. E2-A remains **100% accepted**.
