@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** 48/48 focused GREEN verified; two full-regression assertion mismatches identified and corrected in isolated branch; user rerun pending (2026-10-18).
+**Status:** E1-B automated GREEN locally verified (1,691/1,691 tests); browser acceptance pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -150,3 +150,19 @@ User pasted exact failing-test output from `dot-e1b-full.log` showing **two** fa
 Correction commits: `9b3be863` (legacy source assertion) and `22a06aeb` (Home wording). Verified directly against the GitHub head that the revised regex matches actual source and Home contains the required always-rendered demo wording. A compare of these targeted corrections versus `f9f7f3b` shows changes only to `tests/t25ExploreStudentUi.test.ts`, `components/StudentHome.tsx`, and this documentation. DOT renderer, accepted B3/B4 logic, E1-A contracts, Studio and Infographic are unchanged by the corrections.
 
 **Do not claim full GREEN until user confirms rerun.** First run `npx vitest run tests/t25ExploreStudentUi.test.ts tests/t25StudentEntryUi.test.ts tests/e1bExploreTopicRouting.test.ts tests/e1bExploreTopicUi.test.ts --reporter=dot`. Then full 1,691-test suite, lint, TypeScript, build, clean git and browser acceptance. E1-B estimate remains **90%** pending that evidence.
+
+
+## October 18, 2026 — Final automated GREEN verified
+
+The user pulled correction commit `24fecf3` and ran the affected suites and complete project gates on `feature/e1b-explore-topic-integration`:
+
+- Previous regressions + E1-B suites: **78/78 tests passed in 4/4 files** (1.99 s).
+- Full Vitest suite: **1,691/1,691 tests passed in 123/123 files** (27.88 s).
+- `npm run lint`: passed.
+- `npx tsc --noEmit`: passed.
+- `npm run build`: passed (Next.js 16.3.5 Turbopack, optimized production compilation, TypeScript and route generation).
+- `git status`: clean working tree, synchronized with `origin/feature/e1b-explore-topic-integration`.
+
+The nonblocking Vitest/Vite native config-loader warning did not prevent test completion. **All automated GREEN gates are now user-verified**, and the previous two compatibility failures are resolved.
+
+**E1-B is not yet fully accepted.** The remaining gate is real-browser verification of the two Explore topics and the safety/regression checklist in `docs/e1b-browser-qa.md`. In particular verify actual circuit scene behavior, Apply/Undo, session reset when changing topics, unsupported query fallback, Home, Infographic/Studio and narrow mobile/keyboard usability. Only after explicit user sign-off mark E1-B **100%**, then begin E1-C on a new isolated branch. No merging, backend/API, paid provider or deployment is authorized.
