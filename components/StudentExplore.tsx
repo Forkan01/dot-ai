@@ -254,12 +254,16 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         return;
       }
 
-      const transition = createExploreCameraTransition(
-        start, result.camera, performance.now()
-      );
       const generation = cameraGenerationRef.current;
+      // The browser supplies the first frame timestamp. This avoids an
+      // impure clock read in the React component and guarantees that the
+      // transition and all samples use the same RAF clock.
+      let transition: ReturnType<typeof createExploreCameraTransition> | null = null;
       const animate = (nowMs: number) => {
         if (generation !== cameraGenerationRef.current) return;
+        if (transition === null) {
+          transition = createExploreCameraTransition(start, result.camera, nowMs);
+        }
         const frame = sampleExploreCameraTransition(transition, nowMs);
         latestViewportRef.current = frame.camera;
         setViewport(frame.camera);
