@@ -1,6 +1,6 @@
 # DOT AI — E0 Explore-First Checkpoint & Engine Audit v1
 
-**Status:** E0 implementation-independent architectural audit and Git checkpoint **prepared** (2026-10-18). Local branch verification and user E0 acceptance pending.
+**Status:** E0 accepted — local checkout, clean branch and checkpoint commit verified by user (2026-10-18).
 
 ## 1. Decision and scope
 
@@ -63,8 +63,8 @@ The E1–E6 milestones are a **proposed technical refinement of the previously a
 - [x] Separate E0 branch created from accepted B4; no merge, provider, dependency or deployment.
 - [x] Read actual code for core renderer/engine, transitions, scene model, interactions, Explore UI, lesson model, AI adapter, Home and paused routes.
 - [x] Identify preserved contracts, product gaps, risks and proposed E1-first acceptance boundary.
-- [ ] User fetches the E0 branch and verifies checkout and clean Git locally.
-- [ ] User confirms E0 audit as the safe launch checkpoint before **any** E1 source changes.
+- [x] User fetched E0 and verified a clean, synchronized local checkout.
+- [x] User proceeded from the audited E0 checkpoint to begin E1 preparation.
 
 PowerShell:
 
@@ -80,3 +80,7 @@ If a local E0 branch already exists, switch to it and `git pull --ff-only` inste
 ## 6. Progress reporting
 
 T25-B4: **100% user-accepted**. E0: treat source audit/doc completion separately from local checkout and acceptance (the latter is pending). The **overall Explore v1 percentage is not empirically measurable yet** because E1–E6 have not been tested or scoped to a stable work denominator; do not invent a global product-completion percentage.
+
+## October 18, 2026 — Local E0 checkpoint verified
+
+User ran `git fetch origin`, checked out tracking branch `feature/e0-explore-first-audit`, confirmed `git status` reported **working tree clean and synchronized**, and `git log -1 --oneline` reported exactly **`73135c1 docs(E0): clarify gated AI phase heading`**. E0 checkpoint is **100% accepted**. Begin isolated E1-A **validated offline Explore lesson contract** RED testing; E1-A is a submilestone of E1 and does not yet modify working Explore UI or renderer. Infographic and Studio remain preserved and paused. No merge, deployment, API payments or dependencies.
