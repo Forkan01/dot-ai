@@ -4,6 +4,13 @@ import { useCallback, useEffect, useRef, type PointerEvent as ReactPointerEvent 
 
 import { createAnimationLoop } from "@/lib/animationLoop";
 import {
+  createExploreDotEmphasisCue,
+  sampleExploreDotEmphasis,
+  type ExploreDotEmphasisCueV1,
+} from "@/lib/exploreDotEmphasis";
+import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
+import { getCircuitExploreTeachingSequence } from "@/lib/exploreTeachingSequenceFixtures";
+import {
   createExploreLessonPreview,
   type ExploreLessonV1,
 } from "@/lib/exploreLessonContract";
@@ -98,6 +105,12 @@ import {
   seekTimelinePlayback,
   type TimelinePlaybackState,
 } from "@/lib/timelinePlayback";
+
+/** Optional student-only decorative cue, never a scene/particle edit. */
+export interface DotEmphasisCommand {
+  readonly revision: number;
+  readonly cue: ExploreDotEmphasisCueV1;
+}
 
 export interface ObjectPropertyEditCommand {
   readonly revision: number;
@@ -195,6 +208,8 @@ const DEFAULT_STUDENT_CANVAS_VIEWPORT = createStudentCanvasViewport();
 interface SolarSystemCanvasProps {
   /** Optional authored offline lesson; omitted for accepted T12/Studio defaults. */
   readonly initialExploreLesson?: ExploreLessonV1;
+  /** View-only color pulse; all existing Studio and T12 callers may omit it. */
+  readonly dotEmphasisCommand?: DotEmphasisCommand | null;
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
   /** Optional view camera; /studio keeps the original identity canvas. */
@@ -270,6 +285,7 @@ function retainEditorCounters(
  */
 export default function SolarSystemCanvas({
   initialExploreLesson,
+  dotEmphasisCommand = null,
   earthPosition,
   viewport = DEFAULT_STUDENT_CANVAS_VIEWPORT,
   navigationMode = "select",
@@ -313,6 +329,11 @@ export default function SolarSystemCanvas({
   const aiRequestAbortRef = useRef<AbortController | null>(null);
   const aiRequestSerialRef = useRef(0);
   const transitionRef = useRef<DotTransition | null>(null);
+  const dotEmphasisRef = useRef<{
+    cue: ExploreDotEmphasisCueV1;
+    startTimeMs: number | null;
+  } | null>(null);
+  const lastDotEmphasisRevisionRef = useRef(0);
   const dragRef = useRef<ActiveDrag | null>(null);
   const panDragRef = useRef<ActivePanDrag | null>(null);
   const cameraRef = useRef<StudentCanvasViewport>(viewport);
@@ -365,6 +386,8 @@ export default function SolarSystemCanvas({
   }, [publishSequence]);
 
   const pauseForEditing = useCallback(() => {
+    // Editing always takes priority over temporary DOT color emphasis.
+    dotEmphasisRef.current = null;
     if (playbackRef.current.playing) {
       playbackRef.current = pauseTimeline(playbackRef.current);
       publishTimeline();
@@ -594,6 +617,8 @@ export default function SolarSystemCanvas({
     if (!context) return;
 
     const resize = () => {
+      // Invalidate the temporary cue before dimensions or geometry change.
+      dotEmphasisRef.current = null;
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
       const now = performance.now();
@@ -723,6 +748,26 @@ export default function SolarSystemCanvas({
         const preview = previewRef.current;
         if (!preview) return;
 
+        // Only color is sampled; the one existing RAF/renderer owns drawing.
+        const activeEmphasis = dotEmphasisRef.current;
+        let emphasisColor: string | null = null;
+        if (activeEmphasis !== null) {
+          const now = performance.now();
+          const start = activeEmphasis.startTimeMs ?? now;
+          activeEmphasis.startTimeMs = start;
+          const prefersReducedMotion =
+            typeof window.matchMedia === "function" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const frame = sampleExploreDotEmphasis(
+            activeEmphasis.cue, start, now, prefersReducedMotion
+          );
+          if (frame.complete) {
+            dotEmphasisRef.current = null;
+          } else {
+            emphasisColor = frame.color;
+          }
+        }
+
         // View-only transform, full-screen clear, and safe context isolation.
         // All DOT object coordinates and particle IDs remain unchanged.
         context.save();
@@ -735,7 +780,15 @@ export default function SolarSystemCanvas({
           renderMultiObjectScene(
             context, preview.scene, preview.groups,
             canvas.width, canvas.height,
-            { objectColors: { sun: "#FBBF24", earth: "#60A5FA" } }
+            {
+              objectColors: {
+                sun: "#FBBF24",
+                earth: "#60A5FA",
+                ...(activeEmphasis !== null && emphasisColor !== null
+                  ? { [activeEmphasis.cue.objectId]: emphasisColor }
+                  : {}),
+              },
+            }
           );
           renderSelectionOutline(
             context, preview.scene, selectedObjectRef.current,
@@ -753,6 +806,7 @@ export default function SolarSystemCanvas({
     return () => {
       window.removeEventListener("resize", resize);
       loop.stop();
+      dotEmphasisRef.current = null;
       dragRef.current = null;
       panDragRef.current = null;
       resizedDuringDragRef.current = false;
@@ -765,6 +819,57 @@ export default function SolarSystemCanvas({
     onSceneChange, onSavedSceneChange, onPersistenceStatus,
     onPropertiesChange, publishTimeline, publishSequence,
   ]);
+
+  // E3-B: never trust the parent cue alone. Revalidate against the mounted,
+  // current lesson and real canvas-owned scene before accepting a new pulse.
+  useEffect(() => {
+    if (dotEmphasisCommand === null) {
+      dotEmphasisRef.current = null;
+      return;
+    }
+    if (!Number.isSafeInteger(dotEmphasisCommand.revision) ||
+        dotEmphasisCommand.revision <= 0 ||
+        dotEmphasisCommand.revision <= lastDotEmphasisRevisionRef.current) {
+      return;
+    }
+    lastDotEmphasisRevisionRef.current = dotEmphasisCommand.revision;
+    dotEmphasisRef.current = null;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+    const mountedLesson = initialExploreLessonRef.current;
+    if (!editor || !canvas || !mountedLesson ||
+        mountedLesson.id !== "circuit-components" ||
+        dragRef.current !== null) {
+      return;
+    }
+    try {
+      // The cue schema is checked by the pure sampler before comparison.
+      sampleExploreDotEmphasis(dotEmphasisCommand.cue, 0, 0);
+      const authored = getCircuitExploreTeachingSequence();
+      const stepIndex = authored.steps.findIndex(
+        (step) => step.id === dotEmphasisCommand.cue.stepId
+      );
+      if (stepIndex <= 0) return;
+      const expected = createExploreDotEmphasisCue(
+        authored, mountedLesson, getCircuitExploreViewpoints(),
+        editor.scene.objects, stepIndex, canvas.width, canvas.height
+      );
+      if (!expected ||
+          JSON.stringify(dotEmphasisCommand.cue) !== JSON.stringify(expected)) {
+        return;
+      }
+      const prefersReducedMotion =
+        typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion) {
+        // The first render frame chooses its start time from the same clock.
+        dotEmphasisRef.current = { cue: expected, startTimeMs: null };
+      }
+    } catch {
+      // Invalid/stale cues must not affect the canvas's selection or geometry.
+      dotEmphasisRef.current = null;
+    }
+  }, [dotEmphasisCommand]);
 
   useEffect(() => {
     const preview = previewRef.current;
