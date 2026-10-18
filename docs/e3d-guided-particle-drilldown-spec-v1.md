@@ -1,6 +1,6 @@
 # DOT AI — E3-D Guided Particle Drill-Down Specification v1
 
-**Status: E3-D GREEN CORRECTIONS STAGED (2026-10-18); reported 2,128/2,129 regression and 318/319 focused tests, three TypeScript errors corrected in branch. Post-fix verification and browser acceptance pending.**
+**Status: E3-D AUTOMATED GREEN VERIFIED (2026-10-18): 2,129/2,129 full tests, 58/58 dedicated E3-D tests, clean ESLint/TypeScript/production build/Git. Browser checks 1–8 PENDING.**
 
 ## 1. Scope and accepted baseline
 
@@ -188,3 +188,22 @@ git status
 ```
 
 If anything fails, send the exact test failure trace/typecheck/build output. The existing Vitest native-loader advisory is nonblocking. No browser acceptance or milestone close until all automated gates pass.
+
+
+## October 18, 2026 — GREEN verified after all three corrections
+
+User pulled the bounded E3-D patch series to commit `d84f833` and ran all the prescribed checks on the feature branch:
+
+- **E3-D dedicated tests:** **58/58 tests, 2/2 test files passed**, 698ms.
+- **Full project regression:** **2,129/2,129 tests in 141/141 files passed**, 37.35s.
+- **ESLint:** `npm run lint` completed successfully with no errors.
+- **TypeScript:** `npx tsc --noEmit` completed successfully with no errors (previous three E3-D errors resolved).
+- **Next.js production build:** `npm run build` compiled successfully, finished TypeScript, and generated 7/7 static pages on Next.js 16.3.5.
+- **Git:** `feature/e3d-guided-particle-drilldown` synchronized with upstream; clean working tree.
+- Existing native Vite ESM/CommonJS config-loader warning remains advisory and does not fail tests.
+
+The previously reported single float-equality test failure is resolved and all source/test fixes have now been verified by the user's runtime. The full regression is **user-reported automated GREEN**, not browser evidence. No runtime source or tests were changed after this verification.
+
+Created `docs/e3d-browser-qa.md` with eight checks for: unchanged circuit overview; reversible native dot-inspection button; real dot IDs and click-time readouts; zoom/pan accurate hits and misses; editor selection/drag/Apply/Undo isolation; mutual exclusion with E3-B/C and guide/resize cancellation; mobile/keyboard/reduced-motion and topic reset; and preserved frozen Home/Infographic/Studio functionality.
+
+**E3-D is NOT YET 100% USER-ACCEPTED.** It requires explicit user confirmation of **all eight browser acceptance checks**. No merge, deployment, provider billing or frozen-mode changes have been performed.
