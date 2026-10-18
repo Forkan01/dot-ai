@@ -1,6 +1,6 @@
 # DOT AI — E3-A Browser QA: Guided Object Inspection
 
-**Status: automated GREEN verified from user-supplied logs (2026-10-18); 8/8 browser acceptance PENDING.**
+**Status: E3-A 100% USER-ACCEPTED (2026-10-18).** Automated GREEN previously verified; all 8 manual browser checks passed by user confirmation.
 
 ## Proven local automated baseline
 
@@ -49,3 +49,7 @@ Open `http://localhost:3000/explore?topic=circuit-components`. The accepted E2-C
 If all eight pass, send **"E3-A browser checks 1–8 passed. Continue the Explore roadmap."** If a check fails, report its number, observed versus expected result, any browser console message, and optionally a screenshot.
 
 **Milestone boundary:** E3-A will be 100% only with confirmed browser acceptance. E3 continues afterward with separate milestones for meaningful object interaction/animation. E4 real AI integration, E5 minimal UI and E6 holistic completion remain future stages. No merge, deployment, API changes or unrelated mode changes are approved.
+
+## October 18, 2026 — final browser acceptance
+
+User explicitly confirmed **"E3-A browser checks 1–8 passed. Complete E3-A acceptance and continue the agreed E3 Explore interaction roadmap."** This records **8/8 browser checks passed** after user-run GREEN (**155/155 focused; 1,965/1,965 full tests in 135 files; lint, TypeScript, production build and clean Git**). Therefore **E3-A Guided Object Inspection is 100% user-accepted**. Browser evidence is the user's report; the assistant did not independently browse the local application. Continue E3 on a new branch without modifying accepted functionality. No merge, deployment or provider billing.
