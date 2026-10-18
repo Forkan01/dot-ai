@@ -1188,6 +1188,53 @@ export default function SolarSystemCanvas({
               }
             }
           }
+          // E3-G: a read-only line between the actual current live DOT IDs.
+          // This draws after the existing renderer, inside the same camera
+          // transform and the same animation loop, with no scene writes.
+          const probe = distanceProbeRef.current;
+          if (probe !== null && probe.firstDotId !== null) {
+            const object = preview.scene.objects.find(
+              item => item.id === probe.cue.objectId
+            );
+            const group = preview.groups.find(
+              item => item.objectId === probe.cue.objectId
+            );
+            const first = group?.dots.find(
+              dot => dot.id === probe.firstDotId
+            );
+            const second = probe.secondDotId === null ? null :
+              group?.dots.find(dot => dot.id === probe.secondDotId);
+            if (!object || !group || !first ||
+                (probe.secondDotId !== null && !second)) {
+              stopDotDistance();
+            } else {
+              context.save();
+              try {
+                context.strokeStyle = "#22D3EE";
+                context.lineWidth = 2 / camera.zoom;
+                if (second) {
+                  context.beginPath();
+                  context.moveTo(first.x, first.y);
+                  context.lineTo(second.x, second.y);
+                  context.stroke();
+                }
+                for (const dot of [first, second].filter(
+                  (value): value is typeof first => value !== null
+                )) {
+                  const radius = object.shape === "dot"
+                    ? getDotPrimitiveRadius(object.scale, canvas.width, canvas.height)
+                    : dot.radius;
+                  context.beginPath();
+                  context.arc(
+                    dot.x, dot.y, radius + 6 / camera.zoom, 0, Math.PI * 2
+                  );
+                  context.stroke();
+                }
+              } finally {
+                context.restore();
+              }
+            }
+          }
         } finally {
           context.restore();
         }
