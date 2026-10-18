@@ -1,6 +1,6 @@
 # DOT AI — E3-B Guided DOT Emphasis Specification v1
 
-**Status: E3-B RED DESIGN (2026-10-18). No GREEN implementation or runtime modification.**
+**Status: E3-B RED STAGED (2026-10-18), local RED verification pending. No GREEN implementation or accepted runtime modification.**
 
 ## 1. Agreed Explore-first roadmap and accepted baseline
 
@@ -76,3 +76,24 @@ Use an explicit `revision` on each requested cue, monotonically advancing from t
 ### Hard exclusions
 
 No simulated electrical current, charge transfer, voltage, resistance, bulb illumination, electrical switching physics, autonomous teaching, automatic inspection, geometry change, new live edit, DOT particle motion, production deployment, merge, paid API, or frozen mode changes. **This is an educational highlight of existing DOT dots, not yet a full movement-based object animation.**
+
+## October 18, 2026 — E3-B RED checkpoint prepared
+
+The accepted E3-A code, accepted dot engine, renderer and all existing tests remain unchanged on the isolated `feature/e3b-guided-dot-emphasis` branch.
+
+Exactly four **new** files are staged: this specification; `lib/exploreDotEmphasis.ts` with **typed but intentionally inert `RangeError` placeholders**; `tests/e3bDotEmphasisContract.test.ts` containing **32** contract and sampling tests; and `tests/e3bGuidedDotEmphasisUi.test.ts` containing **21** student/canvas source safety tests.
+
+**Total E3-B new RED tests: 53 in 2 files.** Full all-GREEN regression *projection*: accepted 1,965 + 53 = **2,018 tests in 137 files**, **not yet run or verified**. No attempt has been made to assert a RED passed/failed count; the user must run tests to establish the actual RED checkpoint. The placeholders are not a working product or animation.
+
+### RED PowerShell instructions (run only after checking branch)
+
+```powershell
+git fetch origin
+git switch feature/e3b-guided-dot-emphasis
+git pull --ff-only
+git status
+npx vitest run tests/e3bDotEmphasisContract.test.ts tests/e3bGuidedDotEmphasisUi.test.ts --reporter=dot *> "$env:TEMP\dot-e3b-red.log"
+Select-String -Path "$env:TEMP\dot-e3b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+An intentionally failing RED outcome is expected. Record the number of failed/passed tests **and any unexpected import or compile errors**; the latter are harness problems, not satisfactory RED evidence. **Stop before E3-B GREEN implementation** until the test result is reported. No merge, deployment, paid provider calls or frozen mode changes.
