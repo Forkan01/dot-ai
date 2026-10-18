@@ -86,11 +86,8 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     readonly cue: ExploreDotEmphasisCueV1;
   } | null>(null);
   const dotEmphasisRevisionRef = useRef(0);
-  // A new guide step invalidates a previous decorative cue; navigation alone
-  // must not trigger another animation or alter object selection.
-  useEffect(() => {
-    setDotEmphasisCommand(null);
-  }, [teachingStepIndex]);
+  // Navigation cancels only the decorative cue, not the scene or selection.
+  const cancelGuidedDotEmphasis = () => setDotEmphasisCommand(null);
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
   const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
   const [previewReset, setPreviewReset] = useState(0);
@@ -331,6 +328,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         setTeachingFeedback("Could not focus this teaching step. Try again.");
         return;
       }
+      cancelGuidedDotEmphasis();
       teachingStepIndexRef.current = targetIndex;
       setTeachingStepIndex(targetIndex);
       setTeachingFeedback(
