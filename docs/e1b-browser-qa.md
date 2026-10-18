@@ -1,10 +1,10 @@
 # DOT AI — E1-B Browser Acceptance: Two Offline Explore Lessons
 
-**Status:** GREEN implementation committed, user local automated and real browser verification pending (2026-10-18).
+**Status:** Automated GREEN verified; user real-browser acceptance pending (2026-10-18).
 
-## Prerequisite: automated GREEN (not yet user verified)
+## Prerequisite: automated GREEN — verified
 
-Pull `feature/e1b-explore-topic-integration` and verify **48/48 E1-B focused** (2 files); projected **1,691/1,691 full** (123 files); `npm run lint`, `npx tsc --noEmit`, `npm run build`, synchronized clean Git. These are **targets**, not reported results yet. Do not claim GREEN until local output is provided.
+User verified 78/78 previously failing + E1-B tests in 4 files, **1,691/1,691 full regression tests** in **123/123 files**, clean ESLint, TypeScript, Next.js production build, and clean synchronized Git. All automated gates passed; only the manual browser checks below remain. The two earlier legacy assertion mismatches were corrected and reverified.
 
 ## Manual browser acceptance checks
 
