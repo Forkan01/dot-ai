@@ -1,6 +1,6 @@
 # DOT AI — E2-B Circuit Explore Viewpoint Controls v1
 
-**Status:** E2-B focused GREEN locally verified (46/46 tests in 3/3 files); full regression and browser acceptance pending (2026-10-18).
+**Status:** E2-B full automated GREEN verified (1,808/1,808 tests in 129/129 files); user browser acceptance pending (2026-10-18).
 
 ## Accepted baseline
 
@@ -133,3 +133,17 @@ npx tsc --noEmit
 npm run build
 git status
 ```
+
+
+## October 18, 2026 — Full automated GREEN user-verified
+
+User checked out the E2-B tracking branch, pulled the latest docs, and executed every automated quality gate locally:
+
+- `npx vitest run --reporter=dot`: **129/129 test files passed, 1,808/1,808 tests passed** (35.04 seconds).
+- `npm run lint`: passed (ESLint).
+- `npx tsc --noEmit`: passed.
+- `npm run build`: passed (Next.js 16.3.5 Turbopack; compile, TypeScript, and all seven static pages generated successfully).
+- `git status`: branch synchronized with `origin/feature/e2b-explore-viewpoint-controls`; **working tree clean**.
+- Prior focused E2-B + E2-A fixture gate: **46/46 tests across 3/3 files passed**.
+
+**Automated E2-B GREEN is now verified.** Remaining acceptance gate: user's real-browser verification of **checks 1–7** in `docs/e2b-browser-qa.md`, especially Circuit Overview/Inspect Switch on one canvas, live moved Switch centering, selection/approved Apply/Undo preservation, responsive keyboard accessibility, and untouched Sun/Earth/Infographic/Studio. Do not declare E2-B 100% or open E2-C before explicit browser acceptance. Estimated E2-B progress: **95%**. No merge/deployment or provider/cost change.
