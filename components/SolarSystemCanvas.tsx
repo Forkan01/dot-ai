@@ -13,6 +13,13 @@ import {
   sampleExploreDotMotion,
   type ExploreDotMotionCueV1,
 } from "@/lib/exploreDotMotion";
+import {
+  createExploreParticleDrillDownCue,
+  pickExploreLiveParticle,
+  type ExploreParticleDrillDownCueV1,
+  type ExploreParticleSnapshotV1,
+} from "@/lib/exploreParticleDrillDown";
+import { getDotPrimitiveRadius } from "@/lib/visualObjects";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { getCircuitExploreTeachingSequence } from "@/lib/exploreTeachingSequenceFixtures";
 import {
@@ -123,6 +130,12 @@ export interface DotMotionCommand {
   readonly cue: ExploreDotMotionCueV1;
 }
 
+/** Explicit student-only read of one actual canvas-owned DOT particle. */
+export interface DotInspectionCommand {
+  readonly revision: number;
+  readonly cue: ExploreParticleDrillDownCueV1;
+}
+
 export interface ObjectPropertyEditCommand {
   readonly revision: number;
   readonly objectId: string;
@@ -222,6 +235,9 @@ interface SolarSystemCanvasProps {
   /** View-only color pulse; all existing Studio and T12 callers may omit it. */
   readonly dotEmphasisCommand?: DotEmphasisCommand | null;
   readonly dotMotionCommand?: DotMotionCommand | null;
+  readonly dotInspectionCommand?: DotInspectionCommand | null;
+  readonly onParticleInspectionChange?: (snapshot: ExploreParticleSnapshotV1 | null) => void;
+  readonly onParticleInspectionCancel?: () => void;
   /** Preserve the T12 Move/Return Earth button behavior. */
   readonly earthPosition: ObjectPosition;
   /** Optional view camera; /studio keeps the original identity canvas. */
@@ -299,6 +315,9 @@ export default function SolarSystemCanvas({
   initialExploreLesson,
   dotEmphasisCommand = null,
   dotMotionCommand = null,
+  dotInspectionCommand = null,
+  onParticleInspectionChange,
+  onParticleInspectionCancel,
   earthPosition,
   viewport = DEFAULT_STUDENT_CANVAS_VIEWPORT,
   navigationMode = "select",
@@ -352,6 +371,20 @@ export default function SolarSystemCanvas({
     startTimeMs: number | null;
   } | null>(null);
   const lastDotMotionRevisionRef = useRef(0);
+  const dotInspectionRef = useRef<ExploreParticleDrillDownCueV1 | null>(null);
+  const inspectedParticleRef = useRef<{objectId:string;dotId:number} | null>(null);
+  const lastDotInspectionRevisionRef = useRef(0);
+  const onParticleInspectionCancelRef = useRef(onParticleInspectionCancel);
+  useEffect(() => {
+    onParticleInspectionCancelRef.current = onParticleInspectionCancel;
+  }, [onParticleInspectionCancel]);
+  const stopParticleInspection = useCallback(() => {
+    const wasActive = dotInspectionRef.current !== null ||
+      inspectedParticleRef.current !== null;
+    dotInspectionRef.current = null;
+    inspectedParticleRef.current = null;
+    if (wasActive) onParticleInspectionCancelRef.current?.();
+  }, []);
   const dragRef = useRef<ActiveDrag | null>(null);
   const panDragRef = useRef<ActivePanDrag | null>(null);
   const cameraRef = useRef<StudentCanvasViewport>(viewport);
@@ -407,12 +440,13 @@ export default function SolarSystemCanvas({
     // Editing always takes priority over view-only color and particle motion.
     dotEmphasisRef.current = null;
     dotMotionRef.current = null;
+    stopParticleInspection();
     if (playbackRef.current.playing) {
       playbackRef.current = pauseTimeline(playbackRef.current);
       publishTimeline();
     }
     pauseSequence();
-  }, [publishTimeline, pauseSequence]);
+  }, [publishTimeline, pauseSequence, stopParticleInspection]);
 
   // A clip retains the initial pose of every animated object, regardless of
   // which direction the user scrubs. Unanimated objects may still be edited.
@@ -639,6 +673,7 @@ export default function SolarSystemCanvas({
       // Invalidate decorative cues before dimensions or geometry change.
       dotEmphasisRef.current = null;
       dotMotionRef.current = null;
+      stopParticleInspection();
       const width = Math.max(1, window.innerWidth);
       const height = Math.max(1, window.innerHeight);
       const now = performance.now();
@@ -869,6 +904,8 @@ export default function SolarSystemCanvas({
       loop.stop();
       dotEmphasisRef.current = null;
       dotMotionRef.current = null;
+      dotInspectionRef.current = null;
+      inspectedParticleRef.current = null;
       dragRef.current = null;
       panDragRef.current = null;
       resizedDuringDragRef.current = false;
