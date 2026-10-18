@@ -1,6 +1,6 @@
 # DOT AI — E3-G Browser QA: Guided Two-Dot Measurement
 
-**Status (2026-10-18): AUTOMATED GREEN USER-VERIFIED; EIGHT BROWSER ACCEPTANCE CHECKS PENDING.**
+**Status (2026-10-18): E3-G 100% USER-ACCEPTED.** All eight manual browser acceptance checks passed by explicit user confirmation.
 
 ## Automated GREEN evidence and acceptance boundary
 
@@ -56,3 +56,7 @@ If any check fails, report the check number, component/step, exact actions, expe
 ## Roadmap gate after E3-G
 
 After acceptance, reassess E3 interaction foundations and excessive inspector control growth before adding another Explore interaction. The approved next major milestones are **E4 real AI API integration, E5 clean/minimal Explore UI and E6 full validation**, with explicit user approval for any implementation that changes the accepted product or introduces paid provider requests. No further E3 mode is implicitly authorized by this browser handoff.
+
+## October 18, 2026 — Formal E3-G user acceptance
+
+The user explicitly confirmed: **"E3-G browser checks 1–8 passed. Complete E3-G acceptance and review whether E3 is finished before moving to E4."** Consequently **all 8/8 manual checks were user-reported passed**, following automated GREEN: **2,315/2,315 full Vitest across 147 files** (before a one-line stable hook-dependency correction), **65/65 dedicated E3-G tests after that correction**, **0-warning/0-error post-fix lint**, post-fix TypeScript, successful Next.js build (7/7 static pages), and clean synchronized Git. This is user-reported browser verification, not browser execution by the assistant. **E3-G Guided Two-Dot Measurement is 100% user-accepted.** Further Explore changes require a separately scoped gate; no merge, deployment or API spending.
