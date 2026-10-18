@@ -1,0 +1,101 @@
+# DOT AI — E2-C2 Guided Teaching Choreography Specification v1
+
+**Status: SPEC-ONLY STAGED (2026-10-18). No E2-C2 source or tests implemented.**  
+**Prerequisite:** E2-C1 manual browser checks 1–8 are user-reported passed, but full **post-first-RAF-timestamp** lint/tests/TypeScript/build/clean-tree evidence is still pending. Do not start E2-C2 RED/GREEN implementation or call E2-C1 100% accepted until those checks pass.
+
+## 1. Scope and product behavior
+
+Turn the **existing authored circuit lesson** into a clear, manually navigated, four-step visual explanation. A student explicitly clicks **Next**, **Back** or **Restart**. Each accepted step displays explanatory text grounded in the existing E1-A `ExploreLessonV1.teaching` records and moves the **existing** camera through the E2-A/B/C1 viewpoint system. No autoplay, timer-driven lesson advance, forced selection, simulated current, electricity physics, 3D or new DOT particle motion.
+
+The authored sequence initially covers:
+1. **Circuit overview** — camera: `circuit-overview`; explain this is a conceptual DOT illustration, not a functioning simulation.
+2. **Battery** — camera: `circuit-overview`; use authored Battery role/explanation/question.
+3. **Switch** — camera: `switch-focus`; use authored Switch role/explanation/question, showing the existing DOT line only.
+4. **Bulb** — camera: `circuit-overview`; use authored Bulb role/explanation/question.
+
+Switch focus continues to use a 2× zoom on the **current live location** of the existing Switch. No new Battery/Bulb camera viewpoints are required in E2-C2. Preserve all existing viewpoint buttons.
+
+## 2. Compatibility and ownership
+
+- The accepted `ExploreLessonV1` contract uses strict exact-key validation. **Do not add fields** to that contract or mutate E1 fixtures. Author E2-C2 as a separate optional, versioned sequence document.
+- `lib/exploreTeachingSequence.ts`: pure parsing, validation, step-preview and text selection only. No React, DOM, clock, RAF, filesystem, persistence, network or model provider.
+- `lib/exploreTeachingSequenceFixtures.ts`: the single offline circuit sequence; unrelated Sun & Earth receives no teaching-sequence UI.
+- `components/StudentExplore.tsx`: a small optional student-facing guide using existing `navigateToViewpoint` and camera cancellation. Keep one `SolarSystemCanvas`, accepted scene identity and existing viewport.
+- Camera owns only `viewport` and camera feedback. Teaching guide owns only the `stepIndex` and teaching feedback. Object selection, scene geometry, E1 relationships, B3 proposal/Apply and B4 Undo remain independent.
+- No changes to `SolarSystemCanvas.tsx`, dot engine, viewport math, E2-C1 interpolation module, Infographic, Studio, package dependencies, API/provider settings, routing or persistence.
+
+## 3. Pure authored sequence contract (proposal for RED)
+
+```ts
+export interface ExploreTeachingStepV1 {
+  readonly id: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly viewpointId: string;
+  readonly objectId: string | null;
+}
+export interface ExploreTeachingSequenceV1 {
+  readonly format: "dot-explore-teaching-sequence";
+  readonly version: 1;
+  readonly lessonId: string;
+  readonly steps: readonly ExploreTeachingStepV1[];
+}
+export interface ExploreTeachingStepPreview {
+  readonly stepIndex: number;
+  readonly stepCount: number;
+  readonly id: string;
+  readonly title: string;
+  readonly summary: string;
+  readonly viewpointId: string;
+  readonly objectId: string | null;
+  readonly role: string | null;
+  readonly explanation: string | null;
+  readonly question: string | null;
+  readonly camera: StudentCanvasViewport;
+}
+export function createExploreTeachingSequence(
+  value: ExploreTeachingSequenceV1,
+  lesson: ExploreLessonV1,
+  viewpoints: ExploreViewpointSetV1
+): ExploreTeachingSequenceV1;
+export function createExploreTeachingStepPreview(
+  sequence: ExploreTeachingSequenceV1,
+  lesson: ExploreLessonV1,
+  viewpoints: ExploreViewpointSetV1,
+  liveObjects: readonly VisualObject[],
+  stepIndex: number,
+  width: number,
+  height: number
+): ExploreTeachingStepPreview;
+```
+
+Validate **exact keys** at both levels; `format/version/lessonId` matches the selected validated lesson and viewpoint set. Require 2–8 ordered steps, unique safe IDs, bounded nonblank plain-text titles (≤120) and summaries (≤300), no markup or control characters, no unknown viewpoint IDs, no unknown `objectId`, no invalid/detached scene data. First step must reference the identity overview camera and have `objectId:null`. For subsequent steps, `objectId` refers to a real lesson teaching record; its role, explanation and question are read from that validated record—not duplicated in the sequence. Overview returns null for those three fields. Viewpoint reuse is explicitly allowed. Reject malformed step index, nonfinite/invalid viewport dimensions and stale live object identity. Return detached copies with no input mutation.
+
+The preview's camera MUST be computed through the accepted `createExploreViewpointPreview` using current `liveObjects`. It must not schedule RAF, update React state, select an object or apply an edit. The viewport is strictly a 2D view transform over the single existing renderer.
+
+## 4. Learner UI behavior
+
+- Circuit-only guide panel/section: **Step 1 of 4**, title, short summary; for object steps show authored role, explanation and reflection question; accessible **Back**, **Next**, **Restart** controls. Back disabled on first step; Next disabled on last step; no fake step advancement past ends.
+- A step is entered only via an **explicit user button click**. Validate the next step and its live camera destination before committing `stepIndex`. Reuse the E2-C1 camera navigation path; do not create a second RAF animation/scheduling loop.
+- Repeated step clicks retarget from the latest displayed camera. `prefers-reduced-motion: reduce` must still snap. If the camera transition is interrupted by pan/zoom/reset/resize or a direct viewpoint click, do **not** automatically move it back; keep the current text step valid and provide a clear way to reframe it (e.g. **Focus this step**).
+- Do not automatically change object selection when displaying a step; object-specific teaching text may be displayed alongside a different manually selected object without mislabeling that selection. Visually separate `Guided lesson` from `Object inspector`.
+- On switched lesson/topic, the keyed Explore session discards step state and camera callbacks. On disabled/stale/unloaded scene, step controls are disabled or no-op with accessible feedback; the previous valid step and scene remain unchanged.
+- Preserve existing live `aria-live="polite"` camera status and add a non-spammy teaching status/progress. Maintain keyboard operation, readable narrow-screen layout, and no hover-only essential controls. Avoid adding global controls or intrusive overlays.
+
+## 5. Testing and verification (separate RED→GREEN→acceptance)
+
+**Prerequisite gate:** On latest E2-C1 branch, user runs: `npm run lint`, focused camera tests, full `npx vitest run` (expected baseline 1,869/1,869), `npx tsc --noEmit`, `npm run build`, `git status`. Do not infer those results from the earlier pre-repair tests.
+
+**RED stage only after prerequisite:** Add inert typed pure placeholder `lib/exploreTeachingSequence.ts`, authored fixture `lib/exploreTeachingSequenceFixtures.ts` and tests under `tests/e2c2*.test.ts` on this branch. Leave all accepted files untouched at RED. Record actual failing/passing tests before GREEN. Test strict schema/ids/references/text bounds, detachment, stale live scene and viewport safety, camera preview equivalence, current edited Switch location, and absence of scene/selection/Undo/provider side effects. Add UI integration expectation tests (guide controls, explicit activation, no duplicate RAF/canvas, reduced motion, cancellation and accessible status).
+
+**GREEN:** Implement pure validation/step preview, then bounded guide UI integration, preserving all previously accepted tests. If any accepted source-inspection test must change, document the exact obsolete assertion and its replacement; no generalized weakening of tests.
+
+**Full verification:** Focused E2-C2 + E2-C1 + E2-B tests, all Vitest tests, `npm run lint`, `npx tsc --noEmit`, `npm run build`, clean Git. No extrapolated counts reported as actual.
+
+**Browser acceptance:** Check overview→Battery→Switch→Bulb guided text and camera; Back/Next/Restart/Focus this step; high-speed retargeting; reduced motion; pan/zoom/reset/manual viewpoint interrupts; edited live Switch; preserved selection, E1 relationships, B3/B4 receipts; topic switch reset; narrow-screen/keyboard; and frozen Home, Infographic and Studio. **E2-C2 100% only after user confirms browser acceptance.**
+
+## 6. Explicit exclusions and handoff
+
+No merge, deployment, API expense, new scene semantics, inner-object view, circuit physics, autonomous camera tours, AI model-generated lessons, animations of electrical current, modifications to frozen modes or DOT particle engine. E2-C2 creates only a safe authored, **student-invoked teaching layer on top of the existing view-only camera**.
+
+**Next action:** Complete the E2-C1 post-repair green gates. Then begin E2-C2 RED on this feature branch, report actual results, and proceed to GREEN only after the RED checkpoint is recorded.
