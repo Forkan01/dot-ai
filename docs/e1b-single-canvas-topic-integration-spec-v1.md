@@ -1,6 +1,6 @@
 # DOT AI — E1-B Single-Canvas Explore Topic Integration v1
 
-**Status:** Local RED verified (29 failed, 19 passed, 48 total); GREEN implementation in progress (2026-10-18).
+**Status:** User RED verified (29 failed / 19 passed); GREEN source committed; focused/full/browser user verification pending (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -87,3 +87,39 @@ If a local E1-B branch exists, use `git switch feature/e1b-explore-topic-integra
 ## 2026-10-18 — User RED verification
 
 User fetched and checked out `feature/e1b-explore-topic-integration`, then ran the 48 new E1-B tests. **2 test files failed as expected; 29 tests failed and 19 passed (48 total), 2.50 seconds.** This satisfies RED. GREEN may proceed in the isolated E1-B branch with the allowlisted resolver, existing Home routing, original canvas optional lesson initialization, and Student Explore wiring. No tests are claimed to have passed GREEN yet. Do not merge or proceed to E1-C until 48/48 focused, projected 1,691/1,691 full, lint, TS, build, clean Git, and the browser QA are user-confirmed.
+
+## October 18, 2026 — GREEN implementation committed; user verification pending
+
+The E1-B source implementation now includes:
+
+- `lib/exploreTopicRouting.ts`: literal safe URL topic allowlist, default Sun/Earth fallback, warnings for unknown/unsafe/duplicate/overlong topic queries; no network or scene-text injection.
+- `lib/studentLearningRoutes.ts`: bounded keyword prompts to the **new Explore-only circuit lesson**, with original Sun/Earth and Sun-only Infographic behavior preserved; no user input included in the URL.
+- `components/SolarSystemCanvas.tsx`: **optional** `initialExploreLesson`, captured once at mount and converted to canonical `createExploreLessonPreview`/original `createEditableSceneFromPreview`. Omitted prop keeps exact original `createSolarSystemPreview(width,height)` behavior for Studio/T12. Reuses one actual DOM Canvas2D element and the same movement loop and B3/B4 receipt pathway; no new RAF or renderer.
+- `components/StudentExplore.tsx`: client-resolved safe query after hydration; a **topic-keyed student session and topic-keyed one-canvas child** that reset scene, selection, camera, outstanding approval and Undo refs on switching. Uses E1-A authored explanations grounded in current live objects/properties; Home and in-Explore topic links are full navigation. Circuit avoids the Earth-only preset, orbital disclaimer and Sun-only Infographic link; unknown topic is warned visibly.
+- `components/StudentHome.tsx`: authored Circuit Components entry and accurate offline demo copy.
+- `docs/e1b-browser-qa.md`: 10 concrete manual verification steps including the circuit scene, B3/B4 and paused modes.
+
+The original 48 RED tests were **not modified**. GitHub compare against accepted E1-A shows changes **only** to the 5 intended implementation files, 2 new tests and 2 E1-B docs; existing E1-A contract/fixtures, Infographic/Studio components, project dependencies and original backend are unchanged. Source-pattern preflight passed for 1 JSX canvas, optional lesson initialization, topic links/guardrails and B3/B4 callback continuity.
+
+**No local GREEN tests have run yet.** Expected new focused: **48/48** over 2 E1-B test files. Expected total regression: **1,691/1,691** in **123 test files** (previous 1,643 + 48). These are **projected**, not verified. Focused GREEN must precede complete regression and browser acceptance. If a failure occurs, request exact error output and patch this feature branch only.
+
+### Windows GREEN commands — focused first
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e1bExploreTopicRouting.test.ts tests/e1bExploreTopicUi.test.ts --reporter=dot *> "$env:TEMP\\dot-e1b-focused.log"
+Select-String -Path "$env:TEMP\\dot-e1b-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If **48/48** pass, then run:
+
+```powershell
+npx vitest run --reporter=dot *> "$env:TEMP\\dot-e1b-full.log"
+Select-String -Path "$env:TEMP\\dot-e1b-full.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npm run lint
+npx tsc --noEmit
+npm run build
+git status
+```
+
+Then perform browser checks in `docs/e1b-browser-qa.md`. Do not accept E1-B or start E1-C without user-verified automated GREEN and browser evidence. **Estimated E1-B: 85% committed, verification pending. E1-A 100% accepted.**
