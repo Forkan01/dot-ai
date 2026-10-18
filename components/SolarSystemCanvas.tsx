@@ -1339,6 +1339,74 @@ export default function SolarSystemCanvas({
     }
   }, [dotIsolationCommand, navigationMode, stopParticleInspection, stopDotConstruction]);
 
+  // E3-F: independently verify each guided reveal against the mounted
+  // authored lesson and the actual canvas-owned live particle group.
+  useEffect(() => {
+    if (dotConstructionCommand === null) {
+      dotConstructionRef.current = null;
+      return;
+    }
+    if (!Number.isSafeInteger(dotConstructionCommand.revision) ||
+        dotConstructionCommand.revision <= 0 ||
+        dotConstructionCommand.revision <= lastDotConstructionRevisionRef.current) {
+      return;
+    }
+    lastDotConstructionRevisionRef.current = dotConstructionCommand.revision;
+    dotConstructionRef.current = null;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+    const mountedLesson = initialExploreLessonRef.current;
+    if (!editor || !canvas || !mountedLesson ||
+        mountedLesson.id !== "circuit-components" ||
+        navigationMode === "pan" || dragRef.current !== null) {
+      onDotConstructionCancelRef.current?.();
+      return;
+    }
+    try {
+      const authored = getCircuitExploreTeachingSequence();
+      const stepIndex = authored.steps.findIndex(
+        step => step.id === dotConstructionCommand.cue.stepId
+      );
+      if (stepIndex <= 0) throw new RangeError("Unknown DOT reveal teaching step");
+      const expected = createExploreDotConstructionCue(
+        authored, mountedLesson, getCircuitExploreViewpoints(),
+        editor.scene.objects, stepIndex, canvas.width, canvas.height
+      );
+      if (!expected ||
+          JSON.stringify(dotConstructionCommand.cue) !== JSON.stringify(expected)) {
+        throw new RangeError("Stale or forged DOT reveal cue");
+      }
+      const liveObject = editor.scene.objects.find(
+        item => item.id === expected.objectId
+      );
+      const liveGroup = editor.groups.find(
+        group => group.objectId === expected.objectId
+      );
+      if (!liveObject || !liveGroup) {
+        throw new RangeError("Missing live DOT reveal target");
+      }
+      // This also validates dot ownership and all live attributes without
+      // mutating the group or creating an active canvas-side cue.
+      sampleExploreDotConstruction(
+        expected, liveObject, liveGroup, 0, 0
+      );
+      const reducedMotion = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) {
+        onDotConstructionCancelRef.current?.();
+        return;
+      }
+      dotEmphasisRef.current = null;
+      dotMotionRef.current = null;
+      stopParticleInspection();
+      stopObjectIsolation();
+      dotConstructionRef.current = { cue: expected, startTimeMs: null };
+    } catch {
+      dotConstructionRef.current = null;
+      onDotConstructionCancelRef.current?.();
+    }
+  }, [dotConstructionCommand, navigationMode, stopParticleInspection, stopObjectIsolation]);
+
   useEffect(() => {
     if (navigationMode === "pan") {
       stopParticleInspection();
@@ -1571,7 +1639,7 @@ export default function SolarSystemCanvas({
     sceneCommand, onSceneChange, onPropertiesChange,
     publishSelection, pauseForEditing, publishTimeline,
     refreshSequenceBaseline, pruneSequenceForTracks,
-    stopParticleInspection, stopObjectIsolation,
+    stopParticleInspection, stopObjectIsolation, stopDotConstruction,
   ]);
 
   // Process selection/reordering commands before any pending approval, so a
@@ -2122,7 +2190,7 @@ export default function SolarSystemCanvas({
     timelineCommand, pauseForEditing, publishTimeline,
     onSceneChange, onPropertiesChange, onTimelineStatus,
     pauseSequence, pruneSequenceForTracks, stopParticleInspection,
-    stopObjectIsolation,
+    stopObjectIsolation, stopDotConstruction,
   ]);
 
   useEffect(() => {
@@ -2255,7 +2323,7 @@ export default function SolarSystemCanvas({
     sequenceCommand, pauseForEditing, publishSequence,
     onSequenceStatus, onSequenceSelectionChange,
     onSceneChange, onPropertiesChange, stopParticleInspection,
-    stopObjectIsolation,
+    stopObjectIsolation, stopDotConstruction,
   ]);
 
   useEffect(() => {
