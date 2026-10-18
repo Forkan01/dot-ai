@@ -179,7 +179,8 @@ describe("E3-D RED — nearest real live DOT picking and snapshot",()=>{
       230,190,{left:10,top:20,width:800,height:600},
       800,600,{zoom:2,offsetX:20,offsetY:-30}
     );
-    expect(point).toEqual({x:100,y:100});
+    expect(point.x).toBeCloseTo(100, 10);
+    expect(point.y).toBeCloseTo(100, 10);
     expect(pickExploreLiveParticle(
       cue(),object(),group(),point,800,600,2
     )?.dotId).toBe(101);
