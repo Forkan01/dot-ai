@@ -1,6 +1,6 @@
 # DOT AI — E2-B Browser Acceptance: Authored Circuit Viewpoints
 
-**Status:** E2-B GREEN source committed and statically reviewed; user focused/full tests and real browser acceptance pending (2026-10-18).
+**Status:** E2-B focused GREEN locally verified (46/46 in 3/3 files); full automated verification and browser acceptance pending (2026-10-18).
 
 ## Automated GREEN must come first
 
@@ -11,7 +11,7 @@ npx vitest run tests/e2bExploreViewpointUi.test.ts tests/e2bViewpointNavigationS
 Select-String -Path "$env:TEMP\dot-e2b-focused.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
 ```
 
-Projected **46 tests across 3 files** (new E2-B 32 + accepted E2-A fixture 14), pending local verification. Only after focused GREEN: run full `npx vitest run --reporter=dot` (projected **1,808 tests across 129 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build` and `git status`. These are **targets**, not already observed results. E2-B may not be accepted if any quality gate fails.
+**User-verified focused GREEN:** 46/46 passing tests across 3/3 files (new E2-B 32 + preserved E2-A fixture 14). Next run full `npx vitest run --reporter=dot` (projected **1,808 tests across 129 files**), `npm run lint`, `npx tsc --noEmit`, `npm run build` and `git status`. **Full-suite counts remain projected, not verified**. E2-B may not be accepted if any quality gate fails.
 
 ## Browser verification
 
