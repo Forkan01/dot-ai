@@ -30,6 +30,7 @@ import { createExploreViewpointPreview } from "@/lib/exploreViewpointContract";
 import { getCircuitExploreViewpoints } from "@/lib/exploreViewpointFixtures";
 import { createExploreTeachingStepPreview } from "@/lib/exploreTeachingSequence";
 import { createExploreGuidedInspectionIntent } from "@/lib/exploreGuidedInspection";
+import { createExploreDotEmphasisCue, type ExploreDotEmphasisCueV1 } from "@/lib/exploreDotEmphasis";
 import { getExploreTeachingSequenceFixture } from "@/lib/exploreTeachingSequenceFixtures";
 import {
   createExploreCameraTransition,
@@ -80,6 +81,16 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
   const [teachingStepIndex, setTeachingStepIndex] = useState(0);
   const teachingStepIndexRef = useRef(0);
   const [teachingFeedback, setTeachingFeedback] = useState("");
+  const [dotEmphasisCommand, setDotEmphasisCommand] = useState<{
+    readonly revision: number;
+    readonly cue: ExploreDotEmphasisCueV1;
+  } | null>(null);
+  const dotEmphasisRevisionRef = useRef(0);
+  // A new guide step invalidates a previous decorative cue; navigation alone
+  // must not trigger another animation or alter object selection.
+  useEffect(() => {
+    setDotEmphasisCommand(null);
+  }, [teachingStepIndex]);
   const [navigationMode, setNavigationMode] = useState<"select" | "pan">("select");
   const [visualProposal, setVisualProposal] = useState<VisualProposal | null>(null);
   const [previewReset, setPreviewReset] = useState(0);
@@ -367,6 +378,41 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
     }
   };
 
+  // E3-B: one explicit click issues only a decorative, read-only dot cue.
+  // Canvas applies it through its already-running renderer and animation loop.
+  const playGuidedDotEmphasis = (stepIndex: number) => {
+    if (!teachingSequence || !circuitViewpoints || !liveSceneReady) {
+      setTeachingFeedback("Highlight unavailable until the live DOT scene is ready.");
+      return;
+    }
+    try {
+      const cue = createExploreDotEmphasisCue(
+        teachingSequence, activeLesson, circuitViewpoints, currentObjects,
+        stepIndex, window.innerWidth, window.innerHeight
+      );
+      if (cue === null) {
+        setTeachingFeedback("This overview has no single component to highlight.");
+        return;
+      }
+      const reducedMotion = typeof window.matchMedia === "function" &&
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) {
+        setDotEmphasisCommand(null);
+        setTeachingFeedback(
+          "Visual DOT highlight skipped for reduced motion. No electrical current or physical simulation."
+        );
+        return;
+      }
+      dotEmphasisRevisionRef.current += 1;
+      setDotEmphasisCommand({ revision: dotEmphasisRevisionRef.current, cue });
+      setTeachingFeedback(
+        "Highlight requested for this component's DOT dots. Visual teaching emphasis only; no circuit current or physics simulated."
+      );
+    } catch {
+      setTeachingFeedback("Highlight unavailable for the current DOT scene.");
+    }
+  };
+
   const frameSelected = () => {
     if (!lesson.properties) return;
     if (cancelCameraTransition()) {
@@ -391,6 +437,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
       <div className="absolute inset-0 z-0">
         <SolarSystemCanvas key={activeLesson.id}
           initialExploreLesson={activeLesson}
+          dotEmphasisCommand={dotEmphasisCommand}
           earthPosition={earthMoved ? { x: 0.56, y: 0.35 } : { x: 0.72, y: 0.53 }}
           onSelectionChange={setSelectedObjectId}
           onSceneChange={setObjects}
@@ -553,6 +600,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
                 onClick={() => inspectTeachingObject(teachingStepIndexRef.current)}
                 className="mt-3 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
                 Inspect this component
+              </button>
+            )}
+            {teachingStep.objectId && (
+              <button type="button" aria-label="Highlight guided DOT component"
+                disabled={!liveSceneReady}
+                onClick={() => playGuidedDotEmphasis(teachingStepIndexRef.current)}
+                className="mt-2 w-full rounded-lg border border-cyan-300/30 bg-cyan-500/15 px-3 py-2 text-sm font-semibold text-cyan-100 hover:bg-cyan-500/25 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                Highlight this component
               </button>
             )}
             <div className="mt-3 grid grid-cols-2 gap-2">
