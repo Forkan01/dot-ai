@@ -591,6 +591,49 @@ export default function SolarSystemCanvas({
       return;
     }
 
+    // E3-D uses the accepted inverse camera transform, but only when a
+    // learner explicitly enabled particle inspection. No drag/selection/Undo
+    // command is dispatched for a hit or a miss in this read-only mode.
+    const activeInspection = dotInspectionRef.current;
+    if (activeInspection !== null) {
+      try {
+        const canvas = event.currentTarget;
+        const authored = getCircuitExploreTeachingSequence();
+        const stepIndex = authored.steps.findIndex(
+          (step) => step.id === activeInspection.stepId
+        );
+        if (stepIndex <= 0 || !initialExploreLessonRef.current) {
+          throw new RangeError("Stale DOT inspection step");
+        }
+        const trusted = createExploreParticleDrillDownCue(
+          authored, initialExploreLessonRef.current,
+          getCircuitExploreViewpoints(), preview.scene.objects, stepIndex,
+          canvas.width, canvas.height
+        );
+        if (!trusted || JSON.stringify(trusted) !== JSON.stringify(activeInspection)) {
+          throw new RangeError("Stale DOT particle inspection identity");
+        }
+        const object = preview.scene.objects.find(
+          (item) => item.id === trusted.objectId
+        );
+        const group = preview.groups.find(
+          (item) => item.objectId === trusted.objectId
+        );
+        if (!object || !group) throw new RangeError("Missing live DOT group");
+        const snapshot = pickExploreLiveParticle(
+          trusted, object, group, pointerPosition(event),
+          canvas.width, canvas.height, cameraRef.current.zoom
+        );
+        inspectedParticleRef.current = snapshot
+          ? { objectId: snapshot.objectId, dotId: snapshot.dotId }
+          : null;
+        onParticleInspectionChange?.(snapshot);
+      } catch {
+        stopParticleInspection();
+      }
+      return;
+    }
+
     const point = pointerPosition(event);
     const session = beginPreviewDrag(
       preview,
@@ -890,6 +933,37 @@ export default function SolarSystemCanvas({
             context, preview.scene, selectedObjectRef.current,
             canvas.width, canvas.height
           );
+          // A static read-only ring follows the real particle's current live
+          // coordinates; it does not follow view-only E3-C clones or mutate it.
+          const inspected = inspectedParticleRef.current;
+          if (inspected !== null && dotInspectionRef.current !== null) {
+            const object = preview.scene.objects.find(
+              (item) => item.id === inspected.objectId
+            );
+            const group = preview.groups.find(
+              (item) => item.objectId === inspected.objectId
+            );
+            const dot = group?.dots.find((item) => item.id === inspected.dotId);
+            if (!dot || !object) {
+              stopParticleInspection();
+            } else {
+              const radius = object.shape === "dot"
+                ? getDotPrimitiveRadius(object.scale, canvas.width, canvas.height)
+                : dot.radius;
+              context.save();
+              try {
+                context.beginPath();
+                context.arc(
+                  dot.x, dot.y, radius + 6 / camera.zoom, 0, Math.PI * 2
+                );
+                context.strokeStyle = "#22D3EE";
+                context.lineWidth = 2 / camera.zoom;
+                context.stroke();
+              } finally {
+                context.restore();
+              }
+            }
+          }
         } finally {
           context.restore();
         }
@@ -961,6 +1035,7 @@ export default function SolarSystemCanvas({
         typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!prefersReducedMotion) {
+        stopParticleInspection();
         dotMotionRef.current = null;
         // The first render frame chooses its start time from the same clock.
         dotEmphasisRef.current = { cue: expected, startTimeMs: null };
@@ -1018,6 +1093,7 @@ export default function SolarSystemCanvas({
       const reducedMotion = typeof window.matchMedia === "function" &&
         window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (!reducedMotion) {
+        stopParticleInspection();
         dotEmphasisRef.current = null;
         // First existing render frame supplies the common clock start.
         dotMotionRef.current = { cue: expected, startTimeMs: null };
@@ -1146,6 +1222,7 @@ export default function SolarSystemCanvas({
 
     if (sceneCommand.type !== "select") {
       dotMotionRef.current = null;
+      stopParticleInspection();
     }
     if (sceneCommand.type === "delete" || sceneCommand.type === "add") {
       pauseForEditing();
@@ -1696,6 +1773,7 @@ export default function SolarSystemCanvas({
     const editor = previewRef.current;
     if (timelineCommand === null || !canvas || !editor) return;
     dotMotionRef.current = null;
+    stopParticleInspection();
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
@@ -1802,6 +1880,7 @@ export default function SolarSystemCanvas({
     const editor = previewRef.current;
     if (sequenceCommand === null || !canvas || !editor) return;
     dotMotionRef.current = null;
+    stopParticleInspection();
 
     const stopDragAndTransition = () => {
       const active = dragRef.current;
