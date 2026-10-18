@@ -227,7 +227,7 @@ describe("E3-C RED — pure render-only DOT motion sampler",()=>{
         .toThrow(RangeError);
     }
     for(const flag of [null,1,"true"]){
-      expect(()=>sampleExploreDotMotion(cue(),shape(),dots(),800,600,0,300,flag as boolean))
+      expect(()=>sampleExploreDotMotion(cue(),shape(),dots(),800,600,0,300,flag as unknown as boolean))
         .toThrow(RangeError);
     }
   });
