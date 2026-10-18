@@ -1,6 +1,6 @@
 # DOT AI — E3-C Guided DOT Particle Motion Specification v1
 
-**Status: E3-C GREEN IMPLEMENTATION STAGED (2026-10-18), user-run automated verification and browser acceptance pending.**
+**Status: E3-C FULL VITEST GREEN (2,071/2,071) AND FOCUSED GREEN (261/261) VERIFIED (2026-10-18). TypeScript fixture-cast correction staged; rerun typecheck/build still pending. Browser acceptance pending.**
 
 ## Context: approved Explore roadmap and accepted baseline
 
@@ -152,3 +152,28 @@ git status
 ```
 
 If focused tests fail, review the log and repair only E3-C code/tests. The older Vite native loader warning (ESM in a CJS-loaded `vitest.config.ts`) remains nonblocking. Browser QA follows automated GREEN: the milestone is not user-accepted yet. No merge, deployment or paid API integration is authorized.
+
+## October 18, 2026 — First GREEN verification and one-line TS repair
+
+User's local logs after pulling commit `795078d` confirm:
+
+- **11/11 focused test files and 261/261 tests passed** (3.13 seconds).
+- **139/139 full test files and 2,071/2,071 tests passed** (35.34 seconds).
+- **ESLint passed** with no output errors.
+- **TypeScript typecheck and Next.js production build were BLOCKED** solely by the following compile-time error in the **new E3-C test fixture**, not app runtime code: `tests/e3cDotMotionContract.test.ts:230`, TS2352, deliberate malformed values `[null,1,"true"]` directly cast `flag as boolean` to test rejecting reduced-motion arguments. The Vite config warning is separately non-blocking.
+- The local branch was synchronized and clean before the repair.
+
+GitHub commit `731ebe7` changes **exactly one occurrence** from `flag as boolean` to `flag as unknown as boolean` in the new E3-C test; this keeps the same actual runtime test values and assertions, and does **not modify DOT runtime code or accepted tests**. **Post-fix lint/TypeScript/build have NOT yet been rerun by the user.**
+
+### Finish the automated GREEN gate
+
+```powershell
+git pull --ff-only
+git status
+npx tsc --noEmit
+npm run build
+npx vitest run tests/e3cDotMotionContract.test.ts tests/e3cGuidedDotMotionUi.test.ts
+git status
+```
+
+If these pass, the E3-C automated GREEN gate is complete. E3-C still needs **eight explicit browser checks**, including live actual render-only expansion/contraction, unchanged live scene IDs/targets, E3-B color exclusivity, camera and inspection isolation, drag/B3/B4 Undo, viewport resize, reduced motion and frozen mode regressions. Do not claim E3-C at 100% or continue to another milestone before explicit user acceptance.
