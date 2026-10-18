@@ -1,6 +1,6 @@
 # DOT AI — E2-C1 Smooth, Interruptible Explore Camera Transitions v1
 
-**Status:** E2-C1 intentionally RED checkpoint staged (61 tests across 2 files); user RED verification pending (2026-10-18).
+**Status:** E2-C1 user-verified RED (42 failing, 19 passing / 61 tests); GREEN implementation authorized (2026-10-18).
 
 ## Accepted baseline and scope
 
@@ -102,3 +102,16 @@ Select-String -Path "$env:TEMP\dot-e2c1-red.log" -Pattern "Test Files|Tests " | 
 ```
 
 Estimated E2-C1 progress **30%** at this spec/RED handoff; E2-B remains **100% accepted**.
+
+
+## October 18, 2026 — User-verified RED checkpoint
+
+The user fetched and checked out `feature/e2c1-guided-camera-transitions` and ran the 61 intentionally RED tests:
+
+```powershell
+npx vitest run tests/e2c1ExploreCameraTransition.test.ts tests/e2c1CameraTransitionUi.test.ts --reporter=dot *> "$env:TEMP\dot-e2c1-red.log"
+```
+
+Reported local result: **2/2 files failed; 42 tests failed, 19 passed (61 total)**, duration **2.40s**. This is the deliberate RED checkpoint. GREEN is authorized **now**, limited to `lib/exploreCameraTransition.ts` and `components/StudentExplore.tsx` plus a new E2-C1 browser QA document. Preserve original E2-C1 tests, all E1/E2 accepted renderer/camera/viewpoint helpers, Infographic/Studio, package manifest and API paths. No merges/deployments.
+
+E2-C1 estimated progress **40%** at this verified RED gate.
