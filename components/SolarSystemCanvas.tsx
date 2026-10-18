@@ -1572,6 +1572,71 @@ export default function SolarSystemCanvas({
     }
   }, [dotConstructionCommand, navigationMode, stopParticleInspection, stopObjectIsolation, stopDotDistance]);
 
+  // E3-G: only the canvas-owned authored scene/group can authorize the
+  // two-real-particle measurement mode. The parent cue is not trusted alone.
+  useEffect(() => {
+    if (dotDistanceCommand === null) {
+      distanceProbeRef.current = null;
+      return;
+    }
+    if (!Number.isSafeInteger(dotDistanceCommand.revision) ||
+        dotDistanceCommand.revision <= 0 ||
+        dotDistanceCommand.revision <= lastDotDistanceRevisionRef.current) {
+      return;
+    }
+    lastDotDistanceRevisionRef.current = dotDistanceCommand.revision;
+    distanceProbeRef.current = null;
+    const editor = previewRef.current;
+    const canvas = canvasRef.current;
+    const mountedLesson = initialExploreLessonRef.current;
+    if (!editor || !canvas || !mountedLesson ||
+        mountedLesson.id !== "circuit-components" ||
+        navigationMode === "pan" ||
+        dragRef.current !== null || panDragRef.current !== null) {
+      onDotDistanceCancelRef.current?.();
+      return;
+    }
+    try {
+      const authored = getCircuitExploreTeachingSequence();
+      const stepIndex = authored.steps.findIndex(
+        step => step.id === dotDistanceCommand.cue.stepId
+      );
+      if (stepIndex <= 0) throw new RangeError("Unknown DOT measurement step");
+      const expected = createExploreDotDistanceCue(
+        authored, mountedLesson, getCircuitExploreViewpoints(),
+        editor.scene.objects, stepIndex, canvas.width, canvas.height
+      );
+      if (!expected ||
+          JSON.stringify(expected) !== JSON.stringify(dotDistanceCommand.cue)) {
+        throw new RangeError("Stale or forged DOT measurement cue");
+      }
+      const object = editor.scene.objects.find(
+        item => item.id === expected.objectId
+      );
+      const group = editor.groups.find(
+        item => item.objectId === expected.objectId
+      );
+      if (!object || !group) throw new RangeError("Missing real DOT group");
+      // Existing E3-D validates full ownership, geometry, each ID and camera.
+      pickExploreLiveParticle(
+        expected, object, group, {x:-1e9,y:-1e9},
+        canvas.width, canvas.height, cameraRef.current.zoom
+      );
+      dotEmphasisRef.current = null;
+      dotMotionRef.current = null;
+      stopParticleInspection();
+      stopObjectIsolation();
+      stopDotConstruction();
+      distanceProbeRef.current = {
+        cue: expected, firstDotId: null, secondDotId: null,
+      };
+      onDotDistanceChangeRef.current?.(null);
+    } catch {
+      distanceProbeRef.current = null;
+      onDotDistanceCancelRef.current?.();
+    }
+  }, [dotDistanceCommand, navigationMode, stopParticleInspection, stopObjectIsolation, stopDotConstruction]);
+
   useEffect(() => {
     if (navigationMode === "pan") {
       stopParticleInspection();
