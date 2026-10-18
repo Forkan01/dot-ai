@@ -1,6 +1,6 @@
 # DOT AI — E1-C Explore Relationship Inspector (Specification v1)
 
-**Status:** E1-C full automated GREEN verified (1,732/1,732 tests); final real-browser acceptance pending (2026-10-18).
+**Status:** E1-C ACCEPTED — 1,732/1,732 automated GREEN and user-confirmed browser acceptance (2026-10-18).
 
 ## Inherited accepted checkpoint
 
@@ -151,3 +151,12 @@ The user ran all E1-C gates locally after the 41/41 focused checkpoint. Verified
 **E1-C automated GREEN complete; milestone acceptance remains pending until the user reports real-browser E1-C checks 1–8.** Do not claim E1-C 100% or merge/deploy/start E2 until explicit confirmation. Remaining checks: both authored relationship panels; activating related-object buttons; correct incoming/outgoing direction; preservation of B2/B3/B4 and session reset; keyboard and narrow-viewport behavior; untouched Infographic and Studio.
 
 Estimated E1-C progress: **95%**, awaiting browser acceptance.
+
+
+## October 18, 2026 — E1-C user acceptance
+
+Following verified 41/41 focused and **1,732/1,732 full local tests in 125/125 files**, passing lint, TypeScript and optimized Next.js production build, and a clean synchronized Git branch, the user received the eight-check browser acceptance list (both topic relationships, related-object selection, existing B2/B3/B4 controls, safe topic reset, keyboard/mobile, preserved Infographic and Studio).
+
+The user replied **"done, next"**, reporting completion of the requested browser check and authorizing the next development milestone. Treat this as **user-reported** sign-off, not independent assistant browser execution.
+
+**E1-C 100% accepted.** E0, E1-A, E1-B also remain 100% accepted. Begin E2-A on a new isolated branch derived from this accepted E1-C checkpoint, staged with specification and RED tests first. No merges/deployment, new dependencies, paid model calls or changes to accepted UI/engine without explicit next-stage GREEN verification.
