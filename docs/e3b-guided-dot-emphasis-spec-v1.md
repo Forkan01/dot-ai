@@ -1,6 +1,6 @@
 # DOT AI — E3-B Guided DOT Emphasis Specification v1
 
-**Status: E3-B AUTOMATED GREEN VERIFIED (2026-10-18); browser acceptance checks 1–8 pending.**
+**Status: E3-B 100% USER-ACCEPTED (2026-10-18).** Full automated GREEN and 8/8 browser checks passed by user report.
 
 ## 1. Agreed Explore-first roadmap and accepted baseline
 
@@ -148,3 +148,7 @@ User pulled the E3-B GREEN implementation to commit `83f43d1` and supplied full 
 These are **user-run automated results** and **not yet browser acceptance**. Added `docs/e3b-browser-qa.md` with eight manual checks covering real DOT color pulses, cancellation, selection/camera independence, B3/B4 safety, reduced motion, topic isolation, accessibility and frozen-mode regression. Only documentation files were changed after verified build; no executable code/tests were changed.
 
 **E3-B remains browser-acceptance pending.** Do not call 100% accepted until user explicitly reports all 8 browser checks passed; no merge, deployment or paid API integration has been performed.
+
+## October 18, 2026 — E3-B final acceptance
+
+User explicitly confirmed **browser QA checks 1–8 passed** after local **208/208 focused**, **2,018/2,018 full across 137 files**, lint/TypeScript/production build and clean Git. This closes **E3-B Guided DOT Emphasis at 100% acceptance**. Preserve this behavior and existing DOT particle engine, camera, E1/E2/E3-A, Apply/Undo, and frozen Infographic/Studio during subsequent isolated E3 development; no merge/deployment/provider spending authorized.
