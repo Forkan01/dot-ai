@@ -1,6 +1,6 @@
 # DOT AI — E3-C Guided DOT Particle Motion Specification v1
 
-**Status: E3-C AUTOMATED GREEN VERIFIED (2026-10-18): 2,071/2,071 full tests, 261/261 combined focused tests, 53/53 post-fix E3-C tests, clean lint/TypeScript/build/Git. Manual browser acceptance checks 1–8 PENDING.**
+**Status: E3-C 100% USER-ACCEPTED (2026-10-18): full automated GREEN and 8/8 browser checks passed by user report.**
 
 ## Context: approved Explore roadmap and accepted baseline
 
@@ -187,3 +187,7 @@ The three yellow VS Code diagnostics in `StudentNavigation.tsx` are advisory Tai
 Created `docs/e3c-browser-qa.md`: eight dedicated tests covering genuine rendered out/in movement, unchanged canonical DOT particles and inspector state, E3-A/E3-B interactions, repeat/cancellation, editing/B3/B4, reduced motion, topic/mobile accessibility and frozen mode regression.
 
 **E3-C remains browser-acceptance pending, not 100% accepted** until user explicitly reports all eight checks passed. No merges, deployments, paid APIs or frozen-mode changes.
+
+## October 18, 2026 — E3-C accepted and closed
+
+The user confirmed all **eight E3-C browser checks** after the documented **2,071/2,071 full tests in 139 files**, **261/261 combined focused**, post-fix **53/53 E3-C**, lint/typecheck/production build and clean Git. **E3-C is 100% accepted**. This feature is *view-only particle movement*, not circuit physics and not a mutation of canonical DOT geometry. Isolate all subsequent E3 development from the accepted particle geometry, rendering, E1/E2/E3-A/B/C, studio/infographic, approval/Undo, provider routes and persistence. No merge or deployment.
