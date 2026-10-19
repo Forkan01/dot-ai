@@ -145,7 +145,7 @@ function asRecord(input: unknown): Record<string, unknown> {
 
 function exactKeys(record: Record<string, unknown>, keys: readonly string[]): void {
   if (Object.keys(record).length !== keys.length ||
-    Object.keys(record).some(key => !keys.includes(key))) {
+    Object.keys(record).some(key => !(keys as readonly string[]).includes(key))) {
     throw new RangeError("Explore mock HTTP input has invalid fields");
   }
 }
