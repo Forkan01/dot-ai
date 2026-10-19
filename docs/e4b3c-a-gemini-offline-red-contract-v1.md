@@ -1,6 +1,6 @@
 # DOT AI — E4-B3C-A Gemini Interactions Adapter — Offline RED Contract v1
 
-**Status (2026-10-19): E4-B3C-A OFFLINE GREEN FULLY USER-VERIFIED: 45/45 focused in 2 suites, 2,658/2,658 full regression in 159 suites, TypeScript passed, ESLint 0 errors/0 warnings, Next.js 16.3.5 build succeeded (7/7 static pages), Git clean/synchronized at user verification. FORMAL E4-B3C-A 100% USER ACCEPTANCE PENDING. No real Gemini HTTP requests, real API credentials, quota/billing use, new live route, flags, UI, merge or deployment.**
+**Status (2026-10-19): E4-B3C-A OFFLINE GREEN 100% FORMALLY USER-ACCEPTED: 45/45 focused across 2 suites; 2,658/2,658 full regression across 159 suites; TypeScript clean; ESLint 0 errors/0 warnings; Next.js 16.3.5 build passed (7/7 static pages); Git clean/synchronized at verification. E4-B3C-B PLANNING ONLY AUTHORIZED. No real Gemini HTTP calls, real API credentials, quota/billing use, live route, UI, merge or deployment authorized.**
 
 **Branch:** `feature/e4b3c-a-gemini-offline-red` from `feature/e4b3c-gemini-provider-pilot-plan`.
 
@@ -238,3 +238,19 @@ Results independently reviewed from the user's displayed command outputs:
 Potential later live-usage blockers remain explicit: free-tier availability/quotas must be checked for the user's Google AI Studio project; Google's EEA/under-18 restrictions must be reviewed; model and deeply nested schema must be tested live only with separately approved action; the native 4,096 output token cap and admission scheme need hard gates, token usage accounting and one-shot enforcement. Offline tests do NOT demonstrate live model compatibility, educational factual quality, real free-tier eligibility, multi-process one-use durability or live safety.
 
 **This status recording is a doc-only GitHub update made AFTER the user's clean/synchronized Git log.** Their local checkout must pull this subsequent documentation commit before claiming *current* synchronization with GitHub.
+
+
+## October 19, 2026 — Formal 100% acceptance and E4-B3C-B planning-only authorization
+
+After the documented **45/45 focused and 2,658/2,658 full offline GREEN** local checks with clean lint/TypeScript/build, the user explicitly replied **"yes"** to:
+
+> "Do you formally approve E4-B3C-A as 100% complete and authorize E4-B3C-B planning only?"
+
+This grants two narrow actions, **both confirmed**:
+
+1. **E4-B3C-A accepted at 100%.** Freeze the completed `lib/exploreGeminiTransport.ts`, both E4-B3C-A test suites and accepted E4-A/B1/B2/B3A and all engine/UI modes. The transport remains **injected-offline only** with a synthetic `offline-` key and no activated route.
+2. **E4-B3C-B planning only authorized.** Draft a **separate Markdown specification on a new child branch** examining private Gemini free-tier/project status, rate limits/quota, single-call consent, one-shot local admission, secret isolation and provider-native input/output settings. No RED tests, GREEN code, real API request, live key, environment configuration, charge, quota consumption, route/UI, merge or deployment is included.
+
+**Important:** The prior E4-B3B *OpenAI-centric offline one-shot simulation* is automated GREEN-verified but remains **not formally 100% accepted**. This acceptance specifically closes E4-B3C-A; it does not change the state of E4-B3B or authorize OpenAI usage. Future Gemini live access requires distinct, explicit approval after safeguards and account/terms/pricing review.
+
+**Formal acceptance recorded by documentation-only commit.** The user's prior local Git cleanliness/synchronization was observed before this documentation-only commit; pull updates locally as needed before new development.
