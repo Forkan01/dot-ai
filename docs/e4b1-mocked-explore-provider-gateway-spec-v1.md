@@ -1,6 +1,6 @@
 # DOT AI — E4-B1 Mocked Explore Provider Gateway Specification v1
 
-**Status (2026-10-19): E4-B1 AUTOMATED GREEN VERIFIED, WARNING-FREE: 74/74 focused tests after lint cleanup; TypeScript clean; ESLint 0 errors/0 warnings; Git clean/synchronized. Full regression 2,450/2,450 across 151 files and production build passed before the test-only lint cleanup. E4-B1 final user acceptance PENDING. Real provider, credentials, HTTP route, UI, merge and deployment remain unauthorized.**
+**Status (2026-10-19): E4-B1 100% USER-ACCEPTED. Focused mock gateway tests 74/74 after lint cleanup, clean TypeScript and ESLint (0 errors/0 warnings), clean synchronized Git. Full regression 2,450/2,450 across 151 files and Next.js production build verified before final lint-only test cleanup. E4-B2 planning approved; RED tests, implementation, real provider, credentials, public HTTP access, UI, merge and deployment require separate explicit authorization.**
 
 This isolated milestone was explicitly approved for **specification and RED preparation** after formal acceptance of E4-A and creation of the E4-B provider integration plan. Branch: `feature/e4b1-explore-mocked-provider-gateway` based on `feature/e4b-explore-ai-provider-plan`. This is a strictly **provider-independent mock test boundary**, not live OpenAI access.
 
@@ -257,3 +257,17 @@ After pulling documentation/test-only lint cleanup commit `eee32ce`, the user ra
 - Existing Vite ESM/CommonJS native-config advisory persists and is non-blocking. No ESLint warnings remain.
 
 The E4-B1 mock provider contract has satisfied all agreed functional/quality gates. **Await explicit user sign-off before marking E4-B1 100% accepted or starting E4-B2**. No real provider, new route, API keys, billing, UI changes, merge, or deployment authorized.
+
+
+## October 19, 2026 — Formal user acceptance of E4-B1
+
+The user explicitly responded **"I approve"** to the question: **"Do you approve formally accepting E4-B1 as 100% complete and moving on to E4-B2 planning?"** This is final user acceptance of the E4-B1 **offline mock-only provider gateway** and authorization to **plan E4-B2**, not authorization to build or enable an actual HTTP endpoint or contact OpenAI.
+
+Acceptance evidence from user-run PowerShell:
+- **74/74 E4-B1 focused Vitest tests passed** after final test-only lint cleanup.
+- **TypeScript `npx tsc --noEmit` passed** after cleanup.
+- **ESLint warning-free and error-free** after cleanup.
+- **Git clean and synchronized** after cleanup.
+- The **2,450/2,450 tests in 151 files** and **Next.js production build (7/7 static pages)** passed before final warning-only changes in new E4-B1 test source. They were *not rerun* after that final test-only cleanup; do not misrepresent timing.
+
+**E4-B1 is formally 100% accepted**. Freeze accepted `lib/exploreAiProviderGateway.ts`, its 74 new tests, E4-A and earlier E1–E3 features. The next milestone, **E4-B2**, begins with **documentation/architecture planning on a separate branch**. Its RED tests, GREEN implementation, mock endpoint activation, live provider adapter, public deployment, merge and UI integration are distinct permission gates. Preserve disabled-by-default local-only access, no real API keys, no billable requests and no canonical-scene changes.
