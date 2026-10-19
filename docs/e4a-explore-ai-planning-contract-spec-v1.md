@@ -1,6 +1,6 @@
 # DOT AI — E4-A Explore AI Planning Contract Specification v1
 
-**Status: E4-A AUTOMATED GREEN USER-VERIFIED (2026-10-19): 61/61 dedicated tests, 2,376/2,376 full tests across 149 files, ESLint, TypeScript, production build and clean Git. Explicit E4-A user acceptance PENDING. Provider calls, UI integration, merging and deployment remain UNAUTHORIZED.**
+**Status: E4-A 100% USER-ACCEPTED (2026-10-19). 61/61 focused tests, 2,376/2,376 full tests in 149 files, warning-free lint, clean TypeScript, successful build and clean Git. Pure offline planning contract complete. E4-B planning approved; provider requests, UI integration, merge and deployment NOT authorized.**
 
 ## 1. Goal and accepted baseline
 
@@ -229,3 +229,10 @@ The implementation's earlier targeted failure ("rejects invalid normalized objec
 A GitHub branch comparison against accepted E3-G confirms **exactly four added E4-A files**: this specification, `lib/exploreAiPlanningContract.ts`, and the two new test files. The implementation has no `fetch`, API key, model gateway, React, canvas, scene editor or runtime importer. It validates offline untrusted proposals with the accepted E1/E2 contracts, labels them **unverified**, and returns a **requiresApproval: true** preview without scene mutation.
 
 **E4-A automated GREEN is complete. E4-A final user acceptance remains PENDING**, since the accepted milestone process requires explicit approval after verification. As E4-A introduces only pure library APIs with no student-facing screen, inventing eight browser tests would be misleading. After user acceptance, review and separately authorize the precise E4-B server-only provider scope. **Do not enable or contact a paid provider, introduce an E4 UI, merge, deploy or alter frozen Infographic/Studio** automatically.
+
+
+## October 19, 2026 — Formal E4-A acceptance
+
+Following the recorded user-run **61/61 E4-A** and **2,376/2,376 full regression across 149 files**, zero-diagnostic ESLint/TypeScript, successful production build with **7/7 static pages** and clean synchronized Git, the user explicitly replied **"yes"** to **"formally accept E4-A as 100% complete and begin planning E4-B — server-only AI provider integration"**. This constitutes **explicit E4-A user acceptance**. No new browser checklist was required because E4-A introduced only a pure offline library contract and no student-facing UI; the automated evidence and contract review are the relevant gates.
+
+**E4-A is officially 100% accepted.** Protect its `lib/exploreAiPlanningContract.ts` and both 61-test suites as accepted baseline in subsequent branches. The user's **E4-B authorization is for planning and scoping initially with mock responses**; it is **not** approval to make real OpenAI API calls, enable network routes, enter or use an API key, merge, deploy, or modify Explore/Infographic/Studio UI. Preserve all E1/E2/E3-A–G acceptances. Subsequent E4-B implementation, RED and GREEN follow separate explicit authorization gates.
