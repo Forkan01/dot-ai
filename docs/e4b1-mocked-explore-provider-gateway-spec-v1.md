@@ -1,6 +1,6 @@
 # DOT AI — E4-B1 Mocked Explore Provider Gateway Specification v1
 
-**Status (2026-10-19): E4-B1 RED USER-VERIFIED — 41 failed | 33 passed (74 tests, 2 failed files) in a clean synchronized checkout. GREEN NOT authorized. No network/provider/key/UI/route/merge/deployment.**
+**Status (2026-10-19): E4-B1 GREEN IMPLEMENTATION STAGED after explicit user approval. RED user-verified: 41 failed | 33 passed (74). Local GREEN tests, ESLint, TypeScript, build and Git pending. Mock-only; real provider, credentials, HTTP route, UI, merge and deployment remain unauthorized.**
 
 This isolated milestone was explicitly approved for **specification and RED preparation** after formal acceptance of E4-A and creation of the E4-B provider integration plan. Branch: `feature/e4b1-explore-mocked-provider-gateway` based on `feature/e4b-explore-ai-provider-plan`. This is a strictly **provider-independent mock test boundary**, not live OpenAI access.
 
@@ -161,3 +161,30 @@ Observed aggregate output:
 **Formal conclusion: E4-B1 RED checkpoint verified by user report. STOP here until the user explicitly approves E4-B1 GREEN.** If approved, implement **only** the mock-only server-side E4-B1 gateway on this isolated branch, without default global fetch, real OpenAI API, environment variables, credentials, new HTTP routes, UI, merge, deployment or billing. Preserve accepted E1–E4-A source/tests. Do not weaken tests to force GREEN.
 
 Projected eventual passing suite: **74/74 E4-B1 focused, 2,450/2,450 full regression across 151 files**; this is arithmetic, **not** an observed GREEN result.
+
+
+## October 19, 2026 — Explicit GREEN authorization and implementation handoff
+
+The user explicitly replied **"yes"** to the post-RED question to proceed with **E4-B1 GREEN implementation, mock-only**. The assistant implemented both new exported functions in **`lib/exploreAiProviderGateway.ts` only** on the isolated E4-B1 branch. The two original E4-B1 RED test files remain **unchanged (37 + 37 = 74)**.
+
+- `buildExploreAiMockPayload` validates exact two-mode input fields, trusted server-owned lesson resolution for `explain-object` and no fixture resolution for `propose-lesson`. It delegates prompt/semantic context and system instructions to accepted E4-A `buildExploreAiPlanningRequest`. It constructs separate strict schemas for **9-key explanation** and **8-key complete lesson**, including nested E1/E2 schema records, exact required keys and `additionalProperties:false`. It returns a detached payload with static `model:"mock-explore-v1"`, `max_output_tokens:4096`, `store:false`, `tools:[]` and separate system/user role messages.
+- `previewExploreAiMockProvider` validates the **required and exclusively injected** `transport` and `resolveLesson` dependencies, validates request **before** invoking transport, makes exactly one awaited mock transport call, validates one completed assistant message containing one bounded `output_text` JSON string (≤32,768 chars; envelope ≤65,536 chars), rejects refusals/tools/incomplete/duplicate output and sanitized transport errors, then **always** delegates to E4-A `previewExploreAiPlanningResponse`, returning only the `requiresApproval:true` **unverified human-review** artifact. No automatic apply, persistence, canvas or UI changes.
+- No global `fetch`, server environment access, API key, live provider URL, SDK, runtime endpoint, timer or fallback transport. No modifications to accepted E1/E2/E3-A–G/E4-A, the T20/T21 provider route, accepted tests, Home, frozen Infographic/Studio, dependencies, engine, animation loop or deployment.
+- GitHub source diff was checked against the user-verified RED checkpoint: **only the new E4-B1 gateway module changed** before this documentation update, with original 74 tests intact. This **does not** constitute locally executed Vitest, ESLint, TypeScript or build verification.
+
+### E4-B1 user-run GREEN checkpoint (Windows PowerShell)
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b1ExploreMockProviderPayload.test.ts tests/e4b1ExploreMockProviderBoundary.test.ts
+npx tsc --noEmit
+
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Expected, not observed:** focused **74/74**, complete regression **2,450/2,450 across 151 files** (accepted 2,376/149 plus new 74/2). Report any failures with test name and assertion/stack; fix within E4-B1 only and rerun as needed. The existing Vite CommonJS/ESM native-loader advisory is nonblocking unless the test run itself fails. No browser acceptance is meaningful for a pure mock-only module with **no HTTP endpoint or UI**; after automated GREEN, E4-B1 still needs explicit user acceptance. E4-B2 and E4-B3 require separate future authorization.
