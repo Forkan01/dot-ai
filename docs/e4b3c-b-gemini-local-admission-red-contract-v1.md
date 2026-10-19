@@ -1,6 +1,6 @@
 # E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
 
-**Status (2026-10-19): Specification and 51 intentionally failing RED tests staged after explicit user approval. User-run RED / TypeScript verification PENDING. No GREEN authorization. No actual Gemini or OpenAI calls, account changes, keys, quota consumption, costs, routes, configuration, UI, merge or deployment.**
+**Status (2026-10-19): Specification and 51 RED test cases staged after explicit user approval; intentional behavioral failures expected, while some fail-closed/source-isolation tests may pass. User-run RED / TypeScript verification PENDING. No GREEN authorization. No actual Gemini or OpenAI calls, account changes, keys, quota consumption, costs, routes, configuration, UI, merge or deployment.**
 
 **Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
 
