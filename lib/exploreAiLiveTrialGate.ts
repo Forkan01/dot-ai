@@ -63,7 +63,7 @@ export interface ExploreAiLiveTrialGateV1 {
 }
 
 const MAX_BODY_BYTES = 4_096;
-const MICRO_USD_PER_DOLLAR = 1_000_000n;
+const TOKENS_PER_MILLION = BigInt(1_000_000);
 const OFFLINE_MODEL = "offline-test-model";
 const FIXED_PROMPT = "Explain the switch in this circuit.";
 const TRIAL_PATH = "/api/ai/explore/live";
@@ -215,7 +215,7 @@ function costMicroUsd(
   const priced =
     BigInt(inputTokens) * BigInt(policy.inputPriceMicroUsdPerMillion) +
     BigInt(outputTokens) * BigInt(policy.outputPriceMicroUsdPerMillion);
-  const roundedUp = (priced + MICRO_USD_PER_DOLLAR - 1n) / MICRO_USD_PER_DOLLAR;
+  const roundedUp = (priced + TOKENS_PER_MILLION - BigInt(1)) / TOKENS_PER_MILLION;
   if (roundedUp > BigInt(Number.MAX_SAFE_INTEGER)) {
     throw new RangeError("Simulated cost out of range");
   }
