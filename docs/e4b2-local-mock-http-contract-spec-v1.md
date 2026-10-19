@@ -1,6 +1,6 @@
 # DOT AI — E4-B2 Local Mock Explore HTTP Contract v1
 
-**Status (2026-10-19): E4-B2 RED user-run 44 failed / 20 passed (64 tests). Two TypeScript errors in new RED test fixtures fixed on branch; post-fix RED and TypeScript rerun pending. GREEN NOT AUTHORIZED. The route remains disabled by default; no external provider, keys, UI, merge or deployment.**
+**Status (2026-10-19): E4-B2 RED USER-VERIFIED — 44 failed / 20 passed (64 total), 2 failed suites, TypeScript passed, branch synchronized and Git clean. Individual RED failure traces not yet audited; aggregate is consistent with deliberately unfinished handler. GREEN NOT AUTHORIZED. Disabled-by-default route, no external provider, credentials, UI, merge or deployment.**
 
 **Branch:** \`feature/e4b2-explore-local-mock-http\`, derived from \`feature/e4b2-explore-local-mock-http-plan\` and accepted E4-B1.
 
@@ -152,3 +152,18 @@ npx tsc --noEmit
 ```
 
 If the branch is not yet locally created after fetch, use `git switch --track origin/feature/e4b2-explore-local-mock-http` instead of the first `git switch`. Report the aggregate RED count and any TypeScript/import errors. If a test-harness issue appears, fix the *new E4-B2 files only*, then rerun RED. **Do not start GREEN, turn on the opt-in flag, launch an HTTP server, run a paid API, merge or deploy until separately approved.**
+
+
+## 2026-10-19 — Corrected RED verification received
+
+After pulling test-fixture-only corrections on branch `feature/e4b2-explore-local-mock-http`, the user confirmed:
+
+- `git pull --ff-only`: fast-forward update `e11fea6..dfacd88` of only the specification and new HTTP test file.
+- `git status`: checkout synchronized with origin; nothing to commit, working tree clean.
+- `npx tsc --noEmit`: **passed**, with no reported TypeScript diagnostics.
+- `npx vitest run tests/e4b2ExploreMockHttp.test.ts tests/e4b2ExploreMockRoute.test.ts --reporter=dot`: both files executed and **44 failed, 20 passed (64 total)**; duration **1.00 seconds** (transform 397ms, import 493ms, tests 212ms).
+- Same RED counts as before the fixture correction, now without compiler errors. The user supplied the aggregate summary, **not the individual 44 failure stacks**. Do not claim each failure was independently reviewed.
+
+**E4-B2 RED checkpoint recorded as user-verified.** The RED handler still deliberately throws for enabled requests, the new route remains off by default, and source is mock-only. **Stop and request separate explicit user authorization before E4-B2 GREEN**. GREEN would implement only the new E4-B2 HTTP handler and necessary disabled-by-default route wiring, using E4-B1 injected offline mocked responses, and never contact any real AI API or introduce keys, UI, merge or deployment.
+
+Arithmetic-only prospective full GREEN regression target: **2,514 tests across 153 files** (previously accepted 2,450/151 plus 64/2 new). These numbers are not current passing results.
