@@ -1,6 +1,6 @@
 # DOT AI — E4-B3A Offline Provider Transport Contract v1
 
-**Status (2026-10-19): USER-APPROVED SPECIFICATION AND BEHAVIORAL RED TESTS ONLY. GREEN, LIVE OPENAI REQUESTS, BILLING, CREDENTIALS, ROUTE WIRING, UI, MERGE AND DEPLOYMENT NOT AUTHORIZED.**
+**Status (2026-10-19): E4-B3A RED STAGED — 45 tests in 2 new files (20 request/payload + 25 response/boundary). User-run RED/TypeScript verification PENDING. GREEN, live OpenAI requests, billing, real credentials, route wiring, UI, merge and deployment NOT AUTHORIZED.**
 
 **RED branch:** `feature/e4b3a-explore-offline-provider-red`, from `feature/e4b3-explore-live-provider-plan` after E4-B2 formal user acceptance.
 
@@ -90,3 +90,31 @@ Select-String -Path "$env:TEMP\dot-e4b3a-red.log" -Pattern "Test Files|Tests " |
 If the branch already exists locally, use `git switch feature/e4b3a-explore-offline-provider-red` and `git pull --ff-only` instead. No server, API key, network call, user UI or external HTTP endpoint should be started.
 
 **Nothing in RED counts as authorizing a live API request or token charge.**
+
+
+## October 19, 2026 — RED staging and local handoff
+
+User approved **E4-B3A specification and deliberately failing RED only**. The new branch stages these files from the E4-B3 planning baseline:
+
+- This specification.
+- `lib/exploreOpenAiTransport.ts`: exported TypeScript configuration and injected HTTP callback types; creates a deliberate RED callback that **always rejects before invoking any HTTP function**, including the injected test fake.
+- `tests/e4b3aExploreTransportPayload.test.ts`: **20 cases**, covering exact server-fixed URL, provisional allowlisted model, separated system/user roles, strict schema, fake authorization and body limits, extra config rejection, zero global fetch, no accepted-code changes.
+- `tests/e4b3aExploreTransportBoundary.test.ts`: **25 cases**, covering provider envelope normalization, both E4-A/B1 preview modes, declared/actual size limits, invalid JSON/UTF-8, 429/5xx, incomplete/refusals/tool calls, sanitized synthetic upstream errors, no retries, bounded cancellation and UI/route isolation.
+
+Total **45 test cases** in **two new test files**. Full future regression arithmetic: baseline **2,514 tests / 153 files**, with new 45 = **2,559 tests / 155 files** if every prior test remains; **not a run or confirmed GREEN result**.
+
+A static source review is not proof of local typechecking. User must run TypeScript and focused Vitest to verify behaviorally failing RED. Any test import/TypeScript/lint failure should be repaired **within new E4-B3A files only**, not accepted source. Do not stage GREEN until separate approval.
+
+### Windows PowerShell commands
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3a-explore-offline-provider-red
+git status
+
+npx tsc --noEmit
+npx vitest run tests/e4b3aExploreTransportPayload.test.ts tests/e4b3aExploreTransportBoundary.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3a-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the branch already exists in local Git, use `git switch feature/e4b3a-explore-offline-provider-red` then `git pull --ff-only` in place of tracking creation. Expect **some failures** due to the intentionally rejecting adapter, and some **passes** for safe negative/source firewall assertions. No local host, API endpoint, real key, server or live network is needed. Request the actual RED counts and TypeScript output before proceeding.
