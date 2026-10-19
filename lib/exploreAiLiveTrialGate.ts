@@ -275,6 +275,8 @@ export function createExploreAiLiveTrialGate(
   dependencies: ExploreAiLiveTrialDependenciesV1
 ): ExploreAiLiveTrialGateV1 {
   let consumed = false;
+  // Reserve entry before awaiting the streamed body; do not spend the permit yet.
+  let admissionPending = false;
   let receipt: ExploreAiLiveTrialPrivateReceiptV1 | null = null;
 
   return {
@@ -289,7 +291,9 @@ export function createExploreAiLiveTrialGate(
           !dependencies.providerHardLimitConfirmed) {
         return reply(403, "Offline trial not authorized");
       }
-      if (consumed) return reply(409, "Offline trial has already been used");
+      if (consumed || admissionPending) {
+        return reply(409, "Offline trial has already been reserved or used");
+      }
       if (request.method !== "POST") return reply(405, "POST required");
 
       const mediaType = request.headers.get("content-type")
@@ -298,110 +302,115 @@ export function createExploreAiLiveTrialGate(
         return reply(415, "JSON request required");
       }
 
-      let intent: ExploreAiMockGatewayInputV1;
+      admissionPending = true;
       try {
-        intent = parseFirstTrial(JSON.parse(await boundedBody(request)));
-      } catch (error) {
-        return error instanceof BodyLimitError
-          ? reply(413, "Request too large")
-          : reply(400, "Invalid offline trial request");
-      }
-
-      if (!validDependencies(dependencies)) {
-        return reply(503, "Offline trial dependencies unavailable");
-      }
-      const policy = dependencies.policy!;
-      const resolver = dependencies.resolveLesson!;
-      let payload: ExploreAiMockProviderPayloadV1;
-      try {
-        payload = buildExploreAiMockPayload(intent, resolver);
-      } catch {
-        return reply(400, "Invalid trusted lesson intent");
-      }
-
-      let counted: number;
-      try {
-        counted = dependencies.countInputTokens!(payload);
-      } catch {
-        return reply(400, "Input token count unavailable");
-      }
-      if (!Number.isSafeInteger(counted) || counted < 1) {
-        return reply(400, "Invalid input token count");
-      }
-      if (counted > policy.maxInputTokens) {
-        return reply(413, "Input exceeds the offline trial limit");
-      }
-      const maximumPrice = costMicroUsd(
-        counted, policy.maxOutputTokens, policy
-      );
-      if (maximumPrice > policy.maxCostMicroUsd) {
-        return reply(403, "Offline trial maximum cost exceeds the simulated cap");
-      }
-
-      // Consume the permit synchronously BEFORE awaiting the fake dispatcher.
-      consumed = true;
-      const signal = AbortSignal.timeout(policy.timeoutMs);
-      const meter: { value: ExploreAiLiveTrialUsageV1 | null } = { value: null };
-      try {
-        const preview = await previewExploreAiMockProvider(intent, {
-          resolveLesson: resolver,
-          transport: async requestPayload => {
-            // Canonical E4-B1 payload is forwarded without scene editing.
-            const result = await withAbort(
-              Promise.resolve(dependencies.dispatch!(requestPayload, signal)),
-              signal
-            );
-            const response = record(result);
-            if (!validUsage(response.usage, policy)) {
-              throw new RangeError("Missing or invalid simulated provider usage");
-            }
-            const usage = response.usage;
-            if (costMicroUsd(usage.inputTokens, usage.outputTokens, policy) >
-                policy.maxCostMicroUsd) {
-              throw new RangeError("Simulated use exceeds approved cost");
-            }
-            meter.value = usage;
-            return response.response;
-          },
-        });
-        if (preview.requiresApproval !== true ||
-            preview.proposal.evidenceStatus !== "unverified" ||
-            meter.value === null) {
-          throw new RangeError("Unreviewed offline provider output");
+        let intent: ExploreAiMockGatewayInputV1;
+        try {
+          intent = parseFirstTrial(JSON.parse(await boundedBody(request)));
+        } catch (error) {
+          return error instanceof BodyLimitError
+            ? reply(413, "Request too large")
+            : reply(400, "Invalid offline trial request");
         }
-        const usage = meter.value;
-        receipt = {
-          status: "accepted",
-          model: OFFLINE_MODEL,
-          inputTokens: usage.inputTokens,
-          outputTokens: usage.outputTokens,
-          estimatedCostMicroUsd: costMicroUsd(
-            usage.inputTokens, usage.outputTokens, policy
-          ),
-        };
-        return Response.json({
-          proposal: preview.proposal,
-          requiresApproval: true,
-          warning: preview.warning,
-        }, {
-          status: 200,
-          headers: {
-            "Cache-Control": "no-store",
-            "Vary": "Origin",
-            "X-Content-Type-Options": "nosniff",
-          },
-        });
-      } catch {
-        // A simulated failure cannot restore the one-shot permit.
-        // Unknown output usage is never presented as an actual zero charge.
-        receipt = {
-          status: "rejected",
-          model: OFFLINE_MODEL,
-          inputTokens: null,
-          outputTokens: null,
-          estimatedCostMicroUsd: null,
-        };
-        return reply(502, "Offline provider proposal rejected");
+
+        if (!validDependencies(dependencies)) {
+          return reply(503, "Offline trial dependencies unavailable");
+        }
+        const policy = dependencies.policy!;
+        const resolver = dependencies.resolveLesson!;
+        let payload: ExploreAiMockProviderPayloadV1;
+        try {
+          payload = buildExploreAiMockPayload(intent, resolver);
+        } catch {
+          return reply(400, "Invalid trusted lesson intent");
+        }
+
+        let counted: number;
+        try {
+          counted = dependencies.countInputTokens!(payload);
+        } catch {
+          return reply(400, "Input token count unavailable");
+        }
+        if (!Number.isSafeInteger(counted) || counted < 1) {
+          return reply(400, "Invalid input token count");
+        }
+        if (counted > policy.maxInputTokens) {
+          return reply(413, "Input exceeds the offline trial limit");
+        }
+        const maximumPrice = costMicroUsd(
+          counted, policy.maxOutputTokens, policy
+        );
+        if (maximumPrice > policy.maxCostMicroUsd) {
+          return reply(403, "Offline trial maximum cost exceeds the simulated cap");
+        }
+
+        // Consume the permit synchronously BEFORE awaiting the fake dispatcher.
+        consumed = true;
+        const signal = AbortSignal.timeout(policy.timeoutMs);
+        const meter: { value: ExploreAiLiveTrialUsageV1 | null } = { value: null };
+        try {
+          const preview = await previewExploreAiMockProvider(intent, {
+            resolveLesson: resolver,
+            transport: async requestPayload => {
+              // Canonical E4-B1 payload is forwarded without scene editing.
+              const result = await withAbort(
+                Promise.resolve(dependencies.dispatch!(requestPayload, signal)),
+                signal
+              );
+              const response = record(result);
+              if (!validUsage(response.usage, policy)) {
+                throw new RangeError("Missing or invalid simulated provider usage");
+              }
+              const usage = response.usage;
+              if (costMicroUsd(usage.inputTokens, usage.outputTokens, policy) >
+                  policy.maxCostMicroUsd) {
+                throw new RangeError("Simulated use exceeds approved cost");
+              }
+              meter.value = usage;
+              return response.response;
+            },
+          });
+          if (preview.requiresApproval !== true ||
+              preview.proposal.evidenceStatus !== "unverified" ||
+              meter.value === null) {
+            throw new RangeError("Unreviewed offline provider output");
+          }
+          const usage = meter.value;
+          receipt = {
+            status: "accepted",
+            model: OFFLINE_MODEL,
+            inputTokens: usage.inputTokens,
+            outputTokens: usage.outputTokens,
+            estimatedCostMicroUsd: costMicroUsd(
+              usage.inputTokens, usage.outputTokens, policy
+            ),
+          };
+          return Response.json({
+            proposal: preview.proposal,
+            requiresApproval: true,
+            warning: preview.warning,
+          }, {
+            status: 200,
+            headers: {
+              "Cache-Control": "no-store",
+              "Vary": "Origin",
+              "X-Content-Type-Options": "nosniff",
+            },
+          });
+        } catch {
+          // A simulated failure cannot restore the one-shot permit.
+          // Unknown output usage is never presented as an actual zero charge.
+          receipt = {
+            status: "rejected",
+            model: OFFLINE_MODEL,
+            inputTokens: null,
+            outputTokens: null,
+            estimatedCostMicroUsd: null,
+          };
+          return reply(502, "Offline provider proposal rejected");
+        }
+      } finally {
+        admissionPending = false;
       }
     },
     readPrivateReceipt(): ExploreAiLiveTrialPrivateReceiptV1 | null {
