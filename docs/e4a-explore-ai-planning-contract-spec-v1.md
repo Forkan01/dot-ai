@@ -1,6 +1,6 @@
 # DOT AI — E4-A Explore AI Planning Contract Specification v1
 
-**Status: E4-A GREEN IMPLEMENTATION STAGED (2026-10-19). User-verified RED: 29 failed | 32 passed of 61; user-run GREEN tests, lint, TypeScript and build PENDING. Provider calls, UI integration, merging and deployment remain UNAUTHORIZED.**
+**Status: E4-A GREEN REPAIR STAGED (2026-10-19). User-run first GREEN: 60 passed, 1 failed of 61; TypeScript passed. Single E4-A-only invalid-geometry parser fix committed; post-fix GREEN verification PENDING. Provider, UI, merge and deployment remain UNAUTHORIZED.**
 
 ## 1. Goal and accepted baseline
 
@@ -186,3 +186,27 @@ git status
 ```
 
 Expected dedicated **61/61** if the implementation is correct and full **2,376/2,376**. These expected counts are **not verified**. If any test/typecheck/lint/build fails, collect the actual output and repair *within E4-A only* without weakening the 61 RED tests or accepted features. When GREEN passes, request user acceptance of the offline contract and explicit approval for any subsequent E4-B provider-adapter scope; do not automatically enable a paid model or modify the minimal student UI.
+
+
+## October 19, 2026 — First GREEN found one invalid-rotation proposal bypass; bounded repair
+
+The user pulled committed E4-A GREEN at `aa002ea` in a clean/synchronized working tree. `npx vitest run tests/e4aExploreAiPlanningRequest.test.ts tests/e4aExploreAiLessonProposal.test.ts` reported **60/61 passing**: **29/29 request/explanation tests**, **31/32 new-lesson/safety tests**; 1 failing `rejects invalid normalized object coordinates and scale` at `tests/e4aExploreAiLessonProposal.test.ts:156`. `npx tsc --noEmit` passed without errors. No full regression/lint/build result after GREEN was provided.
+
+**Root cause:** test input `{rotation: Infinity}` passes through `JSON.stringify`, which serializes a non-finite number as JSON `null`; the reused generic T10 `createVisualObject` constructor defaults nullish rotation to 0 via `input.rotation ?? 0`. This generic default is useful for editor inputs, but **untrusted AI proposals must fail closed rather than silently replacing an invalid explicit rotation with a valid default**.
+
+**Bounded E4-A-only fix:** `lib/exploreAiPlanningContract.ts` now requires each proposed scene object's `scale` to be an explicit positive finite number and `rotation` to be an explicit finite number before delegating to accepted E1/E2 validators. This rejects JSON-null non-finite rotations/scales and preserves all existing nested semantic validations. No accepted E1/E2 code, legacy T20/T21 adapter/routes, renderer, UI, engine, original RED tests or frozen modes were modified; no weakening of the 61 existing tests.
+
+**Post-fix verification is REQUIRED; do not claim all-GREEN yet.**
+
+```powershell
+git pull --ff-only
+git status
+npx vitest run tests/e4aExploreAiPlanningRequest.test.ts tests/e4aExploreAiLessonProposal.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+Expected target if all tests pass: **61/61 E4-A focused, 2,376/2,376 full Vitest over 149 files**. These are projections, not observed results. Preserve the existing Vite config-loader warning as non-blocking unless the run reports a new failure. No API connections, paid usage or automatic approval.
