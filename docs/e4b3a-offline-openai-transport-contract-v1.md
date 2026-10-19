@@ -1,6 +1,6 @@
 # DOT AI — E4-B3A Offline Provider Transport Contract v1
 
-**Status (2026-10-19): E4-B3A RED USER-VERIFIED — 40 failed / 5 passed of 45 tests across two failed files, TypeScript passed and Git clean/synchronized. Aggregate failures are consistent with the deliberately rejecting offline adapter; individual failure traces were not supplied. E4-B3A GREEN NOT AUTHORIZED; live provider, billing, credentials, route wiring, UI, merge and deployment remain unauthorized.**
+**Status (2026-10-19): E4-B3A GREEN IMPLEMENTATION STAGED after explicit user approval. Prior RED user-verified: 40 failed / 5 passed of 45 tests, TypeScript clean. Post-implementation focused/full Vitest, ESLint, TypeScript, production build and Git verification PENDING. Offline injected fake HTTP only; no global network fallback, live provider credentials, billing, route activation, UI, merge or deployment. Formal E4-B3A user acceptance PENDING.**
 
 **RED branch:** `feature/e4b3a-explore-offline-provider-red`, from `feature/e4b3-explore-live-provider-plan` after E4-B2 formal user acceptance.
 
@@ -134,3 +134,40 @@ The 40 failures are consistent with `lib/exploreOpenAiTransport.ts` deliberately
 **Next authorization gate:** ask the user to approve **E4-B3A GREEN implementation only**, restricted to the new offline adapter `lib/exploreOpenAiTransport.ts` and, if genuinely necessary to fix test harness defects, new E4-B3A test/spec files; preserve accepted E4-A/B1/B2, live routes, student Explore UI, Infographic and Studio. The adapter may invoke only a **required injected fake HTTP callback** in offline tests; no default `fetch`, real credential, actual provider request or billing.
 
 The arithmetic **GREEN target remains 45/45 focused, 2,559/2,559 full tests in 155 files**, warning-free ESLint, TypeScript, production build and clean Git, **not yet observed**. User must execute tests and provide results after GREEN. E4-B3B live-provider use and the first billable call need entirely separate specific authorization.
+
+
+## October 19, 2026 — E4-B3A GREEN explicitly authorized and implemented
+
+After the verified RED run of **40 failed | 5 passed (45 total)** and clean TypeScript, the user explicitly approved **E4-B3A GREEN**. This permission is strictly for **offline, injected fake-HTTP implementation**, and does not include a first real network request or API credentials.
+
+Only the **new** `lib/exploreOpenAiTransport.ts` was changed relative to the verified RED checkpoint. The 45 new RED tests and **all accepted E4-A/E4-B1/E4-B2 files remain unmodified**. The adapter now:
+
+- Requires exact server options with bounded key, a **provisional offline-only `gpt-4o-mini` test model**, a **mandatory injected HTTP function** (never global fetch), and an optional 1–20,000ms timeout. Unknown options fail.
+- Before injected HTTP, **rebuilds the canonical E4-B1 payload from the existing allowlisted lesson fixtures** and compares its static trusted system instructions, user context and strict mode-specific schema against input. Rejects forged model, tools, commands, context and JSON schema.
+- Uses only the injected function for one simulated `POST` to a fixed Responses URL, with a fake Bearer authorization header, `store:false`, `tools:[]`, `max_output_tokens:4096`, `no-store`, abort timeout, `redirect:"error"` and `credentials:"omit"`. No retry.
+- Rejects non-2xx/redirects, non-JSON responses, declared or streamed bodies over **65,536 bytes**, invalid UTF-8/JSON, incomplete/multiple/invalid messages, refusals/tool calls, extra assistant fields and invalid proposed text. Sensitive errors are replaced with generic messages.
+- Removes upstream metadata such as usage/model/timestamps but **never turns a tool/refusal into text**; returns only a single normalized completed assistant message for the accepted E4-B1 extractor and E4-A human-review/semantic gate.
+- Has **no `process.env` reads, no live client/default fetch, no new HTTP route integration, no user-visible UI and no scene execution**.
+
+A GitHub compare from the RED verification documentation commit **`0b314ab21a4fed4c0814e123300497edafeb852d`** showed only `lib/exploreOpenAiTransport.ts` changed for GREEN. The 20 + 25 = **45 test cases** are intact.
+
+**Local GREEN verification is NOT yet observed.** The required target is **45/45 E4-B3A focused tests**, **2,559/2,559 full tests across 155 files** (arithmetic of previously accepted 2,514/153 plus 45/2), clean TypeScript, ESLint **zero errors/zero warnings**, a successful Next.js production build, and clean synchronized Git. If lint/TypeScript or Vitest fails, correct only *new* E4-B3A files and preserve existing tests.
+
+### PowerShell verification handoff
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b3aExploreTransportPayload.test.ts tests/e4b3aExploreTransportBoundary.test.ts
+npx tsc --noEmit
+npm run lint
+
+npx vitest run
+npm run build
+git status
+```
+
+Report full failure stack for any nonpassing new case. The existing Vitest config-loader ESM/CommonJS advisory is distinct from ESLint and is nonblocking.
+
+**Do not mark E4-B3A accepted until actual successful local verification and explicit user sign-off.** E4-B3B live provider network calls, real credentials, billing, cost/privacy approvals, public hosting, and E4-C student UI require entirely separate authorization.
