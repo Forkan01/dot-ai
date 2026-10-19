@@ -341,7 +341,7 @@ export function createExploreAiLiveTrialGate(
       // Consume the permit synchronously BEFORE awaiting the fake dispatcher.
       consumed = true;
       const signal = AbortSignal.timeout(policy.timeoutMs);
-      let verifiedUsage: ExploreAiLiveTrialUsageV1 | null = null;
+      const meter: { value: ExploreAiLiveTrialUsageV1 | null } = { value: null };
       try {
         const preview = await previewExploreAiMockProvider(intent, {
           resolveLesson: resolver,
@@ -360,16 +360,16 @@ export function createExploreAiLiveTrialGate(
                 policy.maxCostMicroUsd) {
               throw new RangeError("Simulated use exceeds approved cost");
             }
-            verifiedUsage = usage;
+            meter.value = usage;
             return response.response;
           },
         });
         if (preview.requiresApproval !== true ||
             preview.proposal.evidenceStatus !== "unverified" ||
-            verifiedUsage === null) {
+            meter.value === null) {
           throw new RangeError("Unreviewed offline provider output");
         }
-        const usage: ExploreAiLiveTrialUsageV1 = verifiedUsage;
+        const usage = meter.value;
         receipt = {
           status: "accepted",
           model: OFFLINE_MODEL,
