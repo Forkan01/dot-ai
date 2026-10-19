@@ -339,14 +339,16 @@ describe("E4-B3B RED — independent human consent, strict intent and policy", (
     expect(s.dispatch).toHaveBeenCalledTimes(1);
   });
   it("denies concurrent double submissions before a slow fake dispatcher returns", async () => {
-    let release: ((result: ExploreAiLiveTrialDispatchResultV1) => void) | undefined;
-    const pending = new Promise<ExploreAiLiveTrialDispatchResultV1>(done => { release = done; });
+    const deferred: { resolve?: (result: ExploreAiLiveTrialDispatchResultV1) => void } = {};
+    const pending = new Promise<ExploreAiLiveTrialDispatchResultV1>(done => {
+      deferred.resolve = done;
+    });
     const s = setup({ dispatch: async () => pending });
     const first = s.gate.handle(makeRequest()).then(value => value, error => error);
     const second = s.gate.handle(makeRequest()).then(value => value, error => error);
     const secondResult = await second as Response;
     expect(secondResult.status).toBe(409);
-    release?.(fakeResult());
+    deferred.resolve?.(fakeResult());
     const firstResult = await first as Response;
     expect(firstResult.status).toBe(200);
   });
