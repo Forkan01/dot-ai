@@ -1,6 +1,6 @@
 # DOT AI — E4-B3B First Live Trial Safeguards — RED Contract v1
 
-**Status (2026-10-19): SPECIFICATION + INTENTIONALLY FAILING RED TESTS ONLY, authorized by the user's explicit "yes". GREEN NOT AUTHORIZED. NO LIVE OPENAI API CALL, REAL CREDENTIAL, BILLING, LIVE HTTP ROUTE, FLAGS ENABLED, UI, MERGE OR DEPLOYMENT.**
+**Status (2026-10-19): E4-B3B SPEC + 54 INTENTIONALLY FAILING RED TESTS STAGED (28 admission/security + 26 private receipt/response). User-run RED and TypeScript verification PENDING; GREEN NOT AUTHORIZED. NO LIVE OPENAI API CALL, REAL CREDENTIAL, BILLING, LIVE HTTP ROUTE, FLAGS ENABLED, UI, MERGE OR DEPLOYMENT.**
 
 **Isolated branch:** `feature/e4b3b-explore-first-live-red`, based on accepted E4-B3A plus the E4-B3B planning document from `feature/e4b3b-explore-first-live-test-plan`.
 
@@ -146,3 +146,32 @@ Select-String -Path "$env:TEMP\dot-e4b3b-red.log" -Pattern "Test Files|Tests " |
 ```
 
 If branch already exists: `git switch feature/e4b3b-explore-first-live-red` and `git pull --ff-only`. Do not run a local server or set any live flag.
+
+
+## October 19, 2026 — RED staging summary and required user-run evidence
+
+With explicit authorization for **specification and failing RED only**, the isolated branch stages **four new files** relative to the accepted E4-B3B planning branch:
+
+- This RED contract.
+- `lib/exploreAiLiveTrialGate.ts`: typed inert fail-closed placeholder, disabled requests return safe 403, enabled requests throw a RED marker before any fake dispatcher invocation; no route, provider connection, secrets or network access.
+- `tests/e4b3bExploreLiveAdmission.test.ts`: **28 tests** covering local-only authority and method gates, two independent consents, fixed first-trial object mode, body size/UTF-8, server-only prerequisites, token and estimated-cost preflight, no dispatch on bad input, permit atomicity, and existing-source isolation.
+- `tests/e4b3bExploreLiveReceipt.test.ts`: **26 tests** covering E4-B1/E4-A unverified preview binding, private simulated usage/model/cost receipt, missing/excessive usage, simulated upstream refusal/errors/timeout, one-shot consumption, no retries, and no real-network/source leakage.
+
+**Total new tests: 54 across 2 new test files**. Prior accepted full baseline: **2,559 tests across 155 files**. Arithmetic-only future full GREEN target: **2,613 tests across 157 test files** (not an executed result).
+
+Two bounded RED test-harness clarifications were committed before handoff: safely type the deferred concurrent fake-dispatch resolution; and explicitly distinguish **pre-call estimate under cap** from **post-response reported usage over cap** while asserting the fake was called only once. No test cases, predicates, safety checks or accepted source were removed.
+
+The assistant can inspect the GitHub diff but has **not executed Vitest, ESLint, TypeScript or the Next.js build in the user's local Windows checkout**. RED is considered verified only after the user locally confirms TypeScript has no errors, focused tests execute (import/transform works), and the failing assertions are behavioral rather than a broken harness.
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3b-explore-first-live-red
+git status
+npx tsc --noEmit
+npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3b-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the tracking branch is already locally created, switch to it normally and pull. Some tests that assert safe disabled/status/source behavior may pass in RED. Report any TypeScript errors and the aggregate RED count; attach relevant failure stacks for suspected harness errors.
+
+**STOP AFTER RED.** Separate approval is required before E4-B3B offline-only GREEN safeguards. Further explicit user approvals are required for an API model and pricing, actual credential, hard provider-side budget protections, personal-data transmission, the first billable call, any route/UI integration, merge or deployment.
