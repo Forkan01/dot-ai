@@ -252,30 +252,38 @@ describe("E4-B3A RED — sanitize upstream failures without retries or external 
     expect(fake).toHaveBeenCalledOnce();
   });
   it("masks injected fake network errors and never exposes synthetic credential text", async () => {
-    const fake = vi.fn(async (_url: string, _init: RequestInit): Promise<Response> => {
+    const fake = vi.fn(async (url: string, init: RequestInit): Promise<Response> => {
+      void url;
+      void init;
       throw new Error("FAKE_PRIVATE_UPSTREAM_ERROR " + FAKE_KEY);
     });
+    let rejected: unknown;
     try {
       await createWith(fake)(payload());
-      expect.fail("A fake network rejection must fail closed");
     } catch (error) {
-      const text = error instanceof Error ? error.message : String(error);
-      expect(text).not.toContain(FAKE_KEY);
-      expect(text).not.toContain("FAKE_PRIVATE_UPSTREAM_ERROR");
+      rejected = error;
     }
+    expect(rejected).toBeInstanceOf(Error);
+    const message = rejected instanceof Error ? rejected.message : String(rejected);
+    expect(message).not.toContain(FAKE_KEY);
+    expect(message).not.toContain("FAKE_PRIVATE_UPSTREAM_ERROR");
     expect(fake).toHaveBeenCalledOnce();
   });
   it("aborts an injected hanging fake HTTP callback with a bounded timeout", async () => {
-    const hanging = vi.fn((_url: string, init: RequestInit): Promise<Response> =>
-      new Promise<Response>((_resolve, reject) => {
+    const hanging = vi.fn((url: string, init: RequestInit): Promise<Response> => {
+      void url;
+      return new Promise<Response>((resolvePending, reject) => {
+        void resolvePending;
         init.signal?.addEventListener("abort", () => reject(new Error("fake aborted")), { once: true });
-      })
-    );
+      });
+    });
     await expect(createWith(hanging, 20)(payload())).rejects.toThrow();
     expect(hanging).toHaveBeenCalledOnce();
   });
   it("does not retry the same fake HTTP request after failure", async () => {
-    const fake = vi.fn(async (_url: string, _init: RequestInit): Promise<Response> => {
+    const fake = vi.fn(async (url: string, init: RequestInit): Promise<Response> => {
+      void url;
+      void init;
       throw new Error("offline-only simulated network failure");
     });
     await expect(createWith(fake)(payload())).rejects.toThrow();
