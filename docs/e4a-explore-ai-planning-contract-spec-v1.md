@@ -1,6 +1,6 @@
 # DOT AI — E4-A Explore AI Planning Contract Specification v1
 
-**Status: E4-A GREEN REPAIR STAGED (2026-10-19). User-run first GREEN: 60 passed, 1 failed of 61; TypeScript passed. Single E4-A-only invalid-geometry parser fix committed; post-fix GREEN verification PENDING. Provider, UI, merge and deployment remain UNAUTHORIZED.**
+**Status: E4-A AUTOMATED GREEN USER-VERIFIED (2026-10-19): 61/61 dedicated tests, 2,376/2,376 full tests across 149 files, ESLint, TypeScript, production build and clean Git. Explicit E4-A user acceptance PENDING. Provider calls, UI integration, merging and deployment remain UNAUTHORIZED.**
 
 ## 1. Goal and accepted baseline
 
@@ -210,3 +210,22 @@ git status
 ```
 
 Expected target if all tests pass: **61/61 E4-A focused, 2,376/2,376 full Vitest over 149 files**. These are projections, not observed results. Preserve the existing Vite config-loader warning as non-blocking unless the run reports a new failure. No API connections, paid usage or automatic approval.
+
+
+## October 19, 2026 — Post-fix automated GREEN verified; user acceptance pending
+
+The user pulled `1a7e657` onto the clean, synchronized `feature/e4a-explore-ai-planning-contract` branch. The attached local PowerShell transcript verifies **after the invalid-rotation parser repair**:
+
+- `npx vitest run tests/e4aExploreAiPlanningRequest.test.ts tests/e4aExploreAiLessonProposal.test.ts`: **61/61 passed (29 + 32), 2/2 test files**.
+- `npx tsc --noEmit`: completed with no TypeScript diagnostics.
+- `npm run lint`: completed with no ESLint diagnostics or warnings.
+- `npx vitest run`: **2,376/2,376 tests passed, 149/149 test files**, approximately **50.76 s**.
+- `npm run build`: Next.js 16.3.5 compiled successfully, TypeScript passed, **7/7 static pages** generated; existing API routes remain server-rendered on demand.
+- `git status`: branch synchronized with origin, **nothing to commit, working tree clean**.
+- The existing Vitest native-loader CommonJS/ESM config warning was present but did not affect the tests.
+
+The implementation's earlier targeted failure ("rejects invalid normalized object coordinates and scale") is now fully GREEN without changes to its original test. This is user-run verification, not independently executed tests by the assistant.
+
+A GitHub branch comparison against accepted E3-G confirms **exactly four added E4-A files**: this specification, `lib/exploreAiPlanningContract.ts`, and the two new test files. The implementation has no `fetch`, API key, model gateway, React, canvas, scene editor or runtime importer. It validates offline untrusted proposals with the accepted E1/E2 contracts, labels them **unverified**, and returns a **requiresApproval: true** preview without scene mutation.
+
+**E4-A automated GREEN is complete. E4-A final user acceptance remains PENDING**, since the accepted milestone process requires explicit approval after verification. As E4-A introduces only pure library APIs with no student-facing screen, inventing eight browser tests would be misleading. After user acceptance, review and separately authorize the precise E4-B server-only provider scope. **Do not enable or contact a paid provider, introduce an E4 UI, merge, deploy or alter frozen Infographic/Studio** automatically.
