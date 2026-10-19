@@ -1,6 +1,6 @@
 # DOT AI — E4-B3B First Live Trial Safeguards — RED Contract v1
 
-**Status (2026-10-19): E4-B3B SPEC + 54 INTENTIONALLY FAILING RED TESTS STAGED (28 admission/security + 26 private receipt/response). User-run RED and TypeScript verification PENDING; GREEN NOT AUTHORIZED. NO LIVE OPENAI API CALL, REAL CREDENTIAL, BILLING, LIVE HTTP ROUTE, FLAGS ENABLED, UI, MERGE OR DEPLOYMENT.**
+**Status (2026-10-19): E4-B3B RED USER-VERIFIED — 49 failed / 5 passed out of 54 tests across 2 failed suites, TypeScript passed, Git clean and tracking origin. Aggregate RED matches the deliberately incomplete one-shot gate; individual failure traces not supplied. GREEN NOT AUTHORIZED. NO REAL PROVIDER HTTP, CREDENTIALS, BILLING, ROUTE ENABLEMENT, UI, MERGE OR DEPLOYMENT.**
 
 **Isolated branch:** `feature/e4b3b-explore-first-live-red`, based on accepted E4-B3A plus the E4-B3B planning document from `feature/e4b3b-explore-first-live-test-plan`.
 
@@ -175,3 +175,22 @@ Select-String -Path "$env:TEMP\dot-e4b3b-red.log" -Pattern "Test Files|Tests " |
 If the tracking branch is already locally created, switch to it normally and pull. Some tests that assert safe disabled/status/source behavior may pass in RED. Report any TypeScript errors and the aggregate RED count; attach relevant failure stacks for suspected harness errors.
 
 **STOP AFTER RED.** Separate approval is required before E4-B3B offline-only GREEN safeguards. Further explicit user approvals are required for an API model and pricing, actual credential, hard provider-side budget protections, personal-data transmission, the first billable call, any route/UI integration, merge or deployment.
+
+
+## October 19, 2026 — Verified user-run RED, awaiting GREEN authorization
+
+The user checked out `feature/e4b3b-explore-first-live-red` from the tracked remote branch. User-provided PowerShell evidence:
+
+- `git fetch origin` completed and discovered both the planning and RED feature branches.
+- `git switch --track origin/feature/e4b3b-explore-first-live-red` succeeded.
+- `git status`: **up to date with origin; nothing to commit; working tree clean**.
+- `npx tsc --noEmit`: **passed with no TypeScript diagnostics**.
+- `npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts --reporter=dot`: **2 failed test files; 49 failed | 5 passed (54 tests)**. Reported duration **716ms** (transform 285ms, import 384ms, tests 141ms).
+
+These aggregate results are consistent with intentionally unfinished, fail-closed enabled handling and intact disabled/security test cases. **The user provided summary counts only, not individual failure traces.** Do not claim all 49 failure diagnostics were individually audited, but the test suites executed and TypeScript passed. Do not change accepted RED test assertions just to make GREEN pass.
+
+**Next separate approval gate:** Request user authorization for **E4-B3B offline GREEN only**: implement the new `lib/exploreAiLiveTrialGate.ts` in-memory manual trial gate with both consents, exact localhost/Origin guard, strict fixed first-explanation intent, bounded JSON, server-owned token/cost preflight, atomic one-shot admission, required injected fake dispatch, private sanitized receipt, and E4-B1/E4-A review-only preview.
+
+No new route may be enabled or created, and no real HTTP connection, provider API key, billing, environment flags, UI, merge or deployment is authorized. Preserve accepted E4-A/B1/B2/B3A and all other established product boundaries. Fix only genuine harness defects, if any, in **new E4-B3B tests/spec** without weakening meaningful checks.
+
+**Projected full GREEN target (arithmetic only): 54/54 E4-B3B focused and 2,613/2,613 full tests across 157 files**, with warning-free ESLint, clean TypeScript, successful Next.js production build and clean Git — none yet verified after GREEN. User-run GREEN and a separate formal 100% acceptance gate will remain necessary. The eventual *first billable call* requires yet another specific user approval, model/pricing/budget, provider-side controls and privacy consent.
