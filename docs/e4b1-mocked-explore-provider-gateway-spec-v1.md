@@ -1,6 +1,6 @@
 # DOT AI — E4-B1 Mocked Explore Provider Gateway Specification v1
 
-**Status (2026-10-19): SPEC + INTENTIONALLY FAILING RED STAGED; user-run RED pending. GREEN implementation NOT authorized. No network/provider/key/UI/route/merge/deployment.**
+**Status (2026-10-19): E4-B1 SPEC + 74 INTENTIONALLY FAILING RED TESTS STAGED; user-run RED pending. GREEN NOT authorized. No network/provider/key/UI/route/merge/deployment.**
 
 This isolated milestone was explicitly approved for **specification and RED preparation** after formal acceptance of E4-A and creation of the E4-B provider integration plan. Branch: `feature/e4b1-explore-mocked-provider-gateway` based on `feature/e4b-explore-ai-provider-plan`. This is a strictly **provider-independent mock test boundary**, not live OpenAI access.
 
@@ -125,3 +125,17 @@ Select-String -Path "$env:TEMP\dot-e4b1-red.log" -Pattern "Test Files|Tests " | 
 If new branch not found locally after fetch, use `git switch --track origin/feature/e4b1-explore-mocked-provider-gateway`. **RED failures are expected** because both stub functions deliberately throw; negative tests may pass. Return actual fail/pass/file counts and any import or setup errors. **Do not infer individual test outcomes solely from the aggregate.** Once RED is user verified, obtain **separate explicit authorization for GREEN**. Subsequent GREEN automated target: accepted **2,376/2,376 in 149 files** plus the actual newly staged E4-B1 test count; count is a projection until user-run. Because no UI/route exists, pure mock-library acceptance is based on independent automated tests and explicit user approval, not invented browser checks.
 
 **Preserve E4-A and E1/E2/E3 user acceptance in full.**
+
+
+## October 19, 2026 — RED staging review and explicit handoff
+
+The GitHub branch comparison against the accepted E4-B planning branch was checked. Exactly **four new files** appear; no existing runtime, tests, route, canvas, E4-A contract, T20/T21 code or frozen-mode code was edited.
+
+- `tests/e4b1ExploreMockProviderPayload.test.ts`: **37 new tests** covering allowed server-owned input, canonical E4-A identity binding, prompt isolation, strict two-mode schema, required/no-extra nested E1/E2 properties, no particle data, fixed mock model, no credentials and frozen source preservation.
+- `tests/e4b1ExploreMockProviderBoundary.test.ts`: **37 new tests** covering single Responses-style assistant message, correct mocked payload, both E4-A proposal modes, preview-required human approval, structural/refusal/tool/size/identity/provenance rejection, sanitized mock transport failure, no retries/network, and frozen existing source routes.
+- `lib/exploreAiProviderGateway.ts`: exports typed interfaces and **two deliberately throwing functions** only. No implementation or transport invocation yet. New tests may contain negative assertions that already pass; do not presume all 74 are RED failures.
+- Arithmetic-only eventual full GREEN target: **2,450 tests across 151 files** (= accepted 2,376/149 plus 74/2). This is not a measured local result.
+
+**User-run RED checkpoint:** follow the PowerShell commands in §6 and report `Test Files`, `Tests`, duration, plus any unexpected import-resolution/TypeScript/setup issues. A genuine behavioral RED result is required before asking for new GREEN implementation authorization. If any test fails due to a broken test fixture rather than an intentionally throwing stub, repair only these NEW E4-B1 files and repeat RED; never treat setup errors as valid RED.
+
+No request has been sent to any model provider, no API key requested, and no new endpoint or student UI has been introduced.
