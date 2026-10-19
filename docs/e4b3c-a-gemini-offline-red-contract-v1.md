@@ -1,6 +1,6 @@
 # DOT AI — E4-B3C-A Gemini Interactions Adapter — Offline RED Contract v1
 
-**Status (2026-10-19): E4-B3C-A RED USER-VERIFIED — 40 failed / 5 passed of 45 tests across 2 failed suites; TypeScript passed with no diagnostics; Git clean and tracking origin. Aggregate results consistent with inert Gemini RED adapter; individual failure traces not supplied. GREEN NOT AUTHORIZED. No real Gemini API calls, keys, quotas/billing, route/UI changes, merge or deployment.**
+**Status (2026-10-19): E4-B3C-A OFFLINE GREEN IMPLEMENTATION STAGED after explicit user approval. User-verified RED baseline: 40 failed / 5 passed of 45; TypeScript clean. Post-GREEN focused/full Vitest, ESLint, TypeScript, production build and Git verification PENDING. No real Gemini calls, keys, quota usage/billing, HTTP route activation, UI changes, merge or deployment. Formal E4-B3C-A acceptance PENDING.**
 
 **Branch:** `feature/e4b3c-a-gemini-offline-red` from `feature/e4b3c-gemini-provider-pilot-plan`.
 
@@ -140,3 +140,45 @@ This is consistent with the deliberately rejecting typed `lib/exploreGeminiTrans
 **Next authorization gate: E4-B3C-A GREEN (offline fake HTTP only).** If separately approved, implement the new `lib/exploreGeminiTransport.ts` adapter with a mandatory injected test HTTP client, native Interactions request/response conversion, strict schema translation, bounded abort/stream handling, no retry and normalization through accepted E4-B1/E4-A unverified-human-review checks. Preserve all existing E4-A/B1/B2/B3A/B3B sources and tests, Explore student UI, Infographic, Studio, Next.js routes and `.env`. Do not use a real Google API key, SDK, global fetch fallback, provider request, quota, paid billing, or enabled endpoint.
 
 **Post-GREEN local acceptance target (arithmetic only):** **45/45 focused** and **2,658/2,658 full tests in 159 files**, clean `npx tsc --noEmit`, warning-free `npm run lint`, successful `npm run build`, and clean synchronized Git. These post-GREEN outcomes have **not** yet been observed and require user-run evidence and separate formal acceptance. E4-B3B offline GREEN remains automated-verified but formally unaccepted; any first real Gemini call, account/model/terms/quota review, local admission and later OpenAI activation all require separate authorization.
+
+
+## October 19, 2026 — GREEN adapter committed, local verification pending
+
+After verified RED (**40 failed | 5 passed of 45**) the user explicitly approved **E4-B3C-A GREEN offline-only**. This implementation is strictly limited to `lib/exploreGeminiTransport.ts`, plus this milestone's documentation. The **45 existing E4-B3C-A RED tests remain unchanged**; E4-A/B1/B2/B3A/B3B, all routes, UI, Infographic, Studio and DOT engine remain frozen.
+
+Implemented offline adapter:
+
+- Strict factory options: synthetic `offline-` prefix credential, the allowlisted `gemini-3.8-flash` **simulation-only** model, mandatory injected `httpClient` and bounded timeout; reject unknown options. No runtime secret lookup, default `fetch`, SDK or actual Google request.
+- Rebuilds canonical B1 input via `buildExploreAiMockPayload` and trusted `getExploreLessonFixture`; matches the full original system/user messages, mode-specific strict JSON schema and mock-boundary settings. Rejects forged instructions, tool settings and schema alterations before invoking the fake client.
+- Converts only the currently used DOT JSON Schema subset recursively: scalars, enums, nested objects with **all required fields** and `additionalProperties:false`, arrays, and nullable strings. Rejects unknown or weakened schema constructs rather than silently dropping them.
+- Builds native Google **Interactions v1beta** request with fixed URL, server-owned `system_instruction`, separate `input`, `response_format:[{type:"text",mime_type:"application/json",schema}]`, `generation_config.max_output_tokens:4096`, `tools:[]`, `store:false`, `stream:false`, `background:false`.
+- Calls the *injected fake callback only* once with fake `x-goog-api-key` in a header, no redirects/cookies/cache, and an abort signal. No retries. Bounds HTTP response to 65,536 bytes, validates advertised and actual streamed size, strict UTF-8, JSON media type and valid JSON.
+- Rejects HTTP errors, incomplete/safety-blocked/refused or tool/multiple-step Gemini outputs. Accepts exactly one native `model_output` text part from a completed interaction and transforms it to E4-B1's one-message `output_text` envelope, stripping Google usage/model/id/timestamps. Proposal semantics remain subject to unchanged E4-B1/E4-A **`unverified` and human-approval** checks.
+
+**Important caveats:** Google's documentation describes support for the request format and a subset of JSON Schema, but this does **not** establish actual live full-lesson schema acceptance by the user's Gemini account/model. Real-model availability/terms, fees/quotas and token cap must be checked at a separately authorized first-live trial. The 4,096 accepted B1 output-token setting is not a proven per-trial free-quota/cost cap. The adapter is NOT imported into Next.js routes and cannot make a real network request without a future explicitly supplied HTTP client.
+
+Current official docs for compatibility review:
+- https://ai.google.dev/api/interactions-api
+- https://ai.google.dev/gemini-api/docs/migrate-to-interactions
+- https://ai.google.dev/gemini-api/docs/structured-output
+
+**Post-GREEN tests have not yet been run on the user's local checkout.** Required user-run evidence: **45/45 focused**, **2,658/2,658 full regression in 159 files** (arithmetic target), `npx tsc --noEmit` clean, `npm run lint` 0 errors/0 warnings, `npm run build` successful, final synchronized/clean `git status`. No formal completion or live testing permission should be inferred from the source review.
+
+### PowerShell verification
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b3cGeminiRequest.test.ts tests/e4b3cGeminiBoundary.test.ts
+npx tsc --noEmit
+npm run lint
+
+npx vitest run
+npm run build
+git status
+```
+
+If the focused tests fail, share the exact assertions and TypeScript diagnostics. Correct only new E4-B3C-A adapter/spec files (or genuine new-test harness defects while preserving meaningful coverage). The project’s previous Vite native-config advisory is non-blocking and distinct from ESLint warnings.
+
+**Stop after offline GREEN verification.** Separate formal E4-B3C-A acceptance, E4-B3C-B offline quotas/admission, first real Gemini request/credentials and actual EEA user release require distinct explicit approval. E4-B3B remains automated GREEN-verified but not formally accepted.
