@@ -213,7 +213,7 @@ describe("E4-B2 RED — reject requests before mocked transport", () => {
     ]) {
       const m = mockSetup();
       const response = await handle(makeRequest(EXPLAIN, {
-        url, origin: new URL(url).origin,
+        url, origin: new globalThis.URL(url).origin,
       }), m.dependencies);
       expect(response.status).toBe(403);
       expect(m.transport).not.toHaveBeenCalled();
@@ -239,10 +239,13 @@ describe("E4-B2 RED — reject requests before mocked transport", () => {
     }
   });
   it("rejects conflicting Host and forwarded authority headers", async () => {
-    for (const extraHeaders of [
+    // Type these as complete, independently keyed headers rather than
+    // inferring a union with optional undefined properties.
+    const spoofedHeaders: Record<string, string>[] = [
       { Host: "evil.example" }, { "X-Forwarded-Host": "evil.example" },
       { "X-Forwarded-Proto": "https" }, { "Sec-Fetch-Site": "cross-site" },
-    ]) {
+    ];
+    for (const extraHeaders of spoofedHeaders) {
       const m = mockSetup();
       const response = await handle(makeRequest(EXPLAIN, { extraHeaders }), m.dependencies);
       expect(response.status).toBe(403);
