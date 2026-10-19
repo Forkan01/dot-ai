@@ -1,6 +1,6 @@
 # DOT AI — E4-B2 Local Mock Explore HTTP Contract v1
 
-**Status (2026-10-19): E4-B2 AUTOMATED GREEN VERIFIED, WARNING-FREE. Post-cleanup: 64/64 focused tests, ESLint 0 errors/0 warnings, TypeScript passed, Git clean/synchronized. Full regression 2,514/2,514 across 153 files and successful Next.js production build (7/7 static pages) were user-verified before the final test-only lint cleanup. E4-B2 formal user acceptance PENDING. Mock-only HTTP disabled by default; no default transport, live provider, credentials, UI, merge or deployment.**
+**Status (2026-10-19): E4-B2 100% USER-ACCEPTED. Post-cleanup focused 64/64, ESLint 0 errors/0 warnings, TypeScript passed, clean synchronized Git. Full regression 2,514/2,514 across 153 files and production build (7/7 static pages) user-verified before final test-only lint cleanup. E4-B3 PLANNING ONLY next; RED/GREEN/live credentials/API spending/UI/merge/deployment require separate explicit authorization. Mock HTTP remains disabled by default with no transport configured.**
 
 **Branch:** \`feature/e4b2-explore-local-mock-http\`, derived from \`feature/e4b2-explore-local-mock-http-plan\` and accepted E4-B1.
 
@@ -242,3 +242,17 @@ After pulling the E4-B2 route-test-only Next.js lint naming correction, the user
 **Conclusion:** E4-B2 meets the agreed automated GREEN checkpoints and is **ready for explicit formal user acceptance**, which has **not yet been given**. Do not mark this milestone 100% accepted or start E4-B3, E4-C or any other implementation until separately authorized.
 
 The local-only mock HTTP route remains disabled by default and has **no configured mock transport**; neither a live provider nor any automatic scene editing is connected. Do not enable env flags, wire UI, merge, deploy, add keys or incur charges without specific approval.
+
+
+## October 19, 2026 — Formal user acceptance of E4-B2
+
+The user explicitly replied **"yes"** to **"Do you formally approve E4-B2 as 100% complete?"** This formally accepts E4-B2's **disabled-by-default local-only mock HTTP boundary**, not a real model integration or a deployment.
+
+User-run acceptance evidence:
+- Focused E4-B2 tests: **64/64** after the final test-only lint correction.
+- ESLint: **0 errors and 0 warnings**, and `npx tsc --noEmit` passed after the correction.
+- Local `git status`: clean and synchronized after the correction.
+- Full regression **2,514/2,514 in 153 files** and production build **7/7 static pages** passed before the last test-only lint change; **not rerun** after it. Preserve this timing distinction.
+- Source review: no real provider transport is configured in `/api/ai/explore`; the endpoint is disabled except for an explicit separate local flag during development and otherwise fails closed.
+
+**Formal result: E4-B2 100% accepted.** Freeze existing E4-A/B1/B2 source and tests (including this route), the previously accepted E1/E2/E3 capabilities, current student Explore UI, T20/T21 and frozen Infographic/Studio modes. This approval includes **planning the next E4-B3 milestone only**; it does **not** authorize the RED test phase, GREEN real-provider adapter, any real billable request, enabling local flags, new provider credentials, automatic scene changes, UI connection, merge or deployment.
