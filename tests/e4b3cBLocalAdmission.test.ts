@@ -175,12 +175,13 @@ describe("E4-B3C-B RED — local access and exact developer trial request", () =
     }
   });
   it("rejects forged host, forwarded host, forwarded proto or cross-site metadata", async () => {
-    for (const extraHeaders of [
+    const headerCases: Record<string, string>[] = [
       { Host: "evil.example" },
       { "X-Forwarded-Host": "evil.example" },
       { "X-Forwarded-Proto": "https" },
       { "Sec-Fetch-Site": "cross-site" },
-    ]) {
+    ];
+    for (const extraHeaders of headerCases) {
       const s = setup();
       expect((await s.gate.handle(makeRequest(REQUEST, { extraHeaders }))).status).toBe(403);
       expect(s.dispatch).not.toHaveBeenCalled();
