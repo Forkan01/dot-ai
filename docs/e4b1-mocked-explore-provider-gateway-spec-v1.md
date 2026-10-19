@@ -1,6 +1,6 @@
 # DOT AI — E4-B1 Mocked Explore Provider Gateway Specification v1
 
-**Status (2026-10-19): E4-B1 GREEN IMPLEMENTATION STAGED after explicit user approval. RED user-verified: 41 failed | 33 passed (74). Local GREEN tests, ESLint, TypeScript, build and Git pending. Mock-only; real provider, credentials, HTTP route, UI, merge and deployment remain unauthorized.**
+**Status (2026-10-19): E4-B1 GREEN TEST-HARNESS CORRECTION STAGED. First local GREEN: 72/74 focused tests passed; two test-helper default-argument failures and one TypeScript callback typing error. Test-helper-only fix committed; post-fix verification PENDING. Mock-only; real provider, credentials, HTTP route, UI, merge and deployment unauthorized.**
 
 This isolated milestone was explicitly approved for **specification and RED preparation** after formal acceptance of E4-A and creation of the E4-B provider integration plan. Branch: `feature/e4b1-explore-mocked-provider-gateway` based on `feature/e4b-explore-ai-provider-plan`. This is a strictly **provider-independent mock test boundary**, not live OpenAI access.
 
@@ -188,3 +188,32 @@ git status
 ```
 
 **Expected, not observed:** focused **74/74**, complete regression **2,450/2,450 across 151 files** (accepted 2,376/149 plus new 74/2). Report any failures with test name and assertion/stack; fix within E4-B1 only and rerun as needed. The existing Vite CommonJS/ESM native-loader advisory is nonblocking unless the test run itself fails. No browser acceptance is meaningful for a pure mock-only module with **no HTTP endpoint or UI**; after automated GREEN, E4-B1 still needs explicit user acceptance. E4-B2 and E4-B3 require separate future authorization.
+
+
+## October 19, 2026 — First GREEN: 72/74 + TypeScript harness error; test-only fix
+
+The user pulled GREEN implementation `9227941` in a clean synchronized E4-B1 branch and ran focused Vitest:
+
+- `tests/e4b1ExploreMockProviderPayload.test.ts`: **35 passed, 2 failed** (37).
+- `tests/e4b1ExploreMockProviderBoundary.test.ts`: **37/37 passed**.
+- Combined result: **72 passed | 2 failed (74)**, **1 passing and 1 failing test file**.
+- `npx tsc --noEmit`: **one TypeScript error** in the new payload test helper at approximately line 219. No post-fix full regression, lint or build results have been observed.
+
+The two failures were negative checks for **explicitly undefined** invalid input and resolver, respectively. The **test helper** originally used JavaScript default parameters: `build(value = explain, resolver = createResolver())`. Consequently, `build(undefined)` silently became a valid explanation, and `build(explain, undefined)` silently gained a valid resolver **before the E4-B1 gateway received those inputs**. The gateway itself already validates missing input and missing resolver, so changing production code would obscure the test-harness issue.
+
+The same test helper inferred the second argument as `vi.fn`'s `Mock<…>` type, rejecting a valid ordinary resolver function passed in a different negative scenario during TypeScript compilation.
+
+**Bounded fix:** modify only the **new test helper** in `tests/e4b1ExploreMockProviderPayload.test.ts`: choose convenience defaults by *argument count* rather than nullish/undefined default parameters; forward explicitly provided `undefined` to the gateway; type resolver as a plain `(id: string) => ExploreLessonV1 | null`-compatible callable. No assertions removed, no test cases changed, all **37 + 37 = 74** remain. Accepted E1–E4-A, E4-B1 gateway implementation, prior tests, canvas/routes and frozen modes untouched.
+
+**User must rerun** the same focused tests, TypeScript, ESLint, full Vitest, production build and Git status. Target remains **74/74 focused** and **2,450/2,450 full in 151 files**, unverified until user reports output. This is a test-harness repair, not E4-B1 final acceptance. No provider request, key, endpoint, cost, UI, deployment or merge has been added.
+
+```powershell
+git pull --ff-only
+git status
+npx vitest run tests/e4b1ExploreMockProviderPayload.test.ts tests/e4b1ExploreMockProviderBoundary.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
