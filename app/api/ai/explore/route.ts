@@ -1,4 +1,5 @@
 import { handleExploreAiMockHttpRequest } from "@/lib/exploreAiMockHttp";
+import { getExploreLessonFixture } from "@/lib/exploreLessonFixtures";
 
 /**
  * E4-B2 RED-only local mock Explore API. Disabled by default.
@@ -25,10 +26,12 @@ export async function POST(request: Request): Promise<Response> {
     );
   }
 
-  // No transport supplied: any enabled behavior is unfinished in RED and
-  // cannot contact a network provider or generate a candidate lesson.
+  // A valid fixture resolver is server-owned, never client-supplied.
+  // No transport is configured: even an opt-in local route returns 503
+  // rather than silently calling a real model or generating content.
   return handleExploreAiMockHttpRequest(request, {
     enabled,
     isDevelopment,
+    resolveLesson: getExploreLessonFixture,
   });
 }
