@@ -1,0 +1,97 @@
+# DOT AI — E4-B3C-A Gemini Interactions Adapter — Offline RED Contract v1
+
+**Status (2026-10-19): USER-AUTHORIZED SPECIFICATION + INTENTIONALLY FAILING RED TESTS ONLY. E4-B3C-A GREEN, credentials, any real Gemini call, billing/quota usage, a live route, flags, UI, merge or deployment are NOT AUTHORIZED.**
+
+**Branch:** `feature/e4b3c-a-gemini-offline-red` from `feature/e4b3c-gemini-provider-pilot-plan`.
+
+## 1. Why / exact frozen scope
+
+The user chose Gemini free-tier experimentation first and an OpenAI API option later. This is **NOT** permission to connect Google's API. RED must verify that a proposed provider-specific transport *could* preserve DOT's existing provider-independent Explore learning contract, without changing accepted engine, scene, camera, Infographic or Studio semantics.
+
+**Frozen accepted/verified baseline:** E4-A semantic contract, E4-B1 mock-provider payload and strict proposal preview, E4-B2 disabled local mock route, E4-B3A user-accepted offline OpenAI adapter, E4-B3B **automated GREEN-verified (not formally user-accepted)** local simulated one-shot gate. Latest user-verified full suite: **2,613/2,613 tests across 157 files**, lint 0 errors/warnings, TypeScript clean, Next.js build 7/7 static pages.
+
+Four **new** E4-B3C-A files only: this specification, `lib/exploreGeminiTransport.ts` typed inert RED placeholder, `tests/e4b3cGeminiRequest.test.ts`, and `tests/e4b3cGeminiBoundary.test.ts`. No old code or test modification, no new env file/dependencies, SDK, Next.js API route, client import, billing action or live network.
+
+## 2. Selected Google API surface and source validation (2026-10-19)
+
+**API contract proposed for future offline GREEN testing:** **Google Gemini Interactions API, v1beta** (`POST https://generativelanguage.googleapis.com/v1beta/interactions`) with model `gemini-3.8-flash` as a **provisional test-only identifier**. This is not a live-model authorization.
+
+Unlike the older **Generate Content** request structure, the Interactions API accepts separate `system_instruction`, `input`, `response_format`, `generation_config`, `tools`, `store`, `stream` and `background`. The current Interactions format accepts `response_format:[{type:"text",mime_type:"application/json",schema:...}]`. It responds with status and `steps` containing `{type:"model_output",content:[{type:"text",text:"..."}]}` as a provider-native REST shape. Do not conflate SDK `output_text` convenience properties with the wire response or OpenAI's `output:[...]` envelope. Confirm model compatibility, parameter support, API version stability and supported schema features **again** before later first live request.
+
+Sources checked:
+- https://ai.google.dev/api/interactions-api (official REST `/v1beta/interactions`, `steps`, `system_instruction`, `generation_config.max_output_tokens`, `store`).
+- https://ai.google.dev/gemini-api/docs/migrate-to-interactions (native response format array and migration from GenerateContent).
+- https://ai.google.dev/gemini-api/docs/interactions-breaking-changes-may-2026 (new JSON response_format, retired `response_mime_type`).
+- https://ai.google.dev/gemini-api/docs/structured-output (subset of JSON Schema).
+- https://ai.google.dev/gemini-api/docs/models/gemini-3.8-flash (stable candidate and structured-output support).
+- https://ai.google.dev/gemini-api/docs/pricing (free tier is model/project/account-dependent).
+- https://ai.google.dev/gemini-api/terms (age/EEA restrictions and permitted uses).
+
+Google lists free standard text token pricing for the candidate at documentation level, but account quotas, billing status and terms are **not verified** for the user's project. Schoolchildren access and EEA public deployment require a separate compliance/provider decision. Never presume free developer experiments authorize a public learning app.
+
+## 3. RED-only TypeScript surface
+
+```ts
+import type { ExploreAiMockProviderTransportV1 } from "@/lib/exploreAiProviderGateway";
+
+export type ExploreGeminiHttpClientV1 =
+  (url: string, init: RequestInit) => Promise<Response>;
+
+export interface ExploreGeminiTransportOptionsV1 {
+  readonly apiKey: string;            // RED test strings prefixed "offline-" only.
+  readonly model: string;             // Test-only "gemini-3.8-flash".
+  readonly httpClient: ExploreGeminiHttpClientV1; // Required fake function, no global fetch.
+  readonly timeoutMs?: number;        // 1..20000ms.
+}
+
+export function createExploreGeminiTransport(
+  options: ExploreGeminiTransportOptionsV1
+): ExploreAiMockProviderTransportV1;
+```
+
+RED factory must **export correct importable types** and return an inert async transport that rejects without touching `options.httpClient`. No effect on import, no Google SDK/fetch, env reading, real API key, global network access, timers, components, routes or other modules. Positive feature assertions should fail **behaviorally**, not from import/TypeScript errors. Negative malformed-request checks may pass or fail; expected counts must come from the user's own run.
+
+## 4. GREEN behavioral requirements (NOT AUTHORIZED TO IMPLEMENT YET)
+
+### Configuration and canonical DOT input
+
+- Fail closed on options other than `apiKey`, `model`, `httpClient`, `timeoutMs`; reject blank/oversized/control-character or **non-synthetic** credentials (RED/GREEN must not accept real keys); reject unallowlisted model, invalid injected function, invalid timeout. Freeze configuration at factory creation. Any future live key support requires an entirely separate explicit gate and implementation scope.
+- For every input, accept only exact **canonical `ExploreAiMockProviderPayloadV1`** generated by `buildExploreAiMockPayload` with trusted resolver; reject forged `model`, system role, ordering, JSON schema, untrusted lesson context, `tools`, `store` or `max_output_tokens`. Parse the source request's user content only to regenerate and compare to canonical expected; never trust arbitrary client provider fields. Do not mutate B1 data.
+- Preserve `system_instruction` separate from the untrusted `input` string. Only server-approved `gemini-3.8-flash` in offline GREEN. Native request must use `response_format:[{type:"text",mime_type:"application/json",schema:...}]`, `tools:[]`, `store:false`, `stream:false`, `background:false`, `generation_config:{max_output_tokens:4096}`; no tool choice/grounding/caching, role impersonation, output model override, URLs or extra arbitrary client settings. An actual future spending cap may need **lower** output tokens under a separate admission milestone.
+- Implement an explicit **fail-closed** JSON-Schema subset translator. First test the simple `dot_explore_explain_v1` shape; the full lesson schema has arrays, nested objects, and nullables and must not bypass required constraints. A schema rejected as incompatible **must be blocked before any fake dispatch**, not silently weakened. B1/E4-A remain final validators. RED tests may cover the full lesson translation as a future GREEN target; these tests do *not* certify Google will accept it live.
+
+### Fake HTTP and native Google output
+
+- One `POST` to **fixed official Interactions v1beta URL passed only to injected fake client**, with test-only `x-goog-api-key` header (never URL query or body) and JSON content type. Request `cache:"no-store"`, `redirect:"error"`, `credentials:"omit"`, finite AbortSignal (1..20000ms); no retries, no implicit `fetch`. Reject invalid/redirect/non-2xx/429/5xx, JSON media mismatch, Content-Length or actually streamed response >65,536 bytes, invalid UTF-8/JSON and timeout. Never log/reflect fake credential, upstream error detail, raw prompt or output.
+- Require exactly one completed Gemini model-output step with exactly one nonempty JSON text content, correct `status:"completed"`, reject partial/incomplete/blocked/safety/refusal, extra steps/messages/tool/function calls, malformed metadata, duplicate output or multiple candidates. No fallback to untrusted `output_text` shortcut if native `steps` are inconsistent.
+- Normalize only accepted Gemini output into strict E4-B1 response `{status:"completed",output:[{type:"message",role:"assistant",status:"completed",content:[{type:"output_text",text:...}]}]}`. Strip provider-specific model/usage/id/timestamps. The existing E4-B1 envelope parser and E4-A semantic validator require `evidenceStatus:"unverified"` and **human approval**. No scene writes, executable dot actions, studio or infographic commands.
+- Do not overstate real interoperability. A mocked Gemini response can establish adapter behavior but not live Gemini schema support, factual quality, data processing or actual free-tier eligibility.
+
+## 5. RED test inventory
+
+Create two suites exercising **only locally built payloads, synthetic keys, and injected fake HTTP callbacks**:
+
+- `tests/e4b3cGeminiRequest.test.ts`: exact Interactions endpoint/header, absence of network fallback, canonical system/user role separation, native JSON response_format, both mode schema conversion and fail-closed keyword policy, no tools/store/stream/background, request metadata/timeout, config allowlisting, invalid input rejection, immutability, accepted route isolation.
+- `tests/e4b3cGeminiBoundary.test.ts`: complete provider-native output normalization, explanatory E4-B1/E4-A preview and separate full proposed lesson preview, 429/5xx, redirects, content media type, size, malformed UTF-8/JSON, incomplete/blocked/function/multiple steps, duplicate text, network error/timeout/no retry, no global fetch and no UI/accepted-code imports.
+
+Do not change old E4-B3B one-shot gate, T21 provider code, frozen tests, Next.js config or dependency installation. No new Next.js route. In GREEN, a separately approved future private local admission should explicitly enforce Google quota and app restrictions; avoid reusing E4-B3B test-only cost sentinel as if it were a real global Gemini budget.
+
+## 6. User-run RED verification and future gates
+
+Windows PowerShell checkout for a **new remote branch**:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-a-gemini-offline-red
+git status
+
+npx tsc --noEmit
+npx vitest run tests/e4b3cGeminiRequest.test.ts tests/e4b3cGeminiBoundary.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3c-a-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3c-a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the branch already exists locally, `git switch feature/e4b3c-a-gemini-offline-red` and `git pull --ff-only` instead.
+
+**After valid RED:** request new explicit approval to implement **E4-B3C-A GREEN with fake HTTP only**, preserving all accepted code and unchanged test expectations. User must independently run all focused tests, full regression (baseline **2,613** plus actual new cases, in **157** plus new test files), TypeScript, lint with 0 warnings, Next.js build and clean Git. E4-B3C-B (local one-shot/quotas), choosing model/real credential/first external Gemini request, payment/billing, actual student UI, EEA/minors deployment, merges and hosting each require separately scoped future authorization.
+
+**Current stage ends when RED files exist and are checked into the isolated branch.** Never call a real Gemini endpoint or expose a real key under RED/GREEN.
