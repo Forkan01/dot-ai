@@ -1,6 +1,6 @@
 # DOT AI — E4-B3A Offline Provider Transport Contract v1
 
-**Status (2026-10-19): E4-B3A RED STAGED — 45 tests in 2 new files (20 request/payload + 25 response/boundary). User-run RED/TypeScript verification PENDING. GREEN, live OpenAI requests, billing, real credentials, route wiring, UI, merge and deployment NOT AUTHORIZED.**
+**Status (2026-10-19): E4-B3A RED USER-VERIFIED — 40 failed / 5 passed of 45 tests across two failed files, TypeScript passed and Git clean/synchronized. Aggregate failures are consistent with the deliberately rejecting offline adapter; individual failure traces were not supplied. E4-B3A GREEN NOT AUTHORIZED; live provider, billing, credentials, route wiring, UI, merge and deployment remain unauthorized.**
 
 **RED branch:** `feature/e4b3a-explore-offline-provider-red`, from `feature/e4b3-explore-live-provider-plan` after E4-B2 formal user acceptance.
 
@@ -118,3 +118,19 @@ Select-String -Path "$env:TEMP\dot-e4b3a-red.log" -Pattern "Test Files|Tests " |
 ```
 
 If the branch already exists in local Git, use `git switch feature/e4b3a-explore-offline-provider-red` then `git pull --ff-only` in place of tracking creation. Expect **some failures** due to the intentionally rejecting adapter, and some **passes** for safe negative/source firewall assertions. No local host, API endpoint, real key, server or live network is needed. Request the actual RED counts and TypeScript output before proceeding.
+
+
+## October 19, 2026 — User-run RED verified; await separate GREEN approval
+
+The user checked out `feature/e4b3a-explore-offline-provider-red` and reported:
+
+- `git fetch origin`, followed by `git switch --track origin/feature/e4b3a-explore-offline-provider-red`: new tracking branch created and checked out.
+- `git status`: up to date with origin, nothing to commit, working tree clean.
+- `npx tsc --noEmit`: **passed with no TypeScript diagnostics**.
+- `npx vitest run tests/e4b3aExploreTransportPayload.test.ts tests/e4b3aExploreTransportBoundary.test.ts --reporter=dot`: **2 failed test files; 40 failed | 5 passed (45 total)**, duration **1.01s** (transform 612ms, import 783ms, tests 244ms).
+
+The 40 failures are consistent with `lib/exploreOpenAiTransport.ts` deliberately rejecting every invocation and leaving GREEN behavior unimplemented. **Only aggregate test counts were provided**, not individual failure traces, so do not claim all assertions were independently audited. There are no reported compilation, import or setup errors; this is a valid RED verification milestone.
+
+**Next authorization gate:** ask the user to approve **E4-B3A GREEN implementation only**, restricted to the new offline adapter `lib/exploreOpenAiTransport.ts` and, if genuinely necessary to fix test harness defects, new E4-B3A test/spec files; preserve accepted E4-A/B1/B2, live routes, student Explore UI, Infographic and Studio. The adapter may invoke only a **required injected fake HTTP callback** in offline tests; no default `fetch`, real credential, actual provider request or billing.
+
+The arithmetic **GREEN target remains 45/45 focused, 2,559/2,559 full tests in 155 files**, warning-free ESLint, TypeScript, production build and clean Git, **not yet observed**. User must execute tests and provide results after GREEN. E4-B3B live-provider use and the first billable call need entirely separate specific authorization.
