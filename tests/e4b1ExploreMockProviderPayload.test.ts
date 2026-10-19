@@ -20,8 +20,18 @@ const proposed: ExploreAiMockGatewayInputV1 = {
 const createResolver=()=>vi.fn((id:string)=>
   id==="circuit-components" ? lesson() : null
 );
-const build=(value:ExploreAiMockGatewayInputV1=explain, resolver=createResolver())=>
-  buildExploreAiMockPayload(value,resolver);
+type LessonResolver = (id: string) => ReturnType<typeof lesson> | null;
+// Use argument presence, not default parameters: explicit undefined is an
+// invalid input that must reach the gateway for fail-closed contract tests.
+// Accept both vi.fn resolvers and ordinary server-owned resolver functions.
+const build=(...args: [value?: ExploreAiMockGatewayInputV1, resolver?: LessonResolver])=>{
+  const input=args.length>=1 ? args[0] : explain;
+  const resolver=args.length>=2 ? args[1] : createResolver();
+  return buildExploreAiMockPayload(
+    input as ExploreAiMockGatewayInputV1,
+    resolver as LessonResolver
+  );
+};
 const rawSource=(path:string)=>readFileSync(resolve(process.cwd(),path),"utf8");
 
 function schemaOf(payload:ExploreAiMockProviderPayloadV1) {
