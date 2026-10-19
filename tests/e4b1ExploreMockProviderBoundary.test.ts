@@ -212,7 +212,7 @@ describe("E4-B1 RED — reject mock provider envelope attacks and invalid plans"
   });
   it("rejects incomplete, pending or failed provider statuses",async()=>{
     for(const status of ["queued","in_progress","incomplete","failed",null]){
-      const d=dependencies({...envelope() as object,status});
+      const d=dependencies({...(envelope() as Record<string, unknown>),status});
       await expect(previewExploreAiMockProvider(explain,d))
         .rejects.toThrow();
     }
