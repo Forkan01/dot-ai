@@ -1,0 +1,148 @@
+# DOT AI — E4-B3B First Live Trial Safeguards — RED Contract v1
+
+**Status (2026-10-19): SPECIFICATION + INTENTIONALLY FAILING RED TESTS ONLY, authorized by the user's explicit "yes". GREEN NOT AUTHORIZED. NO LIVE OPENAI API CALL, REAL CREDENTIAL, BILLING, LIVE HTTP ROUTE, FLAGS ENABLED, UI, MERGE OR DEPLOYMENT.**
+
+**Isolated branch:** `feature/e4b3b-explore-first-live-red`, based on accepted E4-B3A plus the E4-B3B planning document from `feature/e4b3b-explore-first-live-test-plan`.
+
+## 1. Scope and accepted baseline
+
+E4-B3B is staged in distinct gates: planning → **this RED phase** → separate offline-only GREEN authorization → separate explicit permission for **one** billable live request, including selected model, current actual prices, billing account controls, real secret handling and consent. Do not conflate them.
+
+Freeze **E4-A through E4-B3A**, accepted E1–E3, T20/T21, existing Explore UI, Infographic, Studio, scenes, camera/RAF and dot/particle engine. Prior accepted user-run baseline: **2,559/2,559 tests in 155 files**, warning-free ESLint, clean TypeScript, successful Next.js build (7/7 static pages), clean Git. No alteration of accepted files for RED.
+
+The existing E4-B2 `app/api/ai/explore/route.ts` stays off by default and does not import the E4-B3A adapter or anything in E4-B3B. **NO actual new Next.js live route is created in RED.** Route/security rules below are exercised using isolated in-memory `Request` objects. A public/production endpoint requires a further, separate security and deployment review.
+
+## 2. Proposed RED-only TypeScript surface
+
+New inert file `lib/exploreAiLiveTrialGate.ts`, with types and a disabled/fail-closed placeholder:
+
+```ts
+import type { ExploreAiMockProviderPayloadV1 } from "@/lib/exploreAiProviderGateway";
+import type { ExploreLessonV1 } from "@/lib/exploreLessonContract";
+
+export interface ExploreAiLiveTrialUsageV1 {
+  readonly model: string;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+}
+export interface ExploreAiLiveTrialDispatchResultV1 {
+  readonly response: unknown;
+  readonly usage: ExploreAiLiveTrialUsageV1;
+}
+export type ExploreAiLiveTrialDispatchV1 = (
+  payload: ExploreAiMockProviderPayloadV1,
+  signal: AbortSignal
+) => Promise<ExploreAiLiveTrialDispatchResultV1>;
+
+export interface ExploreAiLiveTrialPolicyV1 {
+  readonly maxInputTokens: number;             // pre-call hard bound
+  readonly maxOutputTokens: number;            // no more than E4-B1's 4096
+  readonly maxCostMicroUsd: number;            // integer micro-USD, not an enforced upstream cap
+  readonly inputPriceMicroUsdPerMillion: number;
+  readonly outputPriceMicroUsdPerMillion: number;
+  readonly timeoutMs: number;
+}
+export interface ExploreAiLiveTrialDependenciesV1 {
+  readonly enabled: boolean;
+  readonly isDevelopment: boolean;
+  readonly authorizedForOneCall: boolean;      // server-held, never client supplied
+  readonly providerHardLimitConfirmed: boolean; // verify externally before real activity
+  readonly apiKey?: string;                    // fake strings ONLY in RED/GREEN tests
+  readonly model?: string;                     // offline-test-model only in RED/GREEN
+  readonly policy?: ExploreAiLiveTrialPolicyV1;
+  readonly resolveLesson?: (id: string) => ExploreLessonV1 | null;
+  readonly countInputTokens?: (payload: ExploreAiMockProviderPayloadV1) => number;
+  readonly dispatch?: ExploreAiLiveTrialDispatchV1; // injected fake ONLY during GREEN
+}
+export interface ExploreAiLiveTrialPrivateReceiptV1 {
+  readonly status: "accepted" | "rejected";
+  readonly model: string;
+  readonly inputTokens: number | null;
+  readonly outputTokens: number | null;
+  readonly estimatedCostMicroUsd: number | null;
+}
+export interface ExploreAiLiveTrialGateV1 {
+  handle(request: Request): Promise<Response>;
+  readPrivateReceipt(): ExploreAiLiveTrialPrivateReceiptV1 | null;
+}
+export function createExploreAiLiveTrialGate(
+  dependencies: ExploreAiLiveTrialDependenciesV1
+): ExploreAiLiveTrialGateV1;
+```
+
+**RED behavior:** constructor returns an object whose `handle` returns a safe **403** when disabled or non-development. Enabled handling must deliberately reject with an "E4-B3B RED placeholder" error *without invoking `dispatch`*, not act as a functional GREEN implementation. Private receipt starts as `null`. No real network import, no secrets read, no executable route.
+
+## 3. Green target — require a fresh authorization AFTER valid RED
+
+An offline-only, server-owned **one-shot admission gate** for a local manual trial. Even in GREEN, `dispatch` must be required and provided **only by the test's injected fake**. The new gate is not connected to the existing B2 route, is not imported into UI, does not read `process.env` or call `fetch`, and cannot be activated by `DOT_EXPLORE_AI_LOCAL_ENABLED`.
+
+### Local authorization and request shape
+
+Use in-memory `Request` for exact `http://127.0.0.1:3000/api/ai/explore/live` or same-origin `http://localhost:3000/api/ai/explore/live`; require POST, JSON, matching **Origin**, non-conflicting Host / forwarded host and proto, no query/hash, no HTTPS, LAN or public hostname, no redirects and safe fetch-site metadata. Any negative control rejects **before token counting or simulated dispatch**. Do not mistake origin checks for authentication.
+
+The only permitted first-trial client JSON body has exact keys:
+
+```json
+{
+  "mode": "explain-object",
+  "prompt": "Explain the switch in this circuit.",
+  "lessonId": "circuit-components",
+  "objectId": "switch",
+  "consentToExternalTransmission": true,
+  "confirmOneBillableCall": true
+}
+```
+
+The prompt must be bounded, nonempty plain text. Reject extra settings such as `model`, `apiKey`, `endpoint`, `maxOutputTokens`, `approved`, `tools`, `scene`, `commands`, `autoApply`, `budget`, and `propose-lesson`. The two human-confirmation booleans are **independent and both required**. This test-only body is not proof of externally obtained consent; the first actual live call needs a user-visible, immediate confirmation through a separately authorized workflow.
+
+### Secret, model and spending admission
+
+Server config must require `enabled === true`, `isDevelopment === true`, `authorizedForOneCall === true`, `providerHardLimitConfirmed === true`, a bounded **synthetic test key**, exact offline sentinel `model:"offline-test-model"`, server-owned lesson resolver, strict server token counter and injected fake `dispatch`. A boolean saying an account hard limit is configured is **only a test-injection simulation**, not proof of provider enforcement.
+
+Policy fields must be bounded finite safe integers. Cap `maxInputTokens` at **2048**, `maxOutputTokens` at **4096**, `timeoutMs` at **20,000**, and require positive `maxCostMicroUsd` and conservative server-owned input/output price rates (micro-USD per million tokens); no client price, budget, model or token override.
+
+Calculate pre-call worst-case estimate from server-counted input tokens and allowed output token ceiling **before dispatch** using checked integer arithmetic and upward rounding to **micro-USD**. Deny simulated dispatch when count invalid/excessive or upper-bound estimate exceeds approved cap. This preflight computation is not a guarantee of actual upstream spending; B3B live-activation needs real provider/account enforcement and actual model rates.
+
+Once all guards pass, atomically **consume the single-use admission permit before invoking any asynchronous dispatcher**. Parallel requests, double clicks, failures, 429/5xx, timeouts and ambiguous completion cannot start another call. No automatic retry. A new instance does **not** constitute a durable spending limit; persisted/centralized admission, multi-process behavior, hard cap and production security remain unsolved and must be reviewed before any real activation.
+
+### Offline response/receipt validation
+
+In GREEN, call accepted `buildExploreAiMockPayload` with server-owned `getExploreLessonFixture`/resolver and send no raw dot geometry, script, private data or user keys. Validate the fake `dispatch` result's usage using exact safe integer token counts, trusted offline model sentinel, per-request token ceilings and checked micro-USD estimates. Missing, invalid or excessive usage must fail closed; never claim an actual provider charge from a simulation.
+
+Pass only `dispatchResult.response` into unchanged E4-B1 `previewExploreAiMockProvider`, which must in turn validate E4-A semantics and `requiresApproval:true`. Failure/refusal/incorrect object/forged verified claim/malformed JSON must return only sanitized errors and consume the permit. Client-visible success contains **exactly** `{proposal,requiresApproval:true,warning}`; never include usage, credential, billing model, endpoints, scene-edit commands or approval flags.
+
+Expose a **private in-process** `readPrivateReceipt()` with status/model/usage/estimated micro-USD *only*, never prompts, keys or raw provider bodies; client-visible HTTP response must not disclose the receipt. If usage is unavailable or the outcome ambiguous, receipt should indicate rejected / unknown rather than fabricated zero spend. Do not persist/print secrets.
+
+All HTTP responses: `Cache-Control:no-store`, `Vary:Origin`, `X-Content-Type-Options:nosniff`. Reject disabled/non-dev/remote origins with 403, invalid method with 405, non-JSON with 415, streamed body >4096 bytes with 413, bad JSON/intents with 400, missing mock dependencies with 503, simulated provider/validation issues with 502, already-spent permit with 409. These are proposed outcomes for offline tests only.
+
+## 4. RED files and test matrix
+
+Stage **four new files only**:
+
+1. This specification.
+2. `lib/exploreAiLiveTrialGate.ts`: typed inert RED placeholder.
+3. `tests/e4b3bExploreLiveAdmission.test.ts`: offline security, body/consent, limits and one-shot scenarios.
+4. `tests/e4b3bExploreLiveReceipt.test.ts`: offline mocked usage, sanitized receipts, accepted E4-A/E4-B1 preview, refusal/error and source isolation.
+
+Use fake dispatch functions in unit tests. Do **not** create a new Next.js route, actual HTTP client, key, environment file or enabled flag. The gate must call neither fake nor global network in its RED stub. Negative disabled/source-isolation tests may pass; positive behavior and guard outcomes must show genuine behavioral RED failures, not import/TypeScript errors. Report the actual count rather than assume all must fail.
+
+## 5. Next gates and verification
+
+User must check out the new branch and run `npx tsc --noEmit` and the two focused RED files, sharing aggregate RED outcomes and any TypeScript/import errors. Repair broken harness issues only in **new B3B files** and rerun if needed.
+
+After that, seek **new explicit user permission for E4-B3B GREEN**: implementation of injected-fake-only security and accounting with live route still absent/disabled. User verifies new focused and **full regression starting from 2,559 baseline plus actual new tests**, ESLint zero warnings, TypeScript, Next.js build, Git clean and then provides a distinct acceptance.
+
+**Absolutely no real OpenAI call** is permitted by passing offline tests. A real call needs later specific authorization specifying approved model/current pricing, full prompt disclosure/consent, hard provider caps, local one-shot activation, user-provisioned real key and separate safety review. E4-C UI, merges and deployments also require separate permission.
+
+### PowerShell RED handoff
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3b-explore-first-live-red
+git status
+npx tsc --noEmit
+npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3b-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If branch already exists: `git switch feature/e4b3b-explore-first-live-red` and `git pull --ff-only`. Do not run a local server or set any live flag.
