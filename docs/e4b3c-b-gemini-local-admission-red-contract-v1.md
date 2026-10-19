@@ -1,6 +1,6 @@
 # E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
 
-**Status (2026-10-19): Specification and 51 RED test cases staged after explicit user approval; intentional behavioral failures expected, while some fail-closed/source-isolation tests may pass. User-run RED / TypeScript verification PENDING. No GREEN authorization. No actual Gemini or OpenAI calls, account changes, keys, quota consumption, costs, routes, configuration, UI, merge or deployment.**
+**Status (2026-10-19): E4-B3C-B RED tests STAGED, first local TypeScript run BLOCKED by one new-test type-inference error at tests/e4b3cBLocalAdmission.test.ts:185 (TS2322). Narrow test-harness correction committed; post-fix TypeScript and RED verification PENDING. 51 RED tests remain unchanged in intent/assertions. No GREEN authorization; no real Gemini/OpenAI calls, keys, quota consumption, billing, routes, UI, merge or deployment.**
 
 **Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
 
@@ -143,3 +143,45 @@ Select-String -Path "$env:TEMP\dot-e4b3c-b-red.log" -Pattern "Test Files|Tests "
 If the local branch already exists, `git switch feature/e4b3c-b-gemini-admission-red` and `git pull --ff-only`.
 
 When the user reports TypeScript-clean RED results, request **separate E4-B3C-B GREEN approval** limited to the **new** admission module and specification. The GREEN target is **51/51** focused and **2,709/2,709** full regression across **161** suites (mathematical forecast, not measured), warning-free lint, clean TypeScript, Next.js build and clean Git. No real provider calls, account actions, secrets, live routes, UI, merge or deployment will follow automatically.
+
+
+## October 19, 2026 — First user checkout blocked by test-only TypeScript inference (corrected; retest pending)
+
+The user successfully fetched and checked out `feature/e4b3c-b-gemini-admission-red`. Initial `git status` reported the branch was tracking origin, up to date, and clean.
+
+The first `npx tsc --noEmit` **FAILED with one TS2322** in **new RED test code only**:
+
+```text
+tests/e4b3cBLocalAdmission.test.ts:185:58
+The inferred union of individual header-object shapes was not assignable
+to makeRequest(...extraHeaders: Record<string, string>) because other
+optional header keys became undefined under TypeScript strict checking.
+```
+
+**Narrow correction already committed** to `tests/e4b3cBLocalAdmission.test.ts`:
+
+```ts
+const headerCases: Record<string, string>[] = [
+  { Host: "evil.example" },
+  { "X-Forwarded-Host": "evil.example" },
+  { "X-Forwarded-Proto": "https" },
+  { "Sec-Fetch-Site": "cross-site" },
+];
+for (const extraHeaders of headerCases) {
+  // Existing security assertions unchanged.
+}
+```
+
+This resolves the incompatible *static inferred union* by explicitly typing the array elements. There are still **24 local admission + 27 quota/receipt cases = 51 tests**, the same four hostile header test cases, and the same status/dispatch assertions. Neither the intentionally inert `lib/exploreGeminiLocalAdmission.ts` nor any accepted module was modified. The issue is **not** a Gemini runtime or RED behavioral failure, and **the RED suite has not been run/verified yet**.
+
+**Required next user verification from the current branch:**
+
+```powershell
+git pull --ff-only
+npx tsc --noEmit
+npx vitest run tests/e4b3cBLocalAdmission.test.ts tests/e4b3cBQuotaAndReceipt.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3c-b-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3c-b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+git status
+```
+
+The correct next milestone is **valid behavior-driven RED** with TypeScript passing and nonzero expected test failures from the inert gate, after which **separate E4-B3C-B offline GREEN approval** is required. Do not mark RED passed or implement GREEN based on this compiler-error output alone.
