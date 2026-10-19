@@ -30,14 +30,14 @@ afterEach(() => vi.unstubAllEnvs());
 
 describe("E4-B2 RED — actual Next.js route is closed by default", () => {
   it("exports one Node.js dynamic route with explicit POST", async () => {
-    const module = await route();
-    expect(module.runtime).toBe("nodejs");
-    expect(module.dynamic).toBe("force-dynamic");
-    expect(typeof module.POST).toBe("function");
+    const routeModule = await route();
+    expect(routeModule.runtime).toBe("nodejs");
+    expect(routeModule.dynamic).toBe("force-dynamic");
+    expect(typeof routeModule.POST).toBe("function");
   });
   it("has no client page or GET/PUT/DELETE convenience endpoints", async () => {
-    const module = await route();
-    expect(Object.keys(module).sort()).toEqual(["POST", "dynamic", "runtime"]);
+    const routeModule = await route();
+    expect(Object.keys(routeModule).sort()).toEqual(["POST", "dynamic", "runtime"]);
   });
   it("rejects when local mock flag is absent, with no live transport", async () => {
     vi.stubEnv("DOT_EXPLORE_AI_LOCAL_ENABLED", "");
