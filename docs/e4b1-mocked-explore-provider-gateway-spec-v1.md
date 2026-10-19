@@ -1,6 +1,6 @@
 # DOT AI — E4-B1 Mocked Explore Provider Gateway Specification v1
 
-**Status (2026-10-19): E4-B1 GREEN TEST-HARNESS CORRECTION STAGED. First local GREEN: 72/74 focused tests passed; two test-helper default-argument failures and one TypeScript callback typing error. Test-helper-only fix committed; post-fix verification PENDING. Mock-only; real provider, credentials, HTTP route, UI, merge and deployment unauthorized.**
+**Status (2026-10-19): E4-B1 AUTOMATED GREEN USER-VERIFIED: 74/74 focused tests, 2,450/2,450 full tests across 151 files, TypeScript and Next.js production build passed, Git clean. ESLint: 0 errors, 3 warnings; test-only warning cleanup committed, post-cleanup verification PENDING. E4-B1 final user acceptance PENDING. Real provider, credentials, HTTP route, UI, merge and deployment remain unauthorized.**
 
 This isolated milestone was explicitly approved for **specification and RED preparation** after formal acceptance of E4-A and creation of the E4-B provider integration plan. Branch: `feature/e4b1-explore-mocked-provider-gateway` based on `feature/e4b-explore-ai-provider-plan`. This is a strictly **provider-independent mock test boundary**, not live OpenAI access.
 
@@ -215,5 +215,31 @@ npx tsc --noEmit
 npm run lint
 npx vitest run
 npm run build
+git status
+```
+
+
+## October 19, 2026 — Full GREEN passed; final warning-only cleanup
+
+The user's second full PowerShell verification was run after the test-helper correction:
+
+- Branch `feature/e4b1-explore-mocked-provider-gateway` was synchronized with origin at `0fa828f` and the working tree was clean.
+- `npx vitest run tests/e4b1ExploreMockProviderPayload.test.ts tests/e4b1ExploreMockProviderBoundary.test.ts`: **74/74 passed in 2/2 files**.
+- `npx tsc --noEmit`: **passed** with no diagnostics.
+- `npm run lint`: **0 errors, 3 warnings** in *new* `tests/e4b1ExploreMockProviderBoundary.test.ts`: unused type-only import at line 11, and two mock-function callback parameters named `_` at lines 56 and 321.
+- `npx vitest run`: **2,450/2,450 passed across 151/151 files**; duration 48.16 s.
+- `npm run build`: **successful Next.js 16.3.5 production build**, TypeScript passed and 7/7 static pages generated; no new Explore AI route.
+- Final `git status`: **clean and synchronized**.
+- The existing Vitest native config-loader ESM/CommonJS advisory is nonblocking, unrelated to the three ESLint warnings.
+
+**Bounded post-GREEN lint cleanup** (in new E4-B1 test file only): remove the unused `ExploreAiMockProviderDependenciesV1` type import; keep both mock callback parameters typed and explicitly mark them as read with `void payload`. This preserves Vitest spy signatures, the existing 37 + 37 E4-B1 cases, source behavior, assertions and all accepted E1–E4-A code. No provider implementation or network changes.
+
+**Remaining acceptance step:** user pulls the warning-only change and confirms `npm run lint` yields **no errors or warnings**, then reruns focused Vitest and TypeScript (the full suite/build have already passed before this test-only patch; optionally rerun them for a completely clean final snapshot). E4-B1 is **automated GREEN verified apart from final lint cleanliness** but still requires the user's explicit final acceptance. No live OpenAI calls, API keys, spending, new route, UI, merge or deployment.
+
+```powershell
+git pull --ff-only
+npm run lint
+npx vitest run tests/e4b1ExploreMockProviderPayload.test.ts tests/e4b1ExploreMockProviderBoundary.test.ts
+npx tsc --noEmit
 git status
 ```
