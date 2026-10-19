@@ -1,6 +1,6 @@
 # DOT AI — E4-B2 Local Mock Explore HTTP Contract v1
 
-**Status (2026-10-19): E4-B2 SPEC + 64 RED TESTS STAGED (41 HTTP + 23 ROUTE), awaiting user-run RED verification. GREEN NOT AUTHORIZED. The route defaults to 403; no operational mock endpoint, API activation, provider calls, credentials, UI, merge or deployment.**
+**Status (2026-10-19): E4-B2 RED user-run 44 failed / 20 passed (64 tests). Two TypeScript errors in new RED test fixtures fixed on branch; post-fix RED and TypeScript rerun pending. GREEN NOT AUTHORIZED. The route remains disabled by default; no external provider, keys, UI, merge or deployment.**
 
 **Branch:** \`feature/e4b2-explore-local-mock-http\`, derived from \`feature/e4b2-explore-local-mock-http-plan\` and accepted E4-B1.
 
