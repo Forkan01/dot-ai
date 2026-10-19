@@ -321,8 +321,27 @@ export function parseExploreAiPlanningResponse(
   }
 
   exactKeys(decoded, LESSON_KEYS, "Explore lesson proposal");
-  // Existing E1, E2-A and E2-C2 own all nested safety and consistency rules.
-  // No replacement model of scene geometry or teaching semantics is introduced.
+  // A JSON encoder converts Infinity/NaN to null. The general T10 object
+  // constructor treats nullish scale/rotation as default values, which is
+  // appropriate for incomplete editor input but NOT for an untrusted AI
+  // proposal claiming to supply a fully authored V1 lesson. Require both
+  // numeric fields explicitly before delegating the rest to accepted E1/E2.
+  const rawLesson = record(decoded.lesson, "Proposed Explore lesson");
+  const rawScene = record(rawLesson.scene, "Proposed Explore scene");
+  if (!Array.isArray(rawScene.objects)) {
+    throw new RangeError("Proposed scene objects must be an array");
+  }
+  for (const rawObject of rawScene.objects) {
+    const object = record(rawObject, "Proposed Explore object");
+    if (typeof object.scale !== "number" ||
+        !Number.isFinite(object.scale) || object.scale <= 0 ||
+        typeof object.rotation !== "number" ||
+        !Number.isFinite(object.rotation)) {
+      throw new RangeError("Proposed Explore scale and rotation must be finite explicit numbers");
+    }
+  }
+  // Existing E1, E2-A and E2-C2 own the remaining semantic and geometric
+  // constraints. No replacement scene, geometry or teaching model is added.
   const lesson = createExploreLesson(decoded.lesson as ExploreLessonV1);
   if (FIXTURE_IDS.includes(lesson.id as typeof FIXTURE_IDS[number])) {
     throw new RangeError("Proposed lessons cannot replace an accepted authored fixture");
