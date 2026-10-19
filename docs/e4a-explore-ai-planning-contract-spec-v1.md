@@ -1,6 +1,6 @@
 # DOT AI — E4-A Explore AI Planning Contract Specification v1
 
-**Status: E4-A RED USER-VERIFIED (2026-10-19): 29 failed | 32 passed (61 tests in 2 failed files), clean synchronized Git. GREEN implementation, provider access, UI wiring, merging and deployment NOT YET AUTHORIZED.**
+**Status: E4-A GREEN IMPLEMENTATION STAGED (2026-10-19). User-verified RED: 29 failed | 32 passed of 61; user-run GREEN tests, lint, TypeScript and build PENDING. Provider calls, UI integration, merging and deployment remain UNAUTHORIZED.**
 
 ## 1. Goal and accepted baseline
 
@@ -155,3 +155,34 @@ The user fetched and checked out `feature/e4a-explore-ai-planning-contract`, con
 This observed RED count is consistent with three deliberately throwing exported placeholders and fail-closed test cases that already pass. The user provided the aggregate summary, not the individual failure assertions, so do not claim a per-case failure audit. The accepted E1/E2/E3-A–G runtime and old test suite have not been changed.
 
 **STOP**: The user's prior authorization was explicitly **E4-A specification and RED-test preparation only**. Implement GREEN only after separate approval. If approved, GREEN scope remains confined to the isolated pure `lib/exploreAiPlanningContract.ts` with only necessary corrections to newly staged E4-A tests/spec for actual contract inconsistencies; no provider, UI, routing, Infographic, Studio, merge, deployment, or API spending. Verify focused/full tests, lint, TypeScript, build and clean Git before independent acceptance.
+
+
+## October 19, 2026 — User approved E4-A GREEN; pure implementation staged
+
+The user explicitly approved GREEN after the observed RED result. The assistant implemented the three E4-A functions **solely in the already staged new file** `lib/exploreAiPlanningContract.ts` on `feature/e4a-explore-ai-planning-contract`:
+
+1. `buildExploreAiPlanningRequest`: validates prompt/intents; for `explain-object` delegates to existing `createExploreLesson` and binds the exact selected real semantic object/teaching record; sends allowlisted lesson/object teaching context as JSON user data. `propose-lesson` includes no existing authored scene. Immutable, fixed privileged `systemInstruction`, no DOT particle data or provider call.
+2. `parseExploreAiPlanningResponse`: revalidates the exact request envelope and structural user-data/identity binding, bounded JSON reply, common format/kind/version/evidence fields and exact response keys. Unverified explanation proposals stay bound to trusted object/lesson identity. A proposed lesson uses existing E1 `createExploreLesson`, E2 `createExploreViewpointSet` and `createExploreTeachingSequence` validators for budgets, semantics, camera and steps. Rejects replacing accepted fixture topic IDs, invented parts, extra keys, fake approval and unsupported schemas. Returns detached read-only-by-convention data, with no true fact-checking claim.
+3. `previewExploreAiPlanningResponse`: always reparses; returns `{proposal,requiresApproval:true,warning}` with explicit **unverified / human review** language, without modifying canonical DOT state or any client/editor UI.
+
+**Implementation boundary:** The three exported functions contain no `fetch`, model SDK, timers, canvas, persistence, API key or provider route usage. T20/T21, E1/E2/E3-A–G, accepted tests, Infographic, Studio and production routes are unchanged. A source-level check verified the E4-A tests remain **61 tests: 29 request/explanation +32 new-lesson/safety**, and no runtime import or integration of this new contract was introduced.
+
+**No automated GREEN execution has yet been observed.** The eventual full Vitest target remains **2,376/2,376 across 149 files**, as arithmetic projection rather than measured result. No browser acceptance can be claimed for a purely offline contract with no UI.
+
+### Windows PowerShell — E4-A GREEN checkpoint
+
+```powershell
+git switch feature/e4a-explore-ai-planning-contract
+git pull --ff-only
+git status
+
+npx vitest run tests/e4aExploreAiPlanningRequest.test.ts tests/e4aExploreAiLessonProposal.test.ts
+npx tsc --noEmit
+
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+Expected dedicated **61/61** if the implementation is correct and full **2,376/2,376**. These expected counts are **not verified**. If any test/typecheck/lint/build fails, collect the actual output and repair *within E4-A only* without weakening the 61 RED tests or accepted features. When GREEN passes, request user acceptance of the offline contract and explicit approval for any subsequent E4-B provider-adapter scope; do not automatically enable a paid model or modify the minimal student UI.
