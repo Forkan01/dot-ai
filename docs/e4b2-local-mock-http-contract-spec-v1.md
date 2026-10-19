@@ -1,6 +1,6 @@
 # DOT AI — E4-B2 Local Mock Explore HTTP Contract v1
 
-**Status (2026-10-19): E4-B2 SPECIFICATION + INTENTIONALLY FAILING RED TESTS APPROVED; GREEN NOT AUTHORIZED. No operational Explore mock endpoint, API activation, paid provider, keys, client UI, merges or deployment.**
+**Status (2026-10-19): E4-B2 SPEC + 64 RED TESTS STAGED (41 HTTP + 23 ROUTE), awaiting user-run RED verification. GREEN NOT AUTHORIZED. The route defaults to 403; no operational mock endpoint, API activation, provider calls, credentials, UI, merge or deployment.**
 
 **Branch:** \`feature/e4b2-explore-local-mock-http\`, derived from \`feature/e4b2-explore-local-mock-http-plan\` and accepted E4-B1.
 
@@ -123,3 +123,32 @@ If the branch does not yet exist locally, run \`git switch --track origin/featur
 After user-run RED is reported and the failures are reviewed, ask for **explicit E4-B2 GREEN implementation authorization**. Only then implement the secure offline handler in the new files; require user-run dedicated tests, full regression \`2,450 + number of new E4-B2 cases\` across \`151+2\` files, zero lint warnings, TypeScript, build, clean Git. Final **user acceptance is separate**. No invented browser success for a route not enabled or manually tested.
 
 **Approved now: spec + inert RED only. Everything else remains gated.**
+
+
+## October 19, 2026 — RED staging completed, local run still required
+
+After user approval, E4-B2 RED was isolated on `feature/e4b2-explore-local-mock-http` from the E4-B2 planning branch. A GitHub compare confirmed **exactly five new files** and **no changes to accepted E1–E4-B1, T20/T21, StudentExplore, Canvas, Infographic or Studio**:
+
+- `docs/e4b2-local-mock-http-contract-spec-v1.md` — this RED specification.
+- `lib/exploreAiMockHttp.ts` — typed `LocalExploreMockHttpDependencies` and `handleExploreAiMockHttpRequest`, with disabled requests safely returning 403 and enabled requests deliberately throwing a RED placeholder.
+- `app/api/ai/explore/route.ts` — new but inert Next.js server route, `POST` only, `runtime:"nodejs"`, `dynamic:"force-dynamic"`. Explicit separate `DOT_EXPLORE_AI_LOCAL_ENABLED` + development guard returns 403 when off. **No mock transport is configured**, and no fallback can call a network provider. An explicitly enabled RED-mode invocation still reaches the unfinished handler and cannot produce a lesson.
+- `tests/e4b2ExploreMockHttp.test.ts` — **41 tests**, with success, boundary, rejection, rate-of-calls, sanitized failures and the two E4-A/B1 planning modes covered.
+- `tests/e4b2ExploreMockRoute.test.ts` — **23 tests**, with actual disabled route behavior, flags, no import-time network, future 503 unconfigured behavior, authority checks and source isolation.
+
+**Tests staged:** 64 new cases in 2 new files. Eventual full GREEN arithmetic target is **2,514 tests in 153 test files** (accepted 2,450/151 plus 64/2); **not a user-observed result**. It is normal for negative disabled-source guards to pass in RED, while positive enabled behavior fails.
+
+**No Vitest, TypeScript, ESLint or Next.js build was run inside the user's local checkout by this GitHub-only commit process.** A behavioral RED report, not import/setup failures, is necessary before GREEN approval.
+
+User handoff:
+
+```powershell
+git fetch origin
+git switch feature/e4b2-explore-local-mock-http
+git pull --ff-only
+git status
+npx vitest run tests/e4b2ExploreMockHttp.test.ts tests/e4b2ExploreMockRoute.test.ts --reporter=dot *> "$env:TEMP\dot-e4b2-red.log"
+Select-String -Path "$env:TEMP\dot-e4b2-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+npx tsc --noEmit
+```
+
+If the branch is not yet locally created after fetch, use `git switch --track origin/feature/e4b2-explore-local-mock-http` instead of the first `git switch`. Report the aggregate RED count and any TypeScript/import errors. If a test-harness issue appears, fix the *new E4-B2 files only*, then rerun RED. **Do not start GREEN, turn on the opt-in flag, launch an HTTP server, run a paid API, merge or deploy until separately approved.**
