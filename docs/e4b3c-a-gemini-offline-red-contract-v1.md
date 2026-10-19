@@ -1,6 +1,6 @@
 # DOT AI — E4-B3C-A Gemini Interactions Adapter — Offline RED Contract v1
 
-**Status (2026-10-19): E4-B3C-A OFFLINE GREEN IMPLEMENTATION STAGED after explicit user approval. User-verified RED baseline: 40 failed / 5 passed of 45; TypeScript clean. Post-GREEN focused/full Vitest, ESLint, TypeScript, production build and Git verification PENDING. No real Gemini calls, keys, quota usage/billing, HTTP route activation, UI changes, merge or deployment. Formal E4-B3C-A acceptance PENDING.**
+**Status (2026-10-19): E4-B3C-A OFFLINE GREEN USER-VERIFIED except ONE TEST-ONLY ESLint issue: 45/45 focused, 2,658/2,658 full tests across 159 files, TypeScript clean, Next.js production build passed 7/7 pages, Git clean; ESLint reported 1 error (reserved variable `module`), 0 warnings. Single-variable naming correction in the new Gemini boundary test committed; post-correction lint verification PENDING. Formal E4-B3C-A acceptance PENDING. No real Gemini calls, keys, quota/billing, live routes, UI, merge or deployment.**
 
 **Branch:** `feature/e4b3c-a-gemini-offline-red` from `feature/e4b3c-gemini-provider-pilot-plan`.
 
@@ -182,3 +182,34 @@ git status
 If the focused tests fail, share the exact assertions and TypeScript diagnostics. Correct only new E4-B3C-A adapter/spec files (or genuine new-test harness defects while preserving meaningful coverage). The project’s previous Vite native-config advisory is non-blocking and distinct from ESLint warnings.
 
 **Stop after offline GREEN verification.** Separate formal E4-B3C-A acceptance, E4-B3C-B offline quotas/admission, first real Gemini request/credentials and actual EEA user release require distinct explicit approval. E4-B3B remains automated GREEN-verified but not formally accepted.
+
+
+## October 19, 2026 — GREEN user-run full regression passed; test-only ESLint correction pending local recheck
+
+The user provided full Windows PowerShell output after pulling `f690a8f` into local tracked `feature/e4b3c-a-gemini-offline-red`:
+
+- `git pull --ff-only`: fast-forward `d322932..f690a8f`; two files changed (new adapter, this doc).
+- `git status`: clean, up to date with remote before validation.
+- Focused `npx vitest run tests/e4b3cGeminiRequest.test.ts tests/e4b3cGeminiBoundary.test.ts`: **2/2 suites passed, 45/45 tests**, 22 request and 23 boundary.
+- `npx tsc --noEmit`: **passed** without diagnostics.
+- `npm run lint`: **FAILED with exactly 1 error, 0 warnings**: `tests/e4b3cGeminiBoundary.test.ts:305:5` `@next/next/no-assign-module-variable` on `const module = read("lib/exploreGeminiTransport.ts");`. Not an adapter/runtime error.
+- Full `npx vitest run`: **159/159 suites passed, 2,658/2,658 tests passed** in 49.93 seconds; accepted prior tests remained green.
+- `npm run build`: Next.js **16.3.5** production build successfully compiled, passed TypeScript and generated **7/7 static pages**; no new live Gemini route in the route list.
+- Final `git status`: clean and up to date with origin.
+- Vitest Vite native config-loader advisory is unrelated to ESLint.
+
+**Constrained correction committed AFTER this user's run:** `tests/e4b3cGeminiBoundary.test.ts` source-isolation test only, changed the local variable name `module` to `adapterSource` at its declaration and one `expect(...)` use. **No test count, test predicate, assertions, implementation, accepted source, engine, UI or API route changed.** This fixes the specific reserved-variable lint rule by renaming, without weakening security validation.
+
+**GREEN formally unverified until user reruns post-fix lint**; the previous focused/full tests and build passed on the old revision and remain evidence, but post-fix results are not yet observed. User should run:
+
+```powershell
+git pull --ff-only
+npm run lint
+npx tsc --noEmit
+npx vitest run tests/e4b3cGeminiRequest.test.ts tests/e4b3cGeminiBoundary.test.ts
+npx vitest run
+npm run build
+git status
+```
+
+Expected outcome, **not yet verified on fixed revision**: 0 ESLint errors/0 warnings, 45/45 focused, 2,658/2,658 full in 159 files, clean TypeScript/build and Git. No real Google request, credential/billing/quotas, route/UI activation, merge or deployment is authorized. Separate formal 100% E4-B3C-A user acceptance is required after verification; E4-B3B also remains automated GREEN-verified but not formally accepted.
