@@ -209,15 +209,23 @@ function normalizedEnvelope(value: unknown): unknown {
     throw new RangeError("Provider response was not one completed output");
   }
   const message = object(root.output[0]);
-  if (message.type !== "message" || message.role !== "assistant" ||
+  if (Object.keys(message).some(key => !["id", "type", "role", "status", "content"].includes(key)) ||
+      message.type !== "message" || message.role !== "assistant" ||
       message.status !== "completed" ||
       !Array.isArray(message.content) || message.content.length !== 1) {
     throw new RangeError("Provider response was not one completed assistant message");
   }
   const part = object(message.content[0]);
-  if (part.type !== "output_text" || typeof part.text !== "string" ||
+  if (Object.keys(part).length !== 2 ||
+      Object.keys(part).some(key => !["type", "text"].includes(key)) ||
+      part.type !== "output_text" || typeof part.text !== "string" ||
       !part.text.trim() || part.text.length > MAX_TEXT_LENGTH) {
     throw new RangeError("Provider returned invalid assistant text");
+  }
+  try {
+    object(JSON.parse(part.text));
+  } catch {
+    throw new RangeError("Invalid provider proposal JSON");
   }
   // B1 will re-validate both the envelope and complete E4-A proposal.
   const result: {
