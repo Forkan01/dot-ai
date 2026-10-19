@@ -1,6 +1,6 @@
 # DOT AI — E4-B2 Local Mock Explore HTTP Contract v1
 
-**Status (2026-10-19): E4-B2 RED USER-VERIFIED — 44 failed / 20 passed (64 total), 2 failed suites, TypeScript passed, branch synchronized and Git clean. Individual RED failure traces not yet audited; aggregate is consistent with deliberately unfinished handler. GREEN NOT AUTHORIZED. Disabled-by-default route, no external provider, credentials, UI, merge or deployment.**
+**Status (2026-10-19): E4-B2 GREEN IMPLEMENTATION STAGED after explicit user approval. Prior RED user-verified: 44 failed / 20 passed (64 tests), TypeScript clean. Post-implementation GREEN tests, TypeScript, lint, production build and Git verification PENDING. Mock-only local HTTP, disabled by default, no configured transport or real provider, credentials, UI, merge or deployment. E4-B2 acceptance PENDING.**
 
 **Branch:** \`feature/e4b2-explore-local-mock-http\`, derived from \`feature/e4b2-explore-local-mock-http-plan\` and accepted E4-B1.
 
@@ -167,3 +167,36 @@ After pulling test-fixture-only corrections on branch `feature/e4b2-explore-loca
 **E4-B2 RED checkpoint recorded as user-verified.** The RED handler still deliberately throws for enabled requests, the new route remains off by default, and source is mock-only. **Stop and request separate explicit user authorization before E4-B2 GREEN**. GREEN would implement only the new E4-B2 HTTP handler and necessary disabled-by-default route wiring, using E4-B1 injected offline mocked responses, and never contact any real AI API or introduce keys, UI, merge or deployment.
 
 Arithmetic-only prospective full GREEN regression target: **2,514 tests across 153 files** (previously accepted 2,450/151 plus 64/2 new). These numbers are not current passing results.
+
+
+## October 19, 2026 — E4-B2 GREEN authorized and implementation staged
+
+Following the user-run **44 failed | 20 passed (64 RED tests)** and zero TypeScript errors, the user explicitly replied **"yes"** to approving **E4-B2 GREEN implementation**, restricted to offline mock-only local HTTP.
+
+The existing E4-B2 RED branch received **source-only changes** to these two new files:
+
+- `lib/exploreAiMockHttp.ts`: implemented a bounded **4,096-byte** streaming JSON reader (including `Content-Length` and fatal UTF-8 checks), strict **`explain-object`** and **`propose-lesson`** top-level allowlists, localhost+same-origin+port/path+forwarded-host guards, development/explicit-enabled/method/MIME checks, sanitized 400/403/405/413/415/502/503 failures, `Cache-Control:no-store`, `Vary:Origin`, and `X-Content-Type-Options:nosniff` on every response. Rejects invalid intent/fixture/object before the mock; calls **accepted E4-B1** preview with server-injected resolver/transport and returns exactly its `{proposal,requiresApproval:true,warning}`. No scene modification, automatic approval, retries, global fetch, provider key or model access.
+- `app/api/ai/explore/route.ts`: keeps the separate **`DOT_EXPLORE_AI_LOCAL_ENABLED === "true"`** plus **`NODE_ENV === "development"`** guard and injects the accepted server-owned `getExploreLessonFixture` resolver. **There is deliberately no default transport configured**, so the route returns 403 when disabled and 503 if specifically enabled locally with an otherwise valid request. Not connected to any browser/UI or network provider.
+
+A GitHub compare from the clean RED checkpoint **`b895c0a7006ae7a49c537677f939fad3c49c160e`** confirmed only these two E4-B2 files changed; the **64 RED tests remain unchanged**, as do accepted E4-A/B1, E1–E3, T20/T21, Explore UI, renderer, Home, Infographic and Studio. RED source functions now have implementation; any test names retaining 'RED' are historical test-suite labels, not an indication that implementation remains intentionally throwing.
+
+**The assistant cannot execute the user's local Vitest, TypeScript, ESLint or production build through GitHub connector.** These test results are **not yet verified** after GREEN. The arithmetic target is **64/64 E4-B2 focused** and **2,514/2,514 total tests across 153 files** (2,450 previously accepted +64), assuming no unrelated test changes. No claim of GREEN acceptance yet.
+
+### E4-B2 user-run GREEN checkpoint (Windows PowerShell)
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b2ExploreMockHttp.test.ts tests/e4b2ExploreMockRoute.test.ts
+npx tsc --noEmit
+
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+If any test fails, share the failing test name, assertion and TypeScript/lint output. Correct only E4-B2 new files without weakening existing regression assertions. The existing Vitest ESM/CommonJS native config-loader advisory remains a nonblocking warning if Vitest executes successfully.
+
+**Next gate:** After local verification, require source/contract review, then **explicit E4-B2 user acceptance** before E4-B3 or E4-C. Never enable environment flags, deploy, merge, introduce an AI key, make billed API calls, or change the user interface without separate authorization.
