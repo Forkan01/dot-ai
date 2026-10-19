@@ -1,6 +1,6 @@
 # DOT AI — E4-B3C-A Gemini Interactions Adapter — Offline RED Contract v1
 
-**Status (2026-10-19): E4-B3C-A SPECIFICATION + 45 INTENTIONALLY FAILING RED TESTS STAGED (22 request/schema + 23 native response/security) after explicit user approval. User-run TypeScript and RED verification PENDING. GREEN, real Google credentials/API usage, quotas/billing, live routes, flags, UI, merge and deployment NOT AUTHORIZED.**
+**Status (2026-10-19): E4-B3C-A RED USER-VERIFIED — 40 failed / 5 passed of 45 tests across 2 failed suites; TypeScript passed with no diagnostics; Git clean and tracking origin. Aggregate results consistent with inert Gemini RED adapter; individual failure traces not supplied. GREEN NOT AUTHORIZED. No real Gemini API calls, keys, quotas/billing, route/UI changes, merge or deployment.**
 
 **Branch:** `feature/e4b3c-a-gemini-offline-red` from `feature/e4b3c-gemini-provider-pilot-plan`.
 
@@ -125,3 +125,18 @@ Select-String -Path "$env:TEMP\dot-e4b3c-a-red.log" -Pattern "Test Files|Tests "
 If the branch already exists locally, `git switch feature/e4b3c-a-gemini-offline-red` and `git pull --ff-only` instead. Do **not** run a server, configure a real Gemini key, request API quota, set env flags, install SDKs or call Google.
 
 **Stop after local RED.** User sends TypeScript output and the two-suite passing/failing totals, plus failure traces if compilation/setup errors occur. Only then ask **separate user approval for E4-B3C-A offline GREEN**; still no real API use. E4-B3C-B admission/quotas, first single external trial, and student-facing integration remain independently gated. E4-B3B formal acceptance remains pending and was not implicitly granted by this authorization.
+
+## October 19, 2026 — User-run RED verified; GREEN awaits separate approval
+
+The user reported the following PowerShell results on `feature/e4b3c-a-gemini-offline-red`:
+
+- `git fetch origin` succeeded; `git switch --track origin/feature/e4b3c-a-gemini-offline-red` created and checked out the local tracking branch.
+- `git status`: **up to date with origin; clean working tree; nothing to commit**.
+- `npx tsc --noEmit`: **passed without diagnostics**.
+- `npx vitest run tests/e4b3cGeminiRequest.test.ts tests/e4b3cGeminiBoundary.test.ts --reporter=dot`: **2 failed suites; 40 failed | 5 passed (45 tests)**, total reported duration **1.17s** (transform 677ms, import 864ms, tests 316ms, environment 1ms).
+
+This is consistent with the deliberately rejecting typed `lib/exploreGeminiTransport.ts` stub and intact suites. **Only the aggregate failure counts were shared**, not failure traces; do not claim each of the 40 failures was independently inspected. TypeScript and test imports passed, so the RED checkpoint is sufficiently verified to request user approval for the next separate, offline-only GREEN implementation phase. Do not misstate these intentionally failing RED counts as a successfully completed GREEN test suite.
+
+**Next authorization gate: E4-B3C-A GREEN (offline fake HTTP only).** If separately approved, implement the new `lib/exploreGeminiTransport.ts` adapter with a mandatory injected test HTTP client, native Interactions request/response conversion, strict schema translation, bounded abort/stream handling, no retry and normalization through accepted E4-B1/E4-A unverified-human-review checks. Preserve all existing E4-A/B1/B2/B3A/B3B sources and tests, Explore student UI, Infographic, Studio, Next.js routes and `.env`. Do not use a real Google API key, SDK, global fetch fallback, provider request, quota, paid billing, or enabled endpoint.
+
+**Post-GREEN local acceptance target (arithmetic only):** **45/45 focused** and **2,658/2,658 full tests in 159 files**, clean `npx tsc --noEmit`, warning-free `npm run lint`, successful `npm run build`, and clean synchronized Git. These post-GREEN outcomes have **not** yet been observed and require user-run evidence and separate formal acceptance. E4-B3B offline GREEN remains automated-verified but formally unaccepted; any first real Gemini call, account/model/terms/quota review, local admission and later OpenAI activation all require separate authorization.
