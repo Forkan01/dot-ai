@@ -8,7 +8,6 @@ import {
   previewExploreAiMockProvider,
   type ExploreAiMockGatewayInputV1,
   type ExploreAiMockProviderPayloadV1,
-  type ExploreAiMockProviderDependenciesV1,
 } from "@/lib/exploreAiProviderGateway";
 
 const explain: ExploreAiMockGatewayInputV1={
@@ -53,7 +52,10 @@ function envelope(output:unknown=explainRecord()): unknown {
   };
 }
 function transportOf(result:unknown=envelope()) {
-  return vi.fn(async (_:ExploreAiMockProviderPayloadV1)=>result);
+  return vi.fn(async (payload:ExploreAiMockProviderPayloadV1)=>{
+    void payload;
+    return result;
+  });
 }
 function resolver(id:string) {
   return getExploreLessonFixture(id);
@@ -318,7 +320,8 @@ describe("E4-B1 RED — reject mock provider envelope attacks and invalid plans"
       .rejects.toThrow();
   });
   it("rejects injected mocked transport errors without leaking their body",async()=>{
-    const transport=vi.fn(async(_:ExploreAiMockProviderPayloadV1)=>{
+    const transport=vi.fn(async(payload:ExploreAiMockProviderPayloadV1)=>{
+      void payload;
       throw new Error("SECRET-FAKE-TOKEN provider failure");
     });
     let received="";
