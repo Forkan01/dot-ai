@@ -1,6 +1,6 @@
 # DOT AI — E4-B3C-A Gemini Interactions Adapter — Offline RED Contract v1
 
-**Status (2026-10-19): USER-AUTHORIZED SPECIFICATION + INTENTIONALLY FAILING RED TESTS ONLY. E4-B3C-A GREEN, credentials, any real Gemini call, billing/quota usage, a live route, flags, UI, merge or deployment are NOT AUTHORIZED.**
+**Status (2026-10-19): E4-B3C-A SPECIFICATION + 45 INTENTIONALLY FAILING RED TESTS STAGED (22 request/schema + 23 native response/security) after explicit user approval. User-run TypeScript and RED verification PENDING. GREEN, real Google credentials/API usage, quotas/billing, live routes, flags, UI, merge and deployment NOT AUTHORIZED.**
 
 **Branch:** `feature/e4b3c-a-gemini-offline-red` from `feature/e4b3c-gemini-provider-pilot-plan`.
 
@@ -95,3 +95,33 @@ If the branch already exists locally, `git switch feature/e4b3c-a-gemini-offline
 **After valid RED:** request new explicit approval to implement **E4-B3C-A GREEN with fake HTTP only**, preserving all accepted code and unchanged test expectations. User must independently run all focused tests, full regression (baseline **2,613** plus actual new cases, in **157** plus new test files), TypeScript, lint with 0 warnings, Next.js build and clean Git. E4-B3C-B (local one-shot/quotas), choosing model/real credential/first external Gemini request, payment/billing, actual student UI, EEA/minors deployment, merges and hosting each require separately scoped future authorization.
 
 **Current stage ends when RED files exist and are checked into the isolated branch.** Never call a real Gemini endpoint or expose a real key under RED/GREEN.
+
+
+## October 19, 2026 — RED staging and Windows handoff
+
+Exact **four new files** from `feature/e4b3c-gemini-provider-pilot-plan`:
+
+1. This spec (`docs/e4b3c-a-gemini-offline-red-contract-v1.md`).
+2. `lib/exploreGeminiTransport.ts` — TypeScript-typed, inert, fail-closed RED callback. It always throws **before invoking the supplied fake HTTP client**. No SDK, `fetch`, environment access or network imports.
+3. `tests/e4b3cGeminiRequest.test.ts` — **22 tests**: Google Interactions v1beta POST, `x-goog-api-key` fake header, trusted distinct system/user context, both-mode native schema, fixed safe generation settings, configuration rejection, immutable inputs, forged payload rejection, zero global fetch, old route isolation.
+4. `tests/e4b3cGeminiBoundary.test.ts` — **23 tests**: native `steps:[model_output]` normalization, explanation & full-lesson E4-A/B1 preview, metadata/secret privacy, no automatic approval, 429/5xx/redirects/non-JSON, declared/streamed bytes, UTF-8/JSON errors, refusals/safety/tools/multiple outputs, unknown upstream errors, timeout/no retry, source isolation.
+
+Total **45 tests in 2 new files**. Prior *observed* full regression **2,613/2,613 in 157 files**; future arithmetic-only GREEN target **2,658/2,658 in 159 files**, *not executed or verified*.
+
+Test cases intentionally assert GREEN behavior absent from the stub. The expected RED result is a mixture of behavioral failures and some passing fail-closed/source-isolation assertions. **Do not infer or claim exact RED passing/failing numbers before local Vitest.** TypeScript compilation/import must succeed; a broken test harness is **not** valid RED. Repair only newly created E4-B3C-A files, not accepted source.
+
+### PowerShell
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-a-gemini-offline-red
+git status
+
+npx tsc --noEmit
+npx vitest run tests/e4b3cGeminiRequest.test.ts tests/e4b3cGeminiBoundary.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3c-a-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3c-a-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the branch already exists locally, `git switch feature/e4b3c-a-gemini-offline-red` and `git pull --ff-only` instead. Do **not** run a server, configure a real Gemini key, request API quota, set env flags, install SDKs or call Google.
+
+**Stop after local RED.** User sends TypeScript output and the two-suite passing/failing totals, plus failure traces if compilation/setup errors occur. Only then ask **separate user approval for E4-B3C-A offline GREEN**; still no real API use. E4-B3C-B admission/quotas, first single external trial, and student-facing integration remain independently gated. E4-B3B formal acceptance remains pending and was not implicitly granted by this authorization.
