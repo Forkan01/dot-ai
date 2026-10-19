@@ -1,6 +1,6 @@
 # DOT AI — E4-B3B First Live Trial Safeguards — RED Contract v1
 
-**Status (2026-10-19): E4-B3B RED USER-VERIFIED — 49 failed / 5 passed out of 54 tests across 2 failed suites, TypeScript passed, Git clean and tracking origin. Aggregate RED matches the deliberately incomplete one-shot gate; individual failure traces not supplied. GREEN NOT AUTHORIZED. NO REAL PROVIDER HTTP, CREDENTIALS, BILLING, ROUTE ENABLEMENT, UI, MERGE OR DEPLOYMENT.**
+**Status (2026-10-19): E4-B3B OFFLINE GREEN IMPLEMENTATION STAGED after explicit user authorization. Previous RED user-verified: 49 failed / 5 passed out of 54 tests; TypeScript clean. Post-implementation local GREEN tests, TypeScript, ESLint, full regression, build and Git status PENDING. No live HTTP client, real credentials, billing, Next.js live route, flags, UI, merge or deployment. Formal E4-B3B acceptance PENDING.**
 
 **Isolated branch:** `feature/e4b3b-explore-first-live-red`, based on accepted E4-B3A plus the E4-B3B planning document from `feature/e4b3b-explore-first-live-test-plan`.
 
@@ -194,3 +194,40 @@ These aggregate results are consistent with intentionally unfinished, fail-close
 No new route may be enabled or created, and no real HTTP connection, provider API key, billing, environment flags, UI, merge or deployment is authorized. Preserve accepted E4-A/B1/B2/B3A and all other established product boundaries. Fix only genuine harness defects, if any, in **new E4-B3B tests/spec** without weakening meaningful checks.
 
 **Projected full GREEN target (arithmetic only): 54/54 E4-B3B focused and 2,613/2,613 full tests across 157 files**, with warning-free ESLint, clean TypeScript, successful Next.js production build and clean Git — none yet verified after GREEN. User-run GREEN and a separate formal 100% acceptance gate will remain necessary. The eventual *first billable call* requires yet another specific user approval, model/pricing/budget, provider-side controls and privacy consent.
+
+
+## October 19, 2026 — GREEN implemented (offline simulation only), not yet verified
+
+Following user approval of **E4-B3B GREEN** after their TypeScript-clean 49-failed/5-passed RED run, the new isolated `lib/exploreAiLiveTrialGate.ts` now implements:
+
+- Fail-closed `enabled` + development + explicit single-call authorization + simulated provider-limit confirmation.
+- Exact HTTP local port 3000, same-origin `POST`, exact `/api/ai/explore/live` path and safe Host/forwarded/fetch-site headers; this is an **in-memory test handler, NOT a registered Next.js route**.
+- At most 4,096 JSON UTF-8 body bytes; exact six first-trial JSON keys, both independent consent booleans, and fixed `explain-object` / `circuit-components` / `switch` benign prompt.
+- Server-only **offline-test-model** sentinel and `offline-` synthetic credential placeholder, a required injected simulated `dispatch`, trusted fixture resolver and input token counter. No real secret read and **no global network fallback**.
+- Checked integer micro-USD preflight estimate: trusted input token count + **policy** maximum output token count, conservative simulated token prices and server cap, all before fake dispatch. No client overrides or retries.
+- An in-memory single-use permit consumed *before awaiting* a callback, including concurrent/double-submission/failure paths. This is **not durable across multiple processes or restarts** and must never be treated as actual provider-side spending enforcement.
+- `AbortSignal.timeout` + bounded simulated async callback, input/output usage/model validation, sanitized private in-process cost receipt, and a failure receipt with unknown tokens rather than fabricated zero cost.
+- Review-only B1/E4-A proposal validation, unchanged canonical two-role structured schema, no scene changes, no persistence, no auto-approval and no raw provider/account metadata returned over HTTP.
+
+**Important future-live blocker:** Accepted E4-B1's typed payload still sets `max_output_tokens:4096`, even when the separate offline policy uses a lower output-use estimate such as `256`. E4-B3B GREEN checks reported fake usage against the policy but **does not change the provider request's actual output-token cap**. Because this new gate has no real provider connection, it cannot spend money. Before *any* later real call, an independently approved, technically enforced server-owned output limit, accurate compatible live model, real usage metering and upstream billing controls must be designed and validated. The `providerHardLimitConfirmed` boolean is a *simulated test prerequisite*, not proof of a configured provider hard limit.
+
+**Source check:** GitHub compare against the user-verified RED doc checkpoint `a65f9eb6b664b0b1d3efa04634bbeba80a63a192` showed only the **new E4-B3B gate file** changed for runtime code; the 54 RED tests and all previously accepted source remained unchanged. This documentation status is the only additional modified file.
+
+**Local GREEN tests have NOT been executed or claimed passing by the assistant.** User to verify target **54/54 focused**, **2,613/2,613 full regression across 157 files** (arithmetic only, not real observed counts), `npx tsc --noEmit`, `npm run lint` with zero errors/warnings, `npm run build`, and clean synchronized Git.
+
+### Windows PowerShell — GREEN validation
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts
+npx tsc --noEmit
+npm run lint
+
+npx vitest run
+npm run build
+git status
+```
+
+If any test fails, share its name/actual assertion and TypeScript/lint output. Repair within **new E4-B3B files only**, retaining the 54 assertions and frozen E4-A/B1/B2/B3A modules. Passing automated checks would make E4-B3B GREEN ready for a **separate formal 100% user acceptance**; it would **NOT authorize a real OpenAI call**, additional billing, API credentials, live route, user UI, merge or deployment.
