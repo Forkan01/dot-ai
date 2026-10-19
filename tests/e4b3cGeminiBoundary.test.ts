@@ -302,11 +302,11 @@ describe("E4-B3C-A RED — Gemini failure, refusal, network and stream protectio
     } finally { spy.mockRestore(); }
   });
   it("keeps imported Gemini adapter fully separate from accepted routes and UI", () => {
-    const module = read("lib/exploreGeminiTransport.ts");
+    const adapterSource = read("lib/exploreGeminiTransport.ts");
     for (const forbidden of [
       "globalThis.fetch(", "process.env", '"use client"', "localStorage",
       "OPENAI_API_KEY", "GEMINI_API_KEY", "createExploreOpenAiTransport(",
-    ]) expect(module).not.toContain(forbidden);
+    ]) expect(adapterSource).not.toContain(forbidden);
     for (const path of [
       "app/api/ai/explore/route.ts", "lib/exploreAiMockHttp.ts",
       "lib/exploreAiLiveTrialGate.ts", "lib/exploreOpenAiTransport.ts",
