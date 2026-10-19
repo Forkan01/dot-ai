@@ -1,6 +1,6 @@
 # DOT AI — E4-B1 Mocked Explore Provider Gateway Specification v1
 
-**Status (2026-10-19): E4-B1 SPEC + 74 INTENTIONALLY FAILING RED TESTS STAGED; user-run RED pending. GREEN NOT authorized. No network/provider/key/UI/route/merge/deployment.**
+**Status (2026-10-19): E4-B1 RED USER-VERIFIED — 41 failed | 33 passed (74 tests, 2 failed files) in a clean synchronized checkout. GREEN NOT authorized. No network/provider/key/UI/route/merge/deployment.**
 
 This isolated milestone was explicitly approved for **specification and RED preparation** after formal acceptance of E4-A and creation of the E4-B provider integration plan. Branch: `feature/e4b1-explore-mocked-provider-gateway` based on `feature/e4b-explore-ai-provider-plan`. This is a strictly **provider-independent mock test boundary**, not live OpenAI access.
 
@@ -139,3 +139,25 @@ The GitHub branch comparison against the accepted E4-B planning branch was check
 **User-run RED checkpoint:** follow the PowerShell commands in §6 and report `Test Files`, `Tests`, duration, plus any unexpected import-resolution/TypeScript/setup issues. A genuine behavioral RED result is required before asking for new GREEN implementation authorization. If any test fails due to a broken test fixture rather than an intentionally throwing stub, repair only these NEW E4-B1 files and repeat RED; never treat setup errors as valid RED.
 
 No request has been sent to any model provider, no API key requested, and no new endpoint or student UI has been introduced.
+
+
+## October 19, 2026 — User-verified E4-B1 RED checkpoint
+
+The user fetched and switched to `feature/e4b1-explore-mocked-provider-gateway`, confirmed `git pull --ff-only` was current and `git status` showed a clean synchronized working tree, then executed:
+
+```powershell
+npx vitest run tests/e4b1ExploreMockProviderPayload.test.ts tests/e4b1ExploreMockProviderBoundary.test.ts --reporter=dot *> "$env:TEMP\dot-e4b1-red.log"
+Select-String -Path "$env:TEMP\dot-e4b1-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+Observed aggregate output:
+
+- **Test Files: 2 failed (2)**
+- **Tests: 41 failed | 33 passed (74 total)**
+- **Duration: 1.16s**; transform 532ms, import 713ms, tests 133ms.
+- Both new test suites executed, and the mixed RED/pass result is consistent with intentionally throwing new gateway functions and negative/frozen-source tests. The user supplied only summary counts, not individual stack traces; do **not** claim each failure was audited.
+- A redundant second `git switch --track` produced a branch-already-exists message after the first `git switch` had successfully created the tracked local branch. It is not an import/setup failure.
+
+**Formal conclusion: E4-B1 RED checkpoint verified by user report. STOP here until the user explicitly approves E4-B1 GREEN.** If approved, implement **only** the mock-only server-side E4-B1 gateway on this isolated branch, without default global fetch, real OpenAI API, environment variables, credentials, new HTTP routes, UI, merge, deployment or billing. Preserve accepted E1–E4-A source/tests. Do not weaken tests to force GREEN.
+
+Projected eventual passing suite: **74/74 E4-B1 focused, 2,450/2,450 full regression across 151 files**; this is arithmetic, **not** an observed GREEN result.
