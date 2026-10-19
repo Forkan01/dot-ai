@@ -1,6 +1,6 @@
 # DOT AI — E4-B3B First Live Trial Safeguards — RED Contract v1
 
-**Status (2026-10-19): E4-B3B GREEN USER-RUN PARTIAL — 53/54 focused (1 concurrency failure), 2,612/2,613 full tests in 157 files (same concurrency failure), TypeScript/lint/build passed, Git clean. TARGETED CONCURRENCY CORRECTION STAGED, post-fix verification PENDING. No live HTTP client, credentials, billing, real route, flags, UI, merge or deployment. Formal E4-B3B acceptance PENDING.**
+**Status (2026-10-19): E4-B3B AUTOMATED GREEN USER-VERIFIED — 54/54 focused tests across 2 suites; full regression 2,613/2,613 across 157 files; TypeScript passed; ESLint 0 errors/0 warnings; Next.js production build passed (7/7 static pages); Git clean and synchronized. FORMAL E4-B3B USER ACCEPTANCE PENDING. No live provider HTTP, credentials, billing, real route activation, UI, merge or deployment.**
 
 **Isolated branch:** `feature/e4b3b-explore-first-live-red`, based on accepted E4-B3A plus the E4-B3B planning document from `feature/e4b3b-explore-first-live-test-plan`.
 
@@ -263,3 +263,27 @@ git status
 ```
 
 No real provider request, external credentials, billing, endpoint activation, UI change or deployment is authorized or introduced. User must separately grant formal acceptance after successful local verification; do not advance to live usage.
+
+
+## October 19, 2026 — Post-concurrency-fix GREEN fully verified; await formal user acceptance
+
+The user provided a complete Windows PowerShell log after pulling latest commit `0b01df9` on `feature/e4b3b-explore-first-live-red`:
+
+- `git pull --ff-only`: fast-forward `e901ec5..0b01df9`, changing only `lib/exploreAiLiveTrialGate.ts` and this E4-B3B spec.
+- Focused `npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts`: **2/2 suites passed, 54/54 tests** (admission **28/28**, receipt **26/26**), duration **1.05 seconds**.
+- `npx tsc --noEmit`: **passed without diagnostics**.
+- `npm run lint`: **passed with zero errors and zero warnings**.
+- Full `npx vitest run`: **157/157 suites passed; 2,613/2,613 tests passed**, duration **47.26 seconds**.
+- `npm run build`: Next.js **16.3.5** production build compiled, passed TypeScript, and generated **7/7 static pages**. Existing routes listed are `/api/ai/explore`, `/api/ai/infographic` and `/api/ai/plan` (none is the proposed `/api/ai/explore/live` route).
+- Final `git status`: **branch up to date with origin; clean working tree**.
+- Existing Vite config-loader ESM/CommonJS warning is a non-blocking **Vitest warning**, not an ESLint warning.
+
+**The previous one failing concurrent double-submission test is now passing, unmodified.** The synchronous temporary `admissionPending` reservation eliminates the scheduling race before streamed body validation; the final one-use permit still becomes irrevocable only once admitted to simulated dispatch.
+
+**Result: all user-run E4-B3B OFFLINE GREEN automated acceptance criteria met. READY FOR FORMAL USER ACCEPTANCE, but explicit 100% acceptance has NOT yet been provided.** Freeze existing code/tests and keep RED/GREEN results traceable. Do not mark formally accepted or begin any live work until distinct user action.
+
+### Future live-usage blockers remain open
+
+Passing 2,613 offline tests does **not** mean DOT can safely make a billable model request. Accepted E4-B1 payload specifies `max_output_tokens:4096`, while an E4-B3B simulated policy may estimate against a lower cap such as `256`. No technical code enforcing a lower *actual* provider request cap has been authorized/implemented. The current in-memory permit is not durable across processes/restarts; fake token counter and fake `providerHardLimitConfirmed` configuration are not provider proofs; no real model/strict-schema verification, current pricing approval, privacy confirmation, actual project-scoped credential, usage metering, budget hard stop or live-only route exists.
+
+Any E4-B3B live testing must be a separately scoped and **specifically user-authorized** future milestone, with exact provider model/pricing, one-time billable amount, data-to-send, provider-side hard limits and actual one-use admission. E4-C UI, merge and deployment remain unauthorized.
