@@ -1,6 +1,6 @@
 # E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
 
-**Status (2026-10-20): E4-B3C-B RED USER-VERIFIED — 45 expected behavioral failures and 6 passes in 51 tests across 2 suites; test-harness TS2322 fix subsequently passed TypeScript (`npx tsc --noEmit`) and RED tests were rerun with both correct file arguments. Offline GREEN NOT AUTHORIZED. No real Gemini/OpenAI calls, keys, quotas, charges, provider routes, UI, merge or deployment.**
+**Status (2026-10-20): E4-B3C-B OFFLINE GREEN IMPLEMENTATION STAGED after explicit user approval. RED baseline user-verified: 45 failed / 6 passed of 51 across 2 suites, TypeScript clean. Post-GREEN TypeScript/ESLint/focused & full Vitest/build/Git verification PENDING; 100% formal GREEN acceptance PENDING. No real Gemini/OpenAI API calls, credentials, actual quota or billing use, provider route, UI change, merge or deployment.**
 
 **Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
 
@@ -206,3 +206,47 @@ The user provided a full local `npx vitest run tests/e4b3cBLocalAdmission.test.t
 Only on separate user approval, implement server-injected free-tier **synthetic** quota gates, local origin/POST and UTF-8/body validation, explicit dual consent and server acknowledgement, one-shot concurrency reservation, fixed switch-explanation proposal through existing E4-A/B1 validation, bounded token/timeout behavior and sanitized private receipts. Preserve both 51 RED tests and all previously accepted DOT/adapter code unless a genuine isolated test-harness defect is discovered and explicitly explained.
 
 **Post-GREEN user-run targets (not yet observed):** 51/51 focused, 2,709/2,709 full in 161 test files (arithmetic projection), passing TypeScript, ESLint zero errors/warnings, successful Next.js build and clean Git. No real Gemini API request, user credentials, paid quota, persistent one-shot mechanism or actual provider-native output-token reduction is implemented/authorized by this gate.
+
+
+## October 20, 2026 — E4-B3C-B offline GREEN staged, local verification pending
+
+Following **valid user-verified RED (45 failed, 6 passed of 51)**, the user explicitly approved E4-B3C-B GREEN implementation **offline with injected fake responses only**.
+
+Changes for this stage were intentionally limited to:
+
+- `lib/exploreGeminiLocalAdmission.ts`: replace the RED placeholder with implementation of the preexisting typed contract.
+- This Markdown file: record GREEN source changes and user-run acceptance commands.
+
+**The two E4-B3C-B test files remain untouched**: `tests/e4b3cBLocalAdmission.test.ts` (24 tests) and `tests/e4b3cBQuotaAndReceipt.test.ts` (27 tests). E4-B3C-A's formally accepted `lib/exploreGeminiTransport.ts`, prior E4-A/B1/B2/B3A, E4-B3B, Infographic, Studio and all routes remain frozen.
+
+### GREEN implementation details
+
+1. **Independent server-owned prerequisites:** `enabled`, `isDevelopment`, `serverAuthorizedOneCall`, `userReviewedOutboundContext` must all be true; absent or false produces 403. These are **test-injected booleans**, not actual live human consent.
+2. **Local-only HTTP simulation:** exact HTTP `localhost` or `127.0.0.1` port `3000` and path `/api/ai/explore/gemini-trial`, matching `Origin`, safe Host/forwarded metadata and same-origin fetch-site. Requires POST JSON; rejects LAN/public, methods, media types and unwanted query/fragment.
+3. **Request safety:** declared and streamed body bytes capped at the policy maximum of 4096; fatal UTF-8, JSON object/field closure; only the fixed `circuit-components/switch` explanation prompt and two independent explicit request-body consents. No arbitrary provider, schema, budget, tooling, scripts, automatic application or user uploads.
+4. **Synchronous one-use reservation:** `pending` reserved before first async body read; simultaneous request receives 409. Preflight-invalid calls release reservation; valid simulated provider dispatch sets irrevocable per-instance `consumed` before the dispatch. A simulated error, timeout or refusal cannot retry/reset it.
+5. **Synthetic quota and native-cap *simulation* only:** check free-tier sentinel and integer remaining RPM/RPD/TPM, policy max input <=2048, output <=256, body <=4096, timeout <=20000ms, fixed simulated model `gemini-3.8-flash`. Require bounded trusted token counter and pass `allowedOutputTokens` to the **injected** fake dispatch; no real quota confirmation.
+6. **Existing DOT proposal validator:** regenerate canonical E4-B1 payload from trusted authored `getExploreLessonFixture`-compatible resolver, accept one fake provider result, check synthetic usage, and pass its output through unchanged E4-B1 and E4-A semantic validation. Return only `proposal`, `requiresApproval:true`, `warning`; always `unverified` and never auto-apply, mutate scenes or render generated commands.
+7. **Private sanitized receipt:** in-memory receipt reports accepted/rejected simulated status and bounded token counts or `null`; no credentials, raw provider metadata, upstream error strings or quota state in the HTTP response. Error responses carry no-store, Vary Origin and nosniff.
+8. **No real networking:** the new module does **not** import a Gemini SDK, use global network requests, environment variables, real API keys, UI wiring or a Next.js route.
+
+**Important unsolved LIVE blockers:** This gate is in-memory only (not durable across process restart, hot reload or multiple servers), and the accepted Gemini Interactions adapter still sends actual `generation_config.max_output_tokens:4096` in its native request. Passing a **256 simulation cap** as the third argument of a fake callback does **not** lower the native provider cap or prove billing protection. Real-tier/model/terms, actual quota and structured schema compatibility remain unverified. These require their own separately approved design, RED/GREEN and one-off live-request authorization.
+
+### Required user-run verification on the current branch
+
+```powershell
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b3cBLocalAdmission.test.ts tests/e4b3cBQuotaAndReceipt.test.ts
+npx tsc --noEmit
+npm run lint
+
+npx vitest run
+npm run build
+git status
+```
+
+**Targets only; NOT yet measured after GREEN:** **51/51 focused** and **2,709/2,709 full tests across 161 suites**, TypeScript clean, ESLint **0 errors/0 warnings**, production build and clean synchronized Git. If a focused test fails, report the exact failed case/error; only change the new module or a genuine isolated new-test harness defect, without weakening expected security assertions.
+
+After fully passing local checks, request **formal E4-B3C-B 100% user acceptance**. Do **not** advance automatically to live Gemini secret configuration, API calls, real project/quota or billing changes, routes, UI, merges, deployment or public minors/EEA services.
