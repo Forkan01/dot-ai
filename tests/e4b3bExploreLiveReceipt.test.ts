@@ -189,14 +189,13 @@ describe("E4-B3B RED — human-reviewed outputs and private simulated usage rece
 
 describe("E4-B3B RED — consumed one-shot, malformed provider usage and no retry", () => {
   it("rejects missing provider usage and keeps the one-shot consumed", async () => {
-    const s = setup({ dispatch: async () => result(responseEnvelope(), undefined) });
-    // Explicitly absent metadata, not the default usage fixture.
-    const absent = setup({ dispatch: async () => ({
+    const fake = vi.fn(async (): Promise<ExploreAiLiveTrialDispatchResultV1> => ({
       response: responseEnvelope(), usage: undefined as never,
-    }) });
-    expect((await absent.gate.handle(request())).status).toBe(502);
-    expect((await absent.gate.handle(request())).status).toBe(409);
-    expect(s.dispatch).not.toHaveBeenCalled();
+    }));
+    const s = setup({ dispatch: fake });
+    expect((await s.gate.handle(request())).status).toBe(502);
+    expect((await s.gate.handle(request())).status).toBe(409);
+    expect(fake).toHaveBeenCalledTimes(1);
   });
   it("rejects invalid, fractional, negative or excessive output usage", async () => {
     const invalid: unknown[] = [
@@ -223,14 +222,19 @@ describe("E4-B3B RED — consumed one-shot, malformed provider usage and no retr
     }) });
     expect((await s.gate.handle(request())).status).toBe(502);
   });
-  it("rejects simulated actual usage above the approved micro-USD cap", async () => {
+  it("rejects actual simulated usage above the server's pre-approved cost cap", async () => {
+    const fake = vi.fn(async (): Promise<ExploreAiLiveTrialDispatchResultV1> =>
+      result(responseEnvelope(), {
+        model: "offline-test-model", inputTokens: 2048, outputTokens: 256,
+      }));
     const s = setup({
       policy: { ...POLICY, maxCostMicroUsd: 150 },
-      dispatch: async () => result(responseEnvelope(), {
-        model: "offline-test-model", inputTokens: 2048, outputTokens: 256,
-      }),
+      dispatch: fake,
     });
-    expect((await s.gate.handle(request())).status).toBe(403);
+    // 100 preflight input tokens + 256 max output fit within 150 micro-USD,
+    // while reported 2048 input + 256 output must fail closed after dispatch.
+    expect((await s.gate.handle(request())).status).toBe(502);
+    expect(fake).toHaveBeenCalledTimes(1);
   });
   it("rejects an incomplete fake provider envelope without an unverified preview", async () => {
     const s = setup({ dispatch: async () => result({ status: "incomplete", output: [] }) });
