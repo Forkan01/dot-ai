@@ -1,6 +1,6 @@
 # DOT AI — E4-B3B First Live Trial Safeguards — RED Contract v1
 
-**Status (2026-10-19): E4-B3B OFFLINE GREEN IMPLEMENTATION STAGED after explicit user authorization. Previous RED user-verified: 49 failed / 5 passed out of 54 tests; TypeScript clean. Post-implementation local GREEN tests, TypeScript, ESLint, full regression, build and Git status PENDING. No live HTTP client, real credentials, billing, Next.js live route, flags, UI, merge or deployment. Formal E4-B3B acceptance PENDING.**
+**Status (2026-10-19): E4-B3B GREEN USER-RUN PARTIAL — 53/54 focused (1 concurrency failure), 2,612/2,613 full tests in 157 files (same concurrency failure), TypeScript/lint/build passed, Git clean. TARGETED CONCURRENCY CORRECTION STAGED, post-fix verification PENDING. No live HTTP client, credentials, billing, real route, flags, UI, merge or deployment. Formal E4-B3B acceptance PENDING.**
 
 **Isolated branch:** `feature/e4b3b-explore-first-live-red`, based on accepted E4-B3A plus the E4-B3B planning document from `feature/e4b3b-explore-first-live-test-plan`.
 
@@ -231,3 +231,35 @@ git status
 ```
 
 If any test fails, share its name/actual assertion and TypeScript/lint output. Repair within **new E4-B3B files only**, retaining the 54 assertions and frozen E4-A/B1/B2/B3A modules. Passing automated checks would make E4-B3B GREEN ready for a **separate formal 100% user acceptance**; it would **NOT authorize a real OpenAI call**, additional billing, API credentials, live route, user UI, merge or deployment.
+
+
+## October 19, 2026 — User-run GREEN: one concurrent-admission failure; narrow fix staged
+
+The user uploaded a complete post-GREEN local PowerShell log after pulling `e901ec5` on `feature/e4b3b-explore-first-live-red`:
+
+- `npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts`: **53/54 passed**; receipt suite **26/26**, admission suite **27/28**.
+- Sole failure, **unchanged RED test** `denies concurrent double submissions before a slow fake dispatcher returns`, `tests/e4b3bExploreLiveAdmission.test.ts:350`: expected status **409**, received **502**. The scenario starts two requests without waiting for the first stream read; the second can reach the one-use permit before the first.
+- `npx tsc --noEmit`: **passed** without diagnostics.
+- `npm run lint`: **passed**, no errors or warnings.
+- `npx vitest run`: **2,612/2,613 tests passed in 157 files (156 suites passed, 1 failed)**, with the *same* concurrent-admission failure only. No accepted previous suite failed.
+- `npm run build`: **successful** Next.js 16.3.5 production build, static pages **7/7**; the existing Explore mock-only HTTP route remains unconnected to the new gate.
+- `git status`: clean, synchronized with origin.
+- Vite native config-loader advisory is independent and nonblocking.
+
+**Diagnosis:** The single-use `consumed` flag was set after awaiting body-stream parsing. Both concurrent calls saw `consumed:false` before their first await; whichever parsing completed first could consume the permit, leaving the other to wait until the simulated one-second timeout and return 502. Thus the intended first-in request was not guaranteed priority.
+
+**Constrained fix staged in `lib/exploreAiLiveTrialGate.ts` only:** add `admissionPending`, synchronously deny 409 when either `admissionPending` or `consumed` is set, and reserve pending status *before the first body-stream await*. Release `admissionPending` in `finally` for invalid/incomplete and finished requests. Continue consuming the actual `consumed` one-shot permit only after all trusted validation and preflight succeed, and never restore it after dispatch/failure. No test case or security assertion removed. This also preserves 400/403/405/413/415/503 for non-concurrent invalid calls and leaves retry/fake provider semantics unchanged.
+
+**Do not claim post-fix GREEN yet.** User must pull the fix and rerun focused test, TypeScript, ESLint, full regression, production build, final Git status. Expected outcome is **54/54 focused** and **2,613/2,613 full**, but these results are not yet observed.
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3bExploreLiveAdmission.test.ts tests/e4b3bExploreLiveReceipt.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+No real provider request, external credentials, billing, endpoint activation, UI change or deployment is authorized or introduced. User must separately grant formal acceptance after successful local verification; do not advance to live usage.
