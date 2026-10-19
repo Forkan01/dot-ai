@@ -1,0 +1,145 @@
+# E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
+
+**Status (2026-10-19): Specification and 51 intentionally failing RED tests staged after explicit user approval. User-run RED / TypeScript verification PENDING. No GREEN authorization. No actual Gemini or OpenAI calls, account changes, keys, quota consumption, costs, routes, configuration, UI, merge or deployment.**
+
+**Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
+
+## 1. Accepted and frozen baseline
+
+- **E4-B3C-A Gemini adapter**: 100% formally user-accepted; 45/45 focused and full 2,658/2,658 tests in 159 files, TypeScript + ESLint clean, Next.js build successful. `lib/exploreGeminiTransport.ts` remains **injected HTTP-only** and accepts only synthetic test secrets. It has **no live provider connection or route**.
+- **E4-A/B1/B2/B3A**, DOT particle engine, Explore, Infographic and Studio are frozen.
+- **E4-B3B** OpenAI-oriented local simulation is automated GREEN-verified but **not separately formally accepted**. It is a reference for understanding synchronous one-shot races, not an authorized module to modify/reuse for live Gemini.
+- Gemini may be evaluated in an adult developer private setting in future, but **no free-tier account eligibility or model access** is proven by this RED milestone. Google terms for public EEA users and minors remain a release blocker. See `docs/e4b3c-b-gemini-local-admission-plan-v1.md`.
+
+**The user has approved E4-B3C-B specification and intentionally failing RED tests, not code functionality or a live trial.** Every new behavior remains deliberately absent.
+
+## 2. New isolated files — exactly four
+
+1. This Markdown specification.
+2. `lib/exploreGeminiLocalAdmission.ts`: typed, inert RED-only gate. Disabled/non-dev requests return **403** with no-store/same-origin-safe headers. Enabled handling throws an explicit RED placeholder error **without calling even the supplied fake dispatcher**. No network fallback, secrets, environment reads, Next.js route or UI imports.
+3. `tests/e4b3cBLocalAdmission.test.ts`: **24 tests**, covering authority/origin, consent, body limits, single-use dispatch, concurrent call reservation and route isolation.
+4. `tests/e4b3cBQuotaAndReceipt.test.ts`: **27 tests**, covering *synthetic* project quota/usage, token restrictions, simulated response normalization, sanitation and no retry.
+
+Total new tests: **51 in two new suites**. Last actually observed baseline: 2,658/2,658 across 159 files. Arithmetic-only future GREEN expectation (not executed): **2,709 tests across 161 suites**.
+
+## 3. Proposed GREEN-only contract (DO NOT IMPLEMENT WITHOUT A NEW YES)
+
+### A. Typed API (staged now, behavior stub only)
+
+```ts
+export interface ExploreGeminiQuotaSnapshotV1 {
+  readonly tier: "free";
+  readonly requestsPerMinuteRemaining: number;
+  readonly requestsPerDayRemaining: number;
+  readonly inputTokensPerMinuteRemaining: number;
+}
+
+export interface ExploreGeminiLocalPolicyV1 {
+  readonly maxInputTokens: number;   // <= 2048
+  readonly maxOutputTokens: number;  // <= 256, simulated dispatch cap only
+  readonly maxRequestBytes: number;  // <= 4096
+  readonly timeoutMs: number;        // <= 20000
+}
+
+export interface ExploreGeminiLocalUsageV1 {
+  readonly model: string;
+  readonly inputTokens: number;
+  readonly outputTokens: number;
+}
+
+export type ExploreGeminiLocalDispatchV1 = (
+  payload: ExploreAiMockProviderPayloadV1,
+  signal: AbortSignal,
+  allowedOutputTokens: number
+) => Promise<{
+  readonly response: unknown;
+  readonly usage: ExploreGeminiLocalUsageV1;
+}>;
+
+export interface ExploreGeminiLocalAdmissionOptionsV1 {
+  readonly enabled: boolean;
+  readonly isDevelopment: boolean;
+  readonly serverAuthorizedOneCall: boolean;
+  readonly userReviewedOutboundContext: boolean;
+  readonly model: string; // test-only gemini-3.8-flash sentinel
+  readonly quota?: ExploreGeminiQuotaSnapshotV1;
+  readonly policy?: ExploreGeminiLocalPolicyV1;
+  readonly resolveLesson?: (lessonId: string) => ExploreLessonV1 | null;
+  readonly countInputTokens?: (payload: ExploreAiMockProviderPayloadV1) => number;
+  readonly dispatch?: ExploreGeminiLocalDispatchV1; // fake callback only
+}
+
+export interface ExploreGeminiLocalReceiptV1 {
+  readonly status: "accepted" | "rejected";
+  readonly model: string;
+  readonly inputTokens: number | null;
+  readonly outputTokens: number | null;
+  readonly quotaChecked: boolean;
+}
+
+export function createExploreGeminiLocalAdmission(
+  options: ExploreGeminiLocalAdmissionOptionsV1
+): {
+  handle(request: Request): Promise<Response>;
+  readPrivateReceipt(): ExploreGeminiLocalReceiptV1 | null;
+};
+```
+
+This interface is a **simulation-only harness**, not a provider access credential, true rate-limit source, billing controller or real provider output cap.
+
+### B. Strict local/request gates
+
+- `enabled === true`, `isDevelopment === true`, `serverAuthorizedOneCall === true`, and `userReviewedOutboundContext === true` are independent server-injected prerequisites. Simulated bool values **do not prove human consent**, which needs a separate user-visible live approval later.
+- Restrict `Request` to local HTTP `http://127.0.0.1:3000/api/ai/explore/gemini-trial` or same-path `http://localhost:3000`; require matching exact Origin, correct Host/forwarded authority, safe fetch-site metadata and POST with JSON. An in-memory Request test is **not** a Next.js HTTP route or authentication mechanism.
+- Read <= 4096 bytes with strict UTF-8 and safe Content-Length, including streamed size. Reject malformed/extra JSON keys and any non-frozen intent. The exact six-body-key intent includes **two independent client confirmations**, `consentToExternalTransmission:true` and `confirmOneRequest:true`, plus `mode:"explain-object"`, `lessonId:"circuit-components"`, `objectId:"switch"` and the fixed benign prompt `Explain the switch in this circuit.`
+- Reject caller-specified provider/model, price, tier, API key, endpoint, tool configuration, scripts, scene mutations, schema or arbitrary prompt.
+- **Synchronously set a temporary admission reservation before the first awaited body read**, so two simultaneous calls cannot both pass. On valid guarded fake dispatch, irreversibly consume the one-shot permit. A refused, failed, timed-out, 429 or ambiguous dispatched request never resets it; invalid preflight requests may release the temporary reservation. No automatic retries, queueing or background calls.
+- The gate and accepted Gemini adapter stay **unconnected**. It may not import `fetch`, Google SDK, real credentials, browser storage, or old server routes.
+
+### C. Synthetic quota and tokens
+
+- Require a server-injected **free-tier synthetic quota snapshot**, safe integer remaining RPM/RPD/TPM counters. Reject missing/invalid tier, missing/NaN/fractional/negative counters before fake dispatch (503); zero RPM/RPD or insufficient remaining TPM for a valid counted request yields fail-closed 429.
+- Require server-owned canonical `buildExploreAiMockPayload` from accepted B1 and `getExploreLessonFixture`. Reject untrusted lesson and schema alterations; never transmit raw dot/particle allocations, user files or account data.
+- Check trusted `countInputTokens` with integer bounds 1..2048 and <= synthetic TPM. Validate offline test-only `model:"gemini-3.8-flash"`, config `maxOutputTokens:1..256`, `maxRequestBytes:1..4096`, `timeoutMs:1..20000`; all price/free-tier assumptions remain synthetic and are not a real Google quota check.
+- Pass the configured `maxOutputTokens` to an **injected fake dispatch as a third argument** to prove the offline limit is not ignored. **CRITICAL LIVE BLOCKER:** The formally accepted `lib/exploreGeminiTransport.ts` still emits native `generation_config.max_output_tokens:4096`. No RED/GREEN B3C-B simulation changes that real provider setting or guarantees free billing. Before a live API request, the native cap needs separate design/RED/GREEN and specific user permission.
+- No raw provider credentials in tests. Enforce valid returned synthetic usage model, input <= 2048 and output <= policy cap; fail closed if missing/invalid. A private receipt may report only status, model, observed token numbers or `null`, and `quotaChecked` = **simulated preflight only**; it cannot mean Google API Studio confirmed quota.
+- Browser-visible HTTP success contains exactly `{proposal,requiresApproval:true,warning}`; accepted E4-B1/E4-A remain authoritative and `evidenceStatus:"unverified"`. Provider refusal/tool/incomplete/multiple messages or semantic mismatch yields sanitized failure, no scene changes. Errors do not leak upstream text, private usage or quota details.
+
+### D. Expected statuses in simulated unit tests
+
+| Situation | Expected status |
+| --- | --- |
+| Disabled, non-dev, unauthorized, remote/unsafe origin | 403 |
+| Invalid method | 405 |
+| Non-JSON media | 415 |
+| Oversized body / excessive trusted input token count | 413 |
+| Invalid client consent/prompt/JSON or invalid measured token count | 400 |
+| Missing/invalid trusted dependencies, policy or quota snapshot | 503 |
+| Empty RPM/RPD or insufficient remaining TPM | 429 |
+| Duplicate/concurrent/previously dispatched request | 409 |
+| Fake upstream/usage/semantic failure or timeout | 502 |
+| One valid fake request, unverified E4-A review | 200 |
+
+All HTTP responses should include `Cache-Control:no-store`, `Vary:Origin`, and `X-Content-Type-Options:nosniff`.
+
+## 4. Actual first real Gemini trial remains a separate distant gate
+
+A RED/GREEN simulation does not verify account terms, quotas, model access, output-schema compatibility, usage prices, consent or project billing. Google's Gemini terms concerning EEA public clients and under-18 users must be addressed before DOT serves school students. A live trial additionally needs: inspected current AI Studio project tier and RPM/TPM/RPD, reviewed exact serialized outbound instructions/context, user-provisioned secure key, technically enforced native output cap, durable one-use admission across dev restarts or an approved controlled process, disabled-by-default local access, and **separate explicit permission for exactly one actual provider call**. The user has not given that permission.
+
+## 5. Handoff — verify RED locally before seeking GREEN approval
+
+**Check Git branch and TypeScript first.** The next focused Vitest should show actual behavior-driven RED failures from the inert stub, not errors in module imports or the test harness. Some fail-closed/source-isolation tests may pass in RED. Do not invent exact failure counts.
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-b-gemini-admission-red
+git status
+
+npx tsc --noEmit
+npx vitest run tests/e4b3cBLocalAdmission.test.ts tests/e4b3cBQuotaAndReceipt.test.ts --reporter=dot *> "$env:TEMP\dot-e4b3c-b-red.log"
+Select-String -Path "$env:TEMP\dot-e4b3c-b-red.log" -Pattern "Test Files|Tests " | Select-Object -Last 3
+```
+
+If the local branch already exists, `git switch feature/e4b3c-b-gemini-admission-red` and `git pull --ff-only`.
+
+When the user reports TypeScript-clean RED results, request **separate E4-B3C-B GREEN approval** limited to the **new** admission module and specification. The GREEN target is **51/51** focused and **2,709/2,709** full regression across **161** suites (mathematical forecast, not measured), warning-free lint, clean TypeScript, Next.js build and clean Git. No real provider calls, account actions, secrets, live routes, UI, merge or deployment will follow automatically.
