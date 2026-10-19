@@ -1,6 +1,6 @@
 # E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
 
-**Status (2026-10-19): E4-B3C-B RED tests STAGED, first local TypeScript run BLOCKED by one new-test type-inference error at tests/e4b3cBLocalAdmission.test.ts:185 (TS2322). Narrow test-harness correction committed; post-fix TypeScript and RED verification PENDING. 51 RED tests remain unchanged in intent/assertions. No GREEN authorization; no real Gemini/OpenAI calls, keys, quota consumption, billing, routes, UI, merge or deployment.**
+**Status (2026-10-20): E4-B3C-B RED USER-VERIFIED — 45 expected behavioral failures and 6 passes in 51 tests across 2 suites; test-harness TS2322 fix subsequently passed TypeScript (`npx tsc --noEmit`) and RED tests were rerun with both correct file arguments. Offline GREEN NOT AUTHORIZED. No real Gemini/OpenAI calls, keys, quotas, charges, provider routes, UI, merge or deployment.**
 
 **Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
 
@@ -185,3 +185,24 @@ git status
 ```
 
 The correct next milestone is **valid behavior-driven RED** with TypeScript passing and nonzero expected test failures from the inert gate, after which **separate E4-B3C-B offline GREEN approval** is required. Do not mark RED passed or implement GREEN based on this compiler-error output alone.
+
+## October 20, 2026 — Corrected RED run verified; wait for GREEN permission
+
+The user provided a full local `npx vitest run tests/e4b3cBLocalAdmission.test.ts tests/e4b3cBQuotaAndReceipt.test.ts` log with **correctly separated test file arguments**. Results:
+
+- `tests/e4b3cBLocalAdmission.test.ts`: **24 executed; 21 failed, 3 passed**.
+- `tests/e4b3cBQuotaAndReceipt.test.ts`: **27 executed; 24 failed, 3 passed**.
+- **Total: 2 failed suites, 45 failed | 6 passed (51)**; run duration **777ms**.
+- The failing cases predominantly stop at `lib/exploreGeminiLocalAdmission.ts:81`, the explicit deliberate RED-only `throw new Error("E4-B3C-B RED placeholder: offline Gemini admission not implemented")`. The concurrent double-submission case reports a missing status 409 because the rejected placeholder is caught and treated as an error rather than a Response. **This is consistent with missing RED-stage behavior, not a failed import or test suite setup.**
+- The user's immediately preceding post-correction `npx tsc --noEmit` passed without diagnostics; `git status` was clean/synchronized after that command. The latest detailed Vitest paste did not separately repeat `git status`, so local Git cleanliness is grounded in the preceding user output.
+- The Vite CJS/native config-loader advisory is nonblocking and not an ESLint warning.
+
+**Result: E4-B3C-B RED is user-verified and its tests are ready for an independently approved offline GREEN implementation.** No original assertions need weakening. **Formal E4-B3C-A acceptance** remains intact; E4-B3B remains automated-verification-only, formally pending.
+
+**Next explicit approval request:** 
+
+> Do you approve E4-B3C-B GREEN implementation, strictly in the new `lib/exploreGeminiLocalAdmission.ts` module and milestone documentation, with fake-only injected dispatch, no actual Gemini connection, new routes, keys, charges, quota usage, UI or deployment?
+
+Only on separate user approval, implement server-injected free-tier **synthetic** quota gates, local origin/POST and UTF-8/body validation, explicit dual consent and server acknowledgement, one-shot concurrency reservation, fixed switch-explanation proposal through existing E4-A/B1 validation, bounded token/timeout behavior and sanitized private receipts. Preserve both 51 RED tests and all previously accepted DOT/adapter code unless a genuine isolated test-harness defect is discovered and explicitly explained.
+
+**Post-GREEN user-run targets (not yet observed):** 51/51 focused, 2,709/2,709 full in 161 test files (arithmetic projection), passing TypeScript, ESLint zero errors/warnings, successful Next.js build and clean Git. No real Gemini API request, user credentials, paid quota, persistent one-shot mechanism or actual provider-native output-token reduction is implemented/authorized by this gate.
