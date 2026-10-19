@@ -1,6 +1,6 @@
 # DOT AI — E4-A Explore AI Planning Contract Specification v1
 
-**Status: E4-A SPEC + RED TESTS STAGED (2026-10-19). User-run RED checkpoint pending. GREEN implementation, provider access, UI wiring, merging and deployment NOT authorized.**
+**Status: E4-A RED USER-VERIFIED (2026-10-19): 29 failed | 32 passed (61 tests in 2 failed files), clean synchronized Git. GREEN implementation, provider access, UI wiring, merging and deployment NOT YET AUTHORIZED.**
 
 ## 1. Goal and accepted baseline
 
@@ -142,3 +142,16 @@ Select-String -Path "$env:TEMP\dot-e4a-red.log" -Pattern "Test Files|Tests " | S
 If local branch is unknown after fetching, use `git switch --track origin/feature/e4a-explore-ai-planning-contract` instead. Expect **intentional RED failures** because the three exported functions currently throw. The actual number of failed/passed tests is unknown until user-run Vitest. Report the exact summary and any unexpected import/TypeScript/setup error. **Do not run tests in a production environment or place an API key in source.**
 
 **STOP after RED results.** Do not start GREEN, API access, E4 UI, any merge or deployment until the user reviews this scoped contract and separately authorizes implementation. RED failures are not a product regression; accepted E1/E2/E3 files remain untouched.
+
+## October 19, 2026 — RED verification observed; GREEN authorization pending
+
+The user fetched and checked out `feature/e4a-explore-ai-planning-contract`, confirmed `git pull --ff-only` was current and the working tree clean, then ran the two new E4-A RED test files:
+
+- **Test Files: 2 failed (2)**.
+- **Tests: 29 failed | 32 passed (61 total)**.
+- **Duration: 1.20s** (transform 910ms, import 1.09s, tests 120ms).
+- The later optional `git switch --track origin/feature/e4a-explore-ai-planning-contract` reported that the branch already exists; it was redundant because the earlier branch switch succeeded, not an indication of a checkout or testing failure.
+
+This observed RED count is consistent with three deliberately throwing exported placeholders and fail-closed test cases that already pass. The user provided the aggregate summary, not the individual failure assertions, so do not claim a per-case failure audit. The accepted E1/E2/E3-A–G runtime and old test suite have not been changed.
+
+**STOP**: The user's prior authorization was explicitly **E4-A specification and RED-test preparation only**. Implement GREEN only after separate approval. If approved, GREEN scope remains confined to the isolated pure `lib/exploreAiPlanningContract.ts` with only necessary corrections to newly staged E4-A tests/spec for actual contract inconsistencies; no provider, UI, routing, Infographic, Studio, merge, deployment, or API spending. Verify focused/full tests, lint, TypeScript, build and clean Git before independent acceptance.
