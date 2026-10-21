@@ -315,7 +315,7 @@ git status
 | E4-B3C-B synthetic quota/receipt | **27/27** passed; all seven invalid usage samples returned HTTP 502 |
 | `npx tsc --noEmit` | Passed without diagnostics |
 | `npm run lint` | Passed without reported errors or warnings |
-| `npm run build` | Next.js 16.3.5 production build succeeded; seven app routes generated |
+| `npm run build` | Next.js 16.3.5 production build succeeded; route summary listed eight routes (including `/_not-found`), with seven static pages generated |
 | `git status` | Branch synchronized with origin and working tree clean **before acceptance cleanup** |
 
 The Vite `configLoader: 'native'` compatibility advisory was present but did not fail tests or lint. The unexpected HTTP 200 in the initial 50/51 attempt was a **test-helper default-parameter issue**, not a confirmed admission-implementation defect: explicitly passing `undefined` previously replaced missing provider usage with a valid fallback. The narrow `fakeResult(...args)` helper fix preserves explicit undefined, all malformed-input cases, and all original security assertions.
