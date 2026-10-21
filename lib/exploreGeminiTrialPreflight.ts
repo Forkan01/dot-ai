@@ -72,6 +72,7 @@ export interface GeminiTrialConsentV1 {
   readonly adultDeveloperExplicitApproval: boolean;
   readonly confirmExactlyOnePotentialCall: boolean;
   readonly issuedAtEpochMs: number;
+  readonly nowEpochMs: number; // Injected TEST clock, not trusted server time.
   readonly expiresAtEpochMs: number;
 }
 
