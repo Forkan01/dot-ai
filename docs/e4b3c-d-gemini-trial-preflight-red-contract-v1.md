@@ -1,7 +1,7 @@
 # E4-B3C-D — Gemini Developer Trial Preflight: Planning and RED Contract v1
 
 **Date:** 2026-10-21  
-**Status:** RED STAGED ONLY — pending user-run TypeScript, ESLint, behavior-driven Vitest, build and clean Git verification. No GREEN logic has been implemented.  
+**Status (2026-10-21): E4-B3C-D RED USER-VERIFIED — 9 intentionally failing behavior tests and 18 passing tests (27 total; 2 suites). TypeScript, ESLint, Next.js build and Git checks passed. Offline GREEN implementation remains PENDING separate explicit user approval; no live Google connection, credentials, persistent ledger or account changes.**  
 **Branch:** feature/e4b3c-d-gemini-trial-preflight-red  
 **Accepted frozen baseline:** E4-B3C-C OFFLINE GREEN (formally user-accepted), **2,739/2,739** passing tests across 163 files, TypeScript/ESLint/build clean.
 
@@ -103,3 +103,26 @@ git status
 **If a new test fails due to static TypeScript checking or a test-harness bug, repair only new files and reverify RED.** Do not relax a safety assertion to make RED "green."
 
 **Next formal permission:** After the user verifies behavior-driven RED, separately request approval for E4-B3C-D **OFFLINE GREEN** limited to the new preflight module and this documentation. Even later GREEN acceptance does not approve Google account access, credential setup, persistent storage provisioning, live API requests, deployment, merges or public release.
+
+
+## 6. October 21, 2026 — behavior-driven RED formally verified by user
+
+The user supplied a Windows PowerShell transcript on branch `feature/e4b3c-d-gemini-trial-preflight-red` (origin-tracking, clean working tree). Actual observed results:
+
+| Verification | User-observed result |
+| --- | --- |
+| `npx tsc --noEmit` | Passed, no diagnostics |
+| `npm run lint` | Passed with no reported errors or warnings |
+| Focused `npx vitest run tests/e4b3cDTrialEvidence.test.ts tests/e4b3cDProjectClaim.test.ts` | **9 expected behavioral failures, 18 passing tests (27 executed in 2 suites), 912ms** |
+| Trial evidence suite | **3 expected failures, 12 passes (15)** |
+| Project claim suite | **6 expected failures, 6 passes (12)** |
+| `npm run build` | Next.js 16.3.5 production compile, TypeScript and static page generation passed |
+| `git status` | Up-to-date branch, clean working tree before this documentation-only commit |
+
+All nine failures were caused by the intentionally inert RED functions returning `blocked` where a future offline GREEN `checklist-ready-offline` or `claimed-offline` response is expected; the retry test also correctly demonstrates that the RED stub has not yet invoked the injected ledger. No import/TypeScript failure was shown. The Vite native config-loader advisory was nonblocking.
+
+**RED gate disposition:** Valid behavior-driven RED, ready for **separate E4-B3C-D OFFLINE GREEN user approval**. Do not implement any GREEN logic before explicit permission.
+
+The next authorized implementation, if separately approved, is limited to `lib/exploreGeminiTrialPreflight.ts` and milestone documentation: synthetic manual-evidence validation, exact preview digest, bounded hypothetical cost check, strict local/adult audience review, and project-scoped one-shot reservation using **only an injected mock/durable-ledger interface**. No SDK, HTTP request, Google AI Studio access, keys, real project quota/billing lookups, account changes, deployed persistence, routes, UI, merge or release.
+
+**Important:** The prior full **2,739/2,739** regression baseline was verified on E4-B3C-C; no full test suite was rerun in this RED verification. Later GREEN target is mathematically **2,766/2,766 across 165 suites**, not yet measured. A simulated ledger does not establish real cross-worker durability. Live Gemini trial: **NOT AUTHORIZED**.
