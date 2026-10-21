@@ -1,6 +1,6 @@
-# E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
+# E4-B3C-B — Gemini Local Admission and Quota Safety: RED → OFFLINE GREEN Contract v1
 
-**Status (2026-10-21): E4-B3C-B OFFLINE GREEN NEAR-VERIFIED — first focused run 50/51 passed (24/24 local admission; 26/27 quota/receipt), TypeScript and ESLint passed; sole failure was a new TEST HELPER default-parameter bug that replaced explicit missing (`undefined`) simulated usage with a valid fixture. Narrow test-helper correction committed, all 51 assertions unchanged. Focused/full tests and build on fixed revision PENDING; formal 100% acceptance PENDING. No real Gemini/OpenAI calls, credentials, actual quota/billing, provider routes, UI, merge or deployment.**
+**Status (2026-10-21): E4-B3C-B OFFLINE GREEN — FORMALLY USER-ACCEPTED.** User's Windows verification passed: **2,709/2,709 tests in 161 suites**, TypeScript, ESLint, Next.js production build, and clean synchronized Git (before documentation/test-log cleanup). All **51/51** E4-B3C-B tests passed as part of the full run (24 local admission + 27 quota/receipt). No actual Gemini/OpenAI requests, credentials, real quota/billing validation, provider routes, UI wiring, merge, or deployment. Later cleanup removes only temporary test logging; re-running verification on that final cleanup revision is still recommended.
 
 **Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
 
@@ -11,7 +11,7 @@
 - **E4-B3B** OpenAI-oriented local simulation is automated GREEN-verified but **not separately formally accepted**. It is a reference for understanding synchronous one-shot races, not an authorized module to modify/reuse for live Gemini.
 - Gemini may be evaluated in an adult developer private setting in future, but **no free-tier account eligibility or model access** is proven by this RED milestone. Google terms for public EEA users and minors remain a release blocker. See `docs/e4b3c-b-gemini-local-admission-plan-v1.md`.
 
-**The user has approved E4-B3C-B specification and intentionally failing RED tests, not code functionality or a live trial.** Every new behavior remains deliberately absent.
+**Historical RED-stage note (superseded by the 2026-10-21 offline GREEN acceptance below):** The user has approved E4-B3C-B specification and intentionally failing RED tests, not code functionality or a live trial.** Every new behavior remains deliberately absent.
 
 ## 2. New isolated files — exactly four
 
@@ -300,3 +300,39 @@ git status
 ```
 
 **Expected but not verified yet:** focused **51/51**, full **2,709/2,709 across 161 files**, zero TypeScript/ESLint errors/warnings, production build successful and clean/synchronized Git. Do not mark 100% complete or authorize real Gemini keys/network/quota/billing. Formal acceptance and later live-readiness gates require separate explicit approval.
+
+
+## October 21, 2026 — E4-B3C-B OFFLINE GREEN formally accepted (final milestone record)
+
+**Acceptance:** The user explicitly approved **formal 100% E4-B3C-B offline GREEN acceptance and narrowly scoped test/documentation cleanup** after reviewing the full local verification output. This acceptance is limited to the existing offline simulated admission and fake-dispatch harness, not a real Gemini trial.
+
+### User-observed verification on `feature/e4b3c-b-gemini-admission-red`
+
+| Gate | User-observed result |
+| --- | --- |
+| `npx vitest run` | **161/161 suites, 2,709/2,709 tests passed** (52.23 seconds) |
+| E4-B3C-B local admission | **24/24** passed |
+| E4-B3C-B synthetic quota/receipt | **27/27** passed; all seven invalid usage samples returned HTTP 502 |
+| `npx tsc --noEmit` | Passed without diagnostics |
+| `npm run lint` | Passed without reported errors or warnings |
+| `npm run build` | Next.js 16.3.5 production build succeeded; seven app routes generated |
+| `git status` | Branch synchronized with origin and working tree clean **before acceptance cleanup** |
+
+The Vite `configLoader: 'native'` compatibility advisory was present but did not fail tests or lint. The unexpected HTTP 200 in the initial 50/51 attempt was a **test-helper default-parameter issue**, not a confirmed admission-implementation defect: explicitly passing `undefined` previously replaced missing provider usage with a valid fallback. The narrow `fakeResult(...args)` helper fix preserves explicit undefined, all malformed-input cases, and all original security assertions.
+
+### Accepted cleanup after successful verification
+
+- Remove only the temporary `console.log` diagnostics and unused case index from `tests/e4b3cBQuotaAndReceipt.test.ts`; **do not** remove the corrected `fakeResult` argument-presence distinction, change expected HTTP statuses or alter 51 assertions.
+- Record this formal acceptance in this milestone document.
+- **No production module, adapter, route, UI, secrets, merge, or deployment changes.** The accepted behavior remains frozen until the user separately approves a new scope.
+- This narrow cleanup was committed **after** the user's complete verification run; verification on the cleanup commit is **not yet user-observed**. Recommended check: pull, run both focused suites, full Vitest, TypeScript, ESLint, build and Git status.
+
+### Boundaries and future, separately approved milestones
+
+1. **Live provider output cap remains unsafe to assume from the simulation.** The accepted `lib/exploreGeminiTransport.ts` still constructs native `generation_config.max_output_tokens:4096`, while this offline gate passes a **synthetic** output cap <=256 to a fake callback. A production-native cap requires separately approved design/RED/GREEN.
+2. **Actual Google quota, free-tier model availability, API terms and prices are not verified.** Simulated RPM/RPD/TPM counters and private receipts offer no provider-side or financial guarantees.
+3. **The permit is process-local and not persistent** across reloads, restarts or multiple server instances. Durable one-use safety and explicit user-visible reviewed outbound-context consent are separate live blockers.
+4. **No actual API key, SDK/network attachment, live Next.js endpoint, request, quota usage, billing change or release** is permitted by this acceptance. Public EEA/minor use and provider policy concerns remain unresolved.
+5. A **future live-readiness safety specification** may be proposed, but it must not be implemented, merged, deployed or used to send an actual call without an independent explicit user approval.
+
+**Milestone disposition:** E4-B3C-B OFFLINE GREEN: **FORMALLY ACCEPTED**. Live Gemini trial: **NOT AUTHORIZED**.
