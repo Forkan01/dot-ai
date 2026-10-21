@@ -51,10 +51,13 @@ function fakeEnvelope(candidate: unknown = explanation()) {
     }],
   };
 }
-function fakeResult(
-  response: unknown = fakeEnvelope(),
-  usage: unknown = { model: "gemini-3.8-flash", inputTokens: 100, outputTokens: 32 },
-): ExploreGeminiLocalDispatchResultV1 {
+function fakeResult(...args: [response?: unknown, usage?: unknown]): ExploreGeminiLocalDispatchResultV1 {
+  const response = args[0] === undefined ? fakeEnvelope() : args[0];
+  // Preserve an explicitly passed undefined as missing provider usage.
+  // A default parameter would silently replace it with valid synthetic usage.
+  const usage = args.length < 2
+    ? { model: "gemini-3.8-flash", inputTokens: 100, outputTokens: 32 }
+    : args[1];
   return { response, usage: usage as ExploreGeminiLocalUsageV1 };
 }
 function makeRequest(): Request {
