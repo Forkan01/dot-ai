@@ -242,11 +242,9 @@ describe("E4-B3C-B RED — approved DOT preview, private accounting and one-call
       { model: "gemini-3.8-flash", inputTokens: 100, outputTokens: 1.5 },
       { model: "gemini-3.8-flash", inputTokens: 100, outputTokens: 257 },
     ];
-    for (const [caseIndex, usage] of invalid.entries()) {
+    for (const usage of invalid) {
       const s = setup({ dispatch: async () => fakeResult(fakeEnvelope(), usage) });
-      const result = await s.gate.handle(makeRequest());
-      console.log("Simulated invalid usage case", caseIndex, usage, "HTTP status:", result.status);
-      expect(result.status).toBe(502);
+      expect((await s.gate.handle(makeRequest())).status).toBe(502);
       const receipt = s.gate.readPrivateReceipt();
       expect(receipt?.status).toBe("rejected");
       expect(receipt?.inputTokens).toBeNull();
