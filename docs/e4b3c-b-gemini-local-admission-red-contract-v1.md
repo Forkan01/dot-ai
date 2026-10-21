@@ -1,6 +1,6 @@
 # E4-B3C-B — Gemini Local Admission and Quota Safety: RED Contract v1
 
-**Status (2026-10-20): E4-B3C-B OFFLINE GREEN IMPLEMENTATION STAGED after explicit user approval. RED baseline user-verified: 45 failed / 6 passed of 51 across 2 suites, TypeScript clean. Post-GREEN TypeScript/ESLint/focused & full Vitest/build/Git verification PENDING; 100% formal GREEN acceptance PENDING. No real Gemini/OpenAI API calls, credentials, actual quota or billing use, provider route, UI change, merge or deployment.**
+**Status (2026-10-21): E4-B3C-B OFFLINE GREEN NEAR-VERIFIED — first focused run 50/51 passed (24/24 local admission; 26/27 quota/receipt), TypeScript and ESLint passed; sole failure was a new TEST HELPER default-parameter bug that replaced explicit missing (`undefined`) simulated usage with a valid fixture. Narrow test-helper correction committed, all 51 assertions unchanged. Focused/full tests and build on fixed revision PENDING; formal 100% acceptance PENDING. No real Gemini/OpenAI calls, credentials, actual quota/billing, provider routes, UI, merge or deployment.**
 
 **Branch:** `feature/e4b3c-b-gemini-admission-red`, created directly from the completed E4-B3C-B planning branch `feature/e4b3c-b-gemini-safety-plan` (user commit `deb60bd`).
 
@@ -250,3 +250,53 @@ git status
 **Targets only; NOT yet measured after GREEN:** **51/51 focused** and **2,709/2,709 full tests across 161 suites**, TypeScript clean, ESLint **0 errors/0 warnings**, production build and clean synchronized Git. If a focused test fails, report the exact failed case/error; only change the new module or a genuine isolated new-test harness defect, without weakening expected security assertions.
 
 After fully passing local checks, request **formal E4-B3C-B 100% user acceptance**. Do **not** advance automatically to live Gemini secret configuration, API calls, real project/quota or billing changes, routes, UI, merges, deployment or public minors/EEA services.
+
+
+## October 21, 2026 — GREEN 50/51 locally; correct only malformed-usage fixture default
+
+After the approved offline GREEN implementation, the user supplied these Windows PowerShell outputs on branch `feature/e4b3c-b-gemini-admission-red`:
+
+- `git pull --ff-only`: already up to date; `git status`: tracking origin, working tree clean at that point.
+- Focused Vitest on both E4-B3C-B suites: **1 failed / 1 passed suite; 50 tests passed, 1 failed of 51**. `tests/e4b3cBLocalAdmission.test.ts` **24/24 passed**; `tests/e4b3cBQuotaAndReceipt.test.ts` **26/27 passed**.
+- The sole failing case: **"rejects missing or malformed simulated provider usage, never guessing zeros"**, at `tests/e4b3cBQuotaAndReceipt.test.ts:244`: received HTTP **200** instead of required **502**.
+- `npx tsc --noEmit` passed with no diagnostics; `npm run lint` completed without reported errors/warnings.
+- Full `npx vitest run` and `npm run build` **not yet shown** for this GREEN revision.
+
+**Root cause verified in the newly introduced test helper, not the admission module:**
+
+```ts
+function fakeResult(
+  response: unknown = fakeEnvelope(),
+  usage: unknown = { model: "gemini-3.8-flash", inputTokens: 100, outputTokens: 32 },
+) { /* ... */ }
+```
+
+The negative test iterates over `[undefined, null, {}, NaN, negative, fractional, over-cap ...]` and invokes `fakeResult(fakeEnvelope(), usage)`. **Explicitly passing `undefined` activates JavaScript's default parameter**, replacing the intended invalid usage with a valid object. The gate then correctly returns success. The fix **must not remove the `undefined` negative test, relax the expected 502 assertion, or change the admission module**.
+
+**Committed isolated helper correction:** `tests/e4b3cBQuotaAndReceipt.test.ts` only, using rest arguments to distinguish **omitted** usage from **explicit undefined** usage:
+
+```ts
+function fakeResult(...args: [response?: unknown, usage?: unknown]): ExploreGeminiLocalDispatchResultV1 {
+  const response = args[0] === undefined ? fakeEnvelope() : args[0];
+  const usage = args.length < 2
+    ? { model: "gemini-3.8-flash", inputTokens: 100, outputTokens: 32 }
+    : args[1];
+  return { response, usage: usage as ExploreGeminiLocalUsageV1 };
+}
+```
+
+This preserves all 27 quota tests including all malformed-usage cases, and all 24 local admission tests. **No existing assertions, accepted code, security semantics, provider transport, UI or routes were modified.** The prior local Git-clean observation was before these GitHub updates.
+
+**Require post-fix user rerun before declaring GREEN:**
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cBLocalAdmission.test.ts tests/e4b3cBQuotaAndReceipt.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Expected but not verified yet:** focused **51/51**, full **2,709/2,709 across 161 files**, zero TypeScript/ESLint errors/warnings, production build successful and clean/synchronized Git. Do not mark 100% complete or authorize real Gemini keys/network/quota/billing. Formal acceptance and later live-readiness gates require separate explicit approval.
