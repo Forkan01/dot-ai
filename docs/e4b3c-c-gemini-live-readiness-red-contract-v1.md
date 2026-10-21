@@ -1,7 +1,7 @@
 # E4-B3C-C — Gemini Live-Readiness Safety: Specification and RED Contract v1
 
 **Date:** 2026-10-21  
-**Status:** RED STAGED — intentionally inert, pending local TypeScript and behavior-driven RED verification.  
+**Status:** BEHAVIOR-DRIVEN RED VERIFIED on 2026-10-21 (11 expected fails, 19 passes of 30); TypeScript/build/Git clean. Five new-scaffold ESLint warnings were observed and narrowly corrected without enabling behavior; warning-free rerun is pending.  
 **Branch:** feature/e4b3c-c-gemini-live-readiness-red  
 **Starting baseline:** User-formally-accepted E4-B3C-B OFFLINE GREEN, 2,709/2,709 tests in 161 suites; TypeScript, ESLint, Next.js build passed and synchronized working tree clean.
 
@@ -111,3 +111,20 @@ git status
 Expected: TypeScript/lint/build pass; both new suites execute with expected feature-absent RED assertion failures; no network calls. STOP if tests fail due to TypeScript/import/missing-fixture errors and repair only the new RED scaffolding/tests before GREEN approval.
 
 **Next milestone gate:** After the user shares a valid RED log, ask separately whether the user approves **E4-B3C-C OFFLINE GREEN implementation limited to the new readiness module/documentation**. Never automatically implement GREEN, merge, request a key, access Google AI Studio, deploy, or call Gemini.
+
+
+## 7. October 21, 2026 — observed local RED run and harmless warning cleanup
+
+**User-provided Windows terminal verification (before the below warning-only cleanup):**
+- Branch tracked origin and Git working tree was clean after pulling new four-file RED milestone.
+- `npx tsc --noEmit` passed with no diagnostics.
+- `npx vitest run tests/e4b3cCLiveReadiness.test.ts tests/e4b3cCOneShotApproval.test.ts`: **2 failing suites, 11 failed | 19 passed (30)** in 860ms. The readiness suite had **6 deliberate failures, 12 passes**; the approval suite had **5 deliberate failures, 7 passes**.
+- All eleven failures were **behavioral expectations** against inert placeholder return values: expected `reviewable` or `reserved-offline`, received `blocked`. No imports/types failed and no unplanned external request was observed by the explicit network-isolation tests.
+- `npm run build` succeeded with Next.js 16.3.5, including TypeScript and static page generation.
+- `npm run lint` reported **0 errors, 5 warnings**: new RED scaffold intentionally-unused `_payload`, `_options`, `_preview`, `_approval`, `_ledger` under `@typescript-eslint/no-unused-vars`; renaming arguments with underscores did not suppress that rule in the project's ESLint configuration. This is a zero-warning-quality cleanup, **not** a test or functional failure.
+
+**Narrow cleanup committed after user verification:** Added explicit `void` statements for these five intentionally unused parameters **inside only the two inert functions in `lib/exploreGeminiLiveReadiness.ts`**. No tests, policies, assertions, existing code, network routes, provider configuration, or function results changed. Both functions still unconditionally return blocked and `dispatchAllowed:false`; no ledger is called.
+
+**Verification gate after cleanup:** The earlier observed behavior-driven RED result stands, but lint/TypeScript/build and focused Vitest results **have not yet been re-run by the user on the cleanup commit**. Require `git pull --ff-only`, `npx tsc --noEmit`, `npm run lint`, focused Vitest (expect 11 RED fails/19 passes), `npm run build`, `git status`.
+
+**Next permission boundary:** Once warning-free RED is verified, request explicit **OFFLINE GREEN-only** approval before implementing either function. This user-uploaded RED log is not such approval. No real Gemini request, credentials, billing, deployment, merge, public/minor access, or production live dispatch is authorized.
