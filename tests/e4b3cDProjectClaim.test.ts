@@ -84,8 +84,8 @@ describe("E4-B3C-D RED — offline project-wide durable-claim contract", () => {
   it("rejects a blocked or falsely provider-verified preflight before touching storage", async () => {
     for (const value of [
       BLOCKED,
-      checklist({ providerVerified: true as false }),
-      checklist({ dispatchAllowed: true as false }),
+      checklist({ providerVerified: true as unknown as false }),
+      checklist({ dispatchAllowed: true as unknown as false }),
     ]) {
       const store = ledger();
       expect((await claimGeminiTrialProjectOffline(value, consent(), store)).status).toBe("blocked");
