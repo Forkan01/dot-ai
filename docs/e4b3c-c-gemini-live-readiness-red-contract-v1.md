@@ -1,0 +1,113 @@
+# E4-B3C-C — Gemini Live-Readiness Safety: Specification and RED Contract v1
+
+**Date:** 2026-10-21  
+**Status:** RED STAGED — intentionally inert, pending local TypeScript and behavior-driven RED verification.  
+**Branch:** feature/e4b3c-c-gemini-live-readiness-red  
+**Starting baseline:** User-formally-accepted E4-B3C-B OFFLINE GREEN, 2,709/2,709 tests in 161 suites; TypeScript, ESLint, Next.js build passed and synchronized working tree clean.
+
+## 1. Permission and hard scope
+
+The user said "ok lets do it" to **start E4-B3C-C with specification and RED tests only**. This is **not** approval for GREEN logic, real Gemini API requests, credentials, billing configuration, Google AI Studio changes, HTTP routes, merged code, UI wiring, public student access or deployment.
+
+Allowed additions ONLY:
+1. This versioned specification.
+2. A new **inert, offline-only, fail-closed TypeScript interface scaffold** in lib/exploreGeminiLiveReadiness.ts, necessary for importing types during the RED test stage.
+3. New tests/e4b3cCLiveReadiness.test.ts: native provider request shape, account and terms review, trusted context digest, fail-closed safety.
+4. New tests/e4b3cCOneShotApproval.test.ts: exact human-reviewed digest, expiration, atomic durable-claim contract, replay and concurrency.
+
+Freeze all existing lib modules, the E4-B3C-A adapter, E4-B3C-B admission code, every existing test, the DOT particle/Explore/Infographic/Studio UI, routes, configuration, secrets and project settings. No external network and no provider SDK in any new module.
+
+**Important:** A TypeScript-only RED scaffold is NOT an implementation. Success-path unit tests must fail by assertion against the inert blocked result; compile errors or import resolution failures do NOT count as a valid RED milestone.
+
+## 2. Current exact technical gap
+
+- E4-B1's trusted canonical payload deliberately requests max_output_tokens = 4096.
+- The accepted E4-B3C-A injected offline Interactions adapter translates that value into native generation_config.max_output_tokens = 4096, a provider-side setting. It must remain frozen in this RED milestone.
+- The accepted E4-B3C-B local gate passes maxOutputTokens <= 256 to an **injected fake callback only**. It is not connected to that adapter and does not lower the native limit.
+- Thus, a future actual request MUST NOT be assembled by assuming the 256 fake-callback parameter controls Google's native token generation. The separately reviewed live-ready body must contain generation_config.max_output_tokens <= 256 and must explicitly reject 4096, zero, fractions, NaN, negative or nonfinite caps.
+- Google documents that max_output_tokens also counts thinking tokens; small caps can cause an incomplete model result. Truncation must fail closed with no retry, not trigger an automatically larger second request.
+- The literal gemini-3.8-flash currently appears in the offline tests and Google's 2026 Interactions examples. This does NOT establish that the user's project can access it, that it has free quota, or that it supports the exact strict response schema.
+
+Existing transport URL and request serialization are **review artifacts**, not permissions to use Google. New live-readiness module must have no default HTTP client or credential input.
+
+## 3. Current external provider constraints (reviewed 2026-10-21)
+
+Review official docs again immediately before any later live test:
+- Interactions API native GenerationConfig output cap: https://ai.google.dev/api/interactions-api
+- Interactions reasoning and possible truncation: https://ai.google.dev/gemini-api/docs/thought-signatures
+- Gemini project/model RPM, TPM and RPD limits: https://ai.google.dev/gemini-api/docs/rate-limits
+- Gemini billing tier, spend caps, time-lag warnings and actual tier: https://ai.google.dev/gemini-api/docs/billing
+- Gemini Additional Terms (effective 2026-03-23): https://ai.google.dev/gemini-api/terms
+- API key security (server-only, restricted key, never Git/client): https://ai.google.dev/gemini-api/docs/api-key
+
+Current Terms distinguish direct developer testing from API Clients: **API Clients available to people in the EEA, Switzerland and UK may use only Paid Services**; API Clients directed toward or likely accessed by under-18s are prohibited. The user’s long-term school-oriented DOT product must NOT be connected to Gemini or exposed to minors under the current Terms. Private adult developer testing and future distribution eligibility are separate reviews. Free-tier support for a developer in the EEA does NOT authorize an unpaid public EEA client.
+
+The provider describes free and paid tiers, active limits in AI Studio, and project-scoped quota; account-specific model access and rates cannot be inferred from test fixtures. Provider spend caps and usage reporting are not a guarantee that a user cannot incur charges or that an ambiguous attempt cost nothing. Free-tier content handling can allow Google use for service improvement; synthetic educational text only for any separately approved future trial.
+
+## 4. Proposed future GREEN behaviors (NOT APPROVED)
+
+### A. Reviewable provider-native preview; offline only
+
+Function: prepareGeminiLiveTrialReview(payload, options).
+
+Inputs must be **server-controlled** and typed; accept E4-B1's unchanged trusted canonical two-role planning payload and an **adult/private/development-only** offline review snapshot. A review snapshot is a human attestation for a future checklist, not live Google API evidence.
+
+Require:
+- enabled = true, isDevelopment = true, reviewed account snapshot present.
+- model must match the reviewed account model; never trust caller-provided model, endpoint, API key, tier, schema, budget or tool requests.
+- tier is reviewed free or paid, actual quota counters are finite nonnegative safe integers; at least 1 RPM/RPD and TPM >= strictly measured input tokens.
+- maxInputTokens positive <= 2048, countedInputTokens positive integer <= maxInputTokens; maxNativeOutputTokens positive integer <= 256.
+- review of current Google AI Studio project, billing state, applicable current terms, data use, adult private audience and region restrictions. **Do not treat self-reported booleans as technical proof**; outside-the-app manual checks still required.
+- no public-facing client in this first private developer gate; expressly reject public EEA free use and any under-18 audience even when paid.
+- reconstruct and exactly validate trusted outbound instructions/fixture/context/schema; no raw particles, files, mutable scene commands, tools or user-supplied system instructions.
+- construct **native** Interactions body with generation_config.max_output_tokens set to the bounded approved cap (<=256); keep store=false, stream=false, background=false, tools=[]; preserve strict schema/roles.
+- never depend on or mutate the accepted E4-B3C-A adapter. A new purpose-built live-ready body **preview** is safer than silently changing the accepted 4096 compatibility contract.
+- canonical deterministic UTF-8 JSON serialization and SHA-256 digest of the **exact body** that would be transmitted. Digest must be recomputed before any prospective admission and bound to the reviewed immutable bytes.
+- return status "reviewable" with body/digest ONLY to private trusted developer-side review. Both "reviewable" and "blocked" have dispatchAllowed=false. Do not expose a provider key or account details in browser-visible payloads.
+
+The RED scaffold always returns status "blocked"; tests expect the future reviewable behavior and therefore intentionally fail now.
+
+### B. Reviewed approval plus one-shot atomic reservation; offline only
+
+Function: reserveGeminiTrialOffline(preview, approval, ledger).
+
+- Require status="reviewable" from the trusted preview, digest == SHA-256(serialized exact body), exact same user-reviewed digest, explicit one-potential-call consent, and a finite strictly valid expiry that has not passed.
+- The approval used in tests is a **synthetic fixture**, not the user's authorization for a live request. An actual live action additionally requires a separate explicit user permission in a later conversation.
+- Require a **server-owned injected atomic persistent ledger** implementing consumeOnce(digest): Promise<boolean>, with compare-and-consume across *all* workers and restarts. The RED tests use a shared in-memory fake solely to prove call semantics; they CANNOT demonstrate production persistence or durability.
+- One successful atomic claim yields "reserved-offline" (dispatchAllowed=false); replay, concurrent race loser, claim error, unavailable storage, stale approval, changed request bytes, or already claimed permit yields "blocked".
+- A failed, timed-out, 429, incomplete or ambiguous subsequent real upstream attempt must NOT release a consumed permit or automatically retry. Provider billing/usage data or errors must never appear in public error responses.
+- The contract's reservation does **not** send anything. No HTTP client or network dispatch is accepted in this API.
+- Future production persistence choice, threat model, crash-safe transactional guarantees, per-project/per-user identity, audit log redaction and expiration lifecycle need separate review.
+
+### C. Live-call gate remains entirely outside this milestone
+
+NO real request is possible via either function. A later live trial requires its own user-approved code path, verified project/model/tier/quotas/current terms, specific content inspection, secure key provision, verified native request cap and failure policy, auditable one-use persistence, and a second explicit authorization for EXACTLY ONE actual provider request. Do not add a development HTTP route, environment read, provider HTTP SDK, key creation or billing step under this milestone.
+
+## 5. RED test matrix
+
+**New tests only.** No existing assertions may be weakened.
+
+- Native-preview suite: positive adult/private offline request and bounded native cap (must fail in RED), canonical roles/schema/body/digest (must fail in RED), guard failures for missing/unsafe review, mismatched models, malformed/exhausted synthetic counters and input tokens, prohibited public EEA/minor context, injected fields, and no network or new route wiring (some are expected to pass in RED).
+- One-shot approval suite: positive offline reservation and one claim, exact digest match, explicit approval and expiry, persisted-ledger contract with replay and concurrent tasks, error sanitation and no dispatch (some expected fail/some pass in RED).
+
+Valid RED means: compiler clean; test runner executes suites; nonzero **behavioral** failed assertions expected because scaffold is deliberately inert; previously accepted 2,709 tests unaffected; lint and build still pass; clean Git after pull. No exact projected failures or total suite count should be stated as observed until run.
+
+## 6. Local RED verification handoff
+
+From the existing synchronized E4-B3C-B checkout:
+
+~~~powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-c-gemini-live-readiness-red
+git status
+
+npx tsc --noEmit
+npm run lint
+npx vitest run tests/e4b3cCLiveReadiness.test.ts tests/e4b3cCOneShotApproval.test.ts
+npm run build
+git status
+~~~
+
+Expected: TypeScript/lint/build pass; both new suites execute with expected feature-absent RED assertion failures; no network calls. STOP if tests fail due to TypeScript/import/missing-fixture errors and repair only the new RED scaffolding/tests before GREEN approval.
+
+**Next milestone gate:** After the user shares a valid RED log, ask separately whether the user approves **E4-B3C-C OFFLINE GREEN implementation limited to the new readiness module/documentation**. Never automatically implement GREEN, merge, request a key, access Google AI Studio, deploy, or call Gemini.
