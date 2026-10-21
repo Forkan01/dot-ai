@@ -1,7 +1,7 @@
 # E4-B3C-C — Gemini Live-Readiness Safety: Specification and RED Contract v1
 
 **Date:** 2026-10-21  
-**Status:** BEHAVIOR-DRIVEN RED VERIFIED on 2026-10-21 (11 expected fails, 19 passes of 30); TypeScript/build/Git clean. Five new-scaffold ESLint warnings were observed and narrowly corrected without enabling behavior; warning-free rerun is pending.  
+**Status:** E4-B3C-C OFFLINE GREEN IMPLEMENTATION STAGED on 2026-10-21, following the user's separate explicit approval after verified RED (11 expected fails, 19 passes of 30) and warning-free TypeScript/ESLint/build/Git. Implementation is LIMITED to the new offline readiness module; post-GREEN focused/full tests, lint, TypeScript and build are **NOT YET VERIFIED**.  
 **Branch:** feature/e4b3c-c-gemini-live-readiness-red  
 **Starting baseline:** User-formally-accepted E4-B3C-B OFFLINE GREEN, 2,709/2,709 tests in 161 suites; TypeScript, ESLint, Next.js build passed and synchronized working tree clean.
 
@@ -128,3 +128,44 @@ Expected: TypeScript/lint/build pass; both new suites execute with expected feat
 **Verification gate after cleanup:** The earlier observed behavior-driven RED result stands, but lint/TypeScript/build and focused Vitest results **have not yet been re-run by the user on the cleanup commit**. Require `git pull --ff-only`, `npx tsc --noEmit`, `npm run lint`, focused Vitest (expect 11 RED fails/19 passes), `npm run build`, `git status`.
 
 **Next permission boundary:** Once warning-free RED is verified, request explicit **OFFLINE GREEN-only** approval before implementing either function. This user-uploaded RED log is not such approval. No real Gemini request, credentials, billing, deployment, merge, public/minor access, or production live dispatch is authorized.
+
+
+## 8. October 21, 2026 — Separately approved E4-B3C-C OFFLINE GREEN implementation staged
+
+**Approval:** After the user verified 11 behavior-driven RED failures, 19 passing tests, zero lint warnings, clean TypeScript, a successful Next.js build, and a clean synchronized branch, the user explicitly answered **"yes"** to **E4-B3C-C OFFLINE GREEN implementation limited to the new readiness module and milestone documentation**.
+
+**New implementation file changed:** `lib/exploreGeminiLiveReadiness.ts` ONLY. The two 30-test RED files, E4-B3C-A Gemini transport, E4-B3C-B admission, other accepted tests/modules, Next.js routes, UI, environment, secrets, configuration and deployment are NOT touched. This existing documentation file records the result.
+
+### Implemented, OFFLINE ONLY
+
+1. `prepareGeminiLiveTrialReview`: strict disabled-by-default options and manually reviewed, synthetic account snapshot; adult-only private developer constraint; currently fixed DOT circuit-switch explanation fixture; exact regenerated E4-B1 payload equality to reject modified roles, schema, tools, tokens or arbitrary prompts; fail-closed schema-subset translator constructed independently of the frozen E4-B3C-A transport.
+2. Construct only an inert reviewable Interactions-format JSON BODY, with native `generation_config.max_output_tokens` set to a safe integer 1..256, `store:false`, `stream:false`, `background:false`, `tools:[]`, and strict JSON-schema response format. **The original E4-B1 planner's 4096 allowance remains unchanged** and is not reused as this future provider-native cap. No credential, endpoint, SDK, HTTP transport or network dispatch is imported or used. On failed review the status is blocked and the body/digest are null.
+3. Compute SHA-256 over the exact `JSON.stringify(requestBody)` UTF-8 bytes, to bind the private developer review to a deterministic serialized body. This is an offline integrity check, NOT provider attestation or proof of billing safety.
+4. `reserveGeminiTrialOffline`: fail closed unless a request is marked reviewable, digest matches both the current body and the separately supplied user-reviewed digest, consent is true and finite synthetic time window is positive and <= ten minutes. Re-validate body model, native cap, no tools/store/stream/background; refuse replays and concurrent claims based solely on an **injected ledger's atomic consumeOnce contract**. Ledger errors and private details are sanitized. Both blocked and reserved-offline results **always** report `dispatchAllowed:false`.
+5. Never retry or reset an ambiguous/failed ledger operation. No part of this module can transmit to Google or connect to a Next.js route.
+
+### Non-claims, omissions and future blockers
+
+- All account/tier/quota/billing/terms flags are **manual attestations / synthetic test values**, not live Google AI Studio data. The placeholder model string does not confirm a real accessible model or service tier.
+- `nowEpochMs` is **injected simulated time**. Production approval must rely on a trusted server clock, authenticated adult developer identity, actual review UX and independent live-call authorization. A synthetic boolean is not proof of user consent.
+- The injected `GeminiAtomicOneShotLedgerV1` is a **contract**, not an implemented persistent database. The in-memory ledger in unit tests does not prove restart/multi-worker durability or cross-request account-level single-use enforcement. This milestone does not configure or deploy any storage.
+- The offline preview body is for trusted server-side development review only; it must NOT be exposed as a public browser endpoint. Other traffic, arbitrary prompts, unrestricted tools, student users and public EEA clients remain excluded.
+- Existing E4-B3C-A provider HTTP adapter still has the frozen 4096 native-token behavior. It is NOT safe to use for the eventual 256-limited call, and this milestone does NOT attach the preview to it.
+- Actual account eligibility, provider terms for EEA and under-18 use, response-schema support, native thinking-token consumption, paid/free quota, usage latency and one-off billing require external verification before any real attempt.
+- **No actual provider request, key, project change, charge, deployment, merge, or live activation has been authorized or performed.** Later live HTTP wiring requires separate explicit permission, independent safety design and a new GREEN stage.
+
+### Required post-implementation verification — results PENDING
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cCLiveReadiness.test.ts tests/e4b3cCOneShotApproval.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Targets, not verified results:** **30/30 focused** plus the previously accepted 2,709 tests, i.e. **2,739/2,739** across 163 test files if no tests were added, clean TypeScript, zero-warning ESLint, successful production build, clean synchronized Git. If any fail, report the exact case and do not claim completion. No previously accepted tests were weakened or changed.
+
+**Acceptance boundary:** The user has approved staging the OFFLINE GREEN implementation, not formal 100% acceptance of its behavior. Request separate final acceptance after passing local verification. Live Gemini trial remains **NOT AUTHORIZED**.
