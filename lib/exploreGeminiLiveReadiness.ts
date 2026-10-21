@@ -51,6 +51,9 @@ export function prepareGeminiLiveTrialReview(
   _payload: ExploreAiMockProviderPayloadV1,
   _options: GeminiLiveReviewOptionsV1,
 ): GeminiLiveReviewResultV1 {
+  // RED-only placeholders deliberately ignore inputs; preserve signatures.
+  void _payload;
+  void _options;
   return {
     status: "blocked",
     blockers: ["E4_B3C_C_RED_NOT_IMPLEMENTED"],
@@ -89,5 +92,9 @@ export async function reserveGeminiTrialOffline(
   _approval: GeminiLiveApprovalReviewV1,
   _ledger: GeminiAtomicOneShotLedgerV1,
 ): Promise<GeminiOfflineReservationV1> {
+  // No persisted claim or dispatch is performed by this inert RED scaffold.
+  void _preview;
+  void _approval;
+  void _ledger;
   return { status: "blocked", reason: "E4_B3C_C_RED_NOT_IMPLEMENTED", dispatchAllowed: false };
 }
