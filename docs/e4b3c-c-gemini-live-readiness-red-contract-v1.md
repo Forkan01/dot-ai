@@ -1,7 +1,7 @@
-# E4-B3C-C — Gemini Live-Readiness Safety: Specification and RED Contract v1
+# E4-B3C-C — Gemini Live-Readiness Safety: RED → OFFLINE GREEN Contract v1
 
 **Date:** 2026-10-21  
-**Status:** E4-B3C-C OFFLINE GREEN IMPLEMENTATION STAGED on 2026-10-21, following the user's separate explicit approval after verified RED (11 expected fails, 19 passes of 30) and warning-free TypeScript/ESLint/build/Git. Implementation is LIMITED to the new offline readiness module; post-GREEN focused/full tests, lint, TypeScript and build are **NOT YET VERIFIED**.  
+**Status (2026-10-21): E4-B3C-C OFFLINE GREEN — FULLY USER-VERIFIED AND FORMALLY ACCEPTED.** User's Windows verification on the approved implementation revision confirmed **30/30 focused tests**, **2,739/2,739 full regression tests in 163 files**, clean TypeScript, ESLint without reported errors/warnings, successful Next.js production build, and synchronized clean Git. Acceptance is for offline review and injected-reservation behavior only; no live Gemini call, credentials, real account/quota validation, persistent ledger, merge, deployment or public release is approved.  
 **Branch:** feature/e4b3c-c-gemini-live-readiness-red  
 **Starting baseline:** User-formally-accepted E4-B3C-B OFFLINE GREEN, 2,709/2,709 tests in 161 suites; TypeScript, ESLint, Next.js build passed and synchronized working tree clean.
 
@@ -169,3 +169,37 @@ git status
 **Targets, not verified results:** **30/30 focused** plus the previously accepted 2,709 tests, i.e. **2,739/2,739** across 163 test files if no tests were added, clean TypeScript, zero-warning ESLint, successful production build, clean synchronized Git. If any fail, report the exact case and do not claim completion. No previously accepted tests were weakened or changed.
 
 **Acceptance boundary:** The user has approved staging the OFFLINE GREEN implementation, not formal 100% acceptance of its behavior. Request separate final acceptance after passing local verification. Live Gemini trial remains **NOT AUTHORIZED**.
+
+
+## 9. October 21, 2026 — OFFLINE GREEN verified and formally accepted
+
+**Formal user decision:** After reviewing the complete post-GREEN terminal output, the user explicitly approved **formal E4-B3C-C OFFLINE GREEN acceptance**, updating this milestone documentation, and **preserving all accepted code unchanged**. This supersedes earlier historical "staged," "pending," and RED-only status statements elsewhere in this chronological document; those sections remain as audit history.
+
+### User-observed verification on feature/e4b3c-c-gemini-live-readiness-red
+
+| Verification gate | Observed result |
+| --- | --- |
+| Focused E4-B3C-C Vitest | **30/30** passed (18 native-readiness + 12 one-shot approval), 2/2 files; 910ms run |
+| Full Vitest regression | **2,739/2,739** passed, **163/163** test files; 54.91s run |
+| `npx tsc --noEmit` | Passed, no diagnostics |
+| `npm run lint` | Completed with no reported errors/warnings |
+| `npm run build` | Next.js 16.3.5 compiled and generated static pages successfully |
+| `git status` | Branch tracking origin, synchronized, working tree clean |
+
+The Vite native config-loader advisory was non-blocking. No evidence of actual provider calls was introduced by this verification.
+
+### Frozen accepted scope
+
+- `lib/exploreGeminiLiveReadiness.ts`: strictly **offline** JSON request preview with provider-native output-token cap <=256, validated trusted DOT switch fixture, reviewable SHA-256 fingerprint, and an offline one-use reservation through an **injected ledger contract**. Every result reports `dispatchAllowed:false`.
+- Existing E4-B3C-A Gemini transport, E4-B3C-B local simulation, DOT Explore/Infographic/Studio, existing routes and all 30 RED/GREEN milestone assertions are **unchanged** by this acceptance.
+- The user approved **documentation-only recording** of formal acceptance. No new application code, test edits, merge, deployment, activation or environment configuration is authorized.
+- "Frozen" means an explicit milestone scope decision recorded here; no GitHub branch-protection rule, release tag or repository permission setting was changed.
+
+### Not yet established — independent future gates
+
+- This milestone does **not** verify real Google AI Studio model availability, free tier, prices, real quota or project billing. Synthetic quota values and manually supplied account checkboxes are not authoritative provider evidence.
+- An injected mock ledger is **not** durable cross-process or crash-safe storage. Actual persistent one-shot enforcement and server-trusted approval/clock/identity are not implemented.
+- The older accepted HTTP adapter still constructs a native 4096-token cap, and has not been connected to the <=256 offline preview. A real request must not use that older adapter assuming it is limited to 256.
+- No real Gemini credentials, HTTP dispatch, Google project actions, paid quota, public EEA or under-18 access, deployment, branch merge or live trial are authorized by this acceptance. A later live-readiness implementation requires separate explicit approval, and an actual single live request requires **additional specific permission** at that time.
+
+**Milestone decision:** **E4-B3C-C OFFLINE GREEN: 100% USER-VERIFIED AND FORMALLY ACCEPTED.** **Live Gemini trial: NOT AUTHORIZED.**
