@@ -1,7 +1,7 @@
-# E4-B3C-D — Gemini Developer Trial Preflight: Planning and RED Contract v1
+# E4-B3C-D — Gemini Developer Trial Preflight: RED → OFFLINE GREEN Contract v1
 
 **Date:** 2026-10-21  
-**Status (2026-10-21): E4-B3C-D OFFLINE GREEN IMPLEMENTATION COMMITTED, POST-IMPLEMENTATION VERIFICATION PENDING.** Following user-verified RED (9 expected behavioral failures, 18 passes, 27 total) and separate explicit user approval, the new offline-only preflight module now implements the planned manual-evidence checklist and injected project-scoped claim. Full/focused GREEN tests, TypeScript, ESLint, build and synchronized Git are NOT YET OBSERVED on this implementation. No live Google call, secrets, provider-verified quota/billing, persistent ledger, deployment or merge.  
+**Status (2026-10-21): E4-B3C-D OFFLINE GREEN — USER-VERIFIED AND FORMALLY ACCEPTED.** User's Windows verification confirmed **27/27 focused tests**, **2,766/2,766 regression tests across 165 suites**, clean TypeScript and ESLint, successful Next.js 16.3.5 production build and a clean, synchronized Git working tree. The user subsequently explicitly approved formal acceptance and documentation-only freezing. No live Gemini call, credentials, real provider account/quota/billing verification, durable ledger, route, merge or deployment is approved.  
 **Branch:** feature/e4b3c-d-gemini-trial-preflight-red  
 **Accepted frozen baseline:** E4-B3C-C OFFLINE GREEN (formally user-accepted), **2,739/2,739** passing tests across 163 files, TypeScript/ESLint/build clean.
 
@@ -168,3 +168,34 @@ git status
 **Targets, NOT claimed results:** **27/27 focused**, **2,766/2,766** full Vitest tests in **165 suites**, TypeScript clean, zero ESLint warnings, successful Next.js 16.3.5 production build, and synchronized clean Git. On failure, report the exact failing assertion; correct only the newly approved module (or genuine new isolated test fixture issue with no weakened security assertion). Do not declare 100% completion or formal final acceptance until user verifies and explicitly accepts.
 
 **Milestone disposition:** OFFLINE GREEN implementation **COMMITTED / VERIFICATION PENDING**. Live Gemini trial **NOT AUTHORIZED**.
+
+
+## 8. October 21, 2026 — formal acceptance of user-verified OFFLINE GREEN
+
+**Formal decision:** After verifying the complete E4-B3C-D OFFLINE GREEN PowerShell log, the user explicitly said **"I approve"** to formally accepting the milestone, recording the results in GitHub, and freezing the implementation without code changes. This section supersedes historical earlier "RED only," "verification pending," and "acceptance pending" descriptions in this chronological audit log.
+
+### Observed GREEN verification
+
+| Gate | Observed result |
+| --- | --- |
+| `npx vitest run tests/e4b3cDTrialEvidence.test.ts tests/e4b3cDProjectClaim.test.ts` | **27/27 tests passed, 2/2 suites**, duration 939ms |
+| `npx tsc --noEmit` | Passed; no diagnostics |
+| `npm run lint` | Passed; no reported errors or warnings |
+| `npx vitest run` | **2,766/2,766 tests passed in 165/165 files**, duration 54.36s |
+| `npm run build` | Next.js 16.3.5 compiled successfully; TypeScript and static-page generation completed |
+| `git status` | Tracking `origin/feature/e4b3c-d-gemini-trial-preflight-red`, up to date, no uncommitted changes before acceptance documentation commit |
+
+Vitest emitted a nonblocking advisory about future Vite native config-loader compatibility. The npm update notice was also informational.
+
+### Frozen implementation and exact acceptance boundary
+
+- Accept `lib/exploreGeminiTrialPreflight.ts` **only as offline simulated preflight and injected project-claim logic**; both success/failure results have `dispatchAllowed:false`.
+- Accept the 27 new unchanged tests and the passing regression state; no previously accepted DOT AI modules, routes, UI, service provider transports, secrets or dependencies are to be modified by this documentation-only acceptance.
+- Formal "freeze" is a project decision recorded in documentation. It does **not** mean a GitHub protection rule, tag, merge or release was created.
+- This approval authorizes **documentation updates only**. It does not authorize a live Google Gemini API request, Google AI Studio access, account/project changes, keys, financial/billing changes, durable database provisioning, routes, UI wiring, release or public EEA/minor access.
+- Manual evidence, project aliases, prices and quotas are **test fixtures/attestations**, not Google-verified facts. The injected ledger is not proven persistent across processes or restarts. Actual model/schema availability and any future real-call budget still require independent review.
+- The earlier frozen E4-B3C-A HTTP transport retains its 4096 native output-token behavior; the accepted offline <=256-cap preview is not wired to that transport, and must not be mistaken for a real provider-side dispatch constraint.
+
+**Milestone disposition:** **E4-B3C-D OFFLINE GREEN — 100% USER-VERIFIED, FORMALLY ACCEPTED AND DOCUMENTATION-FROZEN.**
+
+**Live Gemini API trial disposition:** **NOT AUTHORIZED**. Any subsequent plan, RED tests, production ledger, actual credential provision or live trial requires new separate, explicitly scoped permission.
