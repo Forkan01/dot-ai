@@ -1,4 +1,3 @@
-import "server-only";
 import { createHash } from "node:crypto";
 import type { GeminiNativeTrialWireReviewV1 } from "@/lib/exploreGeminiNativeTrialWire";
 import { reviewGeminiNativeResponseFixtureOffline } from "@/lib/exploreGeminiNativeResponseReview";
@@ -95,7 +94,7 @@ export type GeminiDormantTrialResultV1 =
   | {
       readonly status: "blocked";
       readonly reason: string;
-      readonly networkRequests: 0;
+      readonly networkRequests: 0 | "possibly-one";
       readonly dispatchAllowed: false;
       readonly providerVerified: false;
     }
@@ -137,9 +136,11 @@ function blockedNative(reason: string): GeminiTrialNativeReviewV1 {
     dispatchAllowed: false,
   };
 }
-function blockedDispatch(reason: string): GeminiDormantTrialResultV1 {
+function blockedDispatch(
+  reason: string, networkRequests: 0 | "possibly-one" = 0,
+): GeminiDormantTrialResultV1 {
   return {
-    status: "blocked", reason, networkRequests: 0,
+    status: "blocked", reason, networkRequests,
     dispatchAllowed: false, providerVerified: false,
   };
 }
@@ -291,11 +292,11 @@ export async function attemptRestrictedGeminiSingleTrial(
 
     // This future-only private code has no path from the current public API.
     const raw = await sendExactlyOneRequest(wire.body, input.apiKey);
-    if (raw === null) return blockedDispatch("N_REAL_RESPONSE_REJECTED");
+    if (raw === null) return blockedDispatch("N_REAL_RESPONSE_REJECTED", "possibly-one");
     const reviewed = reviewSingleTrialNativeFixtureOffline(input.wire, raw);
     if (reviewed.status !== "native-response-reviewed-offline" ||
       reviewed.requestDigest !== wire.requestDigest) {
-      return blockedDispatch("N_REAL_RESPONSE_INVALID");
+      return blockedDispatch("N_REAL_RESPONSE_INVALID", "possibly-one");
     }
     return {
       status: "reviewed-real-provider-response", reason: null,
@@ -310,7 +311,7 @@ export async function attemptRestrictedGeminiSingleTrial(
   } catch {
     // Once armed, a thrown transport exception might follow an actual send.
     // Never retry. No prompt, token, error body, or API key leaves this block.
-    return blockedDispatch("N_REAL_TRIAL_UNCONFIRMED");
+    return blockedDispatch("N_REAL_TRIAL_UNCONFIRMED", "possibly-one");
   }
 }
 
