@@ -1,7 +1,7 @@
 # E4-B3C-K — Offline End-to-End Gemini Journey: PLANNING + RED Contract v1
 
 **Date:** October 22, 2026  
-**Status:** **E4-B3C-K OFFLINE GREEN IMPLEMENTED (SYNTHETIC ONLY); USER-RUN GREEN VERIFICATION PENDING.** The inert RED-only K stub is replaced with a fail-closed offline-only composition of frozen I/J helpers, but no genuine identity, durable store, live provider transport or billing is enabled.  
+**Status:** **E4-B3C-K OFFLINE GREEN USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN (SYNTHETIC ONLY), 2026-10-22.** The new K module composes frozen I/J offline validators, with no genuine identity, durable store, live provider transport or billing enabled.  
 **Branch:** `feature/e4b3c-k-offline-journey-red`  
 **Exact accepted parent:** E4-B3C-J formal acceptance and code/test freeze `02ec3e46af55bd159b0c38d516d900580b783a58`. Accepted local baseline: **2,910/2,910 tests in 177/177 files**, TypeScript/ESLint/Next.js 16.3.5 build clean.
 
@@ -154,3 +154,32 @@ git status
 **Only expected outcomes; not yet measured:** 24/24 focused K tests, 2,934/2,934 full regression tests in 179/179 files, clean TypeScript, ESLint, production build, and synchronized clean Git. Do not claim K GREEN verified or formally accepted until the user supplies the terminal output and those gates are checked. If a test fails, investigate first; a correction may change only new K-stage files unless a sensitive scope expansion is explicitly authorized. The frozen accepted E–J contracts and previously written K test assertions must remain intact.
 
 **Current disposition: K OFFLINE GREEN IMPLEMENTED, LOCAL GREEN VERIFICATION PENDING; NO REAL PROVIDER DISPATCH ALLOWED.**
+
+## 8. User-observed GREEN verification and formal acceptance — October 22, 2026
+
+The user provided a Windows PowerShell transcript from `feature/e4b3c-k-offline-journey-red`, synchronized by `git pull --ff-only` from `77c68bb` to `75d728c`. It confirms **all** acceptance gates:
+
+| Verification | User-observed result |
+| --- | --- |
+| Focused `npx vitest run tests/e4b3cKOfflineJourneyHappy.test.ts tests/e4b3cKOfflineJourneySafety.test.ts` | **24 passed / 24** (12 happy-path and 12 safety), 2 files passed |
+| `npx tsc --noEmit` | Passed with no compiler errors |
+| `npm run lint` | Passed with no reported ESLint errors |
+| `npx vitest run` | **2,934 passed / 2,934** across **179 passed / 179 test files**; duration 43.40s |
+| `npm run build` | Passed: Next.js 16.3.5, TypeScript compilation, static page generation **7/7** |
+| `git status` | Up to date with origin, clean working tree (before acceptance documentation commit) |
+
+The Vite native config-loader advisory about ESM syntax loaded as CommonJS is **informational**, not an error. The formerly intentional 12 K RED failures are resolved: all 24 K tests now pass after composing frozen I/J functions. The regression run includes previously frozen accepted C–J tests with no failures.
+
+**Formal status:** The user has explicitly granted standing authorization to perform future non-sensitive DOT AI development and documentation without repeated individual milestone approval prompts. Acting under that standing scope and this measured all-green evidence, K is **formally accepted and its implementation/test contracts scope-frozen**. This decision is recorded here without requiring another approval prompt. K and the accepted C–J modules/tests must not be altered in subsequent routine stages without a documented, narrowly scoped reason and user authorization for changes to a frozen boundary.
+
+**Frozen K contract:**
+
+- `lib/exploreGeminiOfflineJourney.ts`: offline-only orchestration of I's transport-plan review, J's mock admission review, J's one-use injected mock claim, and I's simulated response receipt review; fail-closed and no retries.
+- `tests/e4b3cKOfflineJourneyHappy.test.ts` and `tests/e4b3cKOfflineJourneySafety.test.ts`: 24 validated assertions, retained as regression gates.
+- Every success and failure remains `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false`, `durableStorageVerified:false`, `providerVerified:false`.
+
+**This commit changes only K documentation.** It does not merge into `main`, change branch protection, deploy an endpoint, connect a Google account, access provider APIs, provision persistence, store a credential or incur provider charges. Fully real identity, durable one-use claim enforcement, actual provider availability, authorization and native quota accounting remain future, separately sensitive tasks.
+
+**Forward direction:** Avoid multiplying purely ceremonial synthetic gates. A genuinely useful next stage should produce a local developer-visible dry-run or user-visible demo using K's frozen offline workflow, then assess remaining risks for a *separately authorized* single real provider trial. No real Gemini request or possible billing action can be inferred from this acceptance.
+
+**Final disposition: E4-B3C-K OFFLINE GREEN USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN. LIVE GEMINI NOT ENABLED.**
