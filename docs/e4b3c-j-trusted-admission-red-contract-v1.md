@@ -145,3 +145,28 @@ git status
 After user-observed GREEN gates pass, document those results and obtain **separate explicit formal acceptance and scope-freeze approval**. Do not change J test assertions or previously accepted code to improve the GREEN result. No real Gemini dispatch is authorized by this milestone.
 
 **Current disposition: E4-B3C-J OFFLINE GREEN IMPLEMENTED; POST-GREEN VERIFICATION AND FORMAL FREEZE PENDING. LIVE GEMINI NOT AUTHORIZED.**
+
+
+## 10. User-observed GREEN verification: one invalid test fixture — October 22, 2026
+
+The user's Windows PowerShell transcript on staged J GREEN commit `821517b` reported:
+
+| Gate | Actual observed result |
+| --- | --- |
+| `git pull --ff-only`, initial and final `git status` | Fast-forward to `821517b`, tracking branch synchronized and clean |
+| J focused suite | **23/24 passed, 1 failed** |
+| Full regression | **2,909/2,910 passed in 177 files; 176 files passed, 1 failed** |
+| TypeScript | Passed |
+| ESLint | Passed with no reported errors |
+| Next.js 16.3.5 production build | Passed: compiled, TypeScript checked, 7/7 static pages |
+| Native Vite config advisory | Informational only |
+
+**Root cause localized and independently checked against the frozen source:** In `tests/e4b3cJTrustedSession.test.ts`, `session()`'s baseline at line 60 already sets `expiresAtEpochMs: NOW + 30_000` and `issuedAtEpochMs: NOW - 30_000`, giving a valid **60,000ms** session under `maxSessionAgeMs: 60_000`. The negative mutation array at line 175 includes **`{ expiresAtEpochMs: NOW + 30_000 }`**, which is identical to the valid baseline and therefore not actually a hostile mutation. The GREEN validator correctly returns `"admission-evidence-reviewed-offline"` for that unchanged fixture, violating this one test's expected `"blocked"`.
+
+The current implementation correctly rejects expired sessions and longer-than-policy session windows per `lib/exploreGeminiTrustedAdmission.ts`, but because the loop combines cases without case labels, the single failing assertion only identifies its source test line. The fixture comparison provides the exact no-op explanation; a user rerun after a correction remains essential.
+
+**Proposed isolated test-fixture correction (NOT YET AUTHORIZED OR APPLIED):** Change only that one array element at line 175 to `{ expiresAtEpochMs: NOW + 30_001 }`; the resulting session duration is **60,001ms**, one millisecond above the unchanged 60,000ms policy limit. Keep all other test assertions and cases exactly as authored. Do **not** weaken the implementation to reject a valid baseline. This modifies a J test file outside the previously authorized GREEN implementation scope, so it requires **separate explicit user approval** before editing.
+
+This documentation-only diagnosis leaves the J module, both J test files and frozen C–I files unchanged. No code test was rerun and **GREEN is NOT VERIFIED**. Once the one-line test correction is approved and committed, require a new user-run 24/24 targeted suite and full 2,910/2,910 regression, clean TypeScript, ESLint, production build and synchronized Git before separate formal milestone acceptance.
+
+**Current disposition: E4-B3C-J OFFLINE GREEN implementation staged; fixture defect diagnosed, one-line test correction approval pending; NO live Gemini dispatch authorized.**
