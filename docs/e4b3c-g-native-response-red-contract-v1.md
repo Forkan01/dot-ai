@@ -1,0 +1,64 @@
+# E4-B3C-G — Gemini Native Response Compatibility and Token Accounting: RED Contract v1
+
+**Date:** 2026-10-22
+**Status:** RED STAGED, local verification pending. All provider and accounting responses in this milestone are **synthetic**. No request is sent.
+**Branch:** `feature/e4b3c-g-native-response-red`
+**Frozen accepted baseline:** E4-B3C-F OFFLINE GREEN, formally accepted at commit `2285df0d942cd513384b0a01608db08e88c8bed2`, with 2,814/2,814 tests in 169 files.
+
+## 1. Authorization and isolation
+
+The user explicitly approved **E4-B3C-G Planning and RED testing only**. This is an authorization for a separate branch, specification, inert type contracts, and tests. It is NOT authorization for GREEN code, real Gemini requests, account/key access, real usage metering, deployment, changing a provider adapter, database provisioning, merges, or modifications to frozen E4-B3C-A/B/C/D/E/F modules and tests.
+
+Only **four NEW files** on the G child branch:
+- This contract.
+- `lib/exploreGeminiNativeResponseReview.ts` — inert review function and sanitized types.
+- `tests/e4b3cGNativeResponseEnvelope.test.ts` — 12 native resource/status/output tests.
+- `tests/e4b3cGNativeUsageAccounting.test.ts` — 12 thought/cache/tool/total token tests.
+
+The RED implementation of `reviewGeminiNativeResponseFixtureOffline` unconditionally returns `blocked`, with `synthetic:true`, `providerVerified:false` and `dispatchAllowed:false`. The tests should show behavior-driven RED failures for success cases; the tests must compile.
+
+## 2. Official format checked October 22, 2026
+
+Official Interactions API response reference: https://ai.google.dev/api/interactions-api-v1
+Thinking/token pricing explanation: https://ai.google.dev/gemini-api/docs/thinking/
+
+Google's example completed Interaction contains `object:"interaction"`, `model`, `status:"completed"`, `steps:[{type:"model_output",content:[{type:"text",text:"..."}]}]`, and `usage`. The example uses `total_input_tokens:7`, `total_output_tokens:20`, `total_thought_tokens:22`, `total_tokens:49`, `total_cached_tokens:0`, and `total_tool_use_tokens:0`.
+
+**Critical correction for eventual live compatibility:** E4-B3C-E's synthetic parser currently requires `total_tokens = input + output`. This was acceptable in its deliberately narrow fake receipt contract and remains frozen. Real thinking-model usage includes thought tokens and may include other internal token accounting, so E cannot be reused as a live response or billing validator. G explores a separate, future compatible parser WITHOUT modifying E.
+
+The official reference identifies statuses including `completed`, `incomplete`, `failed`, `cancelled`, `in_progress`, and `requires_action` (and descriptions of queued states). This offline trial should only accept a single completed text output, not incomplete results, tools, streaming events, background flows, or reattempts. No response here proves provider authenticity.
+
+## 3. Future GREEN behavior contract (NOT approved yet)
+
+`reviewGeminiNativeResponseFixtureOffline(wire,rawFixture)` shall:
+- Revalidate an accepted E4-B3C-E offline wire packet's exact original serialized native request bytes and SHA-256 request fingerprint, the fixed synthetic fixture model `gemini-3.8-flash` (not a claim of entitlement), `generation_config.max_output_tokens` within 1..256, no tools, and `store/stream/background:false`.
+- Accept only a bounded, non-streaming `object:"interaction"`, matching model, `status:"completed"`, one `model_output` step, and one bounded `text` part containing a JSON **object**. Reject tool calls, multiple or empty steps, status deviations, malformed objects, oversized text, and unknown dangerous fields. Never return or log the raw model text, prompt or full request.
+- Strictly validate safe integer `total_input_tokens` (1..2048), `total_output_tokens` (0..approved native output cap), and optional nonnegative `total_thought_tokens`, `total_cached_tokens`, and `total_tool_use_tokens`. Missing optional thought/cache/tool counters may normalize to zero **only for a locally injected fake response**; real provider metering remains unverified.
+- For the **no-tools** E-stage request, require zero tool-use tokens and zero tool-call steps. Cached tokens may be included within input tokens and must never exceed them; do not add cached input tokens to total usage again.
+- Validate `total_tokens` is at least the sum of input, output, and thought counters; do NOT require equality because other internal usage may be included. Enforce explicit finite safe-integer bounds on all counters and reasonable upper fixture limits, without claiming the values are actual billable counts.
+- Optionally allow the documented `input_tokens_by_modality` list with a bounded safe modality/token shape. Reject malformed, excessive or secret-bearing usage metadata.
+- Return only the reviewed request digest and sanitized numeric `inputTokens`, `outputTokens`, `thoughtTokens`, `cachedTokens`, `toolUseTokens`, `totalTokens`. Positive status may be only `native-response-fixture-reviewed-offline`, always `synthetic:true`, `providerVerified:false`, `dispatchAllowed:false`.
+- Fail closed without leaking source material. Never perform network, read environment credentials, persist model output, authorize another attempt or wire into existing app/provider routes.
+
+**Limit:** This is **synthetic schema/accounting compatibility**, not real receipt attestation, accurate billing, a provider usage guarantee, semantic validation of DOT scenes, production schema support, or permission for a Gemini request. No secrets, transport, user identity, actual account quota or pricing are verified.
+
+## 4. Expected test lifecycle
+
+The 24 new assertions include nine positive acceptance examples that **must fail as behavioral RED** while the two existing E4-B3C-G functions' return surface remains inert (one new function, two test suites). The remaining negative/safety checks should pass. Do not weaken or edit accepted E-stage receipt tests, since the accepted E parser is intentionally synthetic. If a test fixture/compiler flaw is discovered, fix only the new G test fixture and record why before requesting GREEN approval.
+
+User-run Windows RED verification:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-g-native-response-red
+git status
+npx tsc --noEmit
+npm run lint
+npx vitest run tests/e4b3cGNativeResponseEnvelope.test.ts tests/e4b3cGNativeUsageAccounting.test.ts
+npm run build
+git status
+```
+
+**Expected RED targets, not measured:** 24 tests executed: 9 intentionally failing positive-success tests and 15 passing rejection/safety cases; 2 test files. TypeScript, ESLint and production build should pass; Git must be clean and synchronized. Prior accepted F suite is 2,814 tests/169 files; after separately approved GREEN, arithmetic target is **2,838 tests across 171 files**, subject to local verification.
+
+After RED is verified, request **separate approval** for G **OFFLINE GREEN** implementation limited to the new module and this document. **Live Gemini requests remain forbidden** until specific, separately documented authorization with genuine identity, project, budget, durable one-use storage and audited provider-native usage.
