@@ -1,7 +1,7 @@
 # E4-B3C-K — Offline End-to-End Gemini Journey: PLANNING + RED Contract v1
 
 **Date:** October 22, 2026  
-**Status:** **E4-B3C-K PLANNING + RED STAGED; USER-RUN RED VERIFICATION PENDING.** No K GREEN implementation, provider dispatch or genuine authentication.  
+**Status:** **E4-B3C-K PLANNING + RED USER-VERIFIED (12 EXPECTED FAILURES / 12 PASSES); OFFLINE GREEN APPROVAL PENDING.** No K GREEN implementation, provider dispatch or genuine authentication.  
 **Branch:** `feature/e4b3c-k-offline-journey-red`  
 **Exact accepted parent:** E4-B3C-J formal acceptance and code/test freeze `02ec3e46af55bd159b0c38d516d900580b783a58`. Accepted local baseline: **2,910/2,910 tests in 177/177 files**, TypeScript/ESLint/Next.js 16.3.5 build clean.
 
@@ -94,3 +94,26 @@ If the branch already exists locally, replace `git switch --track ...` with `git
 After the user provides proof of the intended RED outcome, record results **documentation-only**, then ask for **separate explicit K OFFLINE GREEN implementation permission**. The future code change may affect **only the new K module and this K specification**, not the frozen E–J implementation/tests or K test assertions. Another user-run GREEN run and distinct formal acceptance/freeze are required after that. **Do not infer consent for real Gemini access or potential costs from approval of this milestone.**
 
 **Current disposition: E4-B3C-K PLANNING + RED STAGED, LOCAL RED VERIFICATION PENDING. LIVE GEMINI DISPATCH AND BILLING NOT AUTHORIZED.**
+
+## 6. User-observed RED verification — October 22, 2026
+
+The user uploaded the complete Windows PowerShell transcript on `feature/e4b3c-k-offline-journey-red` after fetching and tracking the remote branch. The intentionally inert K module returned `status:"blocked"` for all candidate journeys, as designed.
+
+| Verification gate | User-observed result |
+| --- | --- |
+| `git fetch origin` and `git switch --track origin/feature/e4b3c-k-offline-journey-red` | Successful checkout; local branch tracked and matched remote |
+| `npx tsc --noEmit` | **Passed** without TypeScript errors |
+| `npm run lint` | **Passed** without reported ESLint errors |
+| `npx vitest run tests/e4b3cKOfflineJourneyHappy.test.ts tests/e4b3cKOfflineJourneySafety.test.ts` | **24 executed: 12 deliberate RED failures and 12 passes**, across two suites; 492ms |
+| `tests/e4b3cKOfflineJourneyHappy.test.ts` | **12/12 intentionally failed** because `blocked` was returned instead of the not-yet-implemented `offline-journey-completed` |
+| `tests/e4b3cKOfflineJourneySafety.test.ts` | **12/12 passed** on hostile inputs and no-live isolation |
+| `npm run build` | **Passed:** Next.js 16.3.5 production compile, TypeScript check, and **7/7** static pages generated |
+| Final `git status` | Branch tracking remote and **clean/synchronized before this documentation-only verification commit** |
+
+Vitest's native config-loader ESM-in-CommonJS advisory remains informational and does not constitute a test or build failure. No unexpected failed safety test, import error, lint error, TypeScript diagnostic, or production build issue was reported. Full regression was intentionally **not run at RED** because the 12 positive-contract assertions are supposed to fail. The accepted J baseline remains **2,910/2,910 in 177 files**, from its prior completed verification.
+
+**RED GATE: USER-VERIFIED AS INTENDED.** This verified RED stage neither implements nor accepts the offline journey. It is not a failed production regression. The branch's two K RED test files and all previously frozen C–J modules/tests are unchanged by this documentation-only record.
+
+**Next separate approval required:** The user may approve **E4-B3C-K OFFLINE GREEN implementation** limited to `lib/exploreGeminiOfflineJourney.ts` and this documentation file, with the **24 K test assertions unchanged**. GREEN should compose existing frozen I/J offline functions, reject unsafe fixtures and mock store failures, return only sanitized non-authorizing synthetic receipts, preserve every false identity/durability/provider/dispatch flag, and make no network call, secret lookup, real DB write, route, UI, merge, deploy or account/billing change. Post-GREEN test target is **projected** at 24/24 K focused and 2,934/2,934 full regression in 179 files, plus TypeScript, ESLint, Next.js build and clean Git; none of these GREEN results have yet been observed.
+
+**Final current disposition: E4-B3C-K RED VERIFIED; OFFLINE GREEN IMPLEMENTATION AWAITS SEPARATE USER APPROVAL. LIVE GEMINI TRAFFIC NOT AUTHORIZED.**
