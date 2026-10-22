@@ -13,7 +13,7 @@
  */
 import { lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
-import { join, resolve } from "node:path";
+import { resolve } from "node:path";
 
 const root = resolve(homedir(), ".dot-ai-gemini-trial-ledger");
 const command = process.argv[2];
