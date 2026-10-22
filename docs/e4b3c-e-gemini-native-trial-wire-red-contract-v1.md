@@ -1,7 +1,7 @@
-# E4-B3C-E — Gemini Native One-Call Wire Review and Synthetic Receipt: RED Contract v1
+# E4-B3C-E — Gemini Native One-Call Wire Review and Synthetic Receipt: RED → OFFLINE GREEN Contract v1
 
 **Date:** 2026-10-22  
-**Status (2026-10-22): E4-B3C-E OFFLINE GREEN IMPLEMENTATION STAGED AFTER EXPLICIT USER APPROVAL; POST-GREEN TESTS NOT YET VERIFIED.** RED was previously user-verified with 8 intended behavioral failures / 16 passes, passing TypeScript, ESLint and build. Both new E-stage functions are now implemented strictly offline, and this document records the scope. The expected 24/24 focused, 2,790/2,790 full tests, TypeScript, lint, build, and synchronized Git all require a fresh user-run verification before GREEN acceptance. No live Google access, HTTP send, credentials, real datastore, route, deployment or merge.  
+**Status (2026-10-22): E4-B3C-E OFFLINE GREEN — USER-VERIFIED AND FORMALLY ACCEPTED.** User's Windows verification confirmed **24/24 focused tests**, **2,790/2,790 regression tests in 167 suites**, clean TypeScript/ESLint, successful Next.js 16.3.5 production build, and clean synchronized Git. The user explicitly approved formal acceptance and documentation-only freezing. No live Gemini API call, credentials, provider account/quota/billing validation, durable ledger, production transport, route, merge or deployment is approved.  
 **Branch:** feature/e4b3c-e-gemini-native-trial-wire-red  
 **Frozen accepted starting point:** E4-B3C-D OFFLINE GREEN, formally user-accepted with **2,766/2,766 passing tests in 165 files**, clean TypeScript, lint and Next.js build.
 
@@ -154,3 +154,33 @@ git status
 **GREEN targets, not observed results:** **24/24 focused**; **2,790/2,790** full suite in **167 files**; clean TypeScript; zero ESLint errors/warnings; successful Next.js production build; clean synchronized Git. If any assertion fails, make only an approved, narrow E-stage module correction without changing frozen tests or earlier implementations; do not state full GREEN verification or formal acceptance until user shares the results and separately approves final acceptance.
 
 **Milestone disposition:** E4-B3C-E **OFFLINE GREEN IMPLEMENTED / VERIFICATION PENDING**. **Live Gemini transmission is NOT AUTHORIZED.**
+
+
+## 9. October 22, 2026 — user-verified OFFLINE GREEN formally accepted
+
+**Formal user decision:** After receiving the complete local GREEN verification report, the user explicitly stated **"I approve"** in response to the request to formally accept E4-B3C-E, record the passing results in GitHub, and freeze its implementation with no code changes. This approval supersedes earlier historical "RED staged", "GREEN staged", and "pending verification" status text elsewhere in this chronological milestone document, which remains as an audit trail.
+
+### Observed GREEN acceptance evidence
+
+| Verification | User-observed outcome |
+| --- | --- |
+| `npx vitest run tests/e4b3cENativeWireReview.test.ts tests/e4b3cESyntheticReceipt.test.ts` | **24/24 passed across 2/2 test files**; 877ms |
+| `npx tsc --noEmit` | Passed; no diagnostics |
+| `npm run lint` | Passed; no reported errors or warnings |
+| `npx vitest run` | **2,790/2,790 tests passed, 167/167 files**; 50.05s |
+| `npm run build` | Next.js 16.3.5 production compilation, TypeScript checking and static-page generation all passed |
+| `git status` | Up to date with `origin/feature/e4b3c-e-gemini-native-trial-wire-red`, clean working tree before documentation acceptance commit |
+
+Vitest's native Vite configuration-loader advisory was nonblocking and unrelated to E4-B3C-E functional tests.
+
+### Frozen acceptance boundary
+
+- **Accepted behavior:** `prepareGeminiNativeTrialWireReview` validates and preserves the exact reviewed C-stage native request JSON bytes, SHA-256 fingerprint and <=256 native output-token cap, with matching C/D review and simulated project claim; `validateGeminiSyntheticTrialReceipt` sanitizes and checks a **synthetic** completed Interactions-like response and numeric usage. Success in both functions is **offline only**.
+- **Frozen implementation:** `lib/exploreGeminiNativeTrialWire.ts` and its 24-case test contract. All previously accepted DOT AI application/Explore/Infographic/Studio code, routes, tests, configuration and provider adapters remain unchanged by this documentation-only acceptance.
+- **No live authority:** `dispatchAllowed:false` and `liveTransportEnabled:false` remain mandatory. Simulated project aliases, account/terms/billing flags, clocks, fake ledger and synthetic usage are **not** evidence of a real Google project, authentic one-shot consent, durable storage, model access, or actual provider usage/pricing.
+- **Not approved:** Actual API traffic, SDK and API-key provisioning, Google account or billing changes, persistent ledger deployment, real server identity/time authorization, production wire transport, public student/under-18 or EEA release, Next.js route/UI wiring, branch merge and deployment.
+- **Freeze terminology:** This is a recorded project-level acceptance decision, **not** an actual GitHub protected-branch setting, release tag, merge or restriction on future GitHub edits. Further substantive milestone work requires separate approval.
+
+**Final acceptance decision:** **E4-B3C-E OFFLINE GREEN — 100% USER-VERIFIED, FORMALLY ACCEPTED, AND SCOPE-FROZEN.**
+
+**Live Gemini API trial:** **NOT AUTHORIZED**. Any future attempt requires new specific user consent and independent validation of real model/project eligibility, provider policy, account costs, authenticated identity, trusted clock, durable one-use claim and limited live transport.
