@@ -1,7 +1,7 @@
 # E4-B3C-I — Restricted Gemini Transport Admission and Synthetic Receipt: RED Contract v1
 
 **Date:** 2026-10-22  
-**Status (2026-10-22): E4-B3C-I OFFLINE GREEN IMPLEMENTED UNDER SEPARATE USER APPROVAL; POST-GREEN VERIFICATION PENDING.** RED was user-verified (24 tests: 12 intended failures / 12 passes; TypeScript, ESLint, production build and Git clean). The two I-stage functions now validate synthetic transport plans and simulated HTTP receipts without transmitting requests. **24/24 focused tests and 2,886/2,886 full regression tests across 175 files are unverified targets**, not achieved results. Actual HTTP transport remains unauthorized.  
+**Status (2026-10-22): E4-B3C-I OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING SEPARATE EXPLICIT USER APPROVAL.** Local PowerShell verification confirmed **24/24 focused tests**, **2,886/2,886 full regression tests across 175/175 files**, clean TypeScript and ESLint, a successful Next.js 16.3.5 production build, and synchronized clean Git. These are synthetic transport-plan and receipt checks, not provider identity, durable storage, real network access or billing verification. Actual Gemini HTTP transport remains unauthorized.  
 **Branch:** `feature/e4b3c-i-restricted-transport-red`  
 **Frozen baseline:** E4-B3C-H OFFLINE GREEN formally accepted at commit `bbaf8d98e2249862e1565712d8eb00aed6f4094d` with **2,862 tests passing across 173 test files**.
 
@@ -133,3 +133,26 @@ git status
 **Targets ONLY:** **24/24** passing focused I tests and **2,886/2,886** full regression passing in **175/175** test files, plus clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized clean Git. This is a code/documentation checkpoint; there has been **no user-run post-GREEN verification yet**. Require actual test output before claiming GREEN verified, and **separate user approval** before formally accepting/freezing the milestone.
 
 **Current disposition: E4-B3C-I OFFLINE GREEN IMPLEMENTED; LOCAL VERIFICATION AND FORMAL ACCEPTANCE PENDING. Live Gemini transport/API calls remain disabled and unauthorized.**
+
+
+## User-observed post-GREEN verification — October 22, 2026
+
+The user uploaded the complete local PowerShell transcript on `feature/e4b3c-i-restricted-transport-red` after fast-forwarding from RED-record commit `47081d2` to GREEN staged head `0222244`. The command echoed by npm confirmed execution of both focused test files, despite an apparent pasted-together spelling in the terminal input line.
+
+| Gate | User-observed result |
+| --- | --- |
+| `git pull --ff-only` | Fast-forward `47081d2..0222244`; only `lib/exploreGeminiRestrictedTransport.ts` and this document updated |
+| `npx vitest run tests/e4b3cIRestrictedPlan.test.ts tests/e4b3cIRestrictedReceipt.test.ts` | **24/24 passed** across **2/2 files**, 611ms |
+| `npx tsc --noEmit` | **Passed**, no TypeScript diagnostics |
+| `npm run lint` | **Passed**, zero reported ESLint warnings or errors |
+| `npx vitest run` | **2,886/2,886 passed** across **175/175 test files**, 56.57s |
+| `npm run build` | **Passed**: Next.js 16.3.5 compilation, TypeScript checks, generated static pages 7/7 |
+| `git status` | Tracking `origin/feature/e4b3c-i-restricted-transport-red`, synchronized and **clean working tree before this documentation-only commit** |
+
+Vite's native configuration-loader advisory remains informational and non-blocking. No unexpected focused, regression, TypeScript, lint, build or Git errors were found.
+
+**GREEN verification disposition: PASSED.** This record supersedes earlier chronological statements of pending tests but **does not constitute formal user acceptance or an implementation freeze**. Those require a separate explicit user decision.
+
+**Security and scope remain unchanged:** `dispatchAllowed:false` everywhere, `synthetic:true` and `providerVerified:false` on receipt results; no network-capable client, endpoint URL, credentials, live authentication, actual durable ledger, provider access/billing checks or deployment. Frozen C–H code/tests and the two I test files are not changed. This documentation-only verification commit does not authorize any real Gemini request.
+
+**Final current state: E4-B3C-I OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING.**
