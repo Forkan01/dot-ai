@@ -1,7 +1,7 @@
 # E4-B3C-L — Local Developer Offline Dry-Run Demo
 
 **Date:** October 22, 2026  
-**Status:** IMPLEMENTED AND COMMITTED; LOCAL VERIFICATION PENDING  
+**Status:** USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN (LOCAL SYNTHETIC DEMO ONLY), 2026-10-22  
 **Branch:** `feature/e4b3c-l-local-dry-run-demo`  
 **Accepted parent:** E4-B3C-K accepted/frozen documentation commit `331bfef8a9b5ccdf861cf1d6672281d42c8566e4`. Its last user-observed baseline was **2,934 passing tests across 179 files**, successful TypeScript/ESLint/build and synchronized clean Git.
 
@@ -87,3 +87,31 @@ git status
 - Before any future live trial, separately verify actual current Gemini model/endpoint/cost/quota and obtain explicit scope-specific user authorization for the real request, credential handling, persistence and potentially chargeable actions. This local demonstration is not permission for that.
 
 **Current disposition: E4-B3C-L LOCAL DEMO COMMITTED; WAITING FOR USER-RUN LOCAL DEMO AND REGRESSION VERIFICATION.**
+
+## L final verification and freeze — October 22, 2026
+
+The user provided a complete Windows PowerShell log from `feature/e4b3c-l-local-dry-run-demo` after successful `git fetch origin` and `git switch --track origin/feature/e4b3c-l-local-dry-run-demo`.
+
+**Observed acceptance evidence:**
+
+| Gate | Actual result |
+| --- | --- |
+| `node scripts/dot-gemini-offline-demo.mjs` | **8/8 demo tests passed**, local Vitest v4.1.11, synthetic-only startup banner |
+| Scenario `valid-synthetic` | `offline-journey-completed`, `mockClaimCalls:1`, `totalTokens:49` |
+| Scenario `project-replay` | `blocked`, `mockClaimCalls:2`, `totalTokens:null` |
+| Scenario `crossed-session` | `blocked`, `mockClaimCalls:0`, `totalTokens:null` |
+| Scenario `fake-http-429` | `blocked`, `mockClaimCalls:1`, `totalTokens:null` |
+| Scenario `redacted-audit` | Synthetic success with redacted allowlisted fields and all real identity/provider/dispatch flags false |
+| `npx tsc --noEmit` | Passed without TypeScript errors |
+| `npm run lint` | Passed without reported ESLint errors |
+| `npx vitest run` | **2,942/2,942 passed across 180/180 test files**, 42.52 seconds |
+| `npm run build` | Passed with Next.js 16.3.5 and **7/7 static pages** |
+| `git status` | Local branch up to date and clean before this documentation-only acceptance commit |
+
+The Vite ESM-vs-CommonJS configuration advisory is informational and did not affect any gate.
+
+**Accepted and frozen under standing routine-development approval:** `scripts/dot-gemini-offline-demo.mjs`, `tests/e4b3cLDeveloperDryRun.test.ts` (8 cases), and this L demo behavior. Existing K and earlier accepted frozen code and tests remain unchanged; future changes to frozen source/tests require separate narrow authorization.
+
+**Only this L documentation is updated in the acceptance commit.** There is no merging, tag/release, actual provider HTTP request, credential read, authenticated real identity, durable project claim, billable quota or pricing check, account modification, runtime route, UI publication or deployment. The local demo's token counters remain **mock values**, and the fixture model name is **not** a verified API entitlement.
+
+**Final disposition: E4-B3C-L LOCAL DEMO USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN. LIVE GEMINI NOT AUTHORIZED.**
