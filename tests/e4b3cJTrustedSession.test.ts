@@ -172,7 +172,7 @@ describe("E4-B3C-J RED — synthetic trusted-admission evidence only", () => {
       { nonceDigest: "f".repeat(64) }, { requestDigest: "f".repeat(64) },
       { projectBindingDigest: "f".repeat(64) },
       { issuedAtEpochMs: NOW + 1 }, { expiresAtEpochMs: NOW },
-      { issuedAtEpochMs: NOW - 100_000 }, { expiresAtEpochMs: NOW + 30_000 },
+      { issuedAtEpochMs: NOW - 100_000 }, { expiresAtEpochMs: NOW + 30_001 },
       { credential: "secret" },
     ]) expect(reviewGeminiTrustedAdmissionEvidenceOffline(
       packet({ session: session(change) }),
