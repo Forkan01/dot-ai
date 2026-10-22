@@ -1,7 +1,7 @@
 # E4-B3C-R — Persistent Same-Machine Trial Ledger (LIVE GEMINI STILL LOCKED)
 
 **Date:** 2026-10-22  
-**Status:** IMPLEMENTATION COMMITTED, LOCAL VERIFICATION PENDING; LIVE GOOGLE KEY ACCESS AND API DISPATCH NOT AUTHORIZED.  
+**Status:** USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN ON 2026-10-22; LIVE GOOGLE KEY ACCESS AND API DISPATCH NOT AUTHORIZED.  
 **Branch:** `feature/e4b3c-r-persistent-local-ledger`  
 **Immutable accepted parent:** E4-B3C-Q acceptance `d51c7e82e6dafbf030215194a3fff27b7a57e285`. Last verified baseline: **2,986/2,986 Vitest tests in 184 files**, TypeScript, build and post-fix lint green.
 
@@ -74,4 +74,27 @@ The following remain **explicit separate authorizations and preflight requiremen
 5. A future separately reviewed live adapter verifies protocol and request/response semantics under this exact account, marks attempt consumed before one possible POST, handles uncertain sends as spent and never retries.
 6. The user gives **new express consent for the specific potentially billable request**, and authorizes any narrowly reviewed changes required to unlock N. No merge or deployment implied.
 
-**Disposition: E4-B3C-R PERSISTENT LOCAL LEDGER IMPLEMENTED, LOCAL VERIFICATION PENDING; NO REAL GEMINI DISPATCH, AUTHENTICATION OR CREDENTIAL ACCESS.**
+**Disposition: E4-B3C-R PERSISTENT LOCAL LEDGER VERIFIED, ACCEPTED AND FROZEN; REAL GEMINI DISPATCH, AUTHENTICATION AND CREDENTIAL ACCESS REMAIN UNAUTHORIZED.**
+
+
+## 6. Local verification and acceptance — October 22, 2026
+
+The user supplied a full Windows PowerShell transcript after pulling two isolated R-stage corrections: `0fa3cba9b6a4d2a945999979012bc945a4e04d2b` (fix malformed TypeScript type assertion only in R's test fixture) and `13187e0d146daa6f68d0de6a4b3f9cf76ed70325` (remove unused `join` import only from R CLI).
+
+| User-observed local gate | Result |
+| --- | --- |
+| `git pull --ff-only` | Fast-forward to `13187e0` |
+| `npx vitest run tests/e4b3cRPersistentLocalLedger.test.ts` | **15 passed; 2 POSIX-only tests skipped** (17 registered) |
+| `npx tsc --noEmit` | Passed with no errors |
+| `npm run lint` | Passed with no errors or warnings |
+| `npx vitest run` | **185/185 test files passed; 3,001 tests passed, 2 platform-specific tests skipped** (3,003 registered), duration 49.10s |
+| `npm run build` | Next.js 16.3.5 production build successful; TypeScript finished, **7/7 static pages generated** |
+| Final `git status` | Branch tracking origin and **working tree clean**, prior to documentation-only acceptance update |
+
+The user had earlier run the read-only `--status` CLI, which accurately printed `status:"not-initialized"`, `providerRequests:0`, `credentialLoaded:false`, `dispatchAllowed:false`. The operator has **not** been instructed to initialize a live ledger or reserve a real project attempt. The informational Vite native configuration notice does not affect the verification result.
+
+**Formal disposition under prior stage approval and standing ordinary documentation permission:** E4-B3C-R's persistent same-machine ledger primitive, status/initialization CLI, and tests are **accepted and implementation-scope-frozen**. All previously accepted C–Q code and tests remain unchanged. This commit modifies **only this R documentation file**. The last observed source-code test/build checks preceded this documentation-only commit.
+
+**Retained limitations:** This is an offline, non-dispatching filesystem primitive. It does not verify Windows NTFS ACLs, authenticate a developer, pin an actual verified Google project ID, enforce cross-host global one-use, safely load a Gemini key, or authorize a provider send. A local attacker can pick a new path or modify the marker; system power-loss/metadata durability is not proven. The accepted N adapter's dispatch locks remain false. No real Gemini request occurred, and no provider usage/billing was incurred by these tests. Any real trial still needs newly scoped explicit approval for the concrete project, prompt, key access, pricing/budget and send action.
+
+**Final acceptance: E4-B3C-R OFFLINE GREEN; 3,001 TESTS PASSED / 2 SKIPPED IN 185 FILES; FROZEN WITHOUT LIVE PROVIDER ACCESS.**
