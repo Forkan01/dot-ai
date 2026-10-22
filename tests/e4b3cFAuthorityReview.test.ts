@@ -101,7 +101,7 @@ describe("E4-B3C-F RED — synthetic developer identity, model/project and conse
   it("rejects changed request fingerprint or mutated request JSON", () => {
     for (const c of [
       { requestDigest: "f".repeat(64) },
-      { bodyJson: BODY.replace("max_output_tokens\\":256", "max_output_tokens\\":4096") },
+      { bodyJson: JSON.stringify({ ...JSON.parse(BODY), generation_config: { max_output_tokens: 4096 } }) },
       { bodyJson: '{"not":"a trusted request"}' },
     ]) expect(reviewGeminiTrialAuthorityOffline(wire(c), attestation()).status).toBe("blocked");
   });
