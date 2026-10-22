@@ -1,7 +1,7 @@
 # E4-B3C-E — Gemini Native One-Call Wire Review and Synthetic Receipt: RED Contract v1
 
 **Date:** 2026-10-22  
-**Status (2026-10-22): E4-B3C-E RED USER-VERIFIED — 8 intentionally failing behavior tests, 16 passing tests, 24 executed (2 suites). TypeScript, ESLint, Next.js build and clean synchronized Git all passed in the user-supplied Windows terminal transcript. OFFLINE GREEN remains unimplemented, pending separate explicit user approval. No live provider access, SDK, credentials, HTTP route, storage or deployment enabled.**  
+**Status (2026-10-22): E4-B3C-E OFFLINE GREEN IMPLEMENTATION STAGED AFTER EXPLICIT USER APPROVAL; POST-GREEN TESTS NOT YET VERIFIED.** RED was previously user-verified with 8 intended behavioral failures / 16 passes, passing TypeScript, ESLint and build. Both new E-stage functions are now implemented strictly offline, and this document records the scope. The expected 24/24 focused, 2,790/2,790 full tests, TypeScript, lint, build, and synchronized Git all require a fresh user-run verification before GREEN acceptance. No live Google access, HTTP send, credentials, real datastore, route, deployment or merge.  
 **Branch:** feature/e4b3c-e-gemini-native-trial-wire-red  
 **Frozen accepted starting point:** E4-B3C-D OFFLINE GREEN, formally user-accepted with **2,766/2,766 passing tests in 165 files**, clean TypeScript, lint and Next.js build.
 
@@ -117,3 +117,40 @@ The user uploaded the actual local Windows PowerShell verification for branch `f
 **No live use authorized:** No real Gemini network call, key, SDK, identity, persistent ledger, Google account or billing change, route, deployment, branch merge, public/student-facing integration or payment commitment. Future OFFLINE GREEN success, if achieved, is **not** permission to transmit to Google.
 
 **Proposed later GREEN verification:** `24/24` focused and `2,790/2,790` full tests across 167 files are *targets*, not measured achievements.
+
+
+## 8. October 22, 2026 — separately approved OFFLINE GREEN implementation staged
+
+**Explicit user approval:** After user-verified E4-B3C-E behavior-driven RED, the user responded **"I approve"** to the narrowly defined **E4-B3C-E OFFLINE GREEN implementation**, limited to the **new E-stage module and this milestone document**. This approval does **not** extend to a real Gemini API call, credentials, project/billing access, persistent ledger, production transport, Next.js routes, deployment, merge, or public/student-facing use.
+
+### What was implemented, and only where
+
+- **File modified:** `lib/exploreGeminiNativeTrialWire.ts`. No edits to C/D legacy code, C/D tests, the two 24-case RED test suites, existing DOT application components/routes/configuration, provider transport, environment or dependencies.
+- **File modified:** this documentation file, for offline implementation notes and verification gate.
+- The exported function signatures and return variants remain exactly as the frozen RED contract specified.
+
+### Offline native-wire review
+
+`prepareGeminiNativeTrialWireReview` requires matching C-stage `reviewable`, D-stage `checklist-ready-offline` and D-stage `claimed-offline` artifacts. Exact field sets, blocked status, untrusted booleans, mismatched digests and project aliases fail closed. It serializes **the original C-stage provider body** using `JSON.stringify` with no reconstruction or adapter substitution, validates the model, native `generation_config.max_output_tokens` in **1..256**, strict JSON-object response-schema shape, missing or added tools, `store:false`, `stream:false`, `background:false` and a SHA-256 over those exact serialized UTF-8 bytes. A positive result returns only an offline string body, fingerprint, synthetic alias and `dispatchAllowed:false`/`liveTransportEnabled:false`. The string contains existing trusted prompt/context and must never be printed to public logs.
+
+### Synthetic receipt validation
+
+`validateGeminiSyntheticTrialReceipt` rechecks the previously reviewed local packet's exact serialized JSON and SHA-256 before parsing a caller-injected **fake response fixture**. It accepts only a completed, single `model_output` text step containing a bounded JSON object (no raw output returned), and requires strictly enumerated response/usage fields, positive finite integer input count <=2048, bounded native output usage <= the packet's approved cap, and internally consistent input+output total counts. Rejected cases produce sanitized blocked results without raw output or storage errors. A positive synthetic receipt contains **only** request digest plus numeric input/output token counts and always includes `synthetic:true`, `providerVerified:false`, `dispatchAllowed:false`.
+
+**Important limitations:** All C/D approval evidence, project aliases and clocks are synthetic/injected—not authenticated developer consent, real Gemini quota/pricing/billing or persistent one-shot authorization. The receipt is a fake-usage shape check, not a real provider receipt or DOT semantic validation. The frozen older E4-B3C-A fake transport still contains a 4096-token native cap and is not wired to this E-stage module. No network call or permission to transmit is implemented.
+
+### Mandatory user-run post-GREEN verification — PENDING
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cENativeWireReview.test.ts tests/e4b3cESyntheticReceipt.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**GREEN targets, not observed results:** **24/24 focused**; **2,790/2,790** full suite in **167 files**; clean TypeScript; zero ESLint errors/warnings; successful Next.js production build; clean synchronized Git. If any assertion fails, make only an approved, narrow E-stage module correction without changing frozen tests or earlier implementations; do not state full GREEN verification or formal acceptance until user shares the results and separately approves final acceptance.
+
+**Milestone disposition:** E4-B3C-E **OFFLINE GREEN IMPLEMENTED / VERIFICATION PENDING**. **Live Gemini transmission is NOT AUTHORIZED.**
