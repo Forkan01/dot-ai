@@ -1,7 +1,7 @@
 # E4-B3C-K — Offline End-to-End Gemini Journey: PLANNING + RED Contract v1
 
 **Date:** October 22, 2026  
-**Status:** **E4-B3C-K PLANNING + RED USER-VERIFIED (12 EXPECTED FAILURES / 12 PASSES); OFFLINE GREEN APPROVAL PENDING.** No K GREEN implementation, provider dispatch or genuine authentication.  
+**Status:** **E4-B3C-K OFFLINE GREEN IMPLEMENTED (SYNTHETIC ONLY); USER-RUN GREEN VERIFICATION PENDING.** The inert RED-only K stub is replaced with a fail-closed offline-only composition of frozen I/J helpers, but no genuine identity, durable store, live provider transport or billing is enabled.  
 **Branch:** `feature/e4b3c-k-offline-journey-red`  
 **Exact accepted parent:** E4-B3C-J formal acceptance and code/test freeze `02ec3e46af55bd159b0c38d516d900580b783a58`. Accepted local baseline: **2,910/2,910 tests in 177/177 files**, TypeScript/ESLint/Next.js 16.3.5 build clean.
 
@@ -117,3 +117,40 @@ Vitest's native config-loader ESM-in-CommonJS advisory remains informational and
 **Next separate approval required:** The user may approve **E4-B3C-K OFFLINE GREEN implementation** limited to `lib/exploreGeminiOfflineJourney.ts` and this documentation file, with the **24 K test assertions unchanged**. GREEN should compose existing frozen I/J offline functions, reject unsafe fixtures and mock store failures, return only sanitized non-authorizing synthetic receipts, preserve every false identity/durability/provider/dispatch flag, and make no network call, secret lookup, real DB write, route, UI, merge, deploy or account/billing change. Post-GREEN test target is **projected** at 24/24 K focused and 2,934/2,934 full regression in 179 files, plus TypeScript, ESLint, Next.js build and clean Git; none of these GREEN results have yet been observed.
 
 **Final current disposition: E4-B3C-K RED VERIFIED; OFFLINE GREEN IMPLEMENTATION AWAITS SEPARATE USER APPROVAL. LIVE GEMINI TRAFFIC NOT AUTHORIZED.**
+
+## 7. K OFFLINE GREEN implementation — October 22, 2026
+
+Following the verified K RED gate, the user gave **standing approval for non-sensitive future DOT AI implementation**, expressly requesting that ordinary milestones not require repeated permission. Under that standing authorization, K OFFLINE GREEN was implemented *only* in `lib/exploreGeminiOfflineJourney.ts` with this specification update. No previously accepted E–J module, any existing UI/route, tests, dependency, configuration or deployment has been changed.
+
+**New implementation behavior (synthetic only):**
+
+1. Reject malformed root packets and unexpected keys before calling any helper.
+2. Use frozen I `prepareGeminiRestrictedTransportPlanOffline` on caller-injected synthetic E wire, H identity and H project mock claim, and existing strict I policy. Reject any blocked plan or elevated trust flags.
+3. Use frozen J `reviewGeminiTrustedAdmissionEvidenceOffline` to correlate the I plan to caller-injected H identity/claim, mock session and policy. Reject every mismatch, forged status or elevated flag.
+4. Use frozen J `claimGeminiTrustedAdmissionOnceOffline` with the injected mock store **exactly once per valid request**, without retry or rollback. It is a test callback, not persistent storage; only the fake adapter can simulate per-project atomicity.
+5. Only after mock claim success, use frozen I `reviewGeminiRestrictedTransportReceiptOffline` on the caller-supplied **simulated HTTP outcome and native-style response fixture**; reject non-200 outcomes, timeouts, errors, tool-containing/malformed output, or mismatched fingerprints.
+6. Return only sanitized project/request/admission digests and input/output/thought/cached/total mock token counters on complete synthetic success. Return redacted `blocked` with null digest/usage fields for invalid input, denied stage, duplicate, ambiguous claim or thrown error.
+
+**Non-authorizing invariants are permanent in K**: `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false`, `durableStorageVerified:false`, `providerVerified:false` on all success and failure paths. The K file performs no HTTP, reads no secrets/environment variables, opens no real database, uses no actual developer login, logs no prompts, and does not wire any application endpoint. Real Gemini model access, costs, quota, persistent claim enforcement and authentic proof of user identity remain unverified and unimplemented. A passed offline fixture is not an authorization credential.
+
+### Standing user approval boundaries
+
+The user's standing permission covers **routine offline DOT AI programming, isolation branches, tests and documentation** without repeated approval prompts. Continue exercising accepted code freeze boundaries: do not modify previously frozen C–J implementation/tests without specific new scope/necessity, and do not independently initiate sensitive external operations (credentials, real or billable Gemini/API calls, billing/account changes, external publication/deployment, security-sensitive permissions or destructive operations). Explicit consent is still required before such actions.
+
+### Next local GREEN verification (NOT YET REPORTED)
+
+Run from the tracked K branch:
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cKOfflineJourneyHappy.test.ts tests/e4b3cKOfflineJourneySafety.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Only expected outcomes; not yet measured:** 24/24 focused K tests, 2,934/2,934 full regression tests in 179/179 files, clean TypeScript, ESLint, production build, and synchronized clean Git. Do not claim K GREEN verified or formally accepted until the user supplies the terminal output and those gates are checked. If a test fails, investigate first; a correction may change only new K-stage files unless a sensitive scope expansion is explicitly authorized. The frozen accepted E–J contracts and previously written K test assertions must remain intact.
+
+**Current disposition: K OFFLINE GREEN IMPLEMENTED, LOCAL GREEN VERIFICATION PENDING; NO REAL PROVIDER DISPATCH ALLOWED.**
