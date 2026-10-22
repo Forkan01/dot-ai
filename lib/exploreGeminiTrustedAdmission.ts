@@ -181,7 +181,11 @@ function safeInt(value: unknown, min: number, max: number): value is number {
 function safeLabel(value: unknown): value is string {
   return typeof value === "string" &&
     value.length >= 1 && value.length <= 256 &&
-    value.trim() === value && !/[\x00-\x1f\x7f]/.test(value);
+    value.trim() === value &&
+    Array.from(value).every(character => {
+      const code = character.codePointAt(0);
+      return code !== undefined && code >= 32 && code !== 127;
+    });
 }
 
 function denyAdmission(reason: string): GeminiTrustedAdmissionEvidenceReviewV1 {
