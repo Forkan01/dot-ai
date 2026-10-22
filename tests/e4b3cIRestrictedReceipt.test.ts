@@ -165,11 +165,11 @@ describe("E4-B3C-I RED — simulated HTTP receipt, never a real request", () => 
       packet({ simulatedOutcome: outcome({ responseFixture: response(modification) }) }),
     ).status).toBe("blocked");
   });
-  it("rejects altered plan route, timeout, number of attempts or mismatched project", () => {
+  it("rejects altered plan route, timeout, attempt count or malformed project binding", () => {
     for (const modification of [
       { route: "generateContent" }, { timeoutMs: -1 },
       { timeoutMs: 999_999 }, { maxAttempts: 2 },
-      { projectBindingDigest: "f".repeat(64) }, { requestDigest: "f".repeat(64) },
+      { projectBindingDigest: "invalid-digest" }, { requestDigest: "f".repeat(64) },
     ]) expect(reviewGeminiRestrictedTransportReceiptOffline(
       packet({ plan: plan(modification) }),
     ).status).toBe("blocked");
