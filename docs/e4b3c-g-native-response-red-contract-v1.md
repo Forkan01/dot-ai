@@ -1,7 +1,7 @@
-# E4-B3C-G — Gemini Native Response Compatibility and Token Accounting: RED Contract v1
+# E4-B3C-G — Gemini Native Response Compatibility and Token Accounting: RED → OFFLINE GREEN Contract v1
 
 **Date:** 2026-10-22
-**Status (2026-10-22): E4-B3C-G OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING SEPARATE USER APPROVAL.** Local PowerShell verification confirmed **24/24 focused tests**, **2,838/2,838 full regression tests across 171 files**, passing TypeScript/ESLint, successful Next.js 16.3.5 production build, and clean synchronized Git. This documents test evidence, not permission for live provider calls, durable storage or release.
+**Status (2026-10-22): E4-B3C-G OFFLINE GREEN — USER-VERIFIED, FORMALLY ACCEPTED AND SCOPE-FROZEN.** The user verified **24/24 focused tests** and **2,838/2,838 full regression tests across 171 files**, passing TypeScript/ESLint, a successful Next.js 16.3.5 production build, and clean synchronized Git. The user then explicitly approved formal acceptance and a documentation-only freeze. No live provider requests, credentials, actual provider/billing verification, durable storage, merge, or deployment is authorized.
 **Branch:** `feature/e4b3c-g-native-response-red`
 **Frozen accepted baseline:** E4-B3C-F OFFLINE GREEN, formally accepted at commit `2285df0d942cd513384b0a01608db08e88c8bed2`, with 2,814/2,814 tests in 169 files.
 
@@ -143,3 +143,24 @@ The Vitest/Vite native configuration-loader advisory is nonblocking. No unexpect
 **Disposition:** **E4-B3C-G OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE NOT YET GIVEN.** The user must separately approve formal acceptance and freezing before this can be marked accepted. Until then, prior accepted C/D/E/F code and tests, this G-stage reviewer and G tests remain untouched by this verification-record update.
 
 **Unchanged security limits:** All reviewed responses remain synthetic, `providerVerified:false`, `dispatchAllowed:false`, no trusted developer identity, no authentic provider quotas/costs, no real durable one-shot ledger, no Gemini API request, credentials, billing operations, routes, merge or deployment.
+
+
+## 8. Formal E4-B3C-G acceptance — October 22, 2026
+
+**Explicit user decision:** After the separate full GREEN verification results were reviewed and recorded, the user stated **"I approve"** in response to the request to **formally accept E4-B3C-G Offline GREEN, record that acceptance in GitHub, and freeze implementation without changing existing code**. This formal acceptance supersedes earlier chronological "RED staged", "GREEN verification pending" and "formal acceptance pending" statements in this document, which remain for audit history.
+
+**Accepted verification evidence:**
+- Focused native response and accounting suites: **24/24 passed** in **2 files**.
+- Complete regression suite: **2,838/2,838 passed** across **171 test files** (41.94 seconds).
+- TypeScript: `npx tsc --noEmit` passed; ESLint: `npm run lint` passed.
+- Next.js 16.3.5 production build passed, including type-checking and 7/7 static pages generated.
+- User-observed Git branch clean, synchronized with origin before subsequent documentation commits.
+- Native Vite configuration-loader notice was nonblocking.
+
+**Accepted, scope-frozen behavior:** `lib/exploreGeminiNativeResponseReview.ts` revalidates the synthetic E-stage native wire packet and its exact SHA-256 fingerprint, a single completed JSON-object text response, and bounded synthetic input/output/thought/cache/tool/total counters without double-counting cached input. It rejects malformed/unexpected usage, invalid output, tool steps, failed or incomplete interactions, and unauthorized wire flags. All accepted success and failure variants remain **`synthetic:true`, `providerVerified:false`, `dispatchAllowed:false`**, returning no raw prompt or model text.
+
+**Implementation freeze:** The new G module and its two 12-case test files are frozen as a **project engineering decision**, not as a GitHub-protected branch or a released artifact. This acceptance commit updates **only this documentation**. Previously accepted C/D/E/F modules, tests, existing DOT application features, routes, dependencies and configuration are unchanged. Subsequent substantive changes require fresh, separately scoped permission.
+
+**Explicitly NOT authorized or established:** Real Gemini requests; authentic Google project/model/quota/pricing/billing access or evidence; trusted developer identity or provider receipt verification; crash-safe durable one-use ledger; transport, environment credentials, server route wiring, public/student-facing features, merge or deployment. E4-B3C-G is **offline fixture compatibility**, not live metering or a usable production API integration.
+
+**Final disposition: E4-B3C-G OFFLINE GREEN FORMALLY ACCEPTED AND SCOPE-FROZEN. Live Gemini API trial is NOT AUTHORIZED.**
