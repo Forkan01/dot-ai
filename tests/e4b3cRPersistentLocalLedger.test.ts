@@ -20,8 +20,11 @@ const REQUEST = createHash("sha256").update("FAKE-REQUEST-BODY")
   .digest("hex");
 function binding(patch: Record<string, unknown> = {}):
   GeminiLocalLedgerBindingV1 {
-  return { projectBindingDigest: PROJECT, requestDigest: REQUEST, ...patch }
-    as GeminiLocalLedgerBindingV1;
+  return {
+    projectBindingDigest: PROJECT,
+    requestDigest: REQUEST,
+    ...patch,
+  } as GeminiLocalLedgerBindingV1;
 }
 
 describe("E4-B3C-R — real local persistent attempt ledger (no Gemini access)", () => {
