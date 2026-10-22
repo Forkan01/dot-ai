@@ -1,7 +1,7 @@
 # E4-B3C-I — Restricted Gemini Transport Admission and Synthetic Receipt: RED Contract v1
 
 **Date:** 2026-10-22  
-**Status (2026-10-22): E4-B3C-I RED USER-VERIFIED.** The user confirmed 24 tests executed (12 intentionally failing behavioral RED assertions, 12 passing defensive assertions), passing TypeScript, clean ESLint, passing Next.js 16.3.5 production build, and synchronized clean Git. OFFLINE GREEN requires separate explicit approval; actual HTTP transport is not authorized.  
+**Status (2026-10-22): E4-B3C-I OFFLINE GREEN IMPLEMENTED UNDER SEPARATE USER APPROVAL; POST-GREEN VERIFICATION PENDING.** RED was user-verified (24 tests: 12 intended failures / 12 passes; TypeScript, ESLint, production build and Git clean). The two I-stage functions now validate synthetic transport plans and simulated HTTP receipts without transmitting requests. **24/24 focused tests and 2,886/2,886 full regression tests across 175 files are unverified targets**, not achieved results. Actual HTTP transport remains unauthorized.  
 **Branch:** `feature/e4b3c-i-restricted-transport-red`  
 **Frozen baseline:** E4-B3C-H OFFLINE GREEN formally accepted at commit `bbaf8d98e2249862e1565712d8eb00aed6f4094d` with **2,862 tests passing across 173 test files**.
 
@@ -100,3 +100,36 @@ All twelve RED failures result from the intentionally inert `prepareGeminiRestri
 **RED verification disposition: PASSED AND RECORDED.** This is evidence of the intended RED state, not of working transport. No full regression was run on the deliberately RED branch; **2,862 tests in 173 files** is the frozen, previously accepted H-stage baseline and **2,886 tests in 175 files** is only the future I GREEN numerical target.
 
 **Next step requires separate explicit approval:** implement the two I-stage offline validators **only** inside `lib/exploreGeminiRestrictedTransport.ts`, with documentation edits confined to this file; do **not** modify accepted C–H source/tests or the two I test suites. Do not enable any HTTP client, endpoint URL in executable code, credentials or secrets, authenticated identity, real storage, Gemini API dispatch, billing, routes, merge or deployment.
+
+
+## Separately approved E4-B3C-I OFFLINE GREEN implementation — October 22, 2026
+
+After user verification and the documentation-only RED gate commit `47081d26e3d3fad9e63f1352eb0d64df6471c56c`, the user explicitly said **"I approve"** to implementing the two new I-stage offline functions, confined to `lib/exploreGeminiRestrictedTransport.ts` plus this I-stage documentation. **No real HTTP request, authentication or persistent storage was approved.**
+
+### What has been implemented (OFFLINE and synthetic only)
+
+1. `prepareGeminiRestrictedTransportPlanOffline`: validates the strict E-stage positive wire packet, re-parses the canonical body without altering it, checks exact SHA-256 on reviewed bytes, enforces the accepted synthetic model, JSON-object schema, a maximum of 256 output tokens, no tools, no streaming, no background operation and no storage. It checks the synthetic H identity and atomic-store claim status, request/project digest bindings and false real-trust flags. It enforces a symbolic `interactions-v1` route, a mock timeout of 1,000–10,000 milliseconds and exactly one attempt. It returns only digests plus safe plan metadata, never the raw request.
+2. `reviewGeminiRestrictedTransportReceiptOffline`: requires an exactly shaped positive synthetic I plan and consistent E wire fingerprint, then accepts only a synthetic `httpStatus:200`, `timedOut:false`, `transportError:false` fixture. Calls the **frozen G-stage offline response reviewer** to reject incomplete/failed/tool/malformed content and sanitize the input/output/thinking/cached/total token counts. Failed, timed-out, 429/5xx, forged, unexpected fields or contradictory native mock usage fail closed without retries or exposing raw response or prompts.
+3. All successes and failures remain **`synthetic:true` and `dispatchAllowed:false`**. Plan outcomes always report **`realIdentityVerified:false`, `durableStorageVerified:false`**. Receipt outcomes always report **`providerVerified:false`**. The returned fields never contain the request body, response text, endpoint URL, identity token, API key or credentials.
+
+**Critical trust limitation:** Neither the H-stage identity mock nor the atomic-store mock proves real server-side authorization or durable uniqueness. The I receipt is caller-injected mock data, not an authenticated provider response, and its numeric counters are not billable usage evidence. A syntactically valid project digest can still be an invented one. The new I module cannot authorize network dispatch, and no request-sending adapter, environment secret lookup, URL, console logging, database or existing DOT API-route integration has been added.
+
+### Change isolation
+
+The implementation updates **only the new I module** and this new I-stage documentation. Both 12-test I suites remain exactly as written in the verified RED gate; all formally accepted C–H implementation/test files and application UI/API routes, package/config files and deployment are frozen and unchanged.
+
+### User-run GREEN verification still required
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cIRestrictedPlan.test.ts tests/e4b3cIRestrictedReceipt.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Targets ONLY:** **24/24** passing focused I tests and **2,886/2,886** full regression passing in **175/175** test files, plus clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized clean Git. This is a code/documentation checkpoint; there has been **no user-run post-GREEN verification yet**. Require actual test output before claiming GREEN verified, and **separate user approval** before formally accepting/freezing the milestone.
+
+**Current disposition: E4-B3C-I OFFLINE GREEN IMPLEMENTED; LOCAL VERIFICATION AND FORMAL ACCEPTANCE PENDING. Live Gemini transport/API calls remain disabled and unauthorized.**
