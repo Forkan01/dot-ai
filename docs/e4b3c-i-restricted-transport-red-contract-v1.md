@@ -1,0 +1,80 @@
+# E4-B3C-I — Restricted Gemini Transport Admission and Synthetic Receipt: RED Contract v1
+
+**Date:** 2026-10-22  
+**Status:** PLANNING + RED STAGED; local verification pending. OFFLINE GREEN and actual HTTP transport are NOT authorized.  
+**Branch:** `feature/e4b3c-i-restricted-transport-red`  
+**Frozen baseline:** E4-B3C-H OFFLINE GREEN formally accepted at commit `bbaf8d98e2249862e1565712d8eb00aed6f4094d` with **2,862 tests passing across 173 test files**.
+
+## Scope authorized by user
+
+The user said **"ok lets proceed"** immediately after the recommendation to start **E4-B3C-I Planning and RED tests** in a new isolated branch. This authorizes only new I-stage interfaces, failing RED tests and this specification. It does NOT approve actual Gemini requests, use of credentials, real HTTP callbacks/adapters, authenticated identity, durable storage, deployment, API route changes, merges or GREEN behavior implementation.
+
+Only four new paths:
+- `lib/exploreGeminiRestrictedTransport.ts`: purely inert NO-LIVE interfaces with two stubs that return `blocked` unconditionally.
+- `tests/e4b3cIRestrictedPlan.test.ts`: 12 tests for bounded, digest-bound, no-dispatch offline transport planning.
+- `tests/e4b3cIRestrictedReceipt.test.ts`: 12 tests for injected mock HTTP outcome classification and native synthetic usage, with no network calls.
+- This planning/RED contract.
+
+Frozen C/D/E/F/G/H code and test files, existing routes, packages, configuration and environment remain unchanged.
+
+## Why restricted transport planning is needed
+
+Accepted E4-B3C-E creates a canonical synthetic Interactions request packet (`bodyJson`, SHA-256 digest, fixed no-tool/no-store/no-stream flags). G validates **injected** Interactions-like response fixtures with separate thinking-token counts. H validates **injected mocks** of identity and atomic project claims; H always returns `realIdentityVerified:false`, `durableStorageVerified:false` and `dispatchAllowed:false` even for synthetically successful results.
+
+**Therefore no existing E–H success value may be used to authorize a real API request.** The new I-stage interface is *not* an actual network client. It defines the bounded HTTP-like planning and response-classification behavior that a later *separately authorized* production transport would need, without implementing that transport today.
+
+Google's official Interactions reference currently documents `POST https://generativelanguage.googleapis.com/v1/interactions` (v1), while `/v1beta/interactions` is a separate API-version route:
+https://ai.google.dev/api/interactions-api-v1
+Google notes that Interactions is generally available and recommends explicit `store:false` for stateless behavior:
+https://ai.google.dev/gemini-api/docs/interactions-overview
+
+**In this milestone** `interactions-v1` is only a symbolic route label: the source contains **no actual endpoint URL**, no request sender and no environment/API key access. `gemini-3.8-flash` remains the previously accepted **synthetic fixture model identifier**, not evidence of real model entitlement or billing.
+
+## Contract 1 — Restricted transport plan (RED)
+
+`prepareGeminiRestrictedTransportPlanOffline(input)` receives:
+- A positive, **synthetic**, E-stage `GeminiNativeTrialWireReviewV1` packet with the exact serialized request bytes and digest.
+- Matching positive **offline** H identity-review and H project-claim packets (neither proves real authentication or durability).
+- A fixed offline policy `{route:"interactions-v1",timeoutMs,maxAttempts:1,allowStreaming:false,allowTools:false,allowStorage:false,allowBackground:false}`.
+
+In future separately approved OFFLINE GREEN, it should require a canonical reviewed SHA-256 body and fixed accepted schema/256-token cap, reject invalid or forged E/H flags, bind request digest and project binding across all three packets, enforce strictly one attempt with bounded 1,000–10,000ms **simulated** timeout and reject any streaming/tools/storage/background options.
+
+Positive plan must contain only request and project digests plus `route`, `timeoutMs` and `maxAttempts`, never raw prompt/body, API key or URL. All statuses must return `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false` and `durableStorageVerified:false`.
+
+In RED the stub always blocks with `E4_B3C_I_RED_PLAN_NOT_IMPLEMENTED`.
+
+## Contract 2 — Synthetic transport outcome (RED)
+
+`reviewGeminiRestrictedTransportReceiptOffline(input)` receives:
+- An offline plan and original E-stage wire for digest cross-checking.
+- **Caller-injected synthetic data** `{httpStatus,timedOut,transportError,responseFixture}`. The function does NOT send any HTTP request, take an HTTP callback, or receive a network authorization.
+- Future OFFLINE GREEN will accept only a strict, bounded synthetic `httpStatus:200`, `timedOut:false`, `transportError:false`, matching plan/wire digests and route/timeout/no-retry flags, then reuse the G-stage offline response reviewer for one completed JSON-object model output and safe native input/output/thought/cache/total tokens.
+- Reject non-200/429/5xx statuses, timeouts, simulated transport errors, malformed/failed/incomplete/tool-containing responses, and forged unexpected outcome fields. **No retry** occurs, including after an ambiguous timeout; a real provider might have consumed tokens despite a timeout.
+- Return only sanitized digest/project bindings and numeric usage on synthetic success. Never log or include raw model text, prompt, original body or sensitive server response. Always mark `synthetic:true`, `providerVerified:false`, `dispatchAllowed:false`.
+
+In RED the stub always blocks with `E4_B3C_I_RED_RECEIPT_NOT_IMPLEMENTED`.
+
+**Trust limitation:** The I-stage receipt checker can syntactically validate a project digest and confirm that the request matches the plan, but it **cannot prove that the chosen project binding was authenticated or actually authorized**. H-stage outputs are test mock results and contain no authentic trust root. A well-formed but wholly fabricated plan and response remain only offline fixtures; they must never become a live permit.
+
+## RED gate and commands
+
+User-run Windows PowerShell:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-i-restricted-transport-red
+git status
+npx tsc --noEmit
+npm run lint
+npx vitest run tests/e4b3cIRestrictedPlan.test.ts tests/e4b3cIRestrictedReceipt.test.ts
+npm run build
+git status
+```
+
+**Predicted, not yet observed:** 24 RED tests executed (two 12-test suites). Each suite has six success-contract tests that deliberately fail while the function always returns `blocked`, and six rejection/anti-network tests expected to pass: **12 intentional RED failures / 12 passes**. TypeScript, ESLint (zero new warnings), Next.js production build and Git cleanliness should pass. If a fixture/compiler error occurs, modify only new I-stage files and record the correction before requesting GREEN approval.
+
+The accepted H-stage baseline is **2,862 passing tests in 173 files**. The projected arithmetic after separately approved I-stage OFFLINE GREEN is **2,886 passing tests in 175 files**, subject to actual testing, NOT achieved in this RED branch.
+
+After clean RED verification, explicitly request new approval for I OFFLINE GREEN **limited to the new I module and documentation**, with no HTTP implementation, credentials, real identity/DB/quotas, API endpoint calls or deployment.
+
+**Disposition:** E4-B3C-I PLANNING/RED STAGED ONLY. LIVE GEMINI DISPATCH IS NOT AUTHORIZED.
