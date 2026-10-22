@@ -92,7 +92,7 @@ describe("E4-B3C-H RED — injected identity verifier, never genuine authenticat
     for (const bad of [
       authority({ status: "blocked" }), authority({ reason: "unauthorized" }),
       authority({ dispatchAllowed: true }), authority({ realIdentityVerified: true }),
-      authority({ requestDigest: "bad" }), authority({ projectBindingDigest: "bad" }),
+      authority({ requestDigest: "bad" }), authority({ providerProjectBindingDigest: "bad" }),
       null,
     ]) {
       const fake = verifier();
