@@ -108,7 +108,12 @@ describe("E4-B3C-G RED — synthetic Gemini token accounting with thinking token
     expect(JSON.stringify(r)).not.toContain("DOT synthetic");
   });
   it("rejects absent, non-object or empty usage", () => {
-    for (const bad of [null, undefined, 0, [], {}]) {
+    const withoutUsage = response();
+    delete withoutUsage.usage;
+    expect(reviewGeminiNativeResponseFixtureOffline(
+      WIRE, withoutUsage,
+    ).status).toBe("blocked");
+    for (const bad of [null, 0, [], {}]) {
       expect(reviewGeminiNativeResponseFixtureOffline(
         WIRE, response(bad),
       ).status).toBe("blocked");
