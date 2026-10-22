@@ -1,7 +1,7 @@
 # E4-B3C-N — Restricted Gemini Real-API Adapter (LIVE DISPATCH LOCKED)
 
 **Date:** 2026-10-22  
-**Status:** IMPLEMENTED / COMMITTED, USER-RUN TYPECHECK, LINT, TEST AND BUILD VERIFICATION PENDING.  
+**Status:** OFFLINE-SAFE N ADAPTER USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN ON 2026-10-22; LIVE DISPATCH STILL HARD-LOCKED.  
 **Branch:** `feature/e4b3c-n-restricted-live-adapter`  
 **Frozen parent:** M documentation-only readiness commit `07b09c881c8bfe944167ab940bc3f38790925bde`, based on accepted L. Last observed baseline **2,942/2,942 tests across 180 files**, successful TypeScript, ESLint, Next.js build and clean synchronized Git.
 
@@ -96,3 +96,27 @@ If the branch already exists, `git switch feature/e4b3c-n-restricted-live-adapte
 Only after all checks are user-verified, mark N accepted/frozen under standing ordinary-development permission. Do **not** arm or exercise live transport until a **separately scoped new explicit consent** covers the chosen Google project, credentials handling, the request content, worst-case acceptable charge, a genuine one-use store and the actual single request. Provider usage/cost cannot be inferred from current test results.
 
 **Disposition: E4-B3C-N RESTRICTED REAL-API TRANSPORT CODE STAGED, LIVE DISPATCH LOCKED; LOCAL TEST VERIFICATION PENDING.**
+
+## 6. User-observed N GREEN verification and scope freeze — October 22, 2026
+
+The user submitted the full Windows PowerShell transcript on `feature/e4b3c-n-restricted-live-adapter`, with:
+
+| Gate | User-observed result |
+| --- | --- |
+| `git fetch origin` and `git switch --track origin/feature/e4b3c-n-restricted-live-adapter` | Successful checkout and synchronized tracking branch |
+| Focused `npx vitest run tests/e4b3cNRestrictedSingleTrial.test.ts` | **12/12 passed** including forged consent, invalid wire, synthetic response and zero network calls |
+| `npx tsc --noEmit` | Passed without TypeScript errors |
+| `npm run lint` | Passed without reported ESLint errors |
+| `npx vitest run` | **2,954/2,954 passed across 181/181 test files**, total duration 57.35 seconds |
+| `npm run build` | Successful production build in Next.js 16.3.5 and **7/7 static pages** |
+| `git status` | Up to date with remote and clean working tree **before this documentation-only acceptance commit** |
+
+Vitest's native config-loader notice about ESM syntax loaded as CommonJS is informational only; no test/lint/TypeScript/build failure is associated with it.
+
+**Formal disposition under the user's previously stated standing permission for ordinary implementation/testing/documentation:** The **offline-safe, hard-locked N adapter** is accepted and its implementation/test contracts are scope-frozen. `lib/exploreGeminiSingleTrialAdapter.ts` and `tests/e4b3cNRestrictedSingleTrial.test.ts` (12 cases) are now frozen with the accepted C–L files. Future changes to a frozen implementation require explicit scope authorization; no acceptance is inferred for any live or cost-bearing execution.
+
+**Security boundary retained:** `LIVE_DISPATCH_ARMED = false` and `trustedLocalTrialAuthorizationAvailable(...)` returns `false` unconditionally. A fake API key or forged user-approval object cannot dispatch. The adapter contains dormant HTTPS transport code, but no app route/CLI connects it to users and it does **not** access provider credentials, Google account settings, quotas or billing. The N tests do not demonstrate a true authenticated local developer, durable one-use store, provider entitlement, valid current costs or native real provider response semantics. These remain blockers. If a future real request is attempted, an interrupted or timed-out attempt must count as **potentially sent**; it must not be retried.
+
+**Only this N milestone document is modified in the acceptance record.** No code, configuration, dependency, tests, existing DOT route, Git merge, deployment or real Gemini request was changed by this record. A one-call live trial and any key handling still need separate scoped user consent, account verification and a genuinely trusted/cross-restart one-use mechanism.
+
+**Final status: E4-B3C-N OFFLINE-SAFE ADAPTER VERIFIED AND ACCEPTED; REAL GEMINI DISPATCH NOT AUTHORIZED AND DISABLED.**
