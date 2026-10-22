@@ -1,7 +1,7 @@
 # E4-B3C-I — Restricted Gemini Transport Admission and Synthetic Receipt: RED Contract v1
 
 **Date:** 2026-10-22  
-**Status:** PLANNING + RED STAGED; local verification pending. OFFLINE GREEN and actual HTTP transport are NOT authorized.  
+**Status (2026-10-22): E4-B3C-I RED USER-VERIFIED.** The user confirmed 24 tests executed (12 intentionally failing behavioral RED assertions, 12 passing defensive assertions), passing TypeScript, clean ESLint, passing Next.js 16.3.5 production build, and synchronized clean Git. OFFLINE GREEN requires separate explicit approval; actual HTTP transport is not authorized.  
 **Branch:** `feature/e4b3c-i-restricted-transport-red`  
 **Frozen baseline:** E4-B3C-H OFFLINE GREEN formally accepted at commit `bbaf8d98e2249862e1565712d8eb00aed6f4094d` with **2,862 tests passing across 173 test files**.
 
@@ -71,10 +71,32 @@ npm run build
 git status
 ```
 
-**Predicted, not yet observed:** 24 RED tests executed (two 12-test suites). Each suite has six success-contract tests that deliberately fail while the function always returns `blocked`, and six rejection/anti-network tests expected to pass: **12 intentional RED failures / 12 passes**. TypeScript, ESLint (zero new warnings), Next.js production build and Git cleanliness should pass. If a fixture/compiler error occurs, modify only new I-stage files and record the correction before requesting GREEN approval.
+**Predicted and confirmed by user-run local RED verification:** 24 RED tests executed in two 12-test suites. Each suite contains six deliberately failing positive-behavior assertions against a function that always returns `blocked`, plus six passing rejection/anti-network tests: **12 intentional RED failures / 12 passes**. TypeScript, ESLint (zero new warnings), Next.js production build and Git cleanliness should pass. If a fixture/compiler error occurs, modify only new I-stage files and record the correction before requesting GREEN approval.
 
 The accepted H-stage baseline is **2,862 passing tests in 173 files**. The projected arithmetic after separately approved I-stage OFFLINE GREEN is **2,886 passing tests in 175 files**, subject to actual testing, NOT achieved in this RED branch.
 
 After clean RED verification, explicitly request new approval for I OFFLINE GREEN **limited to the new I module and documentation**, with no HTTP implementation, credentials, real identity/DB/quotas, API endpoint calls or deployment.
 
 **Disposition:** E4-B3C-I PLANNING/RED STAGED ONLY. LIVE GEMINI DISPATCH IS NOT AUTHORIZED.
+
+
+## Local RED gate verified — 2026-10-22
+
+The user uploaded the Windows PowerShell verification transcript for the I-stage branch after fetching and tracking `origin/feature/e4b3c-i-restricted-transport-red`. The branch was synchronized and the working tree clean before and after testing.
+
+| Check | Observed local result |
+| --- | --- |
+| `git fetch origin` / `git switch --track origin/feature/e4b3c-i-restricted-transport-red` | Successful checkout, tracking remote I-stage branch |
+| `npx tsc --noEmit` | **Passed**, no TypeScript diagnostics |
+| `npm run lint` | **Passed**, no reported ESLint warnings/errors |
+| `npx vitest run tests/e4b3cIRestrictedPlan.test.ts tests/e4b3cIRestrictedReceipt.test.ts` | **24 executed: 12 intentionally failing RED assertions, 12 passing** across 2 files; 729ms |
+| `tests/e4b3cIRestrictedPlan.test.ts` | **6 intentional RED failures + 6 passes** |
+| `tests/e4b3cIRestrictedReceipt.test.ts` | **6 intentional RED failures + 6 passes** |
+| `npm run build` | **Passed**, Next.js 16.3.5 production compile, TypeScript, static pages 7/7 |
+| `git status` | **Up to date, working tree clean** before this documentation-only record |
+
+All twelve RED failures result from the intentionally inert `prepareGeminiRestrictedTransportPlanOffline` and `reviewGeminiRestrictedTransportReceiptOffline` functions returning `blocked` rather than the future accepted synthetic status. No unexpected fixture, import, type, lint or build failures appeared. Vite's native config-loader warning is nonblocking.
+
+**RED verification disposition: PASSED AND RECORDED.** This is evidence of the intended RED state, not of working transport. No full regression was run on the deliberately RED branch; **2,862 tests in 173 files** is the frozen, previously accepted H-stage baseline and **2,886 tests in 175 files** is only the future I GREEN numerical target.
+
+**Next step requires separate explicit approval:** implement the two I-stage offline validators **only** inside `lib/exploreGeminiRestrictedTransport.ts`, with documentation edits confined to this file; do **not** modify accepted C–H source/tests or the two I test suites. Do not enable any HTTP client, endpoint URL in executable code, credentials or secrets, authenticated identity, real storage, Gemini API dispatch, billing, routes, merge or deployment.
