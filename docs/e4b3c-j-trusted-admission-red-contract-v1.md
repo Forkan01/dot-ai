@@ -1,7 +1,7 @@
 # E4-B3C-J — Trusted Admission Readiness and Mock One-Use Claim: PLANNING / RED Contract v1
 
 **Date:** 2026-10-22  
-**Status: E4-B3C-J OFFLINE GREEN USER-VERIFIED (SYNTHETIC ONLY); FORMAL ACCEPTANCE AND SCOPE FREEZE PENDING SEPARATE USER APPROVAL.** This branch implements offline-only validators and mock store admission; it does **not** demonstrate genuine authenticated identity, crash-safe storage, real Google project eligibility or network readiness. No live provider trial is authorized.  
+**Status: E4-B3C-J OFFLINE GREEN USER-VERIFIED, FORMALLY ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN ON 2026-10-22 (SYNTHETIC ONLY).** This branch implements offline-only validators and mock store admission; it does **not** demonstrate genuine authenticated identity, crash-safe storage, real Google project eligibility or network readiness. No live provider trial is authorized.  
 **Branch:** `feature/e4b3c-j-trusted-admission-red`  
 **Exact parent:** formally accepted E4-B3C-I documentation freeze `81a445bbdf3b14dbde3e7af1a05364ebb6b65687`. Its user-observed baseline was **2,886/2,886 tests across 175 test files**, clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized Git.
 
@@ -194,3 +194,17 @@ The Vite native configuration-loader advisory (ESM-in-CommonJS warning) was info
 **Approval boundary remains unchanged:** This is a **documentation-only verification record**. The module and all J tests remain unchanged by this commit; no API key, network request, real database, provider account or billing change, production route, merge, deployment or live Gemini call is authorized. Do **not** mark J formally accepted or frozen until the user separately explicitly approves formal acceptance after reviewing this GREEN evidence.
 
 **Final current disposition: E4-B3C-J OFFLINE GREEN USER-VERIFIED; FORMAL USER ACCEPTANCE AND IMPLEMENTATION SCOPE FREEZE PENDING. LIVE GEMINI TRIAL NOT AUTHORIZED.**
+
+## 12. Formal user acceptance and implementation freeze — October 22, 2026
+
+**Decision:** After the complete successful post-correction E4-B3C-J GREEN verification was reported and recorded in documentation-only commit `8aa07498e48dff6c83a8c1495bccc04bc6040595`, the user explicitly answered **"yes"** to **formal acceptance and freezing E4-B3C-J OFFLINE GREEN**, and to a documentation-only acceptance record. This approval supersedes prior chronological sections describing pending formal acceptance; it is **not** approval for K-stage implementation or any real Gemini provider action.
+
+**User-observed acceptance gates:** The two J suites passed **24/24 focused tests** (12/12 each) and full regression passed **2,910/2,910 tests across 177/177 test files**. `npx tsc --noEmit` and `npm run lint` passed, `npm run build` succeeded with Next.js 16.3.5 (7/7 static pages), and the branch was up to date with a clean working tree **before the subsequent documentation-only verification and acceptance commits**. The Vite native config-loader advisory remained informational.
+
+**Accepted behavior:** `lib/exploreGeminiTrustedAdmission.ts` performs strictly shaped, fail-closed consistency validation on synthetic I/H admission fixtures, mock developer session and caller-injected policy; checks request/project/subject/session/nonce binding and constrained expiry; and computes an offline SHA-256 correlation fingerprint. The second function invokes a caller-provided one-use store callback once and interprets `claimed` / `duplicate` / `uncertain` / throw strictly offline. Positive and negative results remain `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false`, and `durableStorageVerified:false`. The sole explicitly authorized negative-test repair changed line 175 in `tests/e4b3cJTrustedSession.test.ts` to use `NOW + 30_001`, ensuring an actually oversized fixture, without weakening any other assertion.
+
+**Freeze boundary:** The J-stage module `lib/exploreGeminiTrustedAdmission.ts` and its **24-case test contract** in `tests/e4b3cJTrustedSession.test.ts` and `tests/e4b3cJOneUseAdmission.test.ts` are now **formally accepted and implementation scope-frozen by user decision**. All previously accepted C–I code and tests remain frozen. This acceptance commit updates **this document only**. No branch-protection rule, merge, tag, release or deployment is performed, and future changes to frozen implementation/tests require new, separate, narrowly scoped user approval.
+
+**Explicit remaining limitations:** Caller-supplied fixtures are not cryptographically authenticated identities; fake policy clocks are not trusted production clocks; a synthetic digest is not authorization; a mock Set and injected callback do not show durable cross-process one-shot enforcement; no Google account/model/project entitlement or quota/billing status has been verified; and there is no production server-only credential, authenticated native provider receipt, real provider dispatch, approved route or trial deployment. **No actual Gemini API call or account/billing action is authorized.** Further stage K work requires a new scoped approval, and any future single potentially billable provider call requires separate express consent after provider/cost verification.
+
+**Final disposition: E4-B3C-J OFFLINE GREEN USER-VERIFIED, FORMALLY ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN. LIVE GEMINI TRIAL NOT AUTHORIZED.**
