@@ -1,7 +1,7 @@
 # E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED Contract v1
 
 Date: 2026-10-22  
-Status: **RED behavior observed, first local run: 13 intentional failures / 11 passing (24 executed). TypeScript and build passed; ESLint reported two warning-only unused mock parameters, fixed only in H-stage test files. Clean re-verification pending. OFFLINE GREEN NOT APPROVED.**  
+Status: **E4-B3C-H RED USER-VERIFIED (2026-10-22): 24 tests executed, 13 expected intentional behavioral failures and 11 passes; TypeScript, ESLint (zero reported warnings/errors), Next.js production build, and synchronized clean Git passed after lint-fixture corrections. OFFLINE GREEN NOT YET APPROVED.**  
 Branch: `feature/e4b3c-h-trusted-boundary-durable-red`  
 Frozen baseline: user-accepted E4-B3C-G commit `9f82de6209628765b57f088e27540019dbecad7b` with **2,838/2,838 passing tests across 171 files**.
 
@@ -94,3 +94,24 @@ Both were addressed **only in their new H-stage test fixtures** by explicitly ev
 **Verification gate is not yet final:** The user must pull these scoped test fixes and rerun TypeScript, lint, the 24 focused tests, build, and Git checks. Expected on rerun: **13 intended behavioral RED failures, 11 passing tests, zero ESLint warnings/errors, passing TypeScript/build and clean Git**. A full suite on the intentionally RED branch is not required and would naturally include the deliberately failing tests.
 
 **Actual durable identity/storage are not established and no live Gemini call is authorized.** Separate explicit user approval is needed for H Offline GREEN after the clean RED gate.
+
+## Final user-run RED gate — verified October 22, 2026
+
+After pulling the three scoped fixture/documentation commits through `d1cf4b8`, the user reran the prescribed Windows PowerShell verification. This **supersedes the earlier pending recheck** and confirms that the two first-run ESLint warnings have been resolved.
+
+| Gate | User-observed result |
+| --- | --- |
+| `git pull --ff-only` | Fast-forwarded `6f74399..d1cf4b8`; only two new H test files and this document updated |
+| `npx tsc --noEmit` | **Passed**, without diagnostic errors |
+| `npm run lint` | **Passed**, with zero reported ESLint errors or warnings |
+| `tests/e4b3cHIdentityBoundary.test.ts` | **12 executed: 6 passed + 6 intended RED** |
+| `tests/e4b3cHDurableProjectClaim.test.ts` | **12 executed: 5 passed + 7 intended RED** |
+| Combined focused Vitest | **24 executed: 11 passed + 13 intended RED**, 2 files, 467ms |
+| `npm run build` | **Passed**: Next.js 16.3.5 compile, TypeScript and static pages 7/7 |
+| Final `git status` | Up to date with `origin/feature/e4b3c-h-trusted-boundary-durable-red` and **clean working tree**, before this documentation-only update |
+
+All 13 failing assertions concern functionality intentionally inactive in the RED scaffold. Nine require offline positive result status and four require the respective injected verifier/store callback to be attempted once; the stubs always return `blocked`. No unexpected type-checking, linting, build or test infrastructure errors were reported. Vite's config-loader notice is informational.
+
+**Milestone status: E4-B3C-H RED USER-VERIFIED; OFFLINE GREEN AWAITS SEPARATE EXPLICIT APPROVAL.** No full regression run was performed on this deliberately RED branch; 2,838/2,838 tests across 171 files remains the accepted frozen G baseline, and 2,862 across 173 files is only the future H GREEN arithmetic target, not a verified result.
+
+Only H-stage documentation has been changed to record this gate. The H module remains inert; H test assertions, frozen C/D/E/F/G code, application routes, account credentials, real verification services, persistent databases and live Gemini dispatch remain untouched or absent.
