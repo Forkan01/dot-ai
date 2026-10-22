@@ -1,7 +1,7 @@
 # E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED Contract v1
 
 Date: 2026-10-22  
-Status: **E4-B3C-H OFFLINE GREEN IMPLEMENTED AFTER SEPARATE USER APPROVAL; POST-GREEN LOCAL VERIFICATION PENDING (2026-10-22).** Previous RED gate was user-verified (24 tests, 13 expected behavioral failures, 11 passes; TypeScript/ESLint/build/Git clean). The new H module now implements injected offline identity and atomic-claim review. No genuine identity or storage verification, real service integration, or Gemini dispatch is claimed. **24/24 focused and 2,862/2,862 full-suite results are targets, NOT observed results.**  
+Status: **E4-B3C-H OFFLINE GREEN USER-VERIFIED ON 2026-10-22; FORMAL ACCEPTANCE PENDING EXPLICIT SEPARATE USER APPROVAL.** The user ran 24/24 passing focused tests, 2,862/2,862 full regression tests in 173/173 files, clean TypeScript and ESLint, a successful Next.js 16.3.5 production build, and synchronized clean Git. Tests remain offline; no real identity verification, actual durable storage, provider transport, deployment or billing integration is claimed.  
 Branch: `feature/e4b3c-h-trusted-boundary-durable-red`  
 Frozen baseline: user-accepted E4-B3C-G commit `9f82de6209628765b57f088e27540019dbecad7b` with **2,838/2,838 passing tests across 171 files**.
 
@@ -144,3 +144,25 @@ git status
 **Expected targets, NOT verified yet:** **24/24** passing H focused tests; **2,862/2,862** full regression tests across **173/173 files**; clean TypeScript and ESLint (no new warnings), successful Next.js 16.3.5 production build, synchronized and clean Git. The user must provide actual local results before formal acceptance can be considered.
 
 **Milestone disposition: E4-B3C-H OFFLINE GREEN IMPLEMENTED; USER VERIFICATION PENDING; FORMAL ACCEPTANCE NOT GIVEN.** A separate user approval is required to freeze and accept H after the full GREEN gate is observed. **No live Gemini dispatch is authorized.**
+
+## Final user-run OFFLINE GREEN verification — October 22, 2026
+
+The user provided the complete local PowerShell transcript on `feature/e4b3c-h-trusted-boundary-durable-red`, after pulling the separately authorized OFFLINE GREEN implementation from `b9965de` to `57af22e`.
+
+| Verification gate | User-observed outcome |
+| --- | --- |
+| `git pull --ff-only` | Successful fast-forward `b9965de..57af22e`; only the new H module and this document updated |
+| `npx vitest run tests/e4b3cHIdentityBoundary.test.ts tests/e4b3cHDurableProjectClaim.test.ts` | **24/24 passed** in **2/2 files**; 791ms |
+| `npx tsc --noEmit` | **Passed** with no reported TypeScript diagnostics |
+| `npm run lint` | **Passed** with no reported lint warnings/errors |
+| `npx vitest run` | **2,862/2,862 passed** in **173/173 test files**; 54.99s |
+| `npm run build` | **Passed**, Next.js 16.3.5 compiled, TypeScript checked, and 7/7 static pages generated |
+| `git status` | Up-to-date with `origin/feature/e4b3c-h-trusted-boundary-durable-red` and clean working tree **before this docs-only commit** |
+
+The Vitest/Vite native configuration-loader advisory was informational and non-blocking. No focused, regression, TypeScript, ESLint, or build failures were observed in the uploaded results.
+
+**GREEN verification decision: PASSED.** This documentation update supersedes earlier chronological "post-GREEN verification pending" language but **does not constitute formal user acceptance**. Formal acceptance and the H-stage code/test freeze still require separately expressed user approval.
+
+**Scope and limitations unchanged:** The H-stage verification exercises a caller-supplied fake identity verifier and injected Map-backed store; it does not cryptographically authenticate an actual principal, demonstrate crash-proof cross-worker persistence, enable true project access/quota/billing verification, or authorize a real Gemini API call. All results still set `realIdentityVerified:false`, `durableStorageVerified:false` (for store outcomes), and `dispatchAllowed:false`. Existing C/D/E/F/G code and tests remain frozen. This commit updates the H-stage specification only; no code/test changes or live service work is authorized.
+
+**Disposition: E4-B3C-H OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING.**
