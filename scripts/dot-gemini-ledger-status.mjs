@@ -11,7 +11,7 @@
  * This CLI never deletes a ledger. --init creates ONLY an empty state folder
  * outside Git. It cannot reserve or refund an actual Gemini trial attempt.
  */
-import { constants, lstatSync, mkdirSync, realpathSync } from "node:fs";
+import { lstatSync, mkdirSync, realpathSync } from "node:fs";
 import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 
