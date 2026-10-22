@@ -1,7 +1,7 @@
-# E4-B3C-F — Offline Developer Authority and One-Shot Project Ledger: RED Contract v1
+# E4-B3C-F — Offline Developer Authority and One-Shot Project Ledger: RED → OFFLINE GREEN Contract v1
 
 Date: 2026-10-22
-Status (2026-10-22): OFFLINE GREEN IMPLEMENTATION COMMITTED after separate explicit user approval. Previously observed RED: 9 intentional failures / 15 passes in 24 tests, with TypeScript/ESLint/build/Git clean. POST-GREEN TESTS HAVE NOT YET BEEN RUN OR VERIFIED by the user. No real Gemini API traffic, identity verification, database, credentials, billing changes, routes, merge, or deployment.
+Status (2026-10-22): E4-B3C-F OFFLINE GREEN — USER-VERIFIED AND FORMALLY ACCEPTED. User's local Windows log confirmed 24/24 focused tests, 2,814/2,814 tests across 169 files, clean TypeScript and ESLint, successful Next.js 16.3.5 production build and a clean synchronized working tree. The user then explicitly approved formal acceptance and a documentation-only freeze. No real identity verification, durable storage, Gemini API traffic, credentials, billing/account changes, routes, merge or deployment.
 Baseline: User-accepted E4-B3C-E, 2,790 passing tests in 167 suites.
 
 ## Scope
@@ -110,3 +110,34 @@ git status
 **Future targets, NOT observed GREEN results:** 24/24 focused F-stage tests, 2,814/2,814 full-suite tests across 169 files, clean TypeScript, ESLint, successful Next.js build, and clean synchronized Git. If anything fails, the fix must remain limited to the new F-stage module and/or an actual new isolated test-harness issue, without weakening accepted security checks or modifying frozen C/D/E behavior.
 
 **Final gate:** OFFLINE GREEN IMPLEMENTED, USER VERIFICATION PENDING. Formal acceptance requires observed clean results and separate user approval. No real Gemini HTTP, authenticated session, provider account/billing changes, actual durable persistence, live public/student use, deployment, or merge is authorized.
+
+
+## Formal acceptance — October 22, 2026
+
+**User decision:** After reviewing the E4-B3C-F OFFLINE GREEN verification results, the user explicitly stated **"I approve"** to formally accepting the milestone, recording the results in GitHub, and freezing implementation without changing existing code. This decision supersedes earlier chronological status statements in this document that say RED-only, GREEN implementation pending verification, or acceptance pending.
+
+### User-run GREEN evidence
+
+| Gate | Observed result |
+| --- | --- |
+| `git pull --ff-only` | Fast-forwarded local branch to the committed GREEN module and documentation |
+| `npx vitest run tests/e4b3cFAuthorityReview.test.ts tests/e4b3cFProjectLedger.test.ts` | **24/24 tests passed**, 2/2 test files; 581ms |
+| `npx tsc --noEmit` | Passed, no diagnostics |
+| `npm run lint` | Passed, no reported errors or warnings |
+| `npx vitest run` | **2,814/2,814 passed**, **169/169 test files**; 53.65s |
+| `npm run build` | Next.js 16.3.5 compiled and type-checked successfully; static pages generated (7/7) |
+| `git status` | On `feature/e4b3c-f-authority-durable-claim-red`, synchronized with origin, clean working tree prior to this documentation-only commit |
+
+Vitest's native Vite configuration-loader advisory was informational and did not block test execution or compilation.
+
+### Frozen acceptance boundary
+
+- **Accepted offline authority:** `reviewGeminiTrialAuthorityOffline` validates synthetic session and project-binding digests, approved native request fingerprint, manual attestations, and expiry. A positive result always sets `dispatchAllowed:false` and `realIdentityVerified:false`.
+- **Accepted injected claim:** `claimGeminiProjectForTrialOffline` makes only one caller-supplied project-key claim attempt; negative, duplicate and uncertain storage outcomes fail closed without retry. A positive result always sets `dispatchAllowed:false` and `durableStorageVerified:false`.
+- **Scope freeze:** The new `lib/exploreGeminiTrialAuthority.ts` module and the 24-case F-stage test contracts are accepted and frozen as an engineering decision. Previous C/D/E modules, accepted tests, DOT application UI, routes and configuration remain untouched. This documentation update is not a branch protection rule, release tag, merge, deployment or production security attestation.
+- **Limitations:** Simulated developer identity and clocks, manually checked provider eligibility, account/billing/terms acknowledgement, mock shared in-memory Set and injected callbacks do **not** establish a genuinely authenticated session, real Google project/model access, trustworthy billing, or durable cross-process crash-safe storage. The accepted E-stage synthetic usage fixture is not a provider-native live metering parser.
+- **Not authorized:** Any live Gemini API request, actual provider credential, Google account/project/billing access or change, production transport/server route, persistent database provisioning, deployment, merge, or public student/minor/EEA client integration. Future substantive work requires independent scoped permission, and the first actual potentially billable call requires explicit consent after provider/account/cost verification.
+
+**Milestone disposition: E4-B3C-F OFFLINE GREEN — USER-VERIFIED, FORMALLY ACCEPTED AND DOCUMENTATION-FROZEN.**
+
+**Live Gemini trial disposition: NOT AUTHORIZED.**
