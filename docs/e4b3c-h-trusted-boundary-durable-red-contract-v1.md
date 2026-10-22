@@ -1,7 +1,7 @@
-# E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED Contract v1
+# E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED → OFFLINE GREEN Contract v1
 
 Date: 2026-10-22  
-Status: **E4-B3C-H OFFLINE GREEN USER-VERIFIED ON 2026-10-22; FORMAL ACCEPTANCE PENDING EXPLICIT SEPARATE USER APPROVAL.** The user ran 24/24 passing focused tests, 2,862/2,862 full regression tests in 173/173 files, clean TypeScript and ESLint, a successful Next.js 16.3.5 production build, and synchronized clean Git. Tests remain offline; no real identity verification, actual durable storage, provider transport, deployment or billing integration is claimed.  
+Status: **E4-B3C-H OFFLINE GREEN — USER-VERIFIED, FORMALLY ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN ON 2026-10-22.** User-observed gates: **24/24 focused tests**; **2,862/2,862 full regression tests in 173/173 files**; clean TypeScript and ESLint; successful Next.js 16.3.5 production build; synchronized clean Git. The user explicitly approved formal acceptance after those checks. This does not verify any genuine identity or durable storage, authorize provider traffic, or approve live Gemini/API billing work.  
 Branch: `feature/e4b3c-h-trusted-boundary-durable-red`  
 Frozen baseline: user-accepted E4-B3C-G commit `9f82de6209628765b57f088e27540019dbecad7b` with **2,838/2,838 passing tests across 171 files**.
 
@@ -166,3 +166,18 @@ The Vitest/Vite native configuration-loader advisory was informational and non-b
 **Scope and limitations unchanged:** The H-stage verification exercises a caller-supplied fake identity verifier and injected Map-backed store; it does not cryptographically authenticate an actual principal, demonstrate crash-proof cross-worker persistence, enable true project access/quota/billing verification, or authorize a real Gemini API call. All results still set `realIdentityVerified:false`, `durableStorageVerified:false` (for store outcomes), and `dispatchAllowed:false`. Existing C/D/E/F/G code and tests remain frozen. This commit updates the H-stage specification only; no code/test changes or live service work is authorized.
 
 **Disposition: E4-B3C-H OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING.**
+
+
+## Formal user acceptance and freeze — October 22, 2026
+
+**Decision and approval scope:** After the H-stage OFFLINE GREEN implementation passed user-run verification and the results were recorded in commit `b8facae9425e832c8a85c33347c96e64a1f1a8aa`, the user explicitly stated **"I approve"** to formally accepting E4-B3C-H Offline GREEN, documenting the acceptance on GitHub, and freezing the code and tests without making changes. This supersedes earlier chronological statements in the record saying that formal acceptance is pending.
+
+**Verified acceptance gates:** 24/24 focused H tests passed across two files; 2,862/2,862 tests passed across 173/173 test files in the complete regression suite (54.99 seconds); `npx tsc --noEmit` and `npm run lint` passed with no reported diagnostics; `npm run build` succeeded with Next.js 16.3.5 type-checking and static page generation 7/7. The user-observed working tree was synchronized and clean before subsequent documentation-only commits. The Vite native config-loader advisory was non-blocking.
+
+**Accepted offline-only behavior:** The H module `lib/exploreGeminiTrustedBoundary.ts` validates synthetic F-stage authority packets and a caller-supplied identity-verifier adapter's claims against an injected policy/clock; binds issuer, audience, subject, session, nonce, request and project; rejects expired/malformed/forged cases; and ensures a single adapter invocation with redacted failures. Its project claim function requests one injected store claim per approved fixture and treats duplicates, exceptions and ambiguous writes as blocked without retries. Even all positive offline results explicitly retain `dispatchAllowed:false`, `realIdentityVerified:false` and, for storage claims, `durableStorageVerified:false`.
+
+**Freeze boundary:** The H module and its 24-case test contracts are **formally accepted and scope-frozen as an engineering decision**. Previously accepted C/D/E/F/G modules and tests remain untouched. The acceptance itself is **documentation-only**; this is not branch protection, a merge, a release, a deployment or a live readiness certificate. Future modifications require new separately scoped user approval.
+
+**Remaining unverified prerequisites:** No actual cryptographically trusted sign-in/verifier, server-controlled identity policy and clock, genuine Google model/account/quota/billing eligibility, crash-proof cross-process atomic ledger, production secrets/server-side transport, or authentic native Gemini usage receipt has been implemented or verified by H. The mock adapter and shared in-memory Map do **not** demonstrate those real properties. No account updates, API keys, network requests, real billing, deployments, merges, or student-facing integrations are approved by this acceptance.
+
+**Final disposition: E4-B3C-H OFFLINE GREEN USER-VERIFIED, FORMALLY ACCEPTED, IMPLEMENTATION SCOPE-FROZEN. LIVE GEMINI TRIAL NOT AUTHORIZED.**
