@@ -1,7 +1,7 @@
 # E4-B3C-Q — Track A Private Local Runner, OFFLINE REHEARSAL ONLY
 
 **Date:** October 22, 2026  
-**Status:** IMPLEMENTED, LOCAL GREEN VERIFICATION PENDING. NO REAL GEMINI KEY OR NETWORK TRAFFIC.  
+**Status:** USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN (OFFLINE REHEARSAL ONLY), 2026-10-22. LIVE GEMINI AND KEY ACCESS DISABLED.  
 **Branch:** `feature/e4b3c-q-track-a-private-rehearsal`  
 **Parent:** `95327be92809b8a2b26bebd17b76916fc20491c1` (P's single-call authorization design, which descends from formally accepted O). Last user-observed baseline: **2,974 passing tests across 183 files**.
 
@@ -80,4 +80,30 @@ The only future real-trial steps still gated by **a new scoped explicit user app
 
 Track A may eventually support one **manually supervised** single-machine experiment if the user specifically accepts that bounded threat model, and only after the above project/price/request details have been explicitly approved. It does not and cannot provide production-scale cross-host security. Track B remains the future student-facing production design.
 
-**Disposition: Q LOCAL REHEARSAL IMPLEMENTED, NEVER-LIVE, VERIFICATION PENDING; N AND ALL EARLIER FROZEN IMPLEMENTATIONS UNMODIFIED.**
+**Disposition: Q LOCAL REHEARSAL USER-VERIFIED AND ACCEPTED; NO REAL GEMINI ACCESS, NEW KEY HANDLING, MERGE, OR DEPLOYMENT AUTHORIZED.**
+
+
+## Verification and formal acceptance — October 22, 2026
+
+The user supplied the complete Windows PowerShell transcript after checking out Q:
+
+| Verification | Observed outcome |
+| --- | --- |
+| `node scripts/dot-gemini-track-a-rehearsal.mjs` | **12/12 focused tests passed**; allowlisted reports show local exclusive create, replay blocked and scratch cleanup succeeded |
+| Separate Q Vitest execution | **12/12 passed** |
+| TypeScript (`npx tsc --noEmit`) | Passed with no diagnostics |
+| Full regression (`npx vitest run`) | **2,986/2,986 passing tests across 184/184 files** |
+| Production build (`npm run build`) | Passed in Next.js 16.3.5, **7/7 static pages** |
+| First ESLint run | **One error** in new Q test at line 200: `@next/next/no-assign-module-variable` on local variable `module` |
+| Isolated corrective commit `e0a9b1d60fdd78ed96dd829472566710f2edd324` | Renamed only two references in `tests/e4b3cQTrackARehearsal.test.ts`: `module` → `moduleSource` |
+| Post-fix `npm run lint` | **Passed** with no ESLint errors |
+| Post-fix Q focused Vitest | **12/12 passed**, unchanged test behavior |
+| Post-fix `git status` | Up to date with origin, clean checkout before this documentation-only acceptance commit |
+
+Because the correction was a local variable rename in an isolated test, the previous full suite, TypeScript and production build results remain applicable; they were not rerun after the rename and must not be mislabeled as post-fix re-execution. The recurring native Vite config ESM/CommonJS notice is informational.
+
+**Final acceptance:** E4-B3C-Q's offline-only runner, test file and CLI are **accepted and implementation-scope-frozen** under prior Track A offline-stage permission and standing routine documentation approval. The existing C–O code and tests remain unchanged. This finalization updates **only this Q documentation file**.
+
+**Security boundary remains unchanged:** Q's reports retain `synthetic:true`, `networkRequests:0`, `credentialLoaded:false`, `dispatchAllowed:false`, `realDeveloperAuthenticated:false`, `durableGlobalClaimVerified:false` and `liveConsentVerified:false`. Frozen N's hard dispatch locks remain false. Q uses and deletes a **disposable scratch ledger** and therefore cannot enforce global or even permanent local spend limitation for any real Gemini request. Q success does **not** authorize enabling provider transport, reading a key, a billing transaction, deployment or modifying frozen implementations.
+
+**Q acceptance does not constitute authorization for a real provider trial.**
