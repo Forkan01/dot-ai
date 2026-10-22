@@ -12,7 +12,7 @@ import type {
 } from "@/lib/exploreGeminiRestrictedTransport";
 import type {
   GeminiAdmissionMockSessionV1, GeminiAdmissionMockPolicyV1,
-  GeminiAdmissionClaimKeyV1, GeminiAdmissionOneUseStoreV1,
+  GeminiAdmissionOneUseStoreV1,
 } from "@/lib/exploreGeminiTrustedAdmission";
 import {
   runGeminiOfflineJourney,
@@ -122,7 +122,7 @@ function packet(patch: Record<string, unknown> = {}): GeminiOfflineJourneyInputV
   } as GeminiOfflineJourneyInputV1;
 }
 function store() {
-  const claimOnce = vi.fn(async (_key: GeminiAdmissionClaimKeyV1) => "claimed" as const);
+  const claimOnce = vi.fn(async () => "claimed" as const);
   return { claimOnce };
 }
 
