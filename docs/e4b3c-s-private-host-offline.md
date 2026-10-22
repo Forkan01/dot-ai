@@ -1,7 +1,7 @@
 # E4-B3C-S — Offline-First Private Gemini Host Preflight (NO LIVE DISPATCH)
 
 **Date:** 2026-10-22  
-**Status:** S IMPLEMENTED, WINDOWS LOCAL VERIFICATION PENDING; REAL AUTHENTICATION AND GEMINI DISPATCH DISABLED.  
+**Status:** USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN (OFFLINE HOST ONLY) ON 2026-10-22; REAL AUTHENTICATION, CREDENTIALS AND GEMINI DISPATCH DISABLED.  
 **Branch:** `feature/e4b3c-s-private-host-offline`  
 **Accepted immutable parent:** E4-B3C-R acceptance `eb1abd8ff63f22742368b27a49e08197a51f350a`. Last user-confirmed baseline: **3,001 passing tests, 2 platform skips, 185 test files**, TypeScript, ESLint, production Next.js build and clean Git.
 
@@ -100,4 +100,28 @@ git status
 | Final concrete one-call user permission | **Not given** |
 | Actual Gemini request sent | **NO** |
 
-**Disposition: S OFFLINE-ONLY PRIVATE HOST PREFLIGHT IMPLEMENTED; REAL PROVIDER ACCESS NOT AUTHORIZED, GREEN VERIFICATION PENDING.**
+**Disposition: E4-B3C-S USER-VERIFIED, OFFLINE GREEN AND IMPLEMENTATION-SCOPE-FROZEN; LIVE GEMINI ACCESS UNAUTHORIZED.**
+
+
+## 6. User verification and formal acceptance — October 22, 2026
+
+The user supplied a complete Windows PowerShell terminal transcript after checking out `feature/e4b3c-s-private-host-offline` with a clean, origin-synchronized working tree.
+
+| Verification | User-observed result |
+| --- | --- |
+| `node scripts/dot-gemini-private-host.mjs --status` | `DOT_PRIVATE_HOST_OFFLINE`: `status:"live-blocked"`, `ledgerDirectoryState:"not-initialized"`, `networkRequests:0`, all real authorization/credential/project/billing flags false |
+| `node scripts/dot-gemini-private-host.mjs --rehearsal` | **14/14 S tests passed** against synthetic inputs |
+| Dedicated `npx vitest run tests/e4b3cSPrivateHost.test.ts` | **14/14 S tests passed** |
+| `npx tsc --noEmit` | Passed, no diagnostics |
+| `npm run lint` | Passed, no errors or warnings |
+| Full `npx vitest run` | **3,015 passed, 2 skipped** out of 3,017 registered tests; **186/186 test files passed**, duration 56.61s |
+| `npm run build` | Next.js 16.3.5 compiled, finished TypeScript and generated **7/7 static pages** |
+| Final `git status` | Up to date with origin, working tree clean prior to this documentation-only acceptance commit |
+
+The two skipped cases are accepted R-stage POSIX-specific tests and do not apply to the user's Windows environment. The Vite native config-loader ESM/CommonJS notice is informational rather than a test, lint or build failure.
+
+**Acceptance and freeze:** Under the user's scoped approval for an offline-only S host and standing approval for routine acceptance documentation, the S host preflight module, local status/rehearsal CLI and 14 safety tests are **formally accepted and implementation-scope-frozen**. This acceptance commit modifies **only the S documentation**; accepted C–R source and tests remain unmodified. The user-observed test/build results apply to the exact implementation preceding this documentation-only commit.
+
+**Retained security limits:** An S offline preflight success means *only* that a synthetic request, OS account label and read-only local ledger inspection were consistent. It is not real authenticated operator consent, real Windows NTFS ACL verification, project entitlement, billing authority, a protected credential source, globally durable one-use enforcement, or permission to invoke Google. The home ledger reported **not initialized**; S does not create or consume a real marker. N's independent transport locks remain false. No Gemini key was accessed; no provider request was made and no billing was incurred by S. A new, specific user authorization is still mandatory before credential handling, live transport code activation, and the exact potentially billable request.
+
+**Final accepted baseline: 3,015 passed, 2 skipped, 186 test files; E4-B3C-S OFFLINE GREEN, LIVE PROVIDER ACCESS LOCKED.**
