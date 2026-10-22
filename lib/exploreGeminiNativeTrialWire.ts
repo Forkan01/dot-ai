@@ -152,9 +152,17 @@ function approvedBody(raw: unknown): {
     return null;
   }
   const schema = asRecord(format.schema);
-  if (schema.type !== "object" || schema.additionalProperties !== false ||
-      !Array.isArray(schema.required) ||
-      asRecord(schema.properties) === null) {
+  if (!exactFields(schema, ["type", "properties", "required", "additionalProperties"]) ||
+      schema.type !== "object" || schema.additionalProperties !== false ||
+      !Array.isArray(schema.required)) {
+    return null;
+  }
+  const props = asRecord(schema.properties);
+  const names = Object.keys(props);
+  if (names.length === 0 || names.length > 64 ||
+      schema.required.length !== names.length ||
+      !schema.required.every(name => typeof name === "string" && names.includes(name)) ||
+      new Set(schema.required).size !== names.length) {
     return null;
   }
   const bodyJson = JSON.stringify(body);
