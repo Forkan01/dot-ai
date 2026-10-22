@@ -1,7 +1,7 @@
 # E4-B3C-O — Local Trial Preparation, One-Use State and Deferred Secret Boundary
 
 **Date:** 2026-10-22  
-**Status:** O IMPLEMENTATION STAGED — USER-RUN VERIFICATION PENDING; ALL LIVE GEMINI DISPATCH LOCKED.  
+**Status:** E4-B3C-O OFFLINE GREEN USER-VERIFIED, ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN ON 2026-10-22; LIVE GEMINI DISPATCH AND REAL CREDENTIAL ACCESS LOCKED.  
 **Branch:** `feature/e4b3c-o-local-preflight-one-use`  
 **Accepted parent:** E4-B3C-N locked adapter formal acceptance commit `036478b0ecf82237f5a9dae2af85b82c7d4976be`. The user verified **2,954/2,954 passing tests in 181 files**, TypeScript, ESLint, build, and clean Git before that documentation-only acceptance commit.
 
@@ -86,3 +86,26 @@ This stage does NOT authorize making a request, handling a real API key, enablin
 - a clear **new** explicit user authorization for the concrete potentially billable action.
 
 **Final current disposition: E4-B3C-O OFFLINE LOCAL SECURITY PREPARATION STAGED; USER-RUN GREEN VERIFICATION PENDING. REAL GEMINI DISPATCH UNAUTHORIZED AND HARD-LOCKED.**
+
+## 5. User-observed O GREEN verification and formal scope freeze — October 22, 2026
+
+The user supplied the full Windows PowerShell transcript from `feature/e4b3c-o-local-preflight-one-use` after successful `git fetch origin` and `git switch --track origin/feature/e4b3c-o-local-preflight-one-use`. Every requested local verification gate passed.
+
+| Verification | User-observed outcome |
+| --- | --- |
+| Focused `npx vitest run tests/e4b3cOLocalPreparation.test.ts tests/e4b3cOLocalOneUse.test.ts` | **20/20 passed** across **2/2 files** (10 preparation and 10 reservation cases) |
+| `npx tsc --noEmit` | Passed without diagnostics |
+| `npm run lint` | Passed without reported ESLint errors |
+| Full `npx vitest run` | **2,974/2,974 passed** across **183/183 test files**, 56.14 seconds |
+| `npm run build` | Passed on Next.js 16.3.5, **7/7 static pages generated** |
+| Final `git status` | Clean, synchronized branch, prior to this documentation-only acceptance commit |
+
+The existing Vite native config-loader ESM/CommonJS notice is informational, not a test/build failure. No real API key, provider traffic, billing action or account/project authorization was exercised.
+
+**Acceptance under scope-specific stage approval and standing routine-documentation approval:** E4-B3C-O's local preparation behavior, `lib/exploreGeminiLocalTrialSafeguards.ts`, `tests/e4b3cOLocalPreparation.test.ts`, and `tests/e4b3cOLocalOneUse.test.ts` are **formally accepted and implementation/test scope-frozen**. The prior accepted C–N modules and tests remain frozen and unchanged. This acceptance commit updates **only this documentation file**, not the source or tests.
+
+**Limits remain binding:** OS account-label comparison is not secure user authentication. An exclusive local file reservation is not a project-global durable one-use claim or a credential/billing authorization; on Windows, NTFS ACL verification, cross-host locking, restart/power-loss and directory-tamper guarantees remain unproven. No key source or actual key loader was implemented. All O outputs retain `dispatchAllowed:false`, `realDeveloperAuthenticated:false`, `credentialLoaded:false` and no live-consent authority. The N adapter's two live dispatch locks remain unchanged and false. The O tests demonstrate synthetic/local behavior and cannot be interpreted as real Gemini availability, provider usage or a billable action.
+
+**Next boundary:** Progress toward a real one-call Gemini trial requires separately scoped explicit approval for real credential handling and execution, trusted host authorization, effective one-use protection, confirmed project/model entitlement, cost ceiling, and provider-response semantics. Do not silently activate N or modify accepted frozen source/tests; continue non-sensitive planning/specification separately if useful.
+
+**Final disposition: E4-B3C-O OFFLINE GREEN USER-VERIFIED, ACCEPTED AND SCOPE-FROZEN; LIVE GEMINI ACCESS UNAUTHORIZED.**
