@@ -1,7 +1,7 @@
 # E4-B3C-G — Gemini Native Response Compatibility and Token Accounting: RED Contract v1
 
 **Date:** 2026-10-22
-**Status (2026-10-22): E4-B3C-G RED USER-VERIFIED.** Focused run: **24 executed; 9 intentionally failing behavioral success assertions and 15 passing negative/safety checks**, with successful TypeScript, ESLint, Next.js production build and clean synchronized Git. All provider and accounting responses remain synthetic; no request was sent. **OFFLINE GREEN requires separate explicit user approval.**
+**Status (2026-10-22): E4-B3C-G OFFLINE GREEN IMPLEMENTATION STAGED AFTER EXPLICIT USER APPROVAL; POST-GREEN VERIFICATION PENDING.** The prior RED run was user-verified (24 executed; 9 intended behavioral failures and 15 passing). The new G-stage response reviewer now performs offline-only fixture validation; no real provider transport, credentials or durable storage are added. **24/24 focused and 2,838/2,838 full-suite GREEN results are targets and have not yet been observed.**
 **Branch:** `feature/e4b3c-g-native-response-red`
 **Frozen accepted baseline:** E4-B3C-F OFFLINE GREEN, formally accepted at commit `2285df0d942cd513384b0a01608db08e88c8bed2`, with 2,814/2,814 tests in 169 files.
 
@@ -88,3 +88,38 @@ All nine RED failures were expected assertions for `native-response-fixture-revi
 **Next possible step, contingent on explicit separate approval:** Implement `reviewGeminiNativeResponseFixtureOffline` in only the new G-stage module, updating only this milestone documentation, while preserving the 24 RED behavior contracts. Future GREEN targets are **24/24 focused passing** and **2,838/2,838 full-suite passing across 171 files**, subject to actual verification.
 
 **Still prohibited:** Real Gemini requests, provider keys, actual Google account or billing operations, deployment, real durable infrastructure, merges, existing C/D/E/F edits, Next.js route wiring, and public student-facing integrations. The parser must remain offline and mark `synthetic:true`, `providerVerified:false`, and `dispatchAllowed:false` on every outcome.
+
+
+## 6. Separately approved E4-B3C-G OFFLINE GREEN implementation — October 22, 2026
+
+**Approval:** After the RED gate was locally verified and recorded in commit `7c49002b30cecd19fd95c9a4b158242e11538cc3`, the user explicitly responded **"I approve"** to a proposed narrow OFFLINE GREEN implementation of `reviewGeminiNativeResponseFixtureOffline()` in the **new G-stage module and this document only**. This is **not permission for any live provider API call or billing/account changes**.
+
+### Implementation boundaries
+
+Only `lib/exploreGeminiNativeResponseReview.ts` was implemented. The original exported RED type and function signatures were preserved. The two 12-case G-stage RED test suites were NOT edited. C/D/E/F implementations, accepted tests, application routes, student-facing UI, package/configuration/dependencies, deployments and Git merges remain unchanged.
+
+The implemented pure offline reviewer:
+- Rechecks an E4-B3C-E offline-reviewed wire packet, exact JSON bytes and SHA-256 request digest, accepted synthetic model fixture, native `generation_config.max_output_tokens` in 1..256, strict JSON-object response schema, empty tools and disabled `store`, `stream`, `background` flags.
+- Validates one bounded JSON-serializable `object:"interaction"` response with matching model, `status:"completed"`, exactly one `model_output` step and one bounded text part containing a JSON **object** (never array, scalar or malformed text). Rejects unexpected fields, prototype anomalies, failed/incomplete/cancelled statuses, tool calls, extra steps, oversized fixtures, and malformed synthetic metadata.
+- Validates numeric input tokens (1..2048), output tokens (0..the reviewed native cap), optional thinking tokens (0..32768), cached input tokens (0..input tokens), zero tool-use tokens and a bounded total counter. Total tokens must be **at least** input + output + thinking tokens; cached input tokens are a **subset** of input, not counted again. Optional input modality metadata is bounded and validated. This fixture contract does not imply accurate real-provider billing arithmetic or authentication.
+- Returns only the reviewed SHA-256 fingerprint and sanitized numeric counts. **Every success and blocked result** remains `synthetic:true`, `providerVerified:false`, and `dispatchAllowed:false`. Raw model output, prompts, credentials, account data and original request bytes are never present in the result. Errors are redacted to fixed reason codes.
+
+**Critical distinction:** This is an OFFLINE compatibility experiment with user-constructed fixtures. Passing tests do not establish actual Google Gemini access, authenticate a real response or developer identity, verify billing, reproduce every Google native response shape, or authorize a single network request. The frozen E4-B3C-E synthetic usage parser remains unchanged, and still must not be substituted for actual native billing validation.
+
+### Post-GREEN verification still required
+
+Run these commands from the existing G-stage branch on Windows:
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cGNativeResponseEnvelope.test.ts tests/e4b3cGNativeUsageAccounting.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Targets, not yet verified:** 24/24 passing focused G-stage tests, 2,838/2,838 full regression passing in 171 files, clean TypeScript and ESLint, passing Next.js 16.3.5 production build, and clean synchronized Git. Do not declare GREEN user-verified or formally accepted without seeing the local log and receiving separate acceptance approval.
+
+**Disposition: E4-B3C-G OFFLINE GREEN IMPLEMENTED; VERIFICATION PENDING.** No real Gemini HTTP/API call, credentials, account/quota/billing changes, production storage, merge, deployment, or student-facing integration is approved.
