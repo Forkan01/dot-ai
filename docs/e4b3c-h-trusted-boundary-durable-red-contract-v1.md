@@ -1,0 +1,79 @@
+# E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED Contract v1
+
+Date: 2026-10-22  
+Status: **PLANNING + RED STAGED; local verification pending. OFFLINE GREEN NOT APPROVED.**  
+Branch: `feature/e4b3c-h-trusted-boundary-durable-red`  
+Frozen baseline: user-accepted E4-B3C-G commit `9f82de6209628765b57f088e27540019dbecad7b` with **2,838/2,838 passing tests across 171 files**.
+
+## Authorization and exact scope
+
+The user said **"ok, I approve the next milestone"** after the recommendation to start E4-B3C-H as **isolated Planning and RED tests**, preserving the G-stage acceptance. This authorizes only a separate branch, inert interfaces, mock-based RED tests and this specification.
+
+Four **new** H-stage paths only:
+- `lib/exploreGeminiTrustedBoundary.ts` — typed *inert* two-function API; both functions always return `blocked` in RED.
+- `tests/e4b3cHIdentityBoundary.test.ts` — 12 mock verifier/policy/identity tests.
+- `tests/e4b3cHDurableProjectClaim.test.ts` — 12 project-wide one-use mock store tests.
+- This RED contract.
+
+No changes to C/D/E/F/G source or tests, Next.js UI/API routes, dependencies, configuration, existing databases, server auth, cloud accounts, Git merges or deployment. No real Gemini API requests, real credentials, billing operations or production user authentication are authorized.
+
+## 1. Why H is necessary
+
+F accepts synthetic manually attested identity and an in-memory injected ledger. G validates only **synthetic** Interactions-like response fixtures. Neither can establish genuine developer identity, trusted issuer/audience/signature, Google project authorization, or a restart-safe global one-shot record.
+
+H defines the interfaces and behavioral boundaries needed for future real implementations but **does not provision or implement them**.
+
+Google's official guidance for server-side Google ID token verification requires checking the cryptographic signature, issuer, audience and expiry, and recommends a maintained token verification library; the Google `sub` identifier is preferable to email as a stable principal key:
+https://developers.google.com/identity/gsi/web/guides/verify-google-id-token
+
+A future production solution must also implement application-level authorization and anti-replay for the requested DOT project/request: **a Google ID token does not itself authorize a Gemini model, project, quota or spending level**. The RED claim digests are synthetic. An actual server must derive and trust the configured audience, allowlisted principal, requested project, approval nonce, wall clock and provider status independently, not from browser/client assertions.
+
+A future durable single-use project lock must be **atomic and uniquely keyed by project across processes, restarts, and workers**. For example, a properly configured transactional relational store with a unique project key may use an insert with conflict handling; simply inspecting a row and then writing is race-prone:
+https://www.postgresql.org/docs/current/sql-insert.html
+No database engine or provider is selected or instantiated in this milestone.
+
+## 2. Identity verifier contract: RED
+
+`reviewGeminiTrustedIdentityBoundaryOffline(authority, assertion, verifier, policy)` is an **async** function. Future separately approved **OFFLINE GREEN** would:
+- Require an exact positive F-stage `GeminiTrialAuthorityReviewV1` packet whose `realIdentityVerified:false` and `dispatchAllowed:false`. An injected F positive packet is **not authenticated** and can be constructed by test code.
+- Check that the server-side injected policy has expected issuer/audience, allowlisted principal digest, expected nonce digest and a safe injected clock. Policy values must not be accepted from an untrusted caller in any future real implementation.
+- Invoke the injected `verifyAssertion(assertion)` **no more than once**, only after preliminary validation. The adapter will eventually need cryptographically verified issuer keys, signature, expiry and anti-replay, but RED supplies only a fake callback.
+- Require an exact claims record with issuer, audience, subject/session/nonce/project/request digests and safe timestamps bound to the F review. Enforce `issued <= now < expires` and a bounded session duration; no token/profile/raw assertion returned.
+- Fail closed on rejected/future/expired/forged claims, wrong project or principal, malformed payloads, missing verifier or verifier error, without retrying or exposing secret error content.
+- Return `identity-adapter-reviewed-offline` only for accepted synthetic fixtures, always with `realIdentityVerified:false` and `dispatchAllowed:false`. **Even this success is NOT a trustworthy authentication receipt.**
+
+The function stays **inert during RED**, returning `E4_B3C_H_RED_NOT_IMPLEMENTED`.
+
+## 3. Durable atomic one-use store contract: RED
+
+`claimGeminiDurableProjectBoundaryOffline(review, store)` is a separate **async** function. Future separately approved **OFFLINE GREEN** would:
+- Accept only the precise H identity-bound offline review; reject any forged success flags, malformed digest, unexpected fields or denial before reading the injected store.
+- Invoke `claimProjectOnce({projectBindingDigest,requestDigest,subjectDigest,nonceDigest})` once. **The entire project key**, not request+project, must enforce uniqueness. Changing the request, principal or nonce under the same project must not authorize a second claim.
+- Require one of the adapter outcomes `claimed`, `already-claimed`, or `uncertain`; only a literal `claimed` permits the *offline-only* positive result. Storage exceptions, ambiguous commits, duplicates or malformed results **must not trigger automatic retry**.
+- Use an injected mock `Map` across different adapter wrappers to simulate restart/concurrency in tests, clearly distinct from a crash-safe persisted transaction. These tests cannot establish actual durability.
+- Never expose the principal/nonce or raw assertion in the result; both positive and blocked results must preserve `dispatchAllowed:false`, `realIdentityVerified:false`, `durableStorageVerified:false`.
+
+The function stays **inert during RED**, returning `E4_B3C_H_RED_NOT_IMPLEMENTED`.
+
+## 4. Local RED verification
+
+PowerShell, from the existing DOT workspace:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-h-trusted-boundary-durable-red
+git status
+npx tsc --noEmit
+npm run lint
+npx vitest run tests/e4b3cHIdentityBoundary.test.ts tests/e4b3cHDurableProjectClaim.test.ts
+npm run build
+git status
+```
+
+**Expected targets, not verified yet:** 24 executed across 2 files, **9 intentionally RED positive cases / 15 passing rejection and safety cases**. Both `tsc` and ESLint should pass. Next.js production build and clean tracked Git should pass. Any unexpected test fixture/compiler error will be fixed only inside these newly added H-stage files.
+
+The previously accepted full test count is **2,838 across 171 files**. With a separately approved H OFFLINE GREEN, the arithmetic target would be **2,862 across 173 files**; this is not an observed GREEN result.
+
+After the user verifies a clean RED gate, **separate approval is required for OFFLINE GREEN implementation in the new H module and this documentation only**. Subsequent actual signer-key validation, Google identity services, transaction-backed persistent storage, provider project access and a live Gemini trial are **not** included in H offline GREEN, and each requires separate scoped review/approval.
+
+**Status: H RED staged only. Live Gemini dispatch remains disabled and unauthorized.**
