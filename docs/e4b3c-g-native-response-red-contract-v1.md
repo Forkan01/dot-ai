@@ -1,7 +1,7 @@
 # E4-B3C-G — Gemini Native Response Compatibility and Token Accounting: RED Contract v1
 
 **Date:** 2026-10-22
-**Status:** RED STAGED, local verification pending. All provider and accounting responses in this milestone are **synthetic**. No request is sent.
+**Status (2026-10-22): E4-B3C-G RED USER-VERIFIED.** Focused run: **24 executed; 9 intentionally failing behavioral success assertions and 15 passing negative/safety checks**, with successful TypeScript, ESLint, Next.js production build and clean synchronized Git. All provider and accounting responses remain synthetic; no request was sent. **OFFLINE GREEN requires separate explicit user approval.**
 **Branch:** `feature/e4b3c-g-native-response-red`
 **Frozen accepted baseline:** E4-B3C-F OFFLINE GREEN, formally accepted at commit `2285df0d942cd513384b0a01608db08e88c8bed2`, with 2,814/2,814 tests in 169 files.
 
@@ -62,3 +62,29 @@ git status
 **Expected RED targets, not measured:** 24 tests executed: 9 intentionally failing positive-success tests and 15 passing rejection/safety cases; 2 test files. TypeScript, ESLint and production build should pass; Git must be clean and synchronized. Prior accepted F suite is 2,814 tests/169 files; after separately approved GREEN, arithmetic target is **2,838 tests across 171 files**, subject to local verification.
 
 After RED is verified, request **separate approval** for G **OFFLINE GREEN** implementation limited to the new module and this document. **Live Gemini requests remain forbidden** until specific, separately documented authorization with genuine identity, project, budget, durable one-use storage and audited provider-native usage.
+
+## 5. RED verification completed by user — October 22, 2026
+
+The user ran the complete local Windows PowerShell gate on branch `feature/e4b3c-g-native-response-red`. The complete uploaded terminal transcript shows:
+
+| Gate | User-observed outcome |
+| --- | --- |
+| `git fetch origin` / `git switch --track origin/feature/e4b3c-g-native-response-red` | New tracked G-stage branch successfully checked out |
+| `git status` | Synchronized with origin; clean working tree |
+| `npx tsc --noEmit` | **Passed** without diagnostics |
+| `npm run lint` | **Passed** without reported errors or warnings |
+| `tests/e4b3cGNativeResponseEnvelope.test.ts` | **12 executed: 9 passed, 3 expected RED failures** |
+| `tests/e4b3cGNativeUsageAccounting.test.ts` | **12 executed: 6 passed, 6 expected RED failures** |
+| Combined focused Vitest | **24 executed; 15 passed + 9 intentionally RED**, 2 files, 470ms |
+| `npm run build` | **Passed**: Next.js 16.3.5 compiled, TypeScript checked, and 7/7 static pages generated |
+| Final `git status` | **Clean and synchronized**, before this documentation-only update |
+
+All nine RED failures were expected assertions for `native-response-fixture-reviewed-offline` while the new G-stage scaffold deliberately returns `blocked`. No fixture import/type/runtime failures occurred. Vite's native config-loader notice is nonblocking.
+
+**RED gate decision: VERIFIED.** This update records the observed RED status without altering the inert `lib/exploreGeminiNativeResponseReview.ts`, the two 12-test suites, or any accepted application, provider, UI or previous milestone code.
+
+**Not tested:** Full regression on the intentionally RED branch. The previously accepted F-stage 2,814-test total remains the frozen baseline and is not represented as a G-stage full-suite result.
+
+**Next possible step, contingent on explicit separate approval:** Implement `reviewGeminiNativeResponseFixtureOffline` in only the new G-stage module, updating only this milestone documentation, while preserving the 24 RED behavior contracts. Future GREEN targets are **24/24 focused passing** and **2,838/2,838 full-suite passing across 171 files**, subject to actual verification.
+
+**Still prohibited:** Real Gemini requests, provider keys, actual Google account or billing operations, deployment, real durable infrastructure, merges, existing C/D/E/F edits, Next.js route wiring, and public student-facing integrations. The parser must remain offline and mark `synthetic:true`, `providerVerified:false`, and `dispatchAllowed:false` on every outcome.
