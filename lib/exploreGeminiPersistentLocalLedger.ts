@@ -70,14 +70,15 @@ function safeInput(value: unknown): value is GeminiLocalLedgerBindingV1 {
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const proto: unknown = Object.getPrototypeOf(value);
   if (proto !== Object.prototype && proto !== null) return false;
-  const record = value as Record<string, unknown>;
-  return Object.keys(record).length === 2 &&
-    Object.hasOwn(record, "projectBindingDigest") &&
-    Object.hasOwn(record, "requestDigest") &&
-    typeof record.projectBindingDigest === "string" &&
-    SHA256.test(record.projectBindingDigest) &&
-    typeof record.requestDigest === "string" &&
-    SHA256.test(record.requestDigest);
+  const properties = Object.getOwnPropertyDescriptors(value);
+  const keys = Object.keys(properties);
+  if (keys.length !== 2 || !keys.includes("projectBindingDigest") ||
+    !keys.includes("requestDigest")) return false;
+  // An untrusted accessor must never run (especially a malicious key getter).
+  const projectValue: unknown = properties.projectBindingDigest.value;
+  const requestValue: unknown = properties.requestDigest.value;
+  return typeof projectValue === "string" && SHA256.test(projectValue) &&
+    typeof requestValue === "string" && SHA256.test(requestValue);
 }
 
 function within(parent: string, candidate: string): boolean {
