@@ -1,7 +1,7 @@
 # E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED Contract v1
 
 Date: 2026-10-22  
-Status: **PLANNING + RED STAGED; local verification pending. OFFLINE GREEN NOT APPROVED.**  
+Status: **RED behavior observed, first local run: 13 intentional failures / 11 passing (24 executed). TypeScript and build passed; ESLint reported two warning-only unused mock parameters, fixed only in H-stage test files. Clean re-verification pending. OFFLINE GREEN NOT APPROVED.**  
 Branch: `feature/e4b3c-h-trusted-boundary-durable-red`  
 Frozen baseline: user-accepted E4-B3C-G commit `9f82de6209628765b57f088e27540019dbecad7b` with **2,838/2,838 passing tests across 171 files**.
 
@@ -70,10 +70,27 @@ npm run build
 git status
 ```
 
-**Expected targets, not verified yet:** 24 executed across 2 files, **9 intentionally RED positive cases / 15 passing rejection and safety cases**. Both `tsc` and ESLint should pass. Next.js production build and clean tracked Git should pass. Any unexpected test fixture/compiler error will be fixed only inside these newly added H-stage files.
+**Corrected RED gate expectation (first local run observed):** 24 executed across 2 files, **13 intentional behavioral RED failures and 11 passing tests**. The 13 RED cases include **9 positive-success assertions plus 4 assertions that require the intentionally inert module to invoke its injected mock adapter exactly once**. Both `tsc` and ESLint should pass. Next.js production build and clean tracked Git should pass. Any unexpected test fixture/compiler error will be fixed only inside these newly added H-stage files.
 
 The previously accepted full test count is **2,838 across 171 files**. With a separately approved H OFFLINE GREEN, the arithmetic target would be **2,862 across 173 files**; this is not an observed GREEN result.
 
 After the user verifies a clean RED gate, **separate approval is required for OFFLINE GREEN implementation in the new H module and this documentation only**. Subsequent actual signer-key validation, Google identity services, transaction-backed persistent storage, provider project access and a live Gemini trial are **not** included in H offline GREEN, and each requires separate scoped review/approval.
 
 **Status: H RED staged only. Live Gemini dispatch remains disabled and unauthorized.**
+
+
+## First local RED run and lint-only test fixture repair — October 22, 2026
+
+User-run commands successfully fetched/switched to the H RED branch; the working tree was clean and synchronized with origin. `npx tsc --noEmit` passed. `npm run build` compiled and type-checked with 7/7 static pages. Focused Vitest executed **24 tests**, reporting **13 deliberate RED failures and 11 passes** in 2 files. Identity tests were 6 RED + 6 passes; project-store tests were 7 RED + 5 passes.
+
+The original **9 RED / 15 pass projection was inaccurate**, because it counted only positive outcome assertions. Four additional tests were purposely written to require the injected identity verifier / store to be called once for valid-looking offline input. The inert RED functions invoke neither adapter, so those four test cases also fail deliberately. No unexpected runtime or TypeScript test failure was shown.
+
+ESLint exited with no errors but warned about **two unused mock callback parameters**:
+- `tests/e4b3cHIdentityBoundary.test.ts`: `_raw`
+- `tests/e4b3cHDurableProjectClaim.test.ts`: `_input`
+
+Both were addressed **only in their new H-stage test fixtures** by explicitly evaluating `void _raw` and `void _input`, respectively. No assertions were removed or weakened; the module remains inert and the frozen G/C/D/E/F code was not changed. Vite's configuration-loader notice remains nonblocking.
+
+**Verification gate is not yet final:** The user must pull these scoped test fixes and rerun TypeScript, lint, the 24 focused tests, build, and Git checks. Expected on rerun: **13 intended behavioral RED failures, 11 passing tests, zero ESLint warnings/errors, passing TypeScript/build and clean Git**. A full suite on the intentionally RED branch is not required and would naturally include the deliberately failing tests.
+
+**Actual durable identity/storage are not established and no live Gemini call is authorized.** Separate explicit user approval is needed for H Offline GREEN after the clean RED gate.
