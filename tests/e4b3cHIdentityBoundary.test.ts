@@ -43,7 +43,7 @@ function claims(patch: Record<string, unknown> = {}): GeminiVerifiedIdentityClai
   } as GeminiVerifiedIdentityClaimsV1;
 }
 function verifier(result: GeminiVerifiedIdentityClaimsV1 | null = claims()) {
-  return { verifyAssertion: vi.fn(async (_raw: unknown) => result) };
+  return { verifyAssertion: vi.fn(async (_raw: unknown) => { void _raw; return result; }) };
 }
 function positive(result: GeminiTrustedIdentityReviewV1):
   asserts result is Extract<GeminiTrustedIdentityReviewV1, { status: "identity-adapter-reviewed-offline" }> {
