@@ -228,7 +228,8 @@ export function reserveGeminiLocalTrialOnceOffline(
     try {
       fd = openSync(claimPath, flags, 0o600);
     } catch (error) {
-      if (plain(error)?.code === "EEXIST") {
+      if (error instanceof Error && "code" in error &&
+        (error as NodeJS.ErrnoException).code === "EEXIST") {
         return blockedClaim("O_LOCAL_PROJECT_ALREADY_RESERVED");
       }
       return blockedClaim("O_LOCAL_RESERVATION_UNCERTAIN");
