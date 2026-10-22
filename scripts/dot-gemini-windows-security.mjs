@@ -53,11 +53,12 @@ try {
         [System.StringComparison]::OrdinalIgnoreCase)
       $inheritanceProtected = [bool]$acl.AreAccessRulesProtected
       $broadSids = @('S-1-1-0', 'S-1-5-11', 'S-1-5-32-545')
-      $mask = ([int64][System.Security.AccessControl.FileSystemRights]::Write) -bor
-        ([int64][System.Security.AccessControl.FileSystemRights]::Modify) -bor
-        ([int64][System.Security.AccessControl.FileSystemRights]::FullControl) -bor
-        ([int64][System.Security.AccessControl.FileSystemRights]::ChangePermissions) -bor
-        ([int64][System.Security.AccessControl.FileSystemRights]::TakeOwnership)
+      $writeMask = [int64][System.Security.AccessControl.FileSystemRights]::Write
+      $modifyMask = [int64][System.Security.AccessControl.FileSystemRights]::Modify
+      $fullMask = [int64][System.Security.AccessControl.FileSystemRights]::FullControl
+      $aclMask = [int64][System.Security.AccessControl.FileSystemRights]::ChangePermissions
+      $ownerMask = [int64][System.Security.AccessControl.FileSystemRights]::TakeOwnership
+      $mask = $writeMask -bor $modifyMask -bor $fullMask -bor $aclMask -bor $ownerMask
       foreach ($rule in $acl.GetAccessRules($true, $true,
         [System.Security.Principal.SecurityIdentifier])) {
         if ($rule.AccessControlType -eq
