@@ -197,13 +197,13 @@ describe("E4-B3C-Q — private offline Track A runner rehearsal", () => {
   });
 
   it("stays a local CLI with no key loader, provider request, app route or deployment", () => {
-    const module = readFileSync(
+    const moduleSource = readFileSync(
       resolve(process.cwd(), "lib/exploreGeminiTrackARehearsal.ts"), "utf8",
     );
     const cli = readFileSync(
       resolve(process.cwd(), "scripts/dot-gemini-track-a-rehearsal.mjs"), "utf8",
     );
-    for (const src of [module, cli]) {
+    for (const src of [moduleSource, cli]) {
       for (const forbidden of [
         "process.env", "GEMINI_API_KEY", "globalThis.fetch", "fetch(",
         "console.log", "attemptRestrictedGeminiSingleTrial(",
