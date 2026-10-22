@@ -1,7 +1,7 @@
 # E4-B3C-I — Restricted Gemini Transport Admission and Synthetic Receipt: RED Contract v1
 
 **Date:** 2026-10-22  
-**Status (2026-10-22): E4-B3C-I OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING SEPARATE EXPLICIT USER APPROVAL.** Local PowerShell verification confirmed **24/24 focused tests**, **2,886/2,886 full regression tests across 175/175 files**, clean TypeScript and ESLint, a successful Next.js 16.3.5 production build, and synchronized clean Git. These are synthetic transport-plan and receipt checks, not provider identity, durable storage, real network access or billing verification. Actual Gemini HTTP transport remains unauthorized.  
+**Status (2026-10-22): E4-B3C-I OFFLINE GREEN — USER-VERIFIED, FORMALLY ACCEPTED AND IMPLEMENTATION SCOPE-FROZEN.** Local PowerShell verification confirmed **24/24 focused tests**, **2,886/2,886 full regression tests across 175/175 files**, clean TypeScript and ESLint, a successful Next.js 16.3.5 production build, and synchronized clean Git. These are synthetic transport-plan and receipt checks, not provider identity, durable storage, real network access or billing verification. Actual Gemini HTTP transport remains unauthorized.  
 **Branch:** `feature/e4b3c-i-restricted-transport-red`  
 **Frozen baseline:** E4-B3C-H OFFLINE GREEN formally accepted at commit `bbaf8d98e2249862e1565712d8eb00aed6f4094d` with **2,862 tests passing across 173 test files**.
 
@@ -156,3 +156,18 @@ Vite's native configuration-loader advisory remains informational and non-blocki
 **Security and scope remain unchanged:** `dispatchAllowed:false` everywhere, `synthetic:true` and `providerVerified:false` on receipt results; no network-capable client, endpoint URL, credentials, live authentication, actual durable ledger, provider access/billing checks or deployment. Frozen C–H code/tests and the two I test files are not changed. This documentation-only verification commit does not authorize any real Gemini request.
 
 **Final current state: E4-B3C-I OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING.**
+
+
+## Formal user acceptance and freeze — October 22, 2026
+
+**Decision:** Following the user-observed GREEN verification documented above, the user explicitly answered **"yes"** to the request to formally accept and freeze E4-B3C-I, make a **documentation-only** acceptance record, and proceed to planning the next isolated milestone. This supersedes earlier chronological notes that acceptance was pending. No separate approval for next-stage code or any live Gemini action is implied.
+
+**Verified acceptance gates:** The two restricted-transport I-stage suites passed **24/24 focused tests**; the full regression passed **2,886/2,886 tests in 175/175 files**. The user-run `npx tsc --noEmit`, `npm run lint`, and `npm run build` passed, including Next.js 16.3.5 production compile/type-check and 7/7 static pages. Git was synchronized and clean before the subsequent documentation-only commits. The Vite native config-loader advisory is non-blocking. These gates were observed on the pre-acceptance I-stage implementation; the present documentation-only commit is not a new test execution.
+
+**Accepted frozen behavior:** `lib/exploreGeminiRestrictedTransport.ts` contains (1) a strict **offline synthetic** plan verifier for digests, bounded timeout, symbolic `interactions-v1` route, one allowed synthetic attempt, and no tools/streaming/storage/background work; and (2) an **offline mock response classifier** requiring a consistent plan and wire plus a successful, completed native-style fixture, with sanitized usage accounting. All outcomes maintain `synthetic:true` and `dispatchAllowed:false`; plan outcomes maintain `realIdentityVerified:false` and `durableStorageVerified:false`, and receipts maintain `providerVerified:false`.
+
+**Freeze boundary:** The I-stage module and its two 12-test suites are **formally accepted and implementation scope-frozen** as an engineering decision. Previously accepted C–H modules and tests, existing DOT routes and UI, packages, configuration and deployment remain unchanged. This GitHub documentation update changes only this I-stage contract; it does **not** impose GitHub branch protection, perform a merge, release, deploy or certify live readiness. Any future change to frozen implementation/tests requires new explicitly scoped user approval.
+
+**Unverified prerequisites remain:** Genuine server-authenticated identity and access policy; persistent crash-safe and cross-process atomic one-use claims; trusted Google project/account/model/quota/billing checks; securely provisioned credentials; production-grade server transport; authenticated provider response and usage evidence; reviewed exact outbound data and separate explicit approval for one actual Gemini API call. Injected mock outcomes and synthetic project bindings do not prove these properties. No real requests, credential changes, charges, account actions, routes, merges or deployment are authorized.
+
+**Final disposition: E4-B3C-I OFFLINE GREEN USER-VERIFIED, FORMALLY ACCEPTED, IMPLEMENTATION SCOPE-FROZEN. LIVE GEMINI DISPATCH NOT AUTHORIZED.**
