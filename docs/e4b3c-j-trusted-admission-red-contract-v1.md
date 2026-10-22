@@ -1,7 +1,7 @@
 # E4-B3C-J — Trusted Admission Readiness and Mock One-Use Claim: PLANNING / RED Contract v1
 
 **Date:** 2026-10-22  
-**Status: PLANNING + RED USER-VERIFIED (12 deliberate failures, 12 passes); OFFLINE GREEN NOT YET APPROVED.** This branch contains deliberately inert offline interfaces and tests that describe future behavior; it does **not** demonstrate trusted identity, crash-safe storage, provider eligibility or actual network readiness. Do not mark GREEN.  
+**Status: E4-B3C-J OFFLINE GREEN IMPLEMENTED (SYNTHETIC ONLY); USER-RUN GREEN VERIFICATION AND FORMAL ACCEPTANCE PENDING.** This branch contains deliberately inert offline interfaces and tests that describe future behavior; it does **not** demonstrate trusted identity, crash-safe storage, provider eligibility or actual network readiness. Do not mark GREEN.  
 **Branch:** `feature/e4b3c-j-trusted-admission-red`  
 **Exact parent:** formally accepted E4-B3C-I documentation freeze `81a445bbdf3b14dbde3e7af1a05364ebb6b65687`. Its user-observed baseline was **2,886/2,886 tests across 175 test files**, clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized Git.
 
@@ -108,3 +108,40 @@ The npm command echo identified both test file arguments correctly, notwithstand
 **Next independent user decision required:** Approve or decline **E4-B3C-J OFFLINE GREEN**, strictly implementing the two J-stage validators in `lib/exploreGeminiTrustedAdmission.ts` plus updating this document. Preserve both 12-case J test suites and every previously frozen module; do not add real HTTP, authenticated identity, database, secrets, account access, routes, user interface wiring, merges or deployment. Post-GREEN numeric target is *projected*, not measured: **24/24 focused and 2,910/2,910 in 177 files**, plus TypeScript, ESLint, build and clean Git. A separate user-run transcript is needed before GREEN acceptance.
 
 **Final current disposition: E4-B3C-J RED VERIFIED, OFFLINE GREEN APPROVAL PENDING.**
+
+## 9. Separately approved OFFLINE GREEN implementation — October 22, 2026
+
+After the user's RED test transcript passed the intended behavioral RED gate (12 intentional failures and 12 passes), the user explicitly replied **"yes"** to implementing **E4-B3C-J OFFLINE GREEN**, with changes restricted to `lib/exploreGeminiTrustedAdmission.ts` and this J documentation. The two J RED test files and all previously accepted C–I code/tests remain unchanged. This consent does not cover real Gemini calls, credentials, authenticated sessions, real persistent storage, quota/billing/account changes, Next.js routes, UI, merge or deployment.
+
+### Implemented strictly synthetic admission checks
+
+- `reviewGeminiTrustedAdmissionEvidenceOffline` verifies exact own-key sets on caller-injected I-stage plan, H identity and injected-store claim, mock session and policy. It checks positive synthetic status, all required `dispatchAllowed:false` / false identity and durability flags, symbolic `interactions-v1` route, one attempt and 1,000–10,000ms mock timeout.
+- Correlates lowercase SHA-256 request/project digests across all packets, subject and nonce across H/session, issuer/audience/subject/session/nonce across mock policy and session, and bounded safe-integer issued/now/expiry times with maximum synthetic session age 1..600,000ms. Rejects wrong keys, forged/elevated statuses, mismatched digests, stale/future/oversized windows and widened scope.
+- Constructs a deterministic SHA-256 *correlation fingerprint only* over `project:request:subject:session:nonce` digests in the specified order. It does **not** sign, authenticate or authorize anything. Returns only project/request/admission digests and synthetic expiry, never raw account, session, nonce, subject or provider material.
+- `claimGeminiTrustedAdmissionOnceOffline` accepts only an exactly shaped positive synthetic review with false trust flags, valid digests and safe expiry; makes exactly **one** call to the injected `claimOnce({projectBindingDigest,requestDigest,admissionBindingDigest})` callback. Only `"claimed"` produces a synthetic successful receipt; duplicate, uncertain, malformed, unavailable or throwing mocks fail closed and **never retry**. Project-wide uniqueness and concurrency depend entirely on the **caller-injected mock store**; no real durable store exists.
+- Both functions return `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false` and `durableStorageVerified:false` on both mock success and failure. No network-capable client, secrets loader, real identity verifier, persistence, tools, retries, console logging, endpoints, account actions or UI/routes have been added.
+
+**Limits:** A wholly forged syntactically valid mock packet can pass these consistency checks. A caller-provided positive review can also be forged. Digests do not establish real authority. The Set-backed injected fixture simulates project uniqueness but cannot guarantee crash-safe cross-worker durable writes. True authenticated identity, server-governed policies/clocks, durable claims, real model entitlement/quota/billing verification and one separately user-approved real provider call remain unimplemented.
+
+### Change isolation and GREEN verification gate
+
+This GREEN code commit changes **only the new J module**; this subsequent checkpoint updates **only this J document**. The two J test suites are unchanged at **12+12 tests**; previous C–I files, app routes and configuration are frozen.
+
+**Important: no post-GREEN Windows verification result has yet been received.** The historical intentional RED pass/failure distribution must not be described as GREEN. Predicted only: focused **24/24** and full **2,910/2,910** in **177 files**, TypeScript, ESLint, Next.js production build and synchronized clean Git. Use these exact commands from the J branch:
+
+```powershell
+git switch feature/e4b3c-j-trusted-admission-red
+git pull --ff-only
+git status
+
+npx vitest run tests/e4b3cJTrustedSession.test.ts tests/e4b3cJOneUseAdmission.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+After user-observed GREEN gates pass, document those results and obtain **separate explicit formal acceptance and scope-freeze approval**. Do not change J test assertions or previously accepted code to improve the GREEN result. No real Gemini dispatch is authorized by this milestone.
+
+**Current disposition: E4-B3C-J OFFLINE GREEN IMPLEMENTED; POST-GREEN VERIFICATION AND FORMAL FREEZE PENDING. LIVE GEMINI NOT AUTHORIZED.**
