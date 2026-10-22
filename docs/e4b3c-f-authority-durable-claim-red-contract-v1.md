@@ -1,7 +1,7 @@
 # E4-B3C-F — Offline Developer Authority and One-Shot Project Ledger: RED Contract v1
 
 Date: 2026-10-22
-Status: RED staged; local test verification pending.
+Status: RED behavior observed (9 expected failures / 15 passes), but first local TypeScript/build check failed on a new invalid-mock cast. One-line test fixture correction committed; clean local re-verification pending. OFFLINE GREEN is not authorized.
 Baseline: User-accepted E4-B3C-E, 2,790 passing tests in 167 suites.
 
 ## Scope
@@ -52,3 +52,11 @@ git status
 Expected: both suites execute with intentional behavioral assertion failures; TypeScript, lint, build and Git checks should pass. This is unverified until the user runs the commands. The mathematical target after a separately approved OFFLINE GREEN is 2,814 tests across 169 files, not an observed result.
 
 E4-B3C-F OFFLINE GREEN requires separate user approval after successful RED verification. Nothing in this branch can dispatch to Gemini, provision credentials, alter billing, access Google accounts or deploy infrastructure.
+
+## Initial local RED run and scoped test-fixture repair (2026-10-22)
+
+The user ran the new focused tests: **24 executed, 9 expected behavioral failures, 15 passes**. Failing assertions were the intentionally unimplemented `authority-reviewed-offline` and `claimed-injected-ledger-offline` success cases; negative-input cases passed. ESLint reported no errors and Git was clean. However, `npx tsc --noEmit` and `npm run build` failed on **TS2352** in the newly introduced `tests/e4b3cFProjectLedger.test.ts` line 90. The test deliberately supplies malformed ledger mocks, and a direct cast to the ledger interface was rejected by TypeScript.
+
+Only the new RED test file was repaired: `fake as GeminiTrialProjectLedgerV1` became `fake as unknown as GeminiTrialProjectLedgerV1`. This corrects TypeScript's compile-time complaint about an intentionally invalid runtime fixture while leaving all test assertions and accepted source unchanged. No E4-B3C-F GREEN implementation has been introduced. **The first local run is not a valid complete RED gate due to the original TS/build failures; rerun TypeScript, lint, focused tests, build and Git after pulling this repair.**
+
+The Vite native configuration-loader message was a nonblocking advisory. The accepted E4-B3C-E full-suite baseline remains 2,790/2,790; no F-stage full regression has been observed.
