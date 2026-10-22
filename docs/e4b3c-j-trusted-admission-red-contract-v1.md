@@ -1,7 +1,7 @@
 # E4-B3C-J — Trusted Admission Readiness and Mock One-Use Claim: PLANNING / RED Contract v1
 
 **Date:** 2026-10-22  
-**Status: E4-B3C-J OFFLINE GREEN IMPLEMENTED (SYNTHETIC ONLY); USER-RUN GREEN VERIFICATION AND FORMAL ACCEPTANCE PENDING.** This branch contains deliberately inert offline interfaces and tests that describe future behavior; it does **not** demonstrate trusted identity, crash-safe storage, provider eligibility or actual network readiness. Do not mark GREEN.  
+**Status: E4-B3C-J OFFLINE GREEN USER-VERIFIED (SYNTHETIC ONLY); FORMAL ACCEPTANCE AND SCOPE FREEZE PENDING SEPARATE USER APPROVAL.** This branch implements offline-only validators and mock store admission; it does **not** demonstrate genuine authenticated identity, crash-safe storage, real Google project eligibility or network readiness. No live provider trial is authorized.  
 **Branch:** `feature/e4b3c-j-trusted-admission-red`  
 **Exact parent:** formally accepted E4-B3C-I documentation freeze `81a445bbdf3b14dbde3e7af1a05364ebb6b65687`. Its user-observed baseline was **2,886/2,886 tests across 175 test files**, clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized Git.
 
@@ -170,3 +170,27 @@ The current implementation correctly rejects expired sessions and longer-than-po
 This documentation-only diagnosis leaves the J module, both J test files and frozen C–I files unchanged. No code test was rerun and **GREEN is NOT VERIFIED**. Once the one-line test correction is approved and committed, require a new user-run 24/24 targeted suite and full 2,910/2,910 regression, clean TypeScript, ESLint, production build and synchronized Git before separate formal milestone acceptance.
 
 **Current disposition: E4-B3C-J OFFLINE GREEN implementation staged; fixture defect diagnosed, one-line test correction approval pending; NO live Gemini dispatch authorized.**
+
+## 11. User-observed successful post-correction GREEN verification — October 22, 2026
+
+The user expressly authorized a **single-line negative test-fixture correction** in `tests/e4b3cJTrustedSession.test.ts`. Commit `2d3855b05134a51b0a41bc45c9fe6928adcc45fe` changed only the offending case at line 175 from `expiresAtEpochMs: NOW + 30_000` (a no-op relative to the valid session baseline) to `expiresAtEpochMs: NOW + 30_001` (a 60,001ms session exceeding the policy's 60,000ms maximum). No validator code, other tests, or accepted C–I files were changed by that correction.
+
+The user then supplied the full Windows PowerShell transcript from `feature/e4b3c-j-trusted-admission-red` after pulling the corrected commit, with these **observed** results:
+
+| Gate | Actual observed result |
+| --- | --- |
+| `git pull --ff-only` | Fast-forward `821517b..2d3855b`; changed only J specification diagnostics and the approved single-line J test fixture |
+| `npx vitest run tests/e4b3cJTrustedSession.test.ts tests/e4b3cJOneUseAdmission.test.ts` | **24/24 passed** across **2/2** J focused test files (629ms), with **12/12** in each suite |
+| `npx tsc --noEmit` | Passed with no reported TypeScript errors |
+| `npm run lint` | Passed with no reported ESLint errors or warnings |
+| `npx vitest run` | **2,910/2,910 passed** across **177/177** test files (54.71s) |
+| `npm run build` | Passed: Next.js 16.3.5 production compilation, TypeScript validation and static pages **7/7** |
+| `git status` | Tracking `origin/feature/e4b3c-j-trusted-admission-red`, up to date and clean **before this documentation-only verification commit** |
+
+The Vite native configuration-loader advisory (ESM-in-CommonJS warning) was informational, nonblocking and not a test failure. The displayed user terminal line concatenated the focused test-file arguments, but the command echoed by npm correctly identified the **two distinct J test paths**, and the Vitest output confirmed their 12/12 results.
+
+**OFFLINE GREEN VERIFICATION: PASSED.** The previous 23/24 J failure and 2,909/2,910 full-suite result are superseded by this corrected, fully passing run. The user-accepted earlier C–I tests remain included in the passing full regression. This verification confirms the behavior of **synthetic, caller-injected fixtures only**, not authentic identity, actual durable project-wide uniqueness, trusted provider accounting, cost control, or live request readiness.
+
+**Approval boundary remains unchanged:** This is a **documentation-only verification record**. The module and all J tests remain unchanged by this commit; no API key, network request, real database, provider account or billing change, production route, merge, deployment or live Gemini call is authorized. Do **not** mark J formally accepted or frozen until the user separately explicitly approves formal acceptance after reviewing this GREEN evidence.
+
+**Final current disposition: E4-B3C-J OFFLINE GREEN USER-VERIFIED; FORMAL USER ACCEPTANCE AND IMPLEMENTATION SCOPE FREEZE PENDING. LIVE GEMINI TRIAL NOT AUTHORIZED.**
