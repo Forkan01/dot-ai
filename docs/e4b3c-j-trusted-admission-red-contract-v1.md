@@ -1,7 +1,7 @@
 # E4-B3C-J — Trusted Admission Readiness and Mock One-Use Claim: PLANNING / RED Contract v1
 
 **Date:** 2026-10-22  
-**Status: PLANNING + RED STAGED; LOCAL RED VERIFICATION PENDING.** This branch contains deliberately inert offline interfaces and tests that describe future behavior; it does **not** demonstrate trusted identity, crash-safe storage, provider eligibility or actual network readiness. Do not mark GREEN.  
+**Status: PLANNING + RED USER-VERIFIED (12 deliberate failures, 12 passes); OFFLINE GREEN NOT YET APPROVED.** This branch contains deliberately inert offline interfaces and tests that describe future behavior; it does **not** demonstrate trusted identity, crash-safe storage, provider eligibility or actual network readiness. Do not mark GREEN.  
 **Branch:** `feature/e4b3c-j-trusted-admission-red`  
 **Exact parent:** formally accepted E4-B3C-I documentation freeze `81a445bbdf3b14dbde3e7af1a05364ebb6b65687`. Its user-observed baseline was **2,886/2,886 tests across 175 test files**, clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized Git.
 
@@ -85,3 +85,26 @@ If `tsc`, ESLint or build fails from a newly introduced fixture mistake, make on
 After clean, behavior-driven RED verification, seek **separate explicit approval** for OFFLINE J GREEN, limited to the new `lib/exploreGeminiTrustedAdmission.ts` and this J-stage document. Preserve both RED test files and all frozen code. Projected post-GREEN full regression count is **2,910 tests across 177 test files** (2,886 + 24); this is arithmetic only and needs actual verification.
 
 **Disposition: E4-B3C-J PLANNING + RED STAGED, LOCAL VERIFICATION PENDING. J GREEN, real identity/storage, live Gemini dispatch and billing NOT AUTHORIZED.**
+
+## 8. User-observed RED verification — October 22, 2026
+
+The user uploaded the Windows PowerShell checkout and RED verification transcript for `feature/e4b3c-j-trusted-admission-red`. Both 12-test files executed with **exactly six deliberate positive-behavior failures and six passing fail-closed checks each**. No GREEN behavior was implemented.
+
+| Gate | User-observed result |
+| --- | --- |
+| `git fetch origin` and `git switch --track origin/feature/e4b3c-j-trusted-admission-red` | Successful remote fetch and clean tracking checkout |
+| `npx tsc --noEmit` | Passed without TypeScript diagnostics |
+| `npm run lint` | Passed without reported ESLint errors or warnings |
+| `npx vitest run tests/e4b3cJTrustedSession.test.ts tests/e4b3cJOneUseAdmission.test.ts` | **24 executed: 12 intentional RED failures, 12 passes** (2 failed suites, 1.92 seconds) |
+| `tests/e4b3cJTrustedSession.test.ts` | 6 expected positive failures and 6 passing hostile-input / isolation checks |
+| `tests/e4b3cJOneUseAdmission.test.ts` | 6 expected positive failures and 6 passing hostile-input / isolation checks |
+| `npm run build` | Passed, Next.js 16.3.5 production compile and TypeScript, static pages 7/7 |
+| Final `git status` | Tracking origin J branch, up to date and clean before this documentation-only update |
+
+The npm command echo identified both test file arguments correctly, notwithstanding the visibly concatenated shell input in the paste. All 12 failing assertions found the expected deliberate inert return status `"blocked"` rather than a future `"admission-evidence-reviewed-offline"` or `"claimed-injected-store-offline"`. There was no unexpected module resolution, fixture setup, TypeScript, lint or production-build failure. Vite's CJS/native-config advisory is nonblocking.
+
+**RED gate disposition: VERIFIED AS INTENDED.** This is **not** a failing safety regression and is **not J GREEN**; live Gemini requests, real identity, durable storage and provider billing remain unapproved/unimplemented. Accepted C–I code and tests and both J RED test files remain unchanged. The only post-test action here is this J specification's documentation record. The 2,886/175 I-stage GREEN baseline was **not rerun** during intentional J RED.
+
+**Next independent user decision required:** Approve or decline **E4-B3C-J OFFLINE GREEN**, strictly implementing the two J-stage validators in `lib/exploreGeminiTrustedAdmission.ts` plus updating this document. Preserve both 12-case J test suites and every previously frozen module; do not add real HTTP, authenticated identity, database, secrets, account access, routes, user interface wiring, merges or deployment. Post-GREEN numeric target is *projected*, not measured: **24/24 focused and 2,910/2,910 in 177 files**, plus TypeScript, ESLint, build and clean Git. A separate user-run transcript is needed before GREEN acceptance.
+
+**Final current disposition: E4-B3C-J RED VERIFIED, OFFLINE GREEN APPROVAL PENDING.**
