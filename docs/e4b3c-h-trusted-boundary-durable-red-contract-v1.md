@@ -1,7 +1,7 @@
 # E4-B3C-H — Trusted Identity Boundary and Durable One-Use Claim: RED Contract v1
 
 Date: 2026-10-22  
-Status: **E4-B3C-H RED USER-VERIFIED (2026-10-22): 24 tests executed, 13 expected intentional behavioral failures and 11 passes; TypeScript, ESLint (zero reported warnings/errors), Next.js production build, and synchronized clean Git passed after lint-fixture corrections. OFFLINE GREEN NOT YET APPROVED.**  
+Status: **E4-B3C-H OFFLINE GREEN IMPLEMENTED AFTER SEPARATE USER APPROVAL; POST-GREEN LOCAL VERIFICATION PENDING (2026-10-22).** Previous RED gate was user-verified (24 tests, 13 expected behavioral failures, 11 passes; TypeScript/ESLint/build/Git clean). The new H module now implements injected offline identity and atomic-claim review. No genuine identity or storage verification, real service integration, or Gemini dispatch is claimed. **24/24 focused and 2,862/2,862 full-suite results are targets, NOT observed results.**  
 Branch: `feature/e4b3c-h-trusted-boundary-durable-red`  
 Frozen baseline: user-accepted E4-B3C-G commit `9f82de6209628765b57f088e27540019dbecad7b` with **2,838/2,838 passing tests across 171 files**.
 
@@ -115,3 +115,32 @@ All 13 failing assertions concern functionality intentionally inactive in the RE
 **Milestone status: E4-B3C-H RED USER-VERIFIED; OFFLINE GREEN AWAITS SEPARATE EXPLICIT APPROVAL.** No full regression run was performed on this deliberately RED branch; 2,838/2,838 tests across 171 files remains the accepted frozen G baseline, and 2,862 across 173 files is only the future H GREEN arithmetic target, not a verified result.
 
 Only H-stage documentation has been changed to record this gate. The H module remains inert; H test assertions, frozen C/D/E/F/G code, application routes, account credentials, real verification services, persistent databases and live Gemini dispatch remain untouched or absent.
+
+
+## Separately approved H OFFLINE GREEN implementation — October 22, 2026
+
+**Explicit user approval:** After the corrected RED run was verified (24 executed: 13 intentional RED / 11 passes) and recorded in GitHub commit `b9965de8f553aba570ca81dd0902a72db5c7c536`, the user separately responded **"I approve"** to the request for E4-B3C-H **OFFLINE GREEN** limited to `lib/exploreGeminiTrustedBoundary.ts` and this specification.
+
+**Implemented and committed:**
+- `reviewGeminiTrustedIdentityBoundaryOffline(...)`: checks exact F-stage offline authority status and binding digests, fixed `dispatchAllowed:false` and `realIdentityVerified:false`, a strictly shaped **injected test** policy and clock, and a nonempty bounded synthetic assertion. It invokes the supplied mock `verifyAssertion` exactly **once**, checks exact synthetic claims shape and issuer/audience/subject/nonce/session/project/request bindings, and requires safe integer `issuedAt <= now < expiresAt` with a maximum ten-minute fixture lifetime. Rejected/expired/forged/error cases return redacted `blocked`. On synthetic success, it exposes only digests and still explicitly sets `realIdentityVerified:false` and `dispatchAllowed:false`.
+- `claimGeminiDurableProjectBoundaryOffline(...)`: checks exact positive synthetic H identity-review shape and digests, then invokes the caller-provided store's `claimProjectOnce` exactly **once** with project, request, subject and nonce digests. Only a literal `claimed` reports a simulated successful claim. Duplicate, `uncertain`, malformed return, thrown storage errors, or invalid prior review always block with no retries. Successful results retain only project and request digests and always set `dispatchAllowed:false`, `realIdentityVerified:false`, and `durableStorageVerified:false`.
+
+**Still only mock-contract compatibility:** A supplied verifier may return invented claims without any actual signature check, and an injected Map-based store can simulate concurrency or a restart **without being durable across real crashes/processes**. The identity policy and clock are caller-supplied fixtures, not independent trusted server configuration or real wall-clock evidence. **No real Google ID token, project model/quota access, billing eligibility, production persistence or live Gemini API can be inferred from a passing mock result.**
+
+**Scope audit:** Only the new H-stage module and this H-stage specification are modified in GREEN. The two 12-case RED test suites are untouched, as are frozen C/D/E/F/G modules and tests, DOT UI/Next.js routes, dependencies, environment variables and configuration. No credentials, network request, authentication provider, persistence engine, deployment, merge or live provider access was introduced.
+
+### User-run POST-GREEN verification required
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cHIdentityBoundary.test.ts tests/e4b3cHDurableProjectClaim.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Expected targets, NOT verified yet:** **24/24** passing H focused tests; **2,862/2,862** full regression tests across **173/173 files**; clean TypeScript and ESLint (no new warnings), successful Next.js 16.3.5 production build, synchronized and clean Git. The user must provide actual local results before formal acceptance can be considered.
+
+**Milestone disposition: E4-B3C-H OFFLINE GREEN IMPLEMENTED; USER VERIFICATION PENDING; FORMAL ACCEPTANCE NOT GIVEN.** A separate user approval is required to freeze and accept H after the full GREEN gate is observed. **No live Gemini dispatch is authorized.**
