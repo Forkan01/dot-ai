@@ -123,6 +123,7 @@ describe("E4-B3C-H RED — injected atomic project store, no real durability", (
   });
   it("redacts storage errors and never retries an uncertain write", async () => {
     const fail = vi.fn(async (_input: GeminiProjectClaimInputV1): Promise<"claimed"> => {
+      void _input;
       throw Error("sensitive-storage-connection-string");
     });
     const result = await claimGeminiDurableProjectBoundaryOffline(
