@@ -1,7 +1,7 @@
 # E4-B3C-G — Gemini Native Response Compatibility and Token Accounting: RED Contract v1
 
 **Date:** 2026-10-22
-**Status (2026-10-22): E4-B3C-G OFFLINE GREEN IMPLEMENTATION STAGED AFTER EXPLICIT USER APPROVAL; POST-GREEN VERIFICATION PENDING.** The prior RED run was user-verified (24 executed; 9 intended behavioral failures and 15 passing). The new G-stage response reviewer now performs offline-only fixture validation; no real provider transport, credentials or durable storage are added. **24/24 focused and 2,838/2,838 full-suite GREEN results are targets and have not yet been observed.**
+**Status (2026-10-22): E4-B3C-G OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE PENDING SEPARATE USER APPROVAL.** Local PowerShell verification confirmed **24/24 focused tests**, **2,838/2,838 full regression tests across 171 files**, passing TypeScript/ESLint, successful Next.js 16.3.5 production build, and clean synchronized Git. This documents test evidence, not permission for live provider calls, durable storage or release.
 **Branch:** `feature/e4b3c-g-native-response-red`
 **Frozen accepted baseline:** E4-B3C-F OFFLINE GREEN, formally accepted at commit `2285df0d942cd513384b0a01608db08e88c8bed2`, with 2,814/2,814 tests in 169 files.
 
@@ -123,3 +123,23 @@ git status
 **Targets, not yet verified:** 24/24 passing focused G-stage tests, 2,838/2,838 full regression passing in 171 files, clean TypeScript and ESLint, passing Next.js 16.3.5 production build, and clean synchronized Git. Do not declare GREEN user-verified or formally accepted without seeing the local log and receiving separate acceptance approval.
 
 **Disposition: E4-B3C-G OFFLINE GREEN IMPLEMENTED; VERIFICATION PENDING.** No real Gemini HTTP/API call, credentials, account/quota/billing changes, production storage, merge, deployment, or student-facing integration is approved.
+
+## 7. Post-GREEN verification observed — October 22, 2026
+
+The user shared the complete Windows PowerShell verification transcript after fast-forwarding the G branch from `7c49002` to committed implementation/documentation `d7721a2`.
+
+| Check | Observed evidence |
+| --- | --- |
+| `git pull --ff-only` | Successful fast-forward from `7c49002` to `d7721a2`; only the new G-stage module and this document updated |
+| `npx vitest run tests/e4b3cGNativeResponseEnvelope.test.ts tests/e4b3cGNativeUsageAccounting.test.ts` | **24/24 passing across 2/2 files**; 426ms |
+| `npx tsc --noEmit` | **Passed**, no TypeScript diagnostics |
+| `npm run lint` | **Passed**, no reported lint errors/warnings |
+| `npx vitest run` | **2,838/2,838 passing across 171/171 files**; 41.94s |
+| `npm run build` | **Passed**; Next.js 16.3.5 compiled successfully, TypeScript finished, static pages 7/7 |
+| `git status` | Tracking `origin/feature/e4b3c-g-native-response-red`, up to date, **clean working tree before this documentation-only record** |
+
+The Vitest/Vite native configuration-loader advisory is nonblocking. No unexpected test failures remain, and the prior F-stage accepted tests passed within the full regression.
+
+**Disposition:** **E4-B3C-G OFFLINE GREEN USER-VERIFIED; FORMAL ACCEPTANCE NOT YET GIVEN.** The user must separately approve formal acceptance and freezing before this can be marked accepted. Until then, prior accepted C/D/E/F code and tests, this G-stage reviewer and G tests remain untouched by this verification-record update.
+
+**Unchanged security limits:** All reviewed responses remain synthetic, `providerVerified:false`, `dispatchAllowed:false`, no trusted developer identity, no authentic provider quotas/costs, no real durable one-shot ledger, no Gemini API request, credentials, billing operations, routes, merge or deployment.
