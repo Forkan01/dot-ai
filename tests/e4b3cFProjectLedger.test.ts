@@ -87,7 +87,7 @@ describe("E4-B3C-F RED — injected project-scoped ledger, no real storage", () 
   });
   it("requires an injected callable atomic claim interface", async () => {
     for (const fake of [null, {}, { claimProjectOnce: false }]) {
-      expect((await claimGeminiProjectForTrialOffline(review(), fake as GeminiTrialProjectLedgerV1)).status).toBe("blocked");
+      expect((await claimGeminiProjectForTrialOffline(review(), fake as unknown as GeminiTrialProjectLedgerV1)).status).toBe("blocked");
     }
   });
   it("does not return detailed storage failures", async () => {
