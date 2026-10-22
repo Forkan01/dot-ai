@@ -1,7 +1,7 @@
 # E4-B3C-E — Gemini Native One-Call Wire Review and Synthetic Receipt: RED Contract v1
 
 **Date:** 2026-10-22  
-**Status:** RED STAGED — inert contracts + 24 tests. Local TypeScript/ESLint/Vitest/build/Git verification is PENDING user-run evidence. No GREEN or live API request implemented.  
+**Status (2026-10-22): E4-B3C-E RED USER-VERIFIED — 8 intentionally failing behavior tests, 16 passing tests, 24 executed (2 suites). TypeScript, ESLint, Next.js build and clean synchronized Git all passed in the user-supplied Windows terminal transcript. OFFLINE GREEN remains unimplemented, pending separate explicit user approval. No live provider access, SDK, credentials, HTTP route, storage or deployment enabled.**  
 **Branch:** feature/e4b3c-e-gemini-native-trial-wire-red  
 **Frozen accepted starting point:** E4-B3C-D OFFLINE GREEN, formally user-accepted with **2,766/2,766 passing tests in 165 files**, clean TypeScript, lint and Next.js build.
 
@@ -92,3 +92,28 @@ git status
 **Baseline frozen:** E4-B3C-D user-verified **2,766/2,766** tests across **165** suites. This new RED branch has not had a full regression run; never call 2,790 passing tests until actually observed after separately approved GREEN.
 
 **Final gate:** Live Gemini calls, persistent storage, authenticated server approval, environment secrets, Google account changes, merges, deployment, public use and payment commitments are **NOT AUTHORIZED**.
+
+
+## 7. October 22, 2026 — user-verified RED execution
+
+The user uploaded the actual local Windows PowerShell verification for branch `feature/e4b3c-e-gemini-native-trial-wire-red`. The branch tracked origin and the working tree was clean at the end of the run.
+
+| Verification | Observed outcome |
+| --- | --- |
+| `npx tsc --noEmit` | Passed without diagnostics |
+| `npm run lint` | Passed with no reported warnings or errors |
+| E4-B3C-E native wire review tests | 12 executed, **7 passed, 5 intentionally RED** |
+| E4-B3C-E synthetic receipt tests | 12 executed, **9 passed, 3 intentionally RED** |
+| Focused combined Vitest | **8 expected assertion failures + 16 passes = 24 tests**, 2 suites; 1.20s |
+| `npm run build` | Next.js 16.3.5 production compilation, TypeScript and 7/7 static-page generation passed |
+| `git status` | Clean, up to date with origin on milestone branch |
+
+**Classification:** Every failing test expected either `native-wire-reviewed-offline` (5 cases) or `synthetic-receipt-validated` (3 cases) but received `blocked` from the new module's deliberately inert RED placeholders. These are valid **behavior-driven RED** failures. No missing imports, TypeScript problems, error-level ESLint warnings or failed build were observed. Vitest's future native config-loader advisory is nonblocking.
+
+**Not verified in this turn:** Full regression tests on this new RED branch; the accepted 2,766-test E4-B3C-D GREEN result remains the frozen prior baseline, not an inferred new test run.
+
+**RED milestone decision:** Verified and ready to request separate **E4-B3C-E OFFLINE GREEN** approval. The allowed follow-on, only upon explicit YES, is implementation of the two offline functions inside `lib/exploreGeminiNativeTrialWire.ts` plus updates to this document, without weakening assertions or touching any accepted module/test. It must still have `dispatchAllowed:false` and `liveTransportEnabled:false` and process only an exact reviewed native packet and synthetic response.
+
+**No live use authorized:** No real Gemini network call, key, SDK, identity, persistent ledger, Google account or billing change, route, deployment, branch merge, public/student-facing integration or payment commitment. Future OFFLINE GREEN success, if achieved, is **not** permission to transmit to Google.
+
+**Proposed later GREEN verification:** `24/24` focused and `2,790/2,790` full tests across 167 files are *targets*, not measured achievements.
