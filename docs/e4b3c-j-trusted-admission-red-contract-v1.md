@@ -1,0 +1,87 @@
+# E4-B3C-J — Trusted Admission Readiness and Mock One-Use Claim: PLANNING / RED Contract v1
+
+**Date:** 2026-10-22  
+**Status: PLANNING + RED STAGED; LOCAL RED VERIFICATION PENDING.** This branch contains deliberately inert offline interfaces and tests that describe future behavior; it does **not** demonstrate trusted identity, crash-safe storage, provider eligibility or actual network readiness. Do not mark GREEN.  
+**Branch:** `feature/e4b3c-j-trusted-admission-red`  
+**Exact parent:** formally accepted E4-B3C-I documentation freeze `81a445bbdf3b14dbde3e7af1a05364ebb6b65687`. Its user-observed baseline was **2,886/2,886 tests across 175 test files**, clean TypeScript/ESLint, Next.js 16.3.5 production build and synchronized Git.
+
+## 1. User approval and immutable scope
+
+On 2026-10-22, following E4-B3C-I acceptance, the user explicitly said **"I approve"** to starting **E4-B3C-J Planning + RED tests** under the described restrictions: new isolated branch, specification, inert code contracts and intentionally failing security tests only. This does **not** authorize J GREEN implementation, modifications to any previously accepted source/tests, real credentials, actual user authentication, persistent data stores, Gemini calls, cloud/account/quota/billing actions, Next.js route or UI changes, merge, branch protection or deployment.
+
+Exactly **four new paths**, no other changes:
+
+1. `docs/e4b3c-j-trusted-admission-red-contract-v1.md` — this specification.
+2. `lib/exploreGeminiTrustedAdmission.ts` — typed **RED-only** interfaces and two permanently blocked placeholders until new GREEN approval.
+3. `tests/e4b3cJTrustedSession.test.ts` — **12 tests** for correlated private developer session and I/H evidence binding.
+4. `tests/e4b3cJOneUseAdmission.test.ts` — **12 tests** for a caller-injected **mock** single-claim adapter and project-wide duplicate/race behavior.
+
+Previously accepted C–I stages, test fixtures, app routes, UI, dependencies, configuration and deployments are **frozen** and untouched. E4-B3C-J does not import or invoke a real adapter, fetch credentials, connect Google, send HTTP, create a database, schedule work or open a live endpoint.
+
+## 2. Why another offline contract?
+
+H checks **caller-injected** identity-verifier claims and mock storage. I reviews **synthetic** request-plan and model-response fixtures. Their positive results have `dispatchAllowed:false`, `realIdentityVerified:false`, and `durableStorageVerified:false`. J defines the *additional consistency and replay-resistant admission data* that a separately authorized, genuinely trusted server would eventually need. It **does not** promote H or I mock evidence into production trust. A forged syntactically valid packet can still pass a future offline J checker; the true trust root lies outside this module.
+
+The goal is a testable, minimal bridge in the safety specification **without** suggesting a working Gemini integration.
+
+## 3. Contract A — Mock trusted-admission evidence review (RED)
+
+`reviewGeminiTrustedAdmissionEvidenceOffline(input)` is synchronous and currently returns `blocked` unconditionally with reason `E4_B3C_J_RED_ADMISSION_NOT_IMPLEMENTED`.
+
+The future, **separately approved OFFLINE GREEN** review would accept only:
+
+- A strictly shaped, positive **I-stage** synthetic restricted-transport plan with matching SHA-256 request and project fingerprints, symbolic `interactions-v1` route, one synthetic attempt, bounded I timeout, and all false dispatch/real-identity/durability flags.
+- Positive **H-stage** synthetic identity review and injected atomic project-claim receipt matching I's project and request digests and one another. Never reinterpret their fake success as real authentication or genuine durability.
+- A strictly shaped `GeminiAdmissionMockSessionV1`: `verification:"injected-offline-only"`, `scope:"one-shot-local-gemini"`, issuer, audience, subject/session/nonce/project/request digests, and synthetic issued/expiry times.
+- A strictly shaped `GeminiAdmissionMockPolicyV1`: matching expected issuer/audience/subject/session/nonce, caller-injected `nowEpochMs`, integer `maxSessionAgeMs` in **1..600000**, and exact `developerOnly:true`, `requireLocalContext:true`, `maxAttempts:1`. Clocks and assertions are mock inputs, not genuine server state.
+- Valid lowercase 64-character hex digests, exact allowed keys (no extras), safe integer times, issued time at/before fixture `now`, fixture `now` strictly before expiry, and strictly positive session duration no longer than the policy maximum. Reject any crossed project, changed request, swapped session, elevated flag, expired assertion, invalid digest, widened scope, or forged status.
+- A deterministic **SHA-256 admission binding digest** from the UTF-8 text `[projectBindingDigest,requestDigest,subjectDigest,sessionDigest,nonceDigest].join(":")` in that exact order. Do not send or display source secrets; a digest is a correlation key, **not a signature or authority proof**.
+- On success, return `status:"admission-evidence-reviewed-offline"`, request/project/admission digests and mock expiry only, plus `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false`, `durableStorageVerified:false`. Return a redacted `blocked` packet for every failure. Never return identity claims or tokens in success or error.
+
+The GREEN task would be validation **only**. It must not read server variables, open sockets, call an authentication provider, or verify a real JWT.
+
+## 4. Contract B — Single project-wide mock claim (RED)
+
+`claimGeminiTrustedAdmissionOnceOffline(review,store)` is async but currently **never even calls the injected fake store**. It always returns `blocked` with reason `E4_B3C_J_RED_CLAIM_NOT_IMPLEMENTED`.
+
+A future separately approved **OFFLINE GREEN** change would:
+
+- Accept only an exactly shaped positive Contract A review with canonical digests, a safe mock expiry and all false trust/dispatch flags. A caller-provided positive packet remains **untrusted**; this function cannot establish that Contract A actually produced it.
+- Invoke a caller-supplied `GeminiAdmissionOneUseStoreV1.claimOnce` **exactly once** with `{projectBindingDigest,requestDigest,admissionBindingDigest}`. The contract requires a unique **project-wide key**, not a session-wide key: different requests or sessions for the same project must not create extra permits.
+- Treat only returned `"claimed"` as `status:"claimed-injected-store-offline"`. Duplicates, uncertain/ambiguous writes, thrown errors and invalid inputs block without retry. Do not pre-read a key and then separately write; only the injected store is responsible for atomicity.
+- Test concurrency and project scoping **using a shared synchronous Set-backed fake**, while clearly stating that such mock tests cannot establish real cross-process, multi-region or restart persistence.
+- Always return `synthetic:true`, `dispatchAllowed:false`, `realIdentityVerified:false`, `durableStorageVerified:false`, including simulated success. Redact raw store contents, assertion material, response text and private user/account information.
+
+**Critical limitation:** Even with future GREEN code, neither a typed adapter nor a mock Set proves authentication or durable uniqueness, and neither result is a permit to call Google. Identity-bound tokens, audited actual server policy, genuine atomic persistent storage, cross-worker failure testing, account/model access, native provider-side token cap, quota/billing and a separately consented single provider call remain later gates.
+
+## 5. RED tests: expected behavior, not yet observed
+
+Two newly added test suites contain **24 tests total**. Each suite has six deliberately positive behavior assertions which must fail while the inert RED stub always blocks, plus six hostile-input/isolation/fail-closed tests intended to pass. **Expected** RED outcome after local checkout: **12 intentionally failed / 12 passed** in **2 failed suites**, with TypeScript and ESLint passing, no code imports failing, and Next.js build working. This is a forecast, **not a verification claim**. The frozen I regression baseline of **2,886 tests / 175 files** is not a J RED run.
+
+Security coverage includes strict request/project/session/nonce binding, bounded mock expiry, no real authorization elevation, same-project one-use even across separate admission digests, an injected atomic race fixture, deny-on-duplicate/uncertain/error, redacted result shape, and source assertions forbidding HTTP, env credentials, persistence and route wiring. RED-only stubs deliberately block and therefore should not satisfy positive tests.
+
+## 6. Next action — user-run Windows RED gate
+
+From the Windows PowerShell working tree, **without merging anything**:
+
+```powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-j-trusted-admission-red
+git status
+
+npx tsc --noEmit
+npm run lint
+npx vitest run tests/e4b3cJTrustedSession.test.ts tests/e4b3cJOneUseAdmission.test.ts
+npm run build
+git status
+```
+
+If the J branch already exists locally, run `git switch feature/e4b3c-j-trusted-admission-red` and `git pull --ff-only` instead of `git switch --track`. **Do not use `npx vitest run` on the entire suite yet:** it will naturally fail while J contains intentionally failing RED assertions. No API key should be configured or provided for these tests.
+
+If `tsc`, ESLint or build fails from a newly introduced fixture mistake, make only a narrowly scoped J-stage test/scaffold correction and re-verify RED. Never weaken valid security assertions to force a pass. Do not assume the projected failure count is actual until the user provides the terminal transcript.
+
+## 7. Gate after verified RED
+
+After clean, behavior-driven RED verification, seek **separate explicit approval** for OFFLINE J GREEN, limited to the new `lib/exploreGeminiTrustedAdmission.ts` and this J-stage document. Preserve both RED test files and all frozen code. Projected post-GREEN full regression count is **2,910 tests across 177 test files** (2,886 + 24); this is arithmetic only and needs actual verification.
+
+**Disposition: E4-B3C-J PLANNING + RED STAGED, LOCAL VERIFICATION PENDING. J GREEN, real identity/storage, live Gemini dispatch and billing NOT AUTHORIZED.**
