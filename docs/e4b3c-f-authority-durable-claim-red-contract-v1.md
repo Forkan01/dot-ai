@@ -1,7 +1,7 @@
 # E4-B3C-F — Offline Developer Authority and One-Shot Project Ledger: RED Contract v1
 
 Date: 2026-10-22
-Status (2026-10-22): RED USER-VERIFIED after isolated TS2352 test-fixture correction. Local TypeScript, ESLint, Next.js production build and clean synchronized Git passed; 24 focused tests executed with 9 intended RED behavior failures and 15 passing. OFFLINE GREEN implementation remains pending separate explicit user approval. No real Gemini API traffic or persistence.
+Status (2026-10-22): OFFLINE GREEN IMPLEMENTATION COMMITTED after separate explicit user approval. Previously observed RED: 9 intentional failures / 15 passes in 24 tests, with TypeScript/ESLint/build/Git clean. POST-GREEN TESTS HAVE NOT YET BEEN RUN OR VERIFIED by the user. No real Gemini API traffic, identity verification, database, credentials, billing changes, routes, merge, or deployment.
 Baseline: User-accepted E4-B3C-E, 2,790 passing tests in 167 suites.
 
 ## Scope
@@ -81,3 +81,32 @@ The user reran the prescribed PowerShell commands on branch `feature/e4b3c-f-aut
 **Decision:** E4-B3C-F **RED USER-VERIFIED**. The separately permission-gated next task is **OFFLINE GREEN implementation** of `reviewGeminiTrialAuthorityOffline` and `claimGeminiProjectForTrialOffline` in the **new F-stage module only**, with documentation, no modified accepted C/D/E modules or existing tests. `dispatchAllowed:false`, `realIdentityVerified:false`, and `durableStorageVerified:false` must remain true even on simulated successes. The intended later GREEN targets are **24/24 focused tests and 2,814/2,814 full tests across 169 files**, not yet verified.
 
 **Explicit prohibition:** No actual persistent database, real authenticated identity, credentials, provider access, Gemini requests, billing/project changes, server route, deployment, merges or public/student-facing exposure without additional specific approval. RED completion is not approval for GREEN or live testing.
+
+## OFFLINE GREEN implementation — separately approved on 2026-10-22
+
+**Permission:** The user said **"I approve"** to implementing OFFLINE GREEN in only `lib/exploreGeminiTrialAuthority.ts` and this specification. This is not approval for real Gemini API traffic, credentials, Google account access, production database provisioning, release, merge, or deployment.
+
+**Implementation changes (new F-stage module only):**
+- `reviewGeminiTrialAuthorityOffline` checks an exact E-stage `native-wire-reviewed-offline` packet, including no-send flags, synthetic alias, exact canonical JSON serialization and recomputed SHA-256 digest. The native request must retain the F-stage synthetic Gemini fixture model, exact approved native `generation_config.max_output_tokens` within 1..256, the declared strict JSON response envelope, no tools, and `store:false`, `stream:false`, `background:false`.
+- A synthetic manual attestation must have exactly the declared properties, valid distinct session/project/request digests, matching model and request digest, private adult-developer/session attestations, and explicit model, project, quota, terms, billing and native-usage acknowledgments. Injected timestamps must be finite safe integers with `issued <= now < expires`, no approval lasting more than 600,000ms. A positive result carries only the synthetic hashes and flags `dispatchAllowed:false` and `realIdentityVerified:false`.
+- `claimGeminiProjectForTrialOffline` validates the exact offline authority result and injected ledger method before calling `claimProjectOnce(projectBindingDigest, requestDigest)` a single time. It returns only `claimed-injected-ledger-offline` on a literal `true` response, with `dispatchAllowed:false` and `durableStorageVerified:false`. Rejected/replayed/competing, malformed, missing-ledger and uncertain-error outcomes return redacted blocked status with no retry.
+
+**Important limits:** The module checks **synthetic, caller-supplied** data; it cannot verify genuine developer identity, actual Google account/project/model/quota/billing information, real regional terms acceptance, server time or persistence. Test fakes sharing a Set emulate project-scoped claiming but cannot demonstrate crash-proof, restart-proof, cross-worker storage. No live request/transport exists. Do not use prior E-stage synthetic total-token arithmetic as authoritative real Gemini metering.
+
+No accepted C/D/E modules, existing tests, UI, Next.js API routes, dependencies or configuration were changed. The 24 RED tests remain untouched.
+
+### Mandatory post-GREEN user verification — PENDING
+
+```powershell
+git pull --ff-only
+npx vitest run tests/e4b3cFAuthorityReview.test.ts tests/e4b3cFProjectLedger.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+**Future targets, NOT observed GREEN results:** 24/24 focused F-stage tests, 2,814/2,814 full-suite tests across 169 files, clean TypeScript, ESLint, successful Next.js build, and clean synchronized Git. If anything fails, the fix must remain limited to the new F-stage module and/or an actual new isolated test-harness issue, without weakening accepted security checks or modifying frozen C/D/E behavior.
+
+**Final gate:** OFFLINE GREEN IMPLEMENTED, USER VERIFICATION PENDING. Formal acceptance requires observed clean results and separate user approval. No real Gemini HTTP, authenticated session, provider account/billing changes, actual durable persistence, live public/student use, deployment, or merge is authorized.
