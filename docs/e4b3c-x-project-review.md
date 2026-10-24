@@ -1,7 +1,7 @@
 # E4-B3C-X — User-Led Google AI Studio Project Review (No Key Access)
 
 **Date:** October 24, 2026
-**Status:** Source implemented; local Windows verification and real user project evidence pending.
+**Status:** WINDOWS OFFLINE SOURCE USER-VERIFIED; E4-B3C-X GUIDE IMPLEMENTATION ACCEPTED AND SCOPE-FROZEN ON 2026-10-24. Real Google AI Studio account/project review remains pending; no key or provider requests.
 **Branch:** feature/e4b3c-x-project-review
 **Accepted immutable parent:** E4-B3C-W acceptance 1a9664dd552c6439c848cecd1b7f66561c1d42ea.
 **Last user-observed regression:** 3,092 passed + 2 POSIX-only skipped across 190 test files; TypeScript, ESLint and production build passed, clean Git.
@@ -86,3 +86,28 @@ X never reads local configuration or credentials, does not contact AI Studio or 
 Once the operator provides the five non-sensitive observations, the next step is to evaluate whether account settings are suitable and whether a carefully bounded real trial can be prepared. A later credential provisioning operation and a later actual potentially billable provider send each require distinct explicit approval. Avoid shortcuts based solely on completed unit tests.
 
 **ACCEPTANCE BOUNDARY:** X is an operator-guided *account review*, not a machine-verifiable Google account proof or an API integration.
+
+
+## 7. Windows source verification and scoped acceptance — October 24, 2026
+
+The user supplied the full Windows PowerShell transcript from feature/e4b3c-x-project-review, implementation head a8a59eab7353bb1c55ca1ad710eb45ff6eb1de17. Verified results:
+
+| Check | User-observed result |
+| --- | --- |
+| git fetch/switch/status | Tracked correct X branch; origin in sync; working tree clean |
+| X --status | status account-review-not-performed; reason X_USER_PROJECT_EVIDENCE_NOT_PROVIDED; providerRequests:0; dispatchAllowed:false |
+| X --guide | status manual-review-guide-only; five human AI Studio review steps and disclosure warnings, no account access |
+| Focused tests | **16/16 passed** |
+| npx tsc --noEmit | Passed, no TypeScript diagnostics |
+| npm run lint | Passed, no ESLint diagnostics |
+| Full npx vitest run | **191/191 test files passed, 3,108 tests passed + 2 POSIX-only skipped (3,110 registered)** |
+| npm run build | Next.js 16.3.5 production build passed, 7/7 static pages |
+| Final git status | Clean, tracking origin/feature/e4b3c-x-project-review |
+
+The Vite native config-loader warning was informational. No Windows folder initialization, real Google login/account inspection, credential access, billing change or provider request occurred during X validation.
+
+**Decision:** Accept and scope-freeze the X offline guide and associated tests. This is not verification that the user's Google project exists, that the intended model is enabled, that billing or free usage is available, or that any API key can be safely used. The user's X status properly remains "account-review-not-performed" until they independently inspect their actual AI Studio settings and communicate non-sensitive observations. Even those observations cannot be treated as automatic authenticated proof.
+
+This is a **documentation-only acceptance record** and does not modify accepted C–X implementation files, server routes or frozen authorization boundaries. The user deliberately deferred Windows ledger initialization; it remains optional for development and cannot be claimed as present or as one-use enforcement.
+
+**Last Windows-verified code baseline: 3,108 passed, 2 POSIX-specific skipped, 191 files; TypeScript, ESLint, build and Git green. No account access; no credentials retrieved; no Gemini call; dispatch forbidden.**
