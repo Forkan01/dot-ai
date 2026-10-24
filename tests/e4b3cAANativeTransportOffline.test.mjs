@@ -175,15 +175,20 @@ describe("E4-B3C-AA — permanently unarmed native Gemini REST transport", () =>
     }
   });
   it("native source has a hard offline barrier before any secret or HTTP code", () => {
-    const s = source(native);
-    const exit = s.indexOf("\nexit 0\n");
-    expect(exit).toBeGreaterThan(0);
-    expect(exit).toBeLessThan(s.indexOf("Add-Type"));
-    expect(exit).toBeLessThan(s.indexOf("CredRead("));
-    expect(exit).toBeLessThan(s.indexOf("WebRequest.Create("));
-    expect(s).toContain(
-      "DOT_AA_NATIVE_TRANSPORT_LOCKED_OFFLINE_NO_CREDENTIAL_NO_NETWORK");
-    expect(s).toContain("There is deliberately NO call");
+    const raw = source(native);
+    // On Windows, Git may check out .ps1 files with CRLF endings.
+    // Exercise both encodings, then compare normalized source text.
+    for (const variant of [raw, raw.replace(/\r?\n/g, "\r\n")]) {
+      const s = variant.replace(/\r\n?/g, "\n");
+      const exit = s.indexOf("\nexit 0\n");
+      expect(exit).toBeGreaterThan(0);
+      expect(exit).toBeLessThan(s.indexOf("Add-Type"));
+      expect(exit).toBeLessThan(s.indexOf("CredRead("));
+      expect(exit).toBeLessThan(s.indexOf("WebRequest.Create("));
+      expect(s).toContain(
+        "DOT_AA_NATIVE_TRANSPORT_LOCKED_OFFLINE_NO_CREDENTIAL_NO_NETWORK");
+      expect(s).toContain("There is deliberately NO call");
+    }
   });
   it("native future source pins the endpoint, OS target, TLS HTTPS and strict send limits", () => {
     const s = source(native);
