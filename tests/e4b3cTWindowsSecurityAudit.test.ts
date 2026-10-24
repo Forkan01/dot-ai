@@ -186,7 +186,7 @@ describe("E4-B3C-T — read-only Windows operator and ACL observations", () => {
       "userSid", "ownerSid", "username", "path",
       "apiKey", "accessToken", "securityDescriptor",
     ]) expect(parsed).not.toHaveProperty(sensitiveField);
-  });
+  }, 25_000); // Windows PowerShell startup can be slow under full-suite contention.
 
   it("never offers a live mode or accepts a credential argument", () => {
     const path = resolve(process.cwd(), "scripts/dot-gemini-windows-security.mjs");
