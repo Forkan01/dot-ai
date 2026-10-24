@@ -3,7 +3,7 @@
 **Date:** October 24, 2026
 **Branch:** feature/e4b3c-z-native-credential-read-review
 **Parent:** Y documentation acceptance 54071614382f01afbe7d7f4a7d8f7ac6cf2be964.
-**Status:** Source complete; user Windows tests pending.
+**Status:** OFFLINE / KEYLESS STATUS / NONINTERACTIVE SAFETY VERIFICATION ACCEPTED October 24, 2026; source frozen. Interactive native vault inspection remains unexecuted and separately gated.
 
 ## Boundary
 
@@ -47,3 +47,29 @@ Credential struct: https://learn.microsoft.com/en-us/windows/win32/api/wincred/n
 Windows Credential Manager is not Windows Hello or an operator authentication proof. Same-user processes and administrators present relevant threats. There is no network client, key export, Gemini integration, or billing operation in Z. A separate native transport host and distinct explicit approval for a potentially billable request would be required later.
 
 **User's last verified baseline:** 3,128 passed, 2 skipped, 192 files. No real Z credential inspection or Gemini request has occurred.
+
+
+## Windows verification and scoped acceptance — October 24, 2026
+
+The user provided PowerShell output from the Z branch, confirming:
+
+| Check | Verified result |
+| --- | --- |
+| Checkout | Z tracking branch, up to date with origin, clean worktree |
+| `node scripts/dot-gemini-z-credential.mjs --status` | `not-inspected`, `Z_STATUS_NEVER_READS_CREDENTIALS`; vaultAccessPerformedDuringStatus:false, keyReturnedToNode:false, keyForwardedToApp:false, providerRequests:0, dispatchAllowed:false |
+| Focused Z suite | 20/20 tests passed |
+| `npx tsc --noEmit` | Passed |
+| `npm run lint` | Passed |
+| `npx vitest run` | 193/193 test files passed; 3,148 tests passed and 2 POSIX-only skipped (3,150 total registered) |
+| `npm run build` | Next.js 16.3.5 compiled, TypeScript completed, 7/7 static pages generated |
+| `git status` | Up-to-date Z branch and clean worktree |
+
+The Vite `configLoader: native` output is a nonfatal future-compatibility warning; tests passed.
+
+**Scope of acceptance:** These results verify only the keyless status path, static/native source contracts, CLI argument guard, noninteractive rejection and lack of provider dispatch in these tests. They do not demonstrate the native OS CredReadW path executing on the user's machine. No source or test changes accompany this documentation acceptance.
+
+**Still NOT approved or performed:** the interactive `--inspect-local-vault` read, exposing key bytes to any application/client, Google authentication/HTTP calls, provider spending, OS operator authentication, any real quota usage, and initializing the optional Windows trial ledger. The user previously observed a successful Y credential write; Z's status intentionally does not re-check that write.
+
+Do not execute `--inspect-local-vault` without separate deliberate approval; do not paste the key or store it in the repository/chat. A successful future format inspection would not authorize sending a Gemini request. Google API traffic remains zero and disabled.
+
+**Accepted baseline: 3,148 passing, two skipped, 193 files; TypeScript, ESLint, build and Git clean.**
