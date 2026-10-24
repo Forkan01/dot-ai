@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** feature/e4b3c-aa-gemini-native-transport-offline
 **Parent:** E4-B3C-Z accepted, native CredRead format observation, commit bcdfa61c95e2f30eda63ed80dc8373e21803ab7b.
-**Status:** Code created; Windows verification pending. Live transport permanently disarmed for AA.
+**Status:** WINDOWS OFFLINE VERIFICATION ACCEPTED on October 25, 2026; implementation frozen. Live transport remains permanently disarmed in AA; no real credential read or Google request.
 
 ## Purpose
 
@@ -67,3 +67,24 @@ DO NOT attempt to run real transport code by modifying the top-of-file exit guar
 3. Audit and activate native source only in a separately approved change; validate provider model/key behavior and handle bounded response/redacted failures. Obtain new separate approval for one potentially billable request immediately before any send.
 
 **No real Gemini request has been made. Existing accepted code C-Z remains untouched.**
+
+## Windows acceptance — October 25, 2026
+
+The user's Windows PowerShell transcript reported that the original AA focused and full suite had **one failure**, because a source check searched for LF-only `\nexit 0\n` against PowerShell script contents checked out with Windows CRLF. This was a test portability issue, not proof of actual dispatch: AA's native source kept the unconditional early `exit 0` and no provider transport was connected. The test was repaired on the existing AA feature branch in commit `848d07f7a26dfa484606e7d6445b58369b1c3213` to normalize both LF and CRLF before checking the early offline barrier. **Only the AA test file changed; native transport source did not change.**
+
+The user then pulled that commit and reran the requested tests on their Windows computer. Directly observed results:
+
+| Check | Verified result |
+| --- | --- |
+| Git pull | Fast-forwarded from `52d245e` to `848d07f`; only AA test file changed |
+| Focused AA suite | **20/20 passed**; offline native exit barrier assertion green |
+| Full `npx vitest run` | **194/194 files passed, 3,168 passed, 2 skipped (3,170 registered)** |
+| Final `git status` | AA tracking branch synchronized, working tree clean |
+| `npx tsc --noEmit`, `npm run lint`, `npm run build` | Previously passed on original AA source; not rerun after test-only compatibility fix |
+| Key reads, Gemini provider requests | **None**; AA CLI remained offline and native transport stayed locked |
+
+The Vite configLoader native compatibility warning was nonfatal; both test suites completed successfully. AA status, preview and synthetic simulation were already observed with `providerRequests:0`, `dispatchAllowed:false`, `secretStoreAccessed:false` and `transportArmed:false` in the earlier user transcript.
+
+**Scoped acceptance:** Accept and freeze AA's offline request plan, keyless CLI, permanently unreachable future native transport source, and tests. The runnable native network path has not been activated, compiled against actual Windows credentials, or evaluated with Google; Google acceptance, real model access and project-specific cost are still unverified. Do not imply that fixed request count in source prevents repeat process invocations. The optional trial ledger remains deferred by the user. No authorization for any real key access or live send has been issued by acceptance.
+
+**Latest accepted baseline:** 194/194 test files, 3,168 passed + 2 skipped, clean Git; prior TypeScript, lint and build green. No billable requests. Any activation or real credential use requires a separately approved, reviewed change and the actual request requires separate explicit consent.
