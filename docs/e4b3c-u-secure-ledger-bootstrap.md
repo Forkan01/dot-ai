@@ -1,7 +1,7 @@
 # E4-B3C-U — Secure Windows Trial-Ledger Bootstrap
 
 **Date:** October 24, 2026
-**Status:** Implemented on isolated U branch. Windows tests and the native creation path not yet verified.
+**Status:** User-verified and accepted for OFFLINE/READ-ONLY scope on October 24, 2026; U implementation scope frozen. Optional native directory-creation path NOT runtime verified. No key access or provider dispatch.
 **Branch:** feature/e4b3c-u-secure-ledger-bootstrap
 **Accepted immutable parent:** E4-B3C-T acceptance b21f10ff16790db218b605556bd9e874e2bace43.
 **Last observed baseline:** 3,034 passed, 2 POSIX-specific skipped, 187 files, TypeScript/lint/build green.
@@ -77,3 +77,27 @@ Official sources:
 - Microsoft Windows credential-handling guidance: https://learn.microsoft.com/en-us/windows/win32/secbp/handling-passwords
 - Google Gemini API keys: https://ai.google.dev/gemini-api/docs/api-key
 - Google billing and spend caps: https://ai.google.dev/gemini-api/docs/billing
+
+
+## 6. Windows verification and scoped acceptance — October 24, 2026
+
+The user supplied the full Windows PowerShell transcript for branch feature/e4b3c-u-secure-ledger-bootstrap at implementation commit ecad7c2a9cd325fa601c96fa2fb474f632266dab.
+
+| Check | User-observed result |
+| --- | --- |
+| Branch checkout | Tracked correct U branch, origin synchronized, clean tree |
+| Read-only CLI status | "read-only-observed", "T_LEDGER_NOT_INITIALIZED", tokenSidObserved:true, providerRequests:0 and dispatchAllowed:false |
+| Focused U tests | 16/16 passed |
+| npx tsc --noEmit | Passed with no TypeScript diagnostics |
+| npm run lint | Passed with no ESLint diagnostics |
+| npx vitest run | 188/188 test files passed, 3,050 tests passed and two POSIX-only cases skipped (3,052 total) |
+| npm run build | Next.js 16.3.5 production build passed; 7/7 static pages generated |
+| Final git status | Correct U branch up to date with origin; working tree clean |
+
+The recurring Vite configLoader native warning is informational and did not fail Vitest. All validations were performed on the user's PC; no local source or Windows state has been changed by this documentation-only acceptance record.
+
+**Acceptance decision:** E4-B3C-U's implemented source, CLI read-only status, noninteractive refusal controls and automated regression suite are **accepted and implementation-scope-frozen**. The optional **interactive state-changing --init-secure-ledger workflow is not runtime-accepted** because the user did **not** run it. The current home ledger remains not initialized, so neither its on-disk ownership nor its DACL was actually examined. A future explicit decision and safe, redacted result review are required before claiming the native create path works on Windows. Do not run setup solely to satisfy acceptance tests.
+
+This acceptance commit updates this U documentation file only. All C–T frozen source and tests remain unchanged. Windows Hello fresh operator identity, actual Credential Manager provisioning/read, Google project/billing verification, global one-use authorization, and real Gemini request dispatch are **still absent or locked**, not automatically authorized by this milestone.
+
+**Final accepted offline baseline:** 3,050 passed, 2 POSIX-only skipped, 188 test files, clean Git. **NO key retrieved, NO project contacted, NO trial request sent, NO ledger directory created by U validation.**
