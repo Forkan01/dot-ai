@@ -30,7 +30,7 @@ try {
     } else {
       $state = 'folder-observed'
       $root = [System.IO.Path]::GetPathRoot($target)
-      $drive = New-Object System.IO.DriveInfo($root)
+      $drive = [System.IO.DriveInfo]::new($root)
       $ntfsObserved = [string]::Equals($drive.DriveFormat, 'NTFS',
         [System.StringComparison]::OrdinalIgnoreCase)
 
