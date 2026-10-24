@@ -230,4 +230,18 @@ describe("E4-B3C-T — read-only Windows operator and ACL observations", () => {
     ]) expect(readFileSync(resolve(process.cwd(), route), "utf8"))
       .not.toContain("exploreGeminiWindowsSecurityAudit");
   });
+  it("passes the fixed multiline read-only probe as UTF-16LE encoded PowerShell", () => {
+    const source = readFileSync(resolve(
+      process.cwd(), "scripts/dot-gemini-windows-security.mjs",
+    ), "utf8");
+    expect(source).toContain('Buffer.from(READ_ONLY_POWERSHELL, "utf16le")');
+    expect(source).toContain('"-EncodedCommand"');
+    expect(source).not.toContain('"-Command", READ_ONLY_POWERSHELL');
+    expect(source).not.toContain("-ExecutionPolicy");
+    expect(source).toContain("T_WINDOWS_LAUNCH_OR_TIMEOUT");
+    expect(source).toContain("T_WINDOWS_TOKEN_OR_HOME_UNAVAILABLE");
+    expect(source).toContain("T_WINDOWS_READ_ONLY_PROBE_EXCEPTION");
+    expect(source).toContain("T_WINDOWS_PROBE_OUTPUT_INVALID");
+  });
+
 });
