@@ -1,7 +1,7 @@
 # E4-B3C-Y — Native Windows Credential Manager Provisioning (No Gemini Calls)
 
 **Date:** October 24, 2026
-**Status:** Source created; Windows verification pending. Optional native secret-provisioning path NOT executed or proven on the user's machine.
+**Status:** User-verified and accepted for OFFLINE / READ-ONLY STATUS / NONINTERACTIVE SAFETY scope on October 24, 2026; implementation frozen. Native interactive CredWrite provisioning remains unverified and unexecuted. No key read, store or Gemini request.
 **Branch:** feature/e4b3c-y-windows-credential-provision
 **Accepted immutable parent:** E4-B3C-X scoped acceptance a7cb8e3f3a1303270787b97c51eca7b2c7f9dc90.
 **Last user-verified test baseline:** 3,108 passed, 2 POSIX-only skipped, 191 test files, TypeScript/lint/build green and clean Git.
@@ -75,3 +75,29 @@ If the operator later deliberately chooses to provision, the script's reported s
 Separate specific user approval is still mandatory BEFORE any retrieval attempt that exposes the credential to application code, and again BEFORE the first real potentially billable Gemini request. If any gate is missing or uncertain, fail closed. The opted-out permanent trial ledger cannot be asserted to enforce one-use or replay protection.
 
 **Y bounded goal:** Native OS credential write mechanism designed; read-only status source/test verified after user's green logs; optional OS mutation remains unexecuted until deliberately chosen; all current Gemini provider dispatch disabled.
+
+
+## Windows verification and scoped acceptance — October 24, 2026
+
+The user provided their full Windows PowerShell log from the Y implementation branch. The following were directly observed:
+
+| Verification | User-observed result |
+| --- | --- |
+| Git fetch/switch/status | Correct feature/e4b3c-y-windows-credential-provision branch, up-to-date tracking and clean worktree |
+| Y --status | status "not-inspected", reason "Y_STATUS_NEVER_READS_CREDENTIAL_STORE", credentialRead:false, keyLoadedIntoNode:false, credentialProvisionedDuringThisInvocation:false, providerRequests:0, dispatchAllowed:false |
+| Y focused tests | **20/20 passed**, including noninteractive --provision refusal and prohibited mode rejection |
+| npx tsc --noEmit | Passed |
+| npm run lint | Passed |
+| Full npx vitest run | **192/192 test files passed; 3,128 passed and two POSIX-only skipped (3,130 registered)** |
+| npm run build | Next.js 16.3.5 compiled, TypeScript passed, 7/7 pages generated |
+| Final git status | Up-to-date with origin; working tree clean |
+
+The informational Vite configLoader native compatibility warning does not invalidate the passing tests. The Y status command does **not** check whether the OS vault has a credential; its "not-inspected" result is expected.
+
+**Scoped acceptance:** Accept and implementation-freeze Y's keyless status CLI, native provisioning source as a design, noninteractive safety rules and offline automated tests. Crucially, the optional INTERACTIVE Windows native script was **not run on the user's machine** and no successful CredWriteW operation has yet been demonstrated. This is not acceptance of actual secret storage, subsequent credential retrieval, OS operator authentication, or any live API dispatch.
+
+This record is **documentation-only**; no changes to frozen C–Y code, tests, adapters or routes. The permanent local trial ledger remains deferred according to the user's preference and was not touched. No Google account change, credential access or real Gemini API traffic was undertaken by Y verification.
+
+The next separately chosen action is to examine and, only if deliberately authorized by the user, run the optional interactive terminal command to store the key in Windows Credential Manager. Key material must stay entirely on the local device and be absent from screenshots, logs and chats. If the native command returns an uncertain or blocked result, do not repeat/rewrite the vault entry without reviewing the redacted diagnostic. Any future key retrieval and any live potentially billable call each require separate explicit consent and independently validated safety.
+
+**Accepted offline baseline: 3,128 passing, two POSIX-only skipped, 192 test files; TypeScript, ESLint, build and Git clean. Credential storage still unproven; provider requests zero; dispatch forbidden.**
