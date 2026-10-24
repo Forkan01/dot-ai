@@ -32,9 +32,10 @@ try {
   $ident = [System.Security.Principal.WindowsIdentity]::GetCurrent()
   $sidSeen = ($null -ne $ident.User) -and (-not [string]::IsNullOrEmpty($ident.User.Value))
   if (-not $sidSeen) { exit 11 }
-  $home = [Environment]::GetFolderPath('UserProfile')
-  if ([string]::IsNullOrWhiteSpace($home)) { exit 11 }
-  $target = [System.IO.Path]::Combine($home, '.dot-ai-gemini-trial-ledger')
+  # Do not assign to PowerShell's automatic read-only $HOME variable.
+  $profileFolder = [Environment]::GetFolderPath('UserProfile')
+  if ([string]::IsNullOrWhiteSpace($profileFolder)) { exit 11 }
+  $target = [System.IO.Path]::Combine($profileFolder, '.dot-ai-gemini-trial-ledger')
   $state = 'not-initialized'
   $aclRead = $false
   $ownerMatch = $false
