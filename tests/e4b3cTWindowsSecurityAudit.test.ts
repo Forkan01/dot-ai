@@ -249,13 +249,13 @@ describe("E4-B3C-T — read-only Windows operator and ACL observations", () => {
       process.cwd(), "scripts/dot-gemini-windows-security.mjs",
     ), "utf8");
     const script = source.match(
-      /const READ_ONLY_POWERSHELL = String\\.raw`([\\s\\S]*?)`;/,
+      /const READ_ONLY_POWERSHELL = String\.raw`([\s\S]*?)`;/,
     );
     expect(script).not.toBeNull();
     const powershell = script?.[1] ?? "";
     // PowerShell variable identifiers are case-insensitive. $home collides
     // with the built-in, read-only $HOME and causes exit code 12.
-    expect(powershell).not.toMatch(/\\$home\\s*=/i);
+    expect(powershell).not.toMatch(/\$home\s*=/i);
     expect(powershell).toContain(
       "$profileFolder = [Environment]::GetFolderPath('UserProfile')",
     );
