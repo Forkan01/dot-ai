@@ -181,19 +181,36 @@ if (process.argv.length !== 3 ||
 } else {
   let result = fallback("T_WINDOWS_PROBE_UNAVAILABLE");
   if (process.platform === "win32") {
+    // PowerShell 5.1 expects UTF-16LE base64 for -EncodedCommand.
+    // This is a fixed, checked-in READ-ONLY script, never caller content.
+    // Encoding avoids Windows native-argument newline/quoting truncation.
+    const encoded = Buffer.from(READ_ONLY_POWERSHELL, "utf16le")
+      .toString("base64");
     const probe = spawnSync("powershell.exe",
-      ["-NoProfile", "-NonInteractive", "-Command", READ_ONLY_POWERSHELL],
+      ["-NoProfile", "-NonInteractive", "-EncodedCommand", encoded],
       {
         encoding: "utf8", timeout: 8000, maxBuffer: 8192,
         shell: false, windowsHide: true,
       });
-    if (!probe.error && probe.status === 0 && probe.stdout &&
-      probe.stdout.length <= 4096) {
+    if (probe.error) {
+      result = fallback("T_WINDOWS_LAUNCH_OR_TIMEOUT");
+    } else if (probe.status === 11) {
+      result = fallback("T_WINDOWS_TOKEN_OR_HOME_UNAVAILABLE");
+    } else if (probe.status === 12) {
+      result = fallback("T_WINDOWS_READ_ONLY_PROBE_EXCEPTION");
+    } else if (probe.status !== 0) {
+      result = fallback("T_WINDOWS_POWERSHELL_NONZERO");
+    } else if (!probe.stdout || !probe.stdout.trim()) {
+      result = fallback("T_WINDOWS_PROBE_OUTPUT_EMPTY");
+    } else if (probe.stdout.length > 4096) {
+      result = fallback("T_WINDOWS_PROBE_OUTPUT_TOO_LARGE");
+    } else {
       try {
         const parsed = JSON.parse(probe.stdout.trim());
-        result = localReport(sanitizedEvidence(parsed));
+        const evidence = sanitizedEvidence(parsed);
+        result = localReport(evidence);
       } catch {
-        result = fallback("T_WINDOWS_PROBE_UNAVAILABLE");
+        result = fallback("T_WINDOWS_PROBE_OUTPUT_INVALID");
       }
     }
   }
