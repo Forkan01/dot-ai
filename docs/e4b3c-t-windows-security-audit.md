@@ -150,3 +150,37 @@ Do **not** use `git switch --track` again on the existing local branch. If the s
 **Current acceptance decision: T IS NOT YET FULLY VERIFIED OR FROZEN.** Code/test regression was initially green; operational Windows read-only audit and this T-only correction still need a user recheck. This fix does not introduce real authentication, Credential Manager access, ledger writes, project verification or Gemini requests. The immutable C–S implementations remain untouched. Provider dispatch remains disabled and blocked.
 
 Reference: Microsoft Learn, PowerShell 5.1 `about_PowerShell_exe` specifically documents `-EncodedCommand` using Base64-encoded UTF-16LE: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1.
+
+
+## 7. Root-cause fix for Windows PowerShell HOME — October 24, 2026
+
+The user's second Windows PowerShell log (after the prior UTF-16LE `-EncodedCommand` adjustment) showed that the OS probe launched, but its internal PowerShell script failed:
+
+```text
+DOT_WINDOWS_SECURITY_AUDIT {"stage":"E4-B3C-T","status":"blocked","reason":"T_WINDOWS_READ_ONLY_PROBE_EXCEPTION", ... "credentialLoaded":false,"providerRequests":0,"dispatchAllowed":false}
+```
+
+The same log confirmed **18/18 focused tests**, **3,033 passed + 2 skipped** across **187/187 test files**, TypeScript, ESLint, production build (Next.js 16.3.5, static pages 7/7), and a clean branch. That green suite does **not** certify the operational PowerShell probe: it allowed fail-closed probe exceptions.
+
+**Specific root cause found in T's own PowerShell string:** `$home = [Environment]::GetFolderPath('UserProfile')`. PowerShell variable names are case-insensitive: `$home` collides with the automatic, read-only `$HOME` variable. Assignment can raise `Cannot overwrite variable HOME because it is read-only or constant.` Under T's `$ErrorActionPreference = 'Stop'`, that is caught by the probe's `catch { exit 12 }` and sanitized into `T_WINDOWS_READ_ONLY_PROBE_EXCEPTION`.
+
+**T-only correction:** use `$profileFolder` for the same read-only `GetFolderPath('UserProfile')` result, including its blank check and fixed ledger target construction. The emitted report schema, ACL checks, fixed command invocation, redaction, and fail-closed decisions are otherwise unchanged. Added one static regression test that extracts the checked-in read-only script and rejects a case-insensitive `$home =` assignment, bringing the planned focused T count to **19 tests**, full Windows suite to **3,034 passed + 2 skipped** (3,036 registered) across **187 test files** if no other failures arise.
+
+**Run on the already checked-out T branch:**
+
+```powershell
+git pull --ff-only
+node scripts/dot-gemini-windows-security.mjs --status
+npx vitest run tests/e4b3cTWindowsSecurityAudit.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+For a still-uninitialized ledger, an expected **successful read-only observation** is `status:"observed-offline"`, `reason:"T_LEDGER_NOT_INITIALIZED"`, `osTokenSidObserved:true`, `ledgerState:"not-initialized"`, with **all** authorization, ACL verification, credential and network/dispatch flags remaining false. If the ledger was initialized independently, results could instead report an existing-folder ACL observation or a legitimate blocked condition. If the probe remains blocked, share only the sanitized `DOT_WINDOWS_SECURITY_AUDIT` line; it is inappropriate to claim runtime acceptance or ask for raw SIDs/ACLs/secrets.
+
+**T STILL PENDING OPERATIONAL VERIFICATION AND FULL ACCEPTANCE.** The fix is limited to this new T script, T tests and T docs; all C–S frozen files remain unchanged. No actual Gemini request is authorized or made.
+
+PowerShell reference: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables?view=powershell-5.1.
