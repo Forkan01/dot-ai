@@ -23,12 +23,13 @@ try {
   $security.SetAccessRuleProtection($true, $false)
   $security.SetOwner($userSid)
   $full = [System.Security.AccessControl.FileSystemRights]::FullControl
-  $inherit = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit -bor
-    [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+  $containerInherit = [System.Security.AccessControl.InheritanceFlags]::ContainerInherit
+  $objectInherit = [System.Security.AccessControl.InheritanceFlags]::ObjectInherit
+  $inherit = $containerInherit -bor $objectInherit
   $propagate = [System.Security.AccessControl.PropagationFlags]::None
   $allow = [System.Security.AccessControl.AccessControlType]::Allow
-  $systemSid = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-18')
-  $adminSid = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')
+  $systemSid = [System.Security.Principal.SecurityIdentifier]::new('S-1-5-18')
+  $adminSid = [System.Security.Principal.SecurityIdentifier]::new('S-1-5-32-544')
 
   foreach ($sid in @($userSid, $systemSid, $adminSid)) {
     $rule = [System.Security.AccessControl.FileSystemAccessRule]::new(
