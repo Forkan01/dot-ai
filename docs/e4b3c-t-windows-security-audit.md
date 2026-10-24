@@ -112,6 +112,41 @@ If Windows PowerShell cannot run the fixed read-only probe, the CLI reports `blo
 | Gemini credential access | Disabled |
 | Live Gemini request / billing | **Disabled; none made** |
 
-**Disposition: E4-B3C-T READ-ONLY WINDOWS SECURITY AUDIT IMPLEMENTED; LOCAL TESTS PENDING; C–S FROZEN; REAL GEMINI DISPATCH STILL LOCKED.**
+**Disposition (initial implementation): T read-only audit code committed; Windows live probe unavailable on first run, remediation and renewed verification required. C–S FROZEN; GEMINI DISPATCH LOCKED.**
 
 Technical reference: Microsoft Learn, `Get-Acl` for Windows PowerShell 5.1, https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.security/get-acl?view=powershell-5.1.
+
+## 6. Windows probe remediation after first user run (October 24, 2026)
+
+The user successfully checked out T (an attempted `git switch --track` merely complained the branch already existed), and provided this Windows result:
+
+```text
+DOT_WINDOWS_SECURITY_AUDIT {"stage":"E4-B3C-T","status":"blocked","reason":"T_WINDOWS_PROBE_UNAVAILABLE", ... "providerRequests":0,"dispatchAllowed":false}
+```
+
+The T **17/17 focused tests passed**, all **187/187 test files passed**, with **3,032 tests passed and two Windows-skipped POSIX cases**. `npx tsc --noEmit`, `npm run lint`, `npm run build` (Next.js 16.3.5, 7/7 static pages) and final Git status were green. However, this run did **not** demonstrate actual Windows token and ACL inspection: its probe failed and correctly blocked all security-sensitive actions.
+
+**Scoped T-only remediation committed after these results:**
+
+- The fixed no-input, read-only multiline PowerShell body now passes to `powershell.exe` via the documented `-EncodedCommand` with UTF-16LE Base64, instead of passing the raw script in `-Command`. This avoids potential Windows native-argument quoting/newline failures, but the cause is **not yet proven**.
+- Failures remain **redacted**, but now distinguish `T_WINDOWS_LAUNCH_OR_TIMEOUT`, `T_WINDOWS_TOKEN_OR_HOME_UNAVAILABLE`, `T_WINDOWS_READ_ONLY_PROBE_EXCEPTION`, `T_WINDOWS_POWERSHELL_NONZERO`, `T_WINDOWS_PROBE_OUTPUT_EMPTY`, `T_WINDOWS_PROBE_OUTPUT_TOO_LARGE`, and `T_WINDOWS_PROBE_OUTPUT_INVALID` from each other. Raw PowerShell stdout/stderr is never forwarded in failure cases; no username, SID, ACL body, key or project appears.
+- One additional test statically guards the use of encoded static script and the allowlisted fault categories. The newly registered test increases expected Windows totals to **18 focused T tests**, and **3,033 passed + 2 skipped (3,035 registered)** across **187 test files**, assuming all checks pass.
+
+**Local recheck, on the EXISTING T branch:**
+
+```powershell
+git pull --ff-only
+node scripts/dot-gemini-windows-security.mjs --status
+npx vitest run tests/e4b3cTWindowsSecurityAudit.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+```
+
+Do **not** use `git switch --track` again on the existing local branch. If the status command is still `blocked`, share **only the sanitized `DOT_WINDOWS_SECURITY_AUDIT` JSON line**. Its `reason` will distinguish the next diagnostic step without exposing details. Do not paste full `Get-Acl`, a Windows SID or API key.
+
+**Current acceptance decision: T IS NOT YET FULLY VERIFIED OR FROZEN.** Code/test regression was initially green; operational Windows read-only audit and this T-only correction still need a user recheck. This fix does not introduce real authentication, Credential Manager access, ledger writes, project verification or Gemini requests. The immutable C–S implementations remain untouched. Provider dispatch remains disabled and blocked.
+
+Reference: Microsoft Learn, PowerShell 5.1 `about_PowerShell_exe` specifically documents `-EncodedCommand` using Base64-encoded UTF-16LE: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_powershell_exe?view=powershell-5.1.
