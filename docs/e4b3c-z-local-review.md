@@ -3,7 +3,7 @@
 **Date:** October 24, 2026
 **Branch:** feature/e4b3c-z-native-credential-read-review
 **Parent:** Y documentation acceptance 54071614382f01afbe7d7f4a7d8f7ac6cf2be964.
-**Status:** OFFLINE / KEYLESS STATUS / NONINTERACTIVE SAFETY VERIFICATION ACCEPTED October 24, 2026; source frozen. Interactive native vault inspection remains unexecuted and separately gated.
+**Status:** Offline verification accepted on October 24, 2026. Separately user-approved native Windows credential inspection was subsequently executed with reported success; source frozen. No app-side key export, Google request, or provider authorization.
 
 ## Boundary
 
@@ -73,3 +73,23 @@ The Vite `configLoader: native` output is a nonfatal future-compatibility warnin
 Do not execute `--inspect-local-vault` without separate deliberate approval; do not paste the key or store it in the repository/chat. A successful future format inspection would not authorize sending a Gemini request. Google API traffic remains zero and disabled.
 
 **Accepted baseline: 3,148 passing, two skipped, 193 files; TypeScript, ESLint, build and Git clean.**
+
+
+## Separately approved native Windows inspection observed — October 24, 2026
+
+Following the earlier offline-only acceptance, the user explicitly approved running the native local read on their own Windows machine. Their PowerShell output confirms:
+
+- `git pull --ff-only`: Already up to date. `git status`: correct Z branch, origin synchronized, clean worktree.
+- `node scripts/dot-gemini-z-credential.mjs --inspect-local-vault`: launched the optional interactive mode.
+- At the native prompt, the operator typed exactly `CHECK DOT STORED KEY`.
+- Native fixed success marker appeared: `DOT_Z_FIXED_LOCAL_CREDENTIAL_FORMAT_OBSERVED`.
+- Final report returned `status: native-inspection-reported`, `reason: Z_NATIVE_REPORTED_FORMAT_ONLY_NOT_AUTHORIZATION`, and `nativeCredentialFormatObserved: true`.
+- The report explicitly kept `keyReturnedToNode:false`, `keyPrinted:false`, `keyForwardedToApp:false`, `keyValidatedByGoogle:false`, `providerRequests:0`, and `dispatchAllowed:false`.
+
+**Scope of the observed success:** This is evidence of a completed native CredReadW retrieval-and-format-check of the stored fixed-target Windows Generic credential. The transcript does not reveal the credential or show any network call. The local native script attempts to clear its bounded OS-returned blob copy and calls CredFree; the log alone does not independently prove memory forensics outcomes or the stored secret's exact content.
+
+**Still not established:** Google's acceptance of the credential, actual API entitlement, any user-authenticated Windows Hello challenge, identity/project/billing verification by the provider, one-request durability, permission for app-side key retrieval, or permission to send Gemini requests. No live HTTP request or billable action was taken. The optional trial ledger remains deferred by user choice.
+
+**Z disposition:** Keep source/tests frozen; recognize the separately approved real native read as user-observed format-check success. Any next stage that makes credential content available to a native transport and any live Gemini request require their own explicit approval and reviewed guards. No unmasked credential may enter GitHub, browser code, chat or logs.
+
+**Previous suite baseline unchanged:** 193 files, 3,148 passed, two skipped, TypeScript/lint/build passed. This record is documentation-only; no tests need repeat unless implementation changes.
