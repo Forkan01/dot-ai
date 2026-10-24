@@ -104,7 +104,6 @@ internal static class DotGeminiAANativeSingleTrial
             request.Accept = "application/json";
             request.Headers["x-goog-api-key"] = key;
             request.AllowAutoRedirect = false;
-            request.MaximumAutomaticRedirections = 0;
             request.Timeout = 15000;
             request.ReadWriteTimeout = 15000;
             request.KeepAlive = false;
