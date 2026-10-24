@@ -1,7 +1,7 @@
 # E4-B3C-Y — Native Windows Credential Manager Provisioning (No Gemini Calls)
 
 **Date:** October 24, 2026
-**Status:** User-verified and accepted for OFFLINE / READ-ONLY STATUS / NONINTERACTIVE SAFETY scope on October 24, 2026; implementation frozen. Native interactive CredWrite provisioning remains unverified and unexecuted. No key read, store or Gemini request.
+**Status:** Accepted offline code; additionally, on October 24, 2026 the user separately ran the optional interactive native Windows CredWrite operation and received reported-success. Actual secret retrieval/authenticity still unverified; no key read by app and no Gemini request. Source frozen.
 **Branch:** feature/e4b3c-y-windows-credential-provision
 **Accepted immutable parent:** E4-B3C-X scoped acceptance a7cb8e3f3a1303270787b97c51eca7b2c7f9dc90.
 **Last user-verified test baseline:** 3,108 passed, 2 POSIX-only skipped, 191 test files, TypeScript/lint/build green and clean Git.
@@ -101,3 +101,23 @@ This record is **documentation-only**; no changes to frozen C–Y code, tests, a
 The next separately chosen action is to examine and, only if deliberately authorized by the user, run the optional interactive terminal command to store the key in Windows Credential Manager. Key material must stay entirely on the local device and be absent from screenshots, logs and chats. If the native command returns an uncertain or blocked result, do not repeat/rewrite the vault entry without reviewing the redacted diagnostic. Any future key retrieval and any live potentially billable call each require separate explicit consent and independently validated safety.
 
 **Accepted offline baseline: 3,128 passing, two POSIX-only skipped, 192 test files; TypeScript, ESLint, build and Git clean. Credential storage still unproven; provider requests zero; dispatch forbidden.**
+
+
+## Operator-run Windows CredWrite observation — October 24, 2026
+
+**Distinct from the earlier offline-only code/test acceptance above.** Following the user's separate decision to run the optional native provisioning, the user provided a redacted PowerShell transcript of the actual interactive command:
+
+- Command: node scripts/dot-gemini-y-credential.mjs --provision
+- Prompt: typed the exact confirmation STORE OR REPLACE DOT KEY.
+- The terminal collected hidden input. The visible log shows only masked placeholder characters, not the credential bytes.
+- Native success marker: DOT_Y_KEY_SAVED_IN_WINDOWS_CREDENTIAL_MANAGER.
+- Final redacted CLI report: stage E4-B3C-Y; status operator-store-reported; reason Y_CREDWRITE_REPORTED_SUCCESS_NO_KEY_READ; credentialProvisionedDuringThisInvocation:true; credentialRead:false; keyLoadedIntoNode:false; keyPrinted:false; providerRequests:0; dispatchAllowed:false.
+- No retry, directory creation, network call, application-side secret retrieval, or provider dispatch is present in the supplied transcript.
+
+**What this establishes:** the native interactive path ran to completion on the user's Windows PC and the operating system CredWriteW API returned a success result for the fixed generic credential target DOT-AI/Gemini/DOT-AI-Development-AuthKey-v1. The expected per-user local Windows credential store accepted a write.
+
+**What it does NOT establish:** independent CredReadW retrieval or matching original secret content, whether Google recognizes the key, exact auth-key provenance, model entitlement, billing/project identity, security against same-user malware/admins, Windows Hello challenge, a durable attempt-spent reservation, or authorization for live traffic. In particular, the success flag does not mean that Node.js received the key or any server adapter can use it. No new real Google API request has been sent.
+
+**Resulting Y disposition:** optional native *write* path user-executed with reported success; tests remain 3,128 passed and 2 POSIX-only skipped (the tests were not rerun for this documentation-only follow-up). Existing Y implementation remains **frozen**. The follow-on read mechanism must be a new separately reviewed milestone and **must not retrieve the key without fresh user approval**. The live Gemini send remains independently approval-gated. The user-deferred local trial ledger remains unchanged.
+
+No secret value, complete key identifier, project ID, account email or payment data is recorded here.
