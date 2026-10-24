@@ -1,7 +1,7 @@
 # E4-B3C-W — Gemini Real-Trial Preparation (Offline Only)
 
 **Date:** October 24, 2026
-**Status:** Implemented; awaiting user Windows verification.
+**Status:** User-verified and accepted for OFFLINE-ONLY fixed Gemini request preview on October 24, 2026; W implementation scope frozen. No real account/project verification, credentials or dispatch.
 **Branch:** feature/e4b3c-w-gemini-offline-preflight
 **Accepted immutable parent:** E4-B3C-V acceptance 3076ad352af5df6ab2ec505079c3a6b31600d3c2.
 **Previous observed baseline:** 3,071 tests passed and two POSIX-only skipped, 189 test files, clean Git, TypeScript, lint and build green.
@@ -105,3 +105,28 @@ The user deferred ledger creation. W neither demands one now nor supplies any re
 Real credential access needs its own explicit approval. A **specific potentially billable single request** needs a separate later approval. No retry on ambiguous dispatch. All W statuses keep providerRequests=0, credentialLoaded=false and dispatchAllowed=false.
 
 **W ACCEPTANCE SCOPE:** offline readiness documentation and a fixed, keyless request-structure preview only. No live Gemini request, credential read, Google project verification, spend or ledger mutation.
+
+
+## 6. Windows verification and offline-scope acceptance — October 24, 2026
+
+The user supplied the full PowerShell transcript on feature/e4b3c-w-gemini-offline-preflight (implementation head e881935826f25657cb0904108228a74c653fa2dd). The following results were actually observed:
+
+| Verification | Observed result |
+| --- | --- |
+| Git fetch/switch/status | Correct W branch tracking origin; clean tree |
+| W --status | status "blocked"; reason "W_LIVE_PRECONDITIONS_NOT_VERIFIED"; credentialLoaded:false; providerRequests:0; dispatchAllowed:false |
+| W --preview | status "offline-preview-only"; fixed public photosynthesis fixture; maxOutputTokens:128; expectedRequestCount:1; no HTTP client constructed |
+| Focused W tests | **21/21 passed** |
+| TypeScript | npx tsc --noEmit passed |
+| Lint | npm run lint passed |
+| Full Vitest suite | **190/190 files passed; 3,092 passed, 2 POSIX-only skipped (3,094 registered)** |
+| Next.js production build | Passed; 7/7 static pages generated |
+| Git status | Up to date with origin, working tree clean |
+
+The configLoader native Vite message was informational. The W experiment did not inspect the optional Windows persistent ledger, which the user deliberately deferred. The status "blocked" is EXPECTED for live readiness: not evidence of a failing offline test. The public request body is synthetic; no real request, authorization, project lookup, credential read, or billable provider call occurred.
+
+**Scoped decision:** E4-B3C-W fixed offline preview source, command restrictions, automated tests and lack of network/secret access are **accepted and implementation-scope-frozen**. This acceptance record changes only the W documentation file, not any approved C–W code or tests.
+
+**Remaining for a real trial:** actual Google project entitlement, key type and billing/model quota verification; reviewed protected credentials (without sending them to ChatGPT or GitHub), effective native operator confirmation, and explicit permission for one bounded potentially billable request. The optional local ledger remains absent, so it cannot be counted as durable one-use protection. Current documented public model/pricing can change; W's fixed candidate is not a project-specific entitlement or cost guarantee.
+
+**Accepted offline baseline:** 3,092 passing, two POSIX-only skipped, 190 files; TypeScript, ESLint, build and Git clean. **Provider requests: zero. Dispatch: disabled.**
