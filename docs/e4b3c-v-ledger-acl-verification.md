@@ -12,7 +12,7 @@ The user explicitly approved starting E4-B3C-V, beginning with **secure local le
 
 Unlike U's *optional but still unverified* state-changing secure directory creation, V is **strictly read-only**. It independently examines the fixed Windows home-ledger root after a user-initiated U setup. It does not run U's --init-secure-ledger, prompt for a key, use Windows Hello, authenticate an operator, make a ledger attempt marker, or make any provider request.
 
-Exactly four new files, no modifications to frozen C–U sources:
+Exactly five new files, no modifications to frozen C–U sources:
 
 1. scripts/dot-gemini-v-ledger-audit.ps1: fixed read-only native Windows PowerShell 5.1 audit.
 2. lib/exploreGeminiVLedgerAssessment.mjs: independent defensive schema validator and deny-by-default evidence assessment.
