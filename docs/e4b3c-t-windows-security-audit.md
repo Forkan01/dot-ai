@@ -184,3 +184,24 @@ For a still-uninitialized ledger, an expected **successful read-only observation
 **T STILL PENDING OPERATIONAL VERIFICATION AND FULL ACCEPTANCE.** The fix is limited to this new T script, T tests and T docs; all C–S frozen files remain unchanged. No actual Gemini request is authorized or made.
 
 PowerShell reference: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables?view=powershell-5.1.
+
+
+## 8. Successful Windows observation, one full-suite timeout — October 24, 2026
+
+After correcting the PowerShell automatic `$HOME` collision, the user's actual Windows command **successfully returned** `status:"observed-offline"`, `reason:"T_LEDGER_NOT_INITIALIZED"`, `osTokenSidObserved:true`, and all operator-authorization, key-access and provider-dispatch flags false. This confirms the **read-only token probe** works on the user's machine with a missing home ledger. **No actual folder DACL was audited**, because that directory is still uninitialized.
+
+On the same commit, the user ran the focused T suite: **19 passed**. TypeScript, lint and Next.js build were green (7/7 static pages) and Git was clean. The full regression showed **3,033 passed, 1 failed, 2 skipped in 187 files**: the single failure was the *same* Windows CLI subprocess test, at Vitest's default 5,000 ms timeout when running with other test files. The test took about 6.88 seconds under load but ran successfully by itself. This is a test execution timeout, **not** a failed Windows security observation or provider safety failure.
+
+**Scoped fix committed:** Only the existing T status CLI integration test gets a local **25,000 ms Vitest test timeout**; the underlying subprocess remains limited to **15,000 ms**, preserving a bounded failure. No Windows probe script, security gate, ledger, credentials, API route, live lock or frozen code changed. This adds no test cases; the expected full Windows count remains **3,034 passed and 2 skipped of 3,036 registered** across **187 files** if it now runs clean.
+
+**Minimal user recheck on the existing T branch:**
+
+```powershell
+git pull --ff-only
+npx vitest run
+git status
+```
+
+The separately successful T focused test, TypeScript, ESLint and production build need not be repeated solely for this isolated test-timeout/documentation change. This timeout fix remains **UNVERIFIED ON THE USER'S WINDOWS MACHINE** and T remains **not frozen** until the full suite returns green and Git is clean.
+
+**Scope reminder:** Observing a Windows token SID does not authenticate user presence. ACL protections were not verified (missing directory). Windows Credential Manager integration remains design-only, and Gemini provider dispatch is disabled.
