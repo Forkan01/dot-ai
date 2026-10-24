@@ -1,7 +1,7 @@
 # E4-B3C-T — Windows Read-Only Security Audit and Credential Boundary
 
 **Date:** October 22, 2026  
-**Status:** IMPLEMENTED, USER WINDOWS VERIFICATION PENDING. OFFLINE ONLY, NO KEY ACCESS, NO LIVE GEMINI.  
+**Status:** WINDOWS READ-ONLY PROBE USER-VERIFIED; E4-B3C-T OFFLINE IMPLEMENTATION ACCEPTED AND SCOPE-FROZEN ON 2026-10-24. NO KEY ACCESS OR LIVE GEMINI.  
 **Branch:** `feature/e4b3c-t-windows-security-audit`  
 **Accepted immutable parent:** E4-B3C-S `88546fabe748ccbca25cc5b2f61ff80c02b5a800`; last user-observed verified baseline: **3,015 passed, 2 skipped, 186 test files**, TypeScript, ESLint, Next.js production build and clean Git.
 
@@ -205,3 +205,23 @@ git status
 The separately successful T focused test, TypeScript, ESLint and production build need not be repeated solely for this isolated test-timeout/documentation change. This timeout fix remains **UNVERIFIED ON THE USER'S WINDOWS MACHINE** and T remains **not frozen** until the full suite returns green and Git is clean.
 
 **Scope reminder:** Observing a Windows token SID does not authenticate user presence. ACL protections were not verified (missing directory). Windows Credential Manager integration remains design-only, and Gemini provider dispatch is disabled.
+
+
+## 9. Formal user verification and scoped acceptance — October 24, 2026
+
+The user pulled the T-only test-timeout correction and provided a full Windows PowerShell regression log. **The previously failing status CLI subprocess test passed under concurrent full-suite load** (the test reported approximately 4.805 seconds). The user's final results:
+
+| Verification | Observed |
+| --- | --- |
+| `git pull --ff-only` | Fast-forwarded T to `cb0271c6507d8f35ff57764134de40dbd80dcc10` |
+| `npx vitest run` | **187/187 test files passed, 3,034 tests passed, 2 skipped** (3,036 registered); duration 59.63s |
+| Previously flaky T Windows CLI test | **Passed** under full-suite concurrency |
+| `git status` | On T branch, up to date with origin, working tree clean |
+
+In the immediately preceding supplied Windows verification (same T implementation except the isolated test-timeout correction), the user had independently demonstrated `node scripts/dot-gemini-windows-security.mjs --status` returning `status:"observed-offline"`, `reason:"T_LEDGER_NOT_INITIALIZED"`, `osTokenSidObserved:true`, and `providerRequests:0` / `dispatchAllowed:false`; all 19 focused T tests passed, `npx tsc --noEmit`, `npm run lint` and Next.js production build passed. The final change affected **only** the dedicated test's Vitest timeout and documentation, so those previous check results remain the latest observed source/build validation.
+
+**Scoped acceptance:** E4-B3C-T is **verified and accepted for its approved read-only Windows audit and credential-boundary design only**. The T source, CLI and tests are now implementation-scope-frozen; accepted C–S source and tests were not changed. This acceptance commit alters **only this T documentation file**. No live Google provider request, credential access, Windows ACL modification, OS login challenge, ledger creation, or attempt reservation is part of this stage.
+
+**Limitations remain material:** The fixed home-ledger directory is **not initialized**, so the operator verified actual Windows process-token observation but **did not** verify an existing folder DACL. Even a successful future DACL snapshot would not guarantee effective access, tamper resistance, strong operator authentication, or global one-use authority. `windowsAclVerified:false`, `freshOperatorChallengeVerified:false`, `operatorAuthenticated:false`, `credentialLoaded:false` and `dispatchAllowed:false` are retained. Windows Credential Manager is a **future design only**. No real Gemini trial is authorized.
+
+**Final accepted offline baseline: 3,034 passed + 2 Windows-specific skips, 187/187 test files, clean Git, functional read-only Windows token probe; E4-B3C-T ACCEPTED AND FROZEN FOR OFFLINE AUDIT SCOPE ONLY.**
