@@ -1,7 +1,7 @@
 # E4-B3C-V — Independent Windows NTFS Ledger ACL Verification
 
 **Date:** October 24, 2026
-**Status:** Implemented on a private feature branch; user Windows verification pending.
+**Status:** Accepted and implementation-scope frozen for READ-ONLY verification on October 24, 2026; on-disk ledger ACL remains untested because no directory exists; no credentials or live Gemini.
 **Branch:** feature/e4b3c-v-ledger-acl-verification
 **Immutable base:** accepted E4-B3C-U documentation commit ecc39657a8dbf4769e3d2cf609f8f5d5101d5976.
 **Previously accepted baseline:** 3,050 passing, 2 POSIX-only skipped, 188 test files, TypeScript/ESLint/build green, clean git.
@@ -98,3 +98,27 @@ The *ideal* output would be status "policy-snapshot-matched" with reason "V_READ
 Once the separate directory setup and read-only ACL snapshot are reviewed, prioritize the protected Windows Credential Manager provisioning path and official confirmation of the precise project/key type/model/billing envelope. Fresh OS user-verification and exact approval for one potentially billable request must remain independent gates. The Gemini transport adapter stays locked.
 
 **Final V disposition at implementation time: READ-ONLY WINDOWS ACL VERIFIER ADDED; NO ON-DISK ROOT INITIALIZED BY THIS STAGE; NO CREDENTIAL ACCESS OR LIVE PROVIDER DISPATCH.**
+
+
+## Windows verification and scoped acceptance — October 24, 2026
+
+The user supplied a Windows PowerShell verification log for feature/e4b3c-v-ledger-acl-verification at c123ed7d7eefaf520815af2dabc44aeffebeb7bf. Observed:
+
+| Verification | User-observed result |
+| --- | --- |
+| git fetch, checkout and status | Tracked correct V branch; clean and in sync |
+| Real read-only CLI audit | DOT_V_LEDGER_AUDIT: status "not-initialized", reason "V_LEDGER_NOT_INITIALIZED", tokenSidObserved:true, windowsAclFullyVerified:false, providerRequests:0, dispatchAllowed:false |
+| V focused test suite | 21/21 passed |
+| npx tsc --noEmit | Passed without compiler diagnostics |
+| npm run lint | Passed without ESLint diagnostics |
+| Full npx vitest run | **189/189 test files passed; 3,071 tests passed + 2 POSIX-only skipped (3,073 registered)** |
+| npm run build | Next.js 16.3.5 successful; 7/7 static pages generated |
+| Final git status | Branch clean, matching origin |
+
+The Vite native config-loader notice was informational and did not block tests. The audit showed the current process SID is observable, but the permanent home ledger was **not initialized**. Thus the real on-disk DACL, NTFS volume format for that folder, ownership and exact ACE allowlist were **not observed**; passing synthetic ACL-policy tests is not proof they match actual Windows storage.
+
+**Scoped acceptance:** Accept and freeze the V source/implementation, native **read-only missing-ledger** status path, redacted evidence interpretation and 21 safety checks. This is not runtime acceptance of U's optional interactive directory-creation path, and not verification of on-disk ACL correctness or effective access. This record updates only V documentation, preserving all frozen C–U files and the accepted V implementation.
+
+Remaining required, separate actions: a user-chosen persistent ledger initialization under U with review of its redacted result; a follow-on V audit observing the created directory; actual Windows operator verification; protected local credential provisioning/read; independent real Google project/billing/model verification; and explicit separate consent for one possibly billable request. No step here creates a folder, writes an attempt-spent marker, reads credentials, or calls Gemini.
+
+**Accepted offline baseline: 3,071 passed, 2 skipped, 189 test files; clean Git. Read-only V accepted and frozen; actual ledger initialization/ACL proof, operator authentication, Credential Manager and live Gemini still outstanding.**
