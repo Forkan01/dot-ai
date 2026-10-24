@@ -16,7 +16,6 @@ import { fileURLToPath } from "node:url";
 
 const sourceFile = resolve(dirname(fileURLToPath(import.meta.url)),
   "dot-gemini-z-native-credential-inspect.ps1");
-const SUCCESS = "DOT_Z_FIXED_LOCAL_CREDENTIAL_FORMAT_OBSERVED";
 
 function makeReport(status, reason, locallyObserved = false) {
   return {
