@@ -88,7 +88,8 @@ if (process.argv.length !== 3 ||
   process.exitCode = 2;
 } else if (cmd === "--status") {
   const snapshot = process.platform === "win32" ? auditSnapshot() : null;
-  emit(snapshot ? "read-only-observed" : "blocked",
+  emit(snapshot?.status === "observed-offline" ?
+    "read-only-observed" : "blocked",
     snapshot, snapshot ? snapshot.reason : "U_WINDOWS_AUDIT_UNAVAILABLE");
   process.exitCode = 0;
 } else if (process.platform !== "win32" ||
