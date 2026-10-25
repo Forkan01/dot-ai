@@ -268,7 +268,7 @@ describe("E4-B3C-AH — validated, reusable semantic DOT rendering recipes", () 
   it("server-renders meaningful DOT geometry rather than images or scripts", () => {
     const html=renderToStaticMarkup(createElement(AhSemanticDotGallery));
     expect(html).toContain("Rocket");
-    expect(html).toContain("Planet");
+    expect(html).toContain("Ringed planet");
     expect(html).toContain("Flower");
     expect(html).toContain("Neural network");
     expect(html).toContain("<svg");
