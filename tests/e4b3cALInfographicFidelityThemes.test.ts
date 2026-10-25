@@ -209,6 +209,19 @@ describe("E4-B3C-AL — opt-in semantic infographic fidelity and teaching themes
     }
   });
 
+  it("uses CSS pixel line heights for real infographic headings and body text",()=>{
+    const html=renderToStaticMarkup(createElement(AlStudentSemanticInfographic));
+    // React treats a numeric lineHeight as a unitless multiplier, so using
+    // 31.7 instead of 31.7px produces enormous vertical blank spaces.
+    const code=source("components/AlStudentSemanticInfographic.tsx");
+    expect(code).toContain('lineHeight:`${titleType.lineHeightPx}px`');
+    expect(code).toContain('lineHeight:`${bodyType.lineHeightPx}px`');
+    expect(html).toMatch(/line-height:[\\d.]+px/);
+    expect((html.match(/line-height:[\\d.]+px/g)||[]).length)
+      .toBeGreaterThanOrEqual(2);
+    expect(html).not.toMatch(/line-height:(?:20|21|22|23|24|25|26|27|28|29|30|31|32)(?:;|")/);
+  });
+
   it("uses T24 responsive typography roles rather than fixed illegible SVG labels",()=>{
     const h=resolveInfographicTypography("heading",390,780);
     const b=resolveInfographicTypography("body",390,780);
