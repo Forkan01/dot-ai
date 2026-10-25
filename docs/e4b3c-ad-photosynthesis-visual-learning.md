@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ad-photosynthesis-visual-learning`
 **Parent accepted milestone:** AC functional acceptance, commit `1244a5a28fbd903066047168776332a564523af6`.
-**Status:** Windows functional verification PASSED on October 25, 2026; implementation frozen. Three 100%-zoom screenshots establish visual quality for Stage 1, while browser interaction checks for Stages 2/3 are still outstanding. No second Gemini call.
+**Status:** Windows functional verification PASSED; Stage 1, Mix (Stage 2) and Make (Stage 3) desktop visual checks PASSED on October 25, 2026. Implementation frozen. Mobile, keyboard, reduced-motion and contrast QA remain separate. No second Gemini call.
 
 ## Why AD was needed
 
@@ -99,3 +99,18 @@ The user pulled the minimal lint-fix commit `ccee059da1f02d77c04283e2a09fc480cfa
 **Acceptance disposition:** AD's source, geometry, TypeScript, tests, lint, build, route, and initial 100%-zoom visual review passed. Freeze the implementation for this verified baseline; classify remaining browser interaction and responsive/a11y observations as QA still to check rather than silently declaring all stages browser-tested. This record is documentation only and does not change AD app/engine code.
 
 **Security preserved:** No new credential access, Gemini request, persistent one-use ledger, deployment, or modification to previously accepted APIs/routes. Existing AB first-trial authorization was fully consumed and MUST NOT be reused.
+
+
+## Stage 2 and Stage 3 interactive desktop visual verification — October 25, 2026
+
+The user followed up with four additional screenshots of the local `127.0.0.1:3000/ad-preview` browser page and wrote, "I think it worked as you expected." These follow the previously supplied three Stage 1 screenshots at explicitly confirmed 100% browser zoom. They establish visual behavior of the remaining stage selections:
+
+- **Stage 2 / Mix**: the CO₂ molecule, H₂O droplet, roots, and green leaves are brightly highlighted; the CO₂-to-leaf and H₂O-to-roots dotted paths are active with luminous particles. The Stage 2 text panel reads `STAGE 2 · MIX`, and both its guided-stage button and the middle Infographic card are visibly selected.
+- **Stage 3 / Make**: the leaf remains highlighted, sugar and oxygen become bright; leaf-to-sugar and leaf-to-oxygen output paths are emphasized with luminous particles. The Stage 3 text panel reads `STAGE 3 · MAKE`, and its guided-stage button and the rightmost Infographic card are visibly selected.
+- The Infographic's three responsive cards remain legible and arrows remain outside the cards in the supplied desktop screenshots. Cropped image boundaries are due to browser scrolling and do not show internal content truncation.
+
+**Desktop outcome:** The screenshots now cover Stage 1 Capture, Stage 2 Mix and Stage 3 Make. Stage-dependent visual object emphasis, direction flow, guided copy and synchronized infographic selection are accepted. The screenshots show luminous path particles at those moments; they do not independently certify smooth animation frame cadence.
+
+**Remaining pre-release QA not shown:** mobile viewport layout; keyboard and screen-reader navigation; explicit Next/Previous and card click transitions as input mechanisms (although the selected results are evident); reduced-motion setting and quantitative contrast. The intentionally dim inactive objects may merit an accessibility review. These do not reopen the accepted desktop visual baseline.
+
+**AD milestone disposition:** Desktop functional and three-stage visual acceptance is complete. Freeze source, tests, and accepted transport as-is. No second Gemini call, browser-to-provider integration, credential read, project mutation, or billable action occurred. Any next AE object-inspection implementation needs a new explicitly approved branch and will keep native/provider code frozen.
