@@ -324,7 +324,8 @@ describe("E4-B3C-AJ — curvature-aware, nested budgeted DOT scenes", () => {
     const code=read("components/AjDotPerformanceLab.tsx");
     expect(code).toContain('window.matchMedia("(max-width: 620px)")');
     expect(code).toContain('window.matchMedia("(min-width: 1150px)")');
-    expect(code).toContain('addEventListener("change", update)');
+    expect(code).toContain('addEventListener("change", onChange)');
+    expect(code).toContain("useSyncExternalStore(");
     expect(code).toContain("optimized.maximumDots");
     expect(code).toContain("not measured frame rates");
     expect(code).toContain("lg:grid-cols-");
