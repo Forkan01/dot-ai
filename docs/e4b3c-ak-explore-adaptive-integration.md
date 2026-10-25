@@ -1,0 +1,71 @@
+# E4-B3C-AK — Opt-In Adaptive Fidelity Inside the Student Explore Route
+
+**Date:** October 25, 2026
+**Branch:** `feature/e4b3c-ak-explore-adaptive-integration`
+**Frozen baseline:** AJ complete desktop/mobile screenshot acceptance, commit `b4f27f71a9e419ee5ac6d83e91f33e8ceb453237`.
+**State:** AK code and tests implemented; local Windows verification and browser QA PENDING. No Google Gemini requests.
+
+## Purpose and integration boundary
+
+The user approved the milestone to move the accepted AG/AH/AI/AJ concepts into the **actual DOT student Explore route**, while preserving existing production lessons and provider authorization boundaries. Inspection showed that the established `StudentExplore` is a separate ~60 KB component with a live `SolarSystemCanvas` and currently curated **Sun/Earth and circuit** lessons. The AH recipes are separate **Rocket, Ringed planet, Flower and Neural network** data. Replacing the live renderer or pretending the two data models are already identical would be risky.
+
+Therefore, AK implements **Phase 1 of Explore integration**: a learner-oriented, explicitly opted-in adaptive experience **on the real `/explore` route**, using the approved semantic recipes/camera/density modules. **The original `/explore` remains the default and the original `StudentExplore.tsx` is completely unchanged.** This is a true route-level integration, not yet a replacement of the old canvas or a universal converter between historical lesson formats.
+
+## What changed
+
+- `app/explore/page.tsx`: the **only pre-existing application source file changed**. The server entry now awaits Next.js search parameters and accepts only `experience=adaptive` as an opt-in switch. All other values, missing values, duplicate parameter arrays and existing `?topic=...` usages continue to mount the original StudentExplore component. The existing lesson remains discoverable and linked from the adaptive page, while Classic Explore includes a small opt-in link.
+- `components/AkStudentAdaptiveExplore.tsx` (new): a compact student-facing React Explore screen that reuses `StudentNavigation`, AH curated learning objects, the AI semantic camera and focus reducer, AJ curvature-aware nested point budgets, the original authored part meanings, accessible part selection, camera focus, Deep Inspect and overview navigation. Responsive auto profile uses hydration-safe `useSyncExternalStore`, with optional explicit quality preset override.
+- `app/explore/ak-explore.css` (new): scoped transition/contour-focus/keyboard-visible CSS and reduced-motion fallback, without changing global student styles.
+- `tests/e4b3cAKExploreIntegration.test.ts` (new): **23 new focused offline tests** for default/classic and exact opt-in route selection, real SVG DOT markup, semantics, camera, presets, mobile/accessibility source contracts and provider/legacy isolation.
+- `docs/e4b3c-ak-explore-adaptive-integration.md` (new): this acceptance checklist.
+- `docs/dot-adaptive-visual-fidelity-roadmap-v1.md`: documentation-only development status update for Phase 1 versus later scene-engine integration.
+
+## Product behavior
+
+Open `/explore` to reach the prior Sun/Earth/circuit product unchanged. A small `Try adaptive DOT objects` link opens `/explore?experience=adaptive`, rendering a real student-oriented Explore page with shared top navigation, four topic pills, interactive DOT SVG, 3 depth buttons and a minimal teaching inspector. The adaptive page provides `Classic Explore lessons` to reverse the opt-in.
+
+Workflow: (1) whole-object overview showing sparse DOT Skeleton; (2) selecting one labeled semantic part centers the AI camera and displays AJ Dot Stroke; (3) choosing Look closer switches to AJ Dot Illustration with closer camera and authored details; (4) changing object or returning to overview clears focus appropriately. Camera transforms come from AH detailed part bounds, while rendered dot sets follow AJ's deterministic curvature-aware budgets. The object part IDs and educational explanations remain stable.
+
+Interactive selection is available via labeled HTML buttons and keyboard-accessible SVG hitboxes; normal selection emphasis follows authored contour paths rather than drawing a persistent selected rectangular box. Viewport selection defaults to Desktop on widths >=1150px, Mobile <=620px, Balanced otherwise. The profile override is local only. Reduced-motion CSS disables focus movement and layer animation.
+
+**This is not yet:** an arbitrary user topic search, the Gemini AI interface, AI-produced 2D recipe generation, a general transformer for every historical DOT scene, a replacement for `SolarSystemCanvas`, or persistence of these demonstrations. The production decision to migrate the original lesson renderer or adapt its existing scene schema remains gated by a separate future milestone.
+
+## Acceptance criteria and Windows commands
+
+Stop current dev server with Ctrl+C, then run from AJ:
+
+~~~powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-ak-explore-adaptive-integration
+git status
+npx vitest run tests/e4b3cAKExploreIntegration.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+~~~
+
+**Expected, NOT yet verified:** **23** focused AK tests; full suite **3,391 passed + 2 skipped** across **204** test files; TypeScript/lint/build green, clean worktree. Because `app/explore/page.tsx` reads server search parameters, its build route may now be dynamic (`ƒ /explore`) rather than the former static prerender; this is expected, not automatically a regression. Existing pages and API routes should remain listed. Follow actual Windows output and troubleshoot any failures narrowly in AK's new files and the one approved entry-point edit.
+
+Start localhost:
+
+~~~powershell
+npm run dev -- --hostname 127.0.0.1
+~~~
+
+### Browser QA (100% browser zoom)
+
+1. Visit `http://127.0.0.1:3000/explore?topic=sun-earth-motion` and `/explore?topic=circuit-components`. Confirm old scenes and teaching controls still work, selection/camera and visual approval/undo unchanged. This is vital.
+2. Visit `http://127.0.0.1:3000/explore` and find `Try adaptive DOT objects`. Click it; verify URL is `/explore?experience=adaptive` and the learner-facing scene is a DOT recipe, not the old development lab.
+3. Select Rocket → Viewing window (or Rocket hull) → Look closer. Confirm part meaning stays correct, scene zoom increases, more dots appear, object remains recognizable and outline emphasis follows contours.
+4. Select Flower, Ringed planet and Neural network. Verify meaningful part labels, no accidental new visual links, and a stable 'Return to overview' behavior.
+5. Resize Chrome to ~390px or use device emulation. Compare Auto / Desktop / Mobile presets, ensuring counts respect 3,600 / 2,000 / 1,100 active DOT cap, buttons wrap, inspector stacks and no horizontal overflow.
+6. Tab, Enter, and Space across SVG hit regions and fallback buttons. Verify focus outline; test reduced-motion preference—camera changes must occur without animation.
+7. Click `Classic Explore lessons` to confirm default learner scene returns. Open a malformed `?experience=...` to confirm strict fallback.
+
+Provide screenshots of the new `/explore?experience=adaptive` **Deep Inspect** view and, ideally, a classic `/explore?topic=circuit-components` view. Manual accessibility/performance and overall design sign-off are separate from automated tests.
+
+## Security and source-freeze rules
+
+AK makes no OS credential reads, Gemini requests, billing actions, API handler changes, external deployments, scene writes, automatic moves or undo changes. The original scene renderer and accepted AF–AJ modules are unmodified; only the existing `app/explore/page.tsx` is intentionally amended as a strictly allowlisted entry point. Do not merge to other protected branches or replace classic Explore without a separate explicit approval.
