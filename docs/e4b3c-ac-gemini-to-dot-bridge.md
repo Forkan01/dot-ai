@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** feature/e4b3c-ac-gemini-to-dot-offline-bridge
 **Parent:** accepted first real Gemini HTTP 200 recording, commit 2db06ee9e8e980d6bcd49ee8b93f1419bee60846.
-**Status:** Implemented, verification pending on user's Windows machine. No second Gemini call.
+**Status:** WINDOWS FUNCTIONAL VERIFICATION ACCEPTED on October 25, 2026. All 196 test files, TypeScript, ESLint, build, and the isolated local visual page verified. Visual presentation has documented quality limitations; no further Gemini request.
 
 ## Purpose and accepted scope
 
@@ -66,3 +66,35 @@ Open `http://127.0.0.1:3000/ac-preview` locally. This is a static, synthetic pre
 4. Separately approve any further real provider request, local credential read or internet-facing deployment; review authentication and billing controls before enabling anything live.
 
 **Do not rerun AB `LiveOnce`. No new real Gemini request has been made during AC.**
+
+
+## Windows functional acceptance and browser visual review — October 25, 2026
+
+The user pulled AC commit `c095ff4301bfdf457d70209e9f5ff7fcfc5b0f30`, the narrow fix for TS2367 caused by checking `primitive-ref` after a map already excludes primitive references. Only `app/ac-preview/page.tsx` changed in that repair; all accepted AB and earlier code remained frozen.
+
+**Verified on the user's Windows PC:**
+
+| Check | Observed outcome |
+| --- | --- |
+| Prior focused AC test run | 20/20 passed |
+| Prior full suite | 196/196 test files, 3,208 passed and 2 skipped |
+| Prior ESLint | Passed |
+| After narrow fix: `npx tsc --noEmit` | Passed |
+| After narrow fix: `npm run build` | Passed; Next.js 16.3.5 8/8 static pages generated including `○ /ac-preview` |
+| `git status` | Correct AC branch, synchronized and clean |
+| `npm run dev -- --hostname 127.0.0.1` | Loopback-only Next.js dev server successfully started |
+| Browser `/ac-preview` | HTTP 200, actual page shown in supplied screenshot |
+
+**Visual evidence:** The screenshot shows three DOT particle-owned shapes (circle labeled Capture, square labeled Mix, triangle labeled Make), a separate infographic flow with three connected stage text/panels, and three guided teaching text cards. The side-by-side functional integration is demonstrable without any provider request. The screenshot contains no AI key.
+
+**Visual QA observations requiring a separate approved follow-up:**
+
+- Explore objects currently illustrate the dot renderer's primitives, not recognizable photosynthesis actors (sunlight, leaves, water, carbon dioxide, glucose and oxygen). This is a conceptual synthetic pilot, not a biologically accurate simulation.
+- Infographic cards are narrow and lettering is small. Some longer step sentences appear cramped/clipped at the card boundaries in the observed viewport.
+- The connector lines run through the content/cards rather than being clearly routed between stages.
+- The isolated page is static: it does not play guided animation, support user object inspection, edit or apply scenes, or reuse the main student workspace UI.
+- Design and responsive/browser acceptance therefore remain a separate milestone; do not mistake functional QA for visual production readiness.
+
+**Acceptance decision:** AC's offline data translation, contract reuse, validation, isolated static rendering, no-network boundary and regression baseline are accepted and frozen. No code or test changes are made by this record. Human review/approval remains a required separate action for applying generated content. No new Gemini API request was made; the first real live AB request must not be retried under the old one-time consent.
+
+**Next suggested milestone:** A separate new branch to improve the visual learning quality and eventually integrate reviewed AI-generated proposals with the existing main Explore/Infographic interaction systems, retaining existing source, tests, credentials, native transport and no-network default. No new live API or billable traffic without explicit fresh consent.
