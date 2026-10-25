@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** feature/e4b3c-ab-native-one-shot-gate
 **Immutable parent:** AA offline acceptance 35b6922c936e1b6eed5c95bc0c7f8a72c41113e1.
-**State:** Source and tests written. Windows verification PENDING. No live request or new credential read approved or performed.
+**State:** OFFLINE WINDOWS VERIFICATION ACCEPTED on October 25, 2026; implementation frozen. Native Status, actual Windows .NET compilation SelfTest, 20 focused tests and all 195 test files passed. LiveOnce was NOT executed and no Google request or new credential read was approved.
 
 ## Goal
 
@@ -70,3 +70,32 @@ Google current docs consulted for API compatibility:
 PowerShell 5.1 Add-Type reference: https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/add-type?view=powershell-5.1
 
 **The earlier accepted code remains frozen. No Google request, additional OS credential read, ledger initialization or financial action was undertaken during AB development.**
+
+
+## Windows offline verification acceptance — October 25, 2026
+
+The user supplied the full PowerShell verification transcript from the AB branch. Directly observed:
+
+| Verification | Windows observation |
+| --- | --- |
+| Initial checkout | Correct AB tracking branch, up to date, clean worktree |
+| Native `-Mode Status` | Returned `not-executed`, `credentialRead:false`, `providerRequests:0`, `dispatchAllowed:false`, `globalOneUseGuaranteed:false` |
+| Native `-Mode SelfTest` | `native-compile-check-passed`, `credentialRead:false`, `providerRequests:0`, `dispatchAllowed:false` |
+| Focused AB tests | **20/20 passed** including real keyless native C# compilation |
+| `npx tsc --noEmit` | Passed |
+| `npm run lint` | Passed |
+| Complete `npx vitest run` | **195/195 test files passed, 3,188 passed, 2 POSIX-only skipped (3,190 registered)** |
+| `npm run build` | Next.js 16.3.5 compiled, TypeScript finished, 7/7 pages generated |
+| Final `git status` | Branch synchronized; clean worktree |
+
+The informational Vite `configLoader: native` compatibility warning did not fail tests. This user verification validates the native C# compilation in safe `SelfTest` mode; it does **not** exercise the native credential-read or HTTP execution paths.
+
+**Scope accepted and frozen:** AB's three new files and fixed Windows Status/SelfTest implementation, strict CLI/route isolation, test suite, native fixed trial contract and explicit typed one-invocation consent gate. No code or tests change in this acceptance commit; documentation only.
+
+**Not yet verified or approved:** Running `LiveOnce`, a new Windows CredReadW, authenticating to Google with the actual saved key, whether its key type is accepted by `x-goog-api-key`, current project/model access, live rate limits and cost, an actual generated response, or any billable API operation. The user's prior screenshot represented Free tier, but a current tier/entitlement/cost guarantee cannot be inferred from this offline run. Do not claim provider requests were sent.
+
+**Critical one-use limitation:** The user opted out of the optional persistent local trial ledger. The existing `Interlocked.CompareExchange` guard is per process only; repeat process launches can send again, and network timeouts can leave the send outcome unknown. This absence of a globally durable one-use limit remains acknowledged; it must not be bypassed or mislabeled as a durable protection.
+
+Only after a separate explicit consent for the exact one-prompt Gemini request, and review of the latest project eligibility/billing/key type, may the operator execute the fixed native LiveOnce command **once**. Do not retry automatically or after ambiguous errors. No API key values, private project identifiers or billing/account details belong in transcript or repository.
+
+**Last accepted baseline: 3,188 tests passed + 2 skipped, 195 test files; TypeScript, ESLint, build and Git clean. Google requests 0.**
