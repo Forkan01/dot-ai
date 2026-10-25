@@ -216,8 +216,8 @@ describe("E4-B3C-AL — opt-in semantic infographic fidelity and teaching themes
     const code=source("components/AlStudentSemanticInfographic.tsx");
     expect(code).toContain('lineHeight:`${titleType.lineHeightPx}px`');
     expect(code).toContain('lineHeight:`${bodyType.lineHeightPx}px`');
-    expect(html).toMatch(/line-height:[\\d.]+px/);
-    expect((html.match(/line-height:[\\d.]+px/g)||[]).length)
+    expect(html).toMatch(/line-height:[0-9.]+px/);
+    expect((html.match(/line-height:[0-9.]+px/g)||[]).length)
       .toBeGreaterThanOrEqual(2);
     expect(html).not.toMatch(/line-height:(?:20|21|22|23|24|25|26|27|28|29|30|31|32)(?:;|")/);
   });
