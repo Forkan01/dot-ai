@@ -221,6 +221,23 @@ describe("E4-B3C-AJ — curvature-aware, nested budgeted DOT scenes", () => {
     }, "desktop")).toThrow();
   });
 
+  it("changing device budgets never changes named semantic path topology", () => {
+    for (const id of ids) {
+      const s = source(id);
+      const baseline = compileAjDotProfile(s,"desktop");
+      for (const profile of profiles) {
+        const other = compileAjDotProfile(s,profile);
+        for (const mode of ["dot-stroke","dot-illustration"] as const) {
+          expect(other.views[mode].parts.map(p =>
+            p.strokes.map(stroke => stroke.id)
+          )).toEqual(baseline.views[mode].parts.map(p =>
+            p.strokes.map(stroke => stroke.id)
+          ));
+        }
+      }
+    }
+  });
+
   it("keeps science content and previously accepted AH source immutable", () => {
     const s = source("flower-anatomy");
     const before = JSON.stringify(s);
