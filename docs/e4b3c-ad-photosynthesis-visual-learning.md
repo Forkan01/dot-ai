@@ -11,7 +11,7 @@ The user clarified that the original AC screenshot was captured after zooming ou
 
 ## Scoped changes
 
-Five **new files** only, without modifying prior accepted AD-parent source, native transport, storage, APIs, routes or main workspace:
+Six **new files** only, without modifying prior accepted AD-parent source, native transport, storage, APIs, routes or main workspace:
 
 - `lib/photosynthesisDotVisuals.ts` — pure deterministic DOT geometry for sun and rays, leaves and stem, roots, a water droplet, a CO₂ molecule, a sugar hexagon and an oxygen molecule; stage-tagged directional flow paths; conceptual teaching notes.
 - `components/AdPhotosynthesisExperience.tsx` — isolated client-controlled guided stage focus, particle-owned glyphs, path animation, explanatory annotations and responsive infographic cards.
