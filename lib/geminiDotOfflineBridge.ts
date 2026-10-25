@@ -49,7 +49,6 @@ export interface GeminiDotOfflineReviewV1 {
   };
 }
 
-const MAX_ENVELOPE_CHARS = 16_384;
 const MAX_TEXT_CHARS = 1_000;
 const SAFE_TEACHING = /^[^<>{}\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]*$/;
 const MARKER = /([1-3])\.\s+\*\*([A-Za-z][A-Za-z ]{1,23}):\*\*\s*/g;
@@ -71,16 +70,9 @@ function plainRecord(value: unknown): Record<string, unknown> {
 /** Extract only candidate[0].content.parts[0].text, discard all metadata. */
 export function extractGeminiTeachingText(envelope: unknown): string {
   const root = plainRecord(envelope);
-  // Check envelope size without serializing accessors or circular input.
-  let encoded: string;
-  try {
-    encoded = JSON.stringify(root);
-  } catch {
-    throw new RangeError("AC invalid Gemini envelope");
-  }
-  if (encoded.length > MAX_ENVELOPE_CHARS) {
-    throw new RangeError("AC oversized Gemini envelope");
-  }
+  // Examine ONLY the selected candidate; do not traverse or serialize
+  // arbitrary provider metadata (which may be oversized or getter-backed).
+  // The bounded provider HTTP reader is responsible for wire-size limits.
   if (!Array.isArray(root.candidates) || root.candidates.length !== 1) {
     throw new RangeError("AC requires exactly one Gemini candidate");
   }
