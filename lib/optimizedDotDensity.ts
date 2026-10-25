@@ -273,7 +273,7 @@ function buildView(
 export function compileAjDotProfile(
   source: AjDotSource, profile: AjDeviceProfile
 ): AjDotProfile {
-  if (!source || !AJ_DEVICE_PRESETS[profile] ||
+  if (!source || !Object.hasOwn(AJ_DEVICE_PRESETS, profile) ||
       source.providerRequests !== 0 || source.sceneMutations !== 0 ||
       !source.readOnly) {
     throw new RangeError("AJ unknown profile or untrusted DOT source");
