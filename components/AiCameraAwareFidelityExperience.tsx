@@ -74,7 +74,7 @@ export default function AiCameraAwareFidelityExperience() {
               Follow an object from outline to illustration
             </h2>
             <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-300">
-              Overview starts with the object's DOT skeleton. Selecting a named
+              Overview starts with the object&apos;s DOT skeleton. Selecting a named
               part focuses the camera and refines its contours. Deep Inspect
               reveals the detailed DOT illustration automatically.
             </p>
