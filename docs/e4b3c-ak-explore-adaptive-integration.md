@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ak-explore-adaptive-integration`
 **Frozen baseline:** AJ complete desktop/mobile screenshot acceptance, commit `b4f27f71a9e419ee5ac6d83e91f33e8ceb453237`.
-**State:** **AK automated functional verification PASSED on Windows October 25, 2026** after SSR compatibility patch: 24/24 focused tests, all 204/204 test files, 3,392 passed and 2 skipped; `npx tsc --noEmit`, ESLint, Next.js production build, Classic/Adaptive localhost HTTP 200 and clean Git. Earlier 17 synchronous-SSR regressions are resolved. Initial Rocket Overview desktop screenshot reviewed; **full visual Deep Inspect/mobile/accessibility sign-off PENDING.** No Google Gemini requests.
+**State:** **AK automated functional verification PASSED on Windows October 25, 2026** after SSR compatibility patch: 24/24 focused tests, all 204/204 test files, 3,392 passed and 2 skipped; `npx tsc --noEmit`, ESLint, Next.js production build, Classic/Adaptive localhost HTTP 200 and clean Git. Earlier 17 synchronous-SSR regressions are resolved. Rocket Overview **and Rocket-hull Deep Inspect** desktop screenshots reviewed; **mobile, keyboard, reduced-motion and complete interaction sign-off PENDING.** No Google Gemini requests.
 
 ## Purpose and integration boundary
 
@@ -108,3 +108,24 @@ A nonfatal Vite/Vitest future native config-loader warning remains (ESM loaded a
 **Disposition:** Accept and freeze AK's **automated functional and legacy route compatibility baseline**. Do not claim completed UX/accessibility/performance signoff. Previously supplied desktop Chrome screenshot verified the **Rocket Overview** at **246 dots, 1.00×**, real DOT student navigation, and an explanatory inspector. A complete route-level Deep Inspect with selection + return, mobile/narrow viewport layout, keyboard/Enter/Space and reduced-motion manual check are still required for complete visual milestone acceptance. The tests verify structural behavior and boundaries, but cannot establish all lived interactions.
 
 **Source freeze:** This evidence update is documentation-only. No application component, original Classic scene renderer, approved move/undo controls, prior AF–AJ logic, provider/Gemini transport or OS credential stores are changed.
+
+
+## AK Rocket Deep Inspect desktop review — October 25, 2026
+
+The user provided a desktop Chrome screenshot from the **actual student-facing** `http://127.0.0.1:3000/explore?experience=adaptive` route with the mode `DEEP INSPECTION` and semantic part `Rocket hull` selected. This complements the earlier 246-dot, 1.00× Rocket Overview screenshot.
+
+| Visual property | Screenshot observation |
+| --- | --- |
+| Actual route | `/explore?experience=adaptive` — not a standalone AJ/AI preview |
+| Mode / selection | `DEEP INSPECTION`, `Rocket hull` |
+| Density | **1,191 dots / 3,600 Desktop budget** |
+| Camera | **1.58× zoom** |
+| Rendering | Recognizable pointed rocket hull, interior dots and center structure; rocket window and fins remain visible but less emphasized; no old tall rectangular selection outline |
+| Inspector | Shows `Rocket hull`, the matching simplified body/payload educational explanation and the caveat that this is an illustrative diagram rather than an anatomical/physical simulation |
+| Return controls | `Back to object focus` and `Return to overview` both visibly present, **not yet action-tested in this evidence** |
+
+**Visual disposition:** Pass AK's *representative desktop Overview and Deep Inspect states* and recognize a successful first opt-in route-level bridge of previously accepted AH/AI/AJ visual behavior into real Explore. Together with the previously supplied complete green Windows run (24/24 focused, 204/204 test files, 3,392 passed, 2 skipped, typecheck/lint/build green), AK's **functional and desktop visual baseline is accepted and frozen**.
+
+**Remaining separate QA:** Live manual return-button behavior, choosing Window and other Rocket parts, original Classic Explore on real clicks rather than only tests/HTTP, Flower/Planet/Neural-network visual consistency, ~390px narrow layout, Tab/Enter/Space keyboard focus, reduced-motion, low-powered hardware FPS/memory. A screenshot cannot prove these outcomes. Do not claim full release accessibility or performance acceptance.
+
+**Scope and security:** Documentation-only acceptance. Source code, current Explore engine, previously accepted AF–AJ tools, scene persistence and native Gemini transport untouched. No new provider request, credential read or external deployment.
