@@ -262,7 +262,7 @@ namespace DotAiAmB
   # Store ONLY model-generated untrusted data, never keys or HTTP headers.
   # Unique OS-temp file; never write into repository or DOT saved projects.
   $outputPath = Join-Path ([IO.Path]::GetTempPath()) ('dot-am-b-untrusted-' + [guid]::NewGuid().ToString('N') + '.json')
-  [IO.File]::WriteAllText($outputPath,$text,(New-Object System.Text.UTF8Encoding($false)))
+  [IO.File]::WriteAllText($outputPath,$text,[Text.UTF8Encoding]::new($false))
   $usage = $envelope.usageMetadata
   $promptTokens = $null
   $outputTokens = $null
