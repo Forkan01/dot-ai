@@ -1,0 +1,94 @@
+# E4-B3C-AJ — Adaptive Dot Density & Performance (Offline Pilot)
+
+**Date:** October 25, 2026
+**Branch:** `feature/e4b3c-aj-dot-density-performance`
+**Parent/frozen baseline:** AI Windows functional acceptance and Rocket-hull Deep Inspect review, commit `da0b22717335570acc8c4430870e3d6cacfcb0b1`.
+**Status:** Implemented and source-reviewed; Windows verification and browser acceptance **PENDING**. No Gemini provider request or accepted DOT application source change.
+
+## Goal
+
+Following user approval of the AJ milestone, improve semantic DOT illustrations without treating more points as automatically better. AJ explores three related constraints: more resolution at meaningful contours/corners, fewer rendered points on constrained devices, and reduced visible jumping when switching Skeleton → Stroke → Illustration. It also addresses the distracting rectangular selection outline observed in AI's Rocket Deep Inspect screenshot.
+
+**Design invariant:** *At a glance, a clean educational object. On inspection, visibly built from dots.* Existing semantic object part IDs, paths, scientific explanations and camera coordinates remain intact.
+
+## Changes — new files plus one roadmap update only
+
+1. `lib/optimizedDotDensity.ts` — pure AJ geometry compiler. Validates original AH recipes, starts with **independent paths from the accepted Dot Illustration**, builds one deterministic high-resolution master point lattice per authored path, uses weighted arc length for a denser distribution around sharp turns, pins structural corners and open path endpoints, and produces nested subsets for three teaching fidelity tiers. No connecting strokes are drawn between unrelated contours.
+2. `components/AjDotPerformanceLab.tsx` — new read-only UI for four AH fixtures (Rocket, Ringed planet, Flower, Neural network), interactive part inspector and original AI camera state. Supports explicit Desktop/Balanced/Mobile preset buttons plus `Auto viewport` using responsive browser media queries, actual dot-count/budget display, native fallback buttons and keyboard-operable SVG selection.
+3. `app/aj-preview/page.tsx` — isolated static Next.js route for visual QA.
+4. `app/aj-preview/aj-preview.css` — scoped camera transitions, two-layer density fade, visible keyboard focus and reduced-motion behavior.
+5. `tests/e4b3cAJDotDensityPerformance.test.ts` — **27** focused offline tests of geometry/anchor invariants, nested sample coordinates, device caps, four-object semantics, accessibility source contracts, no network and untouched legacy sources.
+6. `docs/e4b3c-aj-dot-density-performance.md` — this validation runbook.
+7. `docs/dot-adaptive-visual-fidelity-roadmap-v1.md` — milestone implementation status updated without changing prior roadmap decisions.
+
+All previously accepted AF, AG, AH, AI source and tests remain frozen; `/explore`, `/infographic` and Gemini/native transport are not touched.
+
+## How AJ improves rendering
+
+**Topology-aware curvature density:** each independently authored AH `AhCompiledPath` is resampled into a canonical high-detail point lattice. Arc-length sampling is weighted upward near greater changes in tangent direction; sharp authored polyline corners are explicitly pinned. These points are NOT connected to neighboring paths. This is a geometry-level curvature heuristic, not a continuously optimized graphics rasterizer or scientific simulation.
+
+**Stable DOT coordinates:** The same master path underlies all three fidelity modes. Skeleton uses every fourth relevant master sample, Stroke every second, and Illustration the full permitted set. A device-profile stride multiplies those values; named structural anchors are always retained. Thus shared dots do not shift position just because the learner enters a more detailed mode. Illustration adds subtle area-fill dots from AH's existing fill representation; authored semantic topology does not change.
+
+| Preset | Maximum active DOT points / scene | Intended use |
+| --- | ---: | --- |
+| Desktop | **3,600** | Richer illustration on a large viewport |
+| Balanced | **2,000** | Moderate-cost rendering on everyday laptops |
+| Mobile | **1,100** | Reduced point load and a compact layout |
+
+These are deliberately conservative, deterministic **quality budgets, not measured FPS or memory guarantees**. Auto viewport picks Mobile at 620px or narrower, Desktop at 1150px or wider, and Balanced between them. Viewport is a practical proxy rather than hardware detection. Preset override is available for direct before/after comparison. Additional global stride coarsening can enforce the chosen scene ceiling without destroying pinned part corners.
+
+**Reduced DOM pressure:** Unlike AI's persistent three-layer SVG, AJ mounts only the visible fidelity layer and at most one departing layer during a roughly 460ms transition. The number of *active* DOT elements is bounded by the scene cap; transient overlap may briefly display up to two active-density point sets. The cache uses React memoization for the validated master source and selected preset. No real device FPS is measured in this milestone.
+
+**Contour-aware selection:** The previous selected hull's large rectangular stroke is removed from its normal visual state. Selection now highlights only authored contour paths with a gentle glow/stroke; large hit rectangles remain *transparent* for pointer access. Keyboard focus still uses a visible SVG focus outline for accessibility. Other parts dim to 46% rather than the previous 22% opacity, preserving more conceptual context. For structure-only targets like neural connections, no fictional contour is generated.
+
+**Reduced-motion behavior:** CSS disables both camera motion and fidelity fade when `prefers-reduced-motion` is on, hiding the departing layer. Readable static geometry, stage controls and semantic inspector remain.
+
+## Scope limitations and known tradeoffs
+
+- Current AH fixtures cover four hand-curated objects; AJ is not generalized to all production DOT scenes or user-generated recipes. No AI generation.
+- Progressive nesting is **per preset and per authored path**; profile switches can change the canonical subset on-screen because more or fewer samples are displayed. This is a controlled LOD change, not an exact dot morph.
+- The selected part camera remains the accepted AI model, based on AH's high-detail geometry. AJ only changes point presentation, not camera bounds or world transforms.
+- Actual visual appeal, reduced-motion behavior, keyboard usability and mobile layout must be inspected in-browser. Tests cannot prove perceived smoothness or frame rate.
+- The selected contour focus remains illustrative; complex overlapping parts may need finer hit-region handling before product integration.
+
+## Windows PowerShell verification — no Gemini access
+
+Stop the previous dev server (`Ctrl+C`) and from the AI feature branch run:
+
+~~~powershell
+git fetch origin
+git switch --track origin/feature/e4b3c-aj-dot-density-performance
+git status
+npx vitest run tests/e4b3cAJDotDensityPerformance.test.ts
+npx tsc --noEmit
+npm run lint
+npx vitest run
+npm run build
+git status
+~~~
+
+**Expected but not yet observed:** **27/27** AJ tests, whole suite **3,368 passed + 2 skipped** across **203** passing test files, TypeScript/lint/build green, Git clean, and static Next.js route `○ /aj-preview`. The user's actual test output takes precedence; fix only new AJ files if an issue is found.
+
+Then start the isolated loopback-only local preview:
+
+~~~powershell
+npm run dev -- --hostname 127.0.0.1
+~~~
+
+Open **http://127.0.0.1:3000/aj-preview** at 100% browser zoom.
+
+### Suggested browser QA
+
+1. **Rocket hull:** choose hull and Deep Inspect. Verify the dotted hull is clear, correctly centered, with a **contour-following** highlight and no persistent bright rectangular focus box. Tab focus may show a temporary outline as an accessibility cue.
+2. **Density levels:** Return Overview → Object Focus → Deep Inspect. Observe that shared points stay in place and new detail appears instead of all points sliding to random positions. Camera should still move smoothly.
+3. **Device profiles:** Switch Desktop → Balanced → Mobile while inspecting the same object; compare visibly reduced point counts and maintain recognizable outline. Select **Auto viewport** and resize browser or use Chrome Device Toolbar at 390px. Inspector must stack, buttons wrap, and no horizontal overflow.
+4. **Different graph:** Try neural network Hidden layer and Weighted connections. Ensure it remains understandable even with fewer dots; graph lines still originate from independent authored paths. Check Ringed planet and Flower for clipping or loss of contours.
+5. **Keyboard:** Tab through native object buttons and SVG hit controls, use Enter/Space to select a part, verify visible focus indicators, Deep Inspect and return to Overview.
+6. **Reduced motion:** Enable the OS/browser preference. Camera changes and DOT-level transitions should be immediate, without losing meaning. The departing layer should disappear.
+7. **Performance (optional):** In Chrome DevTools Performance, record a few selected transitions, noting dropped frames, script time and memory on your own device; do not confuse cap compliance with an established FPS benchmark.
+
+Share the Windows output and two screenshots at 100% zoom: Rocket hull in Deep Inspect on **Desktop** and **Mobile** preset, ideally with the dot-count badges visible. Report whether the contour highlight and dot transitions look clearer than AI.
+
+## After acceptance
+
+Following functional, visual and accessibility QA, AJ can be frozen as a reusable optimizer prototype. The next steps involve Infographic fidelity consistency and a **separately approved integration plan** into DOT's real student-facing Explore workspace. Preserve automatic scene mutation and credential restrictions. The previous one-time Google request consent was consumed: **no further Gemini requests or credential reads are authorized by AJ**.
