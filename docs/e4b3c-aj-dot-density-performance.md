@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-aj-dot-density-performance`
 **Parent/frozen baseline:** AI Windows functional acceptance and Rocket-hull Deep Inspect review, commit `da0b22717335570acc8c4430870e3d6cacfcb0b1`.
-**Status:** Post-fix Windows automated verification PASSED on October 25, 2026: 27/27 AJ tests, 203/203 test files, 3,368 passing and 2 skipped; TypeScript/lint/build green, `/aj-preview` built as static route and Git clean. **Browser visual acceptance, mobile, accessibility, and measured performance still PENDING.** Prior accepted DOT code and Gemini transport remain frozen.
+**Status:** Post-fix Windows automated verification PASSED on October 25, 2026: 27/27 AJ tests, 203/203 test files, 3,368 passing and 2 skipped; TypeScript/lint/build green, `/aj-preview` built as static route and Git clean. **Desktop/Mobile preset screenshot acceptance PASSED; hands-on keyboard, reduced-motion, other fixtures and measured performance QA remain pending.** Prior accepted DOT code and Gemini transport remain frozen.
 
 ## Goal
 
@@ -132,3 +132,17 @@ The original case-sensitive assertion mismatch and unused constant warning are r
 **Acceptance decision:** AJ's offline *automated functional baseline* is **PASSED and frozen**. Do **not** infer real browser visual quality, frame-rate improvement or mobile hardware performance from the tests. The full AJ release/design acceptance is still pending explicit user review of the local `http://127.0.0.1:3000/aj-preview` page, with a Desktop versus Mobile Deep Inspect comparison and a check that highlighted contours remain readable.
 
 **Remaining QA:** deep-inspect Rocket hull for Desktop and Mobile budgets; comparison of dot count/readability; interactive modes and transition quality; Flower/Ringed planet/Neural network checks; accessibility, reduced-motion and measured performance on real hardware. No further source changes or Gemini requests have been made for this acceptance documentation.
+
+
+## Desktop and Mobile screenshot acceptance — October 25, 2026
+
+The user shared two new screenshots from the **correct `/aj-preview`** (after noticing an earlier mistaken screenshot of `/ai-preview`) and confirmed **'yes looks good.'** Both show Rocket hull selected in Deep Inspect and retain **1.58×** camera zoom.
+
+| Screenshot | Displayed DOT count | Budget | Observation |
+| --- | ---: | ---: | --- |
+| Desktop profile | **1,191** | **3,600** | Rocket body/window/fins remain recognizable; the focus emphasis follows the outline rather than a distracting tall selection rectangle |
+| Mobile profile, narrow Chrome window | **316** | **1,100** | Rocket silhouette remains recognizable despite fewer points, the three stage buttons fit, named part controls wrap, and the inspector stacks below the canvas |
+
+**Visual disposition:** Accept the **Rocket Deep Inspect Desktop/Mobile visual comparison** and freeze the AJ experimental renderer as the reviewed baseline. The reduction from 1,191 to 316 points is observable; it is **not** a benchmark proving higher FPS, shorter load times, memory savings or performance across devices. Narrow browser viewport is a responsive smoke check, not a real-phone hardware evaluation.
+
+**Outstanding release QA:** keyboard navigation/focus with all controls, reduced-motion preference, other AH fixtures and pixel-density scenarios, intersection/occlusion edge cases, actual older-hardware performance, and application integration. The clean TypeScript/lint/build and 3,368-test regression results remain the accepted automated baseline. No changes to the AJ source code were made for this documentation-only sign-off.
