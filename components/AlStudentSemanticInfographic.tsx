@@ -172,7 +172,7 @@ export default function AlStudentSemanticInfographic(){
               <div>
                 <h2 className="font-semibold"
                   style={{color:tokens.heading,fontSize:titleType.fontSizePx,
-                    lineHeight:titleType.lineHeightPx}}>{lesson.title}</h2>
+                    lineHeight:`${titleType.lineHeightPx}px`}}>{lesson.title}</h2>
                 <p className="mt-1 text-sm">{lesson.subtitle}</p>
               </div>
               <span data-al-dots={view.dotCount}
@@ -239,7 +239,7 @@ export default function AlStudentSemanticInfographic(){
               <h3 className="mt-1 text-lg font-semibold"
                 style={{color:tokens.heading}}>{selected.title}</h3>
               <p className="mt-2" style={{fontSize:bodyType.fontSizePx,
-                lineHeight:bodyType.lineHeightPx}}>{selected.description}</p>
+                lineHeight:`${bodyType.lineHeightPx}px`}}>{selected.description}</p>
               <p className="mt-3 text-sm font-medium"
                 style={{color:tokens.heading}}>{selected.prompt}</p>
             </div>
