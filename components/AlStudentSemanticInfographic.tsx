@@ -14,6 +14,7 @@ import {
   type InfographicThemeId,
 } from "@/lib/infographicThemes";
 import type {DotFidelityMode,Point} from "@/lib/dotVisualFidelity";
+import {resolveInfographicTypography} from "@/lib/infographicTypography";
 
 const THEMES:readonly InfographicThemeId[]=[
   "midnight","paper","high-contrast",
@@ -62,6 +63,11 @@ export default function AlStudentSemanticInfographic(){
   );
   const tokens=useMemo(()=>resolveInfographicTheme(themeId),[themeId]);
   const selected=lesson.steps[stage];
+  // Reuse the actual T24 typographic scale, with a conservative profile
+  // projection rather than guessing current DOM measurements in SSR.
+  const projectedWidth=profile==="mobile"?390:profile==="balanced"?720:1100;
+  const titleType=resolveInfographicTypography("heading",projectedWidth,780);
+  const bodyType=resolveInfographicTypography("body",projectedWidth,780);
   const switchTopic=(id:string)=>{
     if(!AL_TOUR_IDS.includes(id))return;
     setTopic(id);
@@ -164,8 +170,9 @@ export default function AlStudentSemanticInfographic(){
             style={{borderColor:tokens.linkStroke,backgroundColor:tokens.panelFill}}>
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-semibold"
-                  style={{color:tokens.heading}}>{lesson.title}</h2>
+                <h2 className="font-semibold"
+                  style={{color:tokens.heading,fontSize:titleType.fontSizePx,
+                    lineHeight:titleType.lineHeightPx}}>{lesson.title}</h2>
                 <p className="mt-1 text-sm">{lesson.subtitle}</p>
               </div>
               <span data-al-dots={view.dotCount}
@@ -231,7 +238,8 @@ export default function AlStudentSemanticInfographic(){
               </p>
               <h3 className="mt-1 text-lg font-semibold"
                 style={{color:tokens.heading}}>{selected.title}</h3>
-              <p className="mt-2 text-sm leading-6">{selected.description}</p>
+              <p className="mt-2" style={{fontSize:bodyType.fontSizePx,
+                lineHeight:bodyType.lineHeightPx}}>{selected.description}</p>
               <p className="mt-3 text-sm font-medium"
                 style={{color:tokens.heading}}>{selected.prompt}</p>
             </div>
