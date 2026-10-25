@@ -1,0 +1,37 @@
+/* E4-B3C-AJ: scoped transitions; zero global renderer changes. */
+.aj-preview .aj-camera-world {
+  transition: transform 650ms cubic-bezier(.22,.8,.25,1);
+}
+.aj-preview .aj-incoming-layer {
+  animation: aj-arrive 460ms ease both;
+}
+.aj-preview .aj-outgoing-layer {
+  animation: aj-depart 460ms ease both;
+}
+@keyframes aj-arrive {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes aj-depart {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+.aj-preview .aj-hit-target {
+  touch-action: manipulation;
+}
+.aj-preview .aj-hit-target:hover rect {
+  stroke: #6ee7b7;
+  stroke-opacity: .40;
+  stroke-width: 1.2;
+}
+.aj-preview .aj-hit-target:focus-visible rect {
+  stroke: #fef08a;
+  stroke-opacity: .85;
+  stroke-width: 2.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aj-preview .aj-camera-world { transition: none !important; }
+  .aj-preview .aj-incoming-layer,
+  .aj-preview .aj-outgoing-layer { animation: none !important; }
+  .aj-preview .aj-outgoing-layer { display: none; }
+}
