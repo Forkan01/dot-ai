@@ -36,15 +36,15 @@ function FidelityIllustration({
       {view.strokes.map(s => (
         <path key={s.id} d={pathShape(s.points,s.closed)}
           fill="none" stroke={view.color}
-          strokeOpacity={s.role==="detail"?.25:view.strokeOpacity}
+          strokeOpacity={s.role === "detail" ? 0.25 : view.strokeOpacity}
           strokeWidth={s.role==="contour"?1.35:.85}
           strokeLinecap="round" strokeLinejoin="round"/>
       ))}
       {view.dots.map((dot,i)=>(
         <circle key={i} cx={dot.x} cy={dot.y}
-          r={dot.role==="fill"?.7:view.dotRadius*(dot.role==="detail"?.68:1)}
+          r={dot.role === "fill" ? 0.7 : view.dotRadius * (dot.role === "detail" ? 0.68 : 1)}
           fill={view.color}
-          opacity={dot.role==="fill"?.32:dot.role==="detail"?.65:1}/>
+          opacity={dot.role === "fill" ? 0.32 : dot.role === "detail" ? 0.65 : 1}/>
       ))}
     </svg>
   );
