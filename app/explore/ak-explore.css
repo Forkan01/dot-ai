@@ -1,0 +1,32 @@
+/* AK styles are scoped to the opt-in learner Explore surface. */
+.ak-explore .ak-camera-world {
+  transition: transform 650ms cubic-bezier(.22,.8,.25,1);
+}
+.ak-explore [data-ak-tier] {
+  animation: ak-show-points 260ms ease both;
+}
+@keyframes ak-show-points {
+  from { opacity: .65; }
+  to { opacity: 1; }
+}
+.ak-explore .ak-part-target {
+  touch-action: manipulation;
+}
+.ak-explore .ak-part-target:hover rect {
+  stroke: #67e8f9;
+  stroke-width: 1.2;
+  stroke-opacity: .35;
+}
+.ak-explore .ak-part-target:focus-visible rect {
+  stroke: #fde68a;
+  stroke-width: 2.4;
+  stroke-opacity: .9;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ak-explore .ak-camera-world {
+    transition: none !important;
+  }
+  .ak-explore [data-ak-tier] {
+    animation: none !important;
+  }
+}
