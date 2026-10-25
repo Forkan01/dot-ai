@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import {
   acSyntheticPhotosynthesisEnvelope,
   previewGeminiAsDotLessons,
@@ -51,10 +52,10 @@ export default function AdVisualLearningPreviewPage() {
             Scientific-concept illustration only · No live Gemini connection ·
             No auto-approval · No persistence
           </span>
-          <a href="/ac-preview"
+          <Link href="/ac-preview"
             className="rounded-lg border border-slate-700 px-3 py-2 text-slate-300 hover:text-emerald-200">
             View previous AC prototype
-          </a>
+          </Link>
         </footer>
       </div>
     </main>
