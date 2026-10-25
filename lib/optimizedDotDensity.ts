@@ -223,7 +223,7 @@ function chooseDots(
 ): readonly DotFidelityDot[] {
   const paths = master.paths.filter(path =>
     mode === "dot-illustration" || path.role !== "detail");
-  const dots = paths.flatMap(path => path.points.filter((p, i) =>
+  const dots: DotFidelityDot[] = paths.flatMap(path => path.points.filter((p, i) =>
     p.mandatory || i % stride === 0
   ).map(p => ({x: p.x, y: p.y, role: p.role})));
   if (mode === "dot-illustration") {
