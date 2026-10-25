@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-am-safe-ai-visual-planning`
 **Frozen baseline:** Accepted AL functional + representative desktop visual, commit `439746b90cd1b7a174e8e3594f0f984d34b3b037`.
-**Status:** Source and focused offline tests authored. **Windows full regression and hands-on browser review PENDING.** No provider calls, keys, persisted projects, scene mutations or merges.
+**Status:** **AM-A automated functional and representative Water Cycle desktop visual baseline ACCEPTED on October 25, 2026:** 30/30 focused tests, 206/206 test files, 3,450 passing and 2 skipped, clean TypeScript/ESLint/Next build, localhost HTTP 200 and clean Git. User screenshots show pre-validation, validated steps, and explicitly approved SVG preview with 1,312/3,600 DOT points. **Electric circuit, malformed JSON, revocation, narrow viewport, keyboard, themes and accessibility review remain open.** No provider calls, keys, persisted projects, scene mutations or merges.
 
 ## Mission
 
@@ -101,3 +101,30 @@ The stage has no live provider call or user-key interaction: the UI's **safe mod
 **AM-A** (this milestone) is schema/proposal review. After its Windows/visual acceptance, **AM-B** may implement optional local Gemini generation as a real model return path, with secretless client, local Windows credential access only on the trusted machine, bounded requests and actual usage receipts; no silent dispatch. **AM-C** should evaluate accuracy against multiple topics and integrate reviewed scenes into real Explore/Infographic only with a separately reviewed schema/undo/persistence design.
 
 **No external provider request has been made by these source changes.**
+
+
+## AM-A Windows and representative visual acceptance — October 25, 2026
+
+Evidence: user-provided PowerShell transcript and three 100% Chrome screenshots from the real `http://127.0.0.1:3000/am-preview` route.
+
+| Gate | Observed outcome |
+| --- | --- |
+| AM focused tests | **30 passed / 30** (`tests/e4b3cAMSafeVisualPlanning.test.ts`) |
+| Full regression | **206/206 files passed**, **3,450 passed, 2 skipped**, 0 failed |
+| TypeScript | `npx tsc --noEmit` completed without errors |
+| ESLint | `npm run lint` completed without errors |
+| Production build | Next.js 16.3.5 compiled, TS passed, **16/16 static pages generated**, with `○ /am-preview` |
+| Git checkout | `feature/e4b3c-am-safe-ai-visual-planning`, tracking origin, **nothing to commit, working tree clean** |
+| Browser HTTP | `/am-preview` returned **200**; original `/infographic?experience=semantic` also returned **200** |
+
+### Visual sequence reviewed
+
+1. Initial AM student route: clear title, water-cycle and circuit synthetic fixture controls, future Gemini topic field, Advanced JSON disclosure, and explicit `Validate proposal`; no prevalidated diagram shown.
+2. Review step: the water-cycle summary and **four semantic parts** (evaporation, condensation, precipitation, collection) are readable, and the UI displays a distinct **Temporary preview approved** state plus revoke control after user action.
+3. Approved temporary learning illustration: **1,312 of the 3,600-dot displayed budget**, conceptual sun/cloud/rain/lake geometry, readable right-side learning inspector, four selectable teaching steps, and Skeleton/Outline/Illustration + Desktop/Balanced/Mobile buttons. The first selected step, **Sunlight and evaporation**, is highlighted relative to the other parts. No giant blank spacing problem is visible in these captures.
+
+**Disposition:** AM-A's automated baseline and **representative Water Cycle desktop review** pass. Synthetic illustration is schematic rather than a scientific simulation; its cloud/vapor geometry is only indicative, not a factually validated real-life process. The screenshots demonstrate visible approved state, not the entire manual interaction test matrix.
+
+**Still open:** Verify actual click behavior on Revoke, changing the draft, and reapproval; validate/reject malformed JSON in the browser; check the open-switch circuit illustration for a truly interrupted connection, theme contrast, ~390px mobile layout, keyboard tab/Enter/Space, reduced motion and no horizontal overflow. These tasks are *not* claimed complete. No evidence of any new live Gemini request is present; the source explicitly has no provider dispatch.
+
+**Freeze:** This update is documentation-only. Accepted AL and earlier sources and all AM source/test code remain unchanged. Do not treat the permission to use Gemini as permission to save or auto-apply unreviewed scenes.
