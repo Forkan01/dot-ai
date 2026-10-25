@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ad-photosynthesis-visual-learning`
 **Parent accepted milestone:** AC functional acceptance, commit `1244a5a28fbd903066047168776332a564523af6`.
-**Status:** AD implementation written; Windows verification and browser visual QA pending.
+**Status:** Windows functional verification PASSED on October 25, 2026; implementation frozen. Three 100%-zoom screenshots establish visual quality for Stage 1, while browser interaction checks for Stages 2/3 are still outstanding. No second Gemini call.
 
 ## Why AD was needed
 
@@ -69,3 +69,33 @@ Open `http://127.0.0.1:3000/ad-preview` in your own browser at **100% zoom**. Us
 Once AD passes local functional and visual QA, review stronger object-based interaction and guided DOT camera/motion storytelling. Integrating the isolated page with the main student UI, broad-topic semantic generation and any new live Gemini request are **separate** changes subject to approval and safety review.
 
 **Do not re-run AB `LiveOnce` using the earlier one-request permission.**
+
+
+## Windows verification and Stage 1 screenshot review — October 25, 2026
+
+The user pulled the minimal lint-fix commit `ccee059da1f02d77c04283e2a09fc480cfa04af7` (a JSX-safe apostrophe entity inside AD's disclaimer), and provided Windows terminal output plus **three screenshots captured at explicitly confirmed 100% Chrome browser zoom**.
+
+| Check | Directly observed |
+| --- | --- |
+| New AD suite | 20 of 20 tests passed |
+| Full regression | 197 of 197 test files passed; 3,228 passing and two skipped |
+| TypeScript | `npx tsc --noEmit` passed (prior run on unchanged code except the later JSX entity correction) |
+| ESLint | **Passed after** apostrophe correction, zero errors/warnings reported |
+| Next.js build | 9/9 static pages generated, including `○ /ad-preview`; build passed |
+| Git | Correct `feature/e4b3c-ad-photosynthesis-visual-learning` branch, up to date, clean worktree |
+| Local site | `npm run dev -- --hostname 127.0.0.1` ready; `GET /ad-preview?...` returned HTTP 200 |
+
+**Observed browser visuals (Stage 1 — Capture):**
+
+- A large central SVG successfully displays sunlight as an articulated DOT sun with rays, green dotted leaves/stem, dimmed CO₂ and H₂O input actors, roots, and symbolic sugar and O₂ products.
+- Sun-to-leaf route and animated light-energy marker are shown in the active Capture stage. Stage indicator reads `Guided step 1 of 3`.
+- The Stage 1 copy differentiates sunlight as an energy source rather than an ingredient mixed into water.
+- The scrollable view shows stage controls and a separate three-card Infographic panel. Text is readable at 100% browser zoom and flow arrows are between cards, not through card text.
+- Screenshot 1 and 2 show adjacent scrolled viewport positions of the same canvas; clipping at the browser screenshot boundary is **not** evidence of content clipping.
+- Some inactive actors/labels are intentionally very low contrast in the Stage 1 focus view. Future accessibility tuning should examine whether their meaning remains sufficiently discoverable.
+
+**Not independently established by screenshots:** Whether pressing Mix/Make, Next/Previous, and card selection updates the highlighted actor/path as intended; keyboard focus operation; reduced-motion testing; mobile-width rendering; color contrast measurements. Automated tests establish the existence and consistency of the controls and selected-stage data, not manual interaction across all states.
+
+**Acceptance disposition:** AD's source, geometry, TypeScript, tests, lint, build, route, and initial 100%-zoom visual review passed. Freeze the implementation for this verified baseline; classify remaining browser interaction and responsive/a11y observations as QA still to check rather than silently declaring all stages browser-tested. This record is documentation only and does not change AD app/engine code.
+
+**Security preserved:** No new credential access, Gemini request, persistent one-use ledger, deployment, or modification to previously accepted APIs/routes. Existing AB first-trial authorization was fully consumed and MUST NOT be reused.
