@@ -117,7 +117,7 @@ export default function AhSemanticDotGallery() {
             className="mt-5 aspect-[4/3] w-full rounded-2xl border border-emerald-950 bg-[#061416]">
             {compiled.parts.map(part=>{
               const faded=partId!==null&&partId!==part.id;
-              const opacity=faded?.18:1;
+              const opacity = faded ? 0.18 : 1;
               return (
                 <g key={part.id} data-ah-part={part.id}
                   opacity={opacity}
@@ -140,13 +140,13 @@ export default function AhSemanticDotGallery() {
                   ))}
                   {part.strokes.map(stroke=>renderStroke(
                     stroke, compiled.strokeOpacity *
-                    (stroke.role==="detail"?.65:1)
+                    (stroke.role === "detail" ? 0.65 : 1)
                   ))}
                   {part.dots.map((dot,i)=>(
                     <circle key={i} cx={dot.x} cy={dot.y}
-                      r={dot.role==="fill"?.75:compiled.dotRadius}
+                      r={dot.role === "fill" ? 0.75 : compiled.dotRadius}
                       fill={part.color}
-                      opacity={dot.role==="fill"?.34:dot.role==="detail"?.64:1}/>
+                      opacity={dot.role === "fill" ? 0.34 : dot.role === "detail" ? 0.64 : 1}/>
                   ))}
                 </g>
               );
