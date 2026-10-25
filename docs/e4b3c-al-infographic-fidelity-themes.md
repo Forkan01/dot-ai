@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-al-infographic-fidelity-themes`
 **Parent (accepted AK baseline):** `2e666e4732971cd5d3a7aeca4df1be7b1346247a`.
-**State:** **Windows automated functional acceptance PASSED on October 25, 2026**: 27/27 AL tests, 205/205 test files, 3,419 passed, 2 skipped, TypeScript/lint/build green, Classic/Semantic HTTP 200 and Git clean. Desktop Paper-theme Rocket screenshot shows actual illustration and selected fins; **unusual empty upper illustration panel in the first screenshot needs a visual recheck**. Mobile, keyboard, reduced-motion and full visual acceptance PENDING. No provider access or scene/project writes.
+**State:** **AL corrected Windows automated and representative desktop visual baseline ACCEPTED October 25, 2026:** 28/28 AL tests, 205/205 test files, **3,420 passed and 2 skipped**, TypeScript/lint/build green, semantic route HTTP 200, Git clean. The explicit pixel `line-height` correction removed the huge left-panel vertical gaps in the user-provided desktop Midnight-theme screenshot; the earlier Paper-theme and fins screenshot was also legible. **Mobile, keyboard, reduced-motion, remaining topic/theme combinations and performance QA remain open.** No provider access or scene/project writes.
 
 ## Why this integration is phased
 
@@ -121,3 +121,24 @@ The user supplied a new screenshot of `/infographic?experience=semantic` at **25
 **Small AL-only patch:** convert to explicit CSS pixel strings (`lineHeight: \`${titleType.lineHeightPx}px\`` and `lineHeight: \`${bodyType.lineHeightPx}px\``) in `components/AlStudentSemanticInfographic.tsx`. Add a targeted SSR `line-height:NNpx` regression check in the AL focused test suite. No AH/AJ geometry, T24 typography/themes/validators, scenes, API, persistence, or previously accepted component was altered.
 
 **Verification gate OPEN:** Rerun focused **28** AL tests; expected full suite **3,420 passing + 2 skipped** across **205 test files**, `npx tsc --noEmit`, lint and build. These are test **targets**, not observed results. Start the local server and open the AL page at **100% zoom** to inspect first-screen layout with Paper, Midnight and High Contrast themes. At 25% zoom the centered column will still be tiny by design; the abnormal extra **vertical gaps must be gone**. Only then consider this specific visual issue fixed/accepted.
+
+
+## Corrected-layout Windows and desktop screenshot acceptance — October 25, 2026
+
+The user pulled the AL pixel-unit fix through commit `7b30da3`, then shared a complete second Windows regression log and a **100% Chrome zoom** screenshot of `/infographic?experience=semantic` on the **Midnight** theme, Rocket, Detailed. The user confirmed that it 'looks perfect now'.
+
+| Gate | Observed result |
+| --- | --- |
+| Focused AL tests | **28 / 28 passed**, including new regression for `line-height:NNpx` |
+| Whole test suite | **205 / 205 files passed**, **3,420 passed, 2 skipped**; no failures |
+| TypeScript | `npx tsc --noEmit` passed |
+| ESLint | `npm run lint` passed, no reported errors/warnings |
+| Next.js production build | **Next.js 16.3.5**, successful compilation, TypeScript, 15/15 static pages generated; dynamic `/infographic` route included |
+| Git | On `feature/e4b3c-al-infographic-fidelity-themes`, tracking origin, **working tree clean** |
+| Local browser route | `/infographic?experience=semantic&utm_source=chatgpt.com` served HTTP **200** |
+
+**Visual result:** In the 100% zoom Midnight screenshot, `Inside a rocket illustration` appears near the top of the left panel, its short subtitle is immediately below, and the DOT-built rocket follows directly in the dark canvas without the former hundreds-of-pixels empty vertical gaps. The right guided learning panel begins at the same vertical level; Step 1–3 are legible. A prior Paper-theme screenshot established readable theme contrast and showed the selected fins. The browser capture is scrolled partway down, so it does not reverify every header/control on the same frame.
+
+**Disposition:** Freeze/accept the AL **functional, compatibility, pixel-unit layout regression and representative Desktop Paper/Midnight design baseline**. The exact CSS line-height fault is resolved. These results do not certify full mobile/keyboard/reduced-motion accessibility, High Contrast rendering, other recipe visuals, actual performance on low-end hardware or a persisted integrated editable infographic scene. The original T24/T25 editor and Classic Infographic remain frozen.
+
+**Scope:** This acceptance record changes documentation only. No follow-up code/scene/provider/credential/hosting actions are authorized or performed.
