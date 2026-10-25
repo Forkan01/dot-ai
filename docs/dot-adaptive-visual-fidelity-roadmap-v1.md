@@ -88,12 +88,12 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 
 ## AK milestone implementation status — October 25, 2026
 
-**AK — Opt-In Adaptive Fidelity Integration for Student Explore** now implements a first **route-level** production-path integration on `feature/e4b3c-ak-explore-adaptive-integration`; local Windows verification and browser screenshots remain pending. It does not claim to have rewritten or integrated AJ into the old `SolarSystemCanvas` rendering loops.
+**AK — Opt-In Adaptive Fidelity Integration for Student Explore** now implements a first **route-level** production-path integration on `feature/e4b3c-ak-explore-adaptive-integration`; its first Windows run passed 23/23 AK tests, typecheck/lint/build and localhost HTTP checks, but uncovered 17 old synchronous-SSR test failures. AK-only route compatibility changes are committed and **await a fresh full Windows regression**; deeper browser review also remains pending. It does not claim to have rewritten or integrated AJ into the old `SolarSystemCanvas` rendering loops.
 
 - The established `/explore` default continues to render the **original StudentExplore** (Sun/Earth and circuit lessons). Only an exact explicit `/explore?experience=adaptive` opt-in mounts the new student-facing AH/AI/AJ adaptive DOT visual learning experience. Each mode provides a direct link to the other.
 - Four curated semantic recipes are available through the real student navigation and `/explore` route, with the accepted AJ device budgets, AI focus camera and depth-aware LOD plus contour-based selection.
 - Existing scene schema, approved visual move/undo, editor, provider adapter, transport and previous AF–AJ implementation files are untouched. The only intentional old application-file edit is the small `app/explore/page.tsx` route entry point; all other functional AK code is added separately.
-- **23 new offline regression tests** check classic route preservation, opt-in allowlist, semantic identity, camera and rendering bounds, responsive and keyboard controls, no network calls and no accidental scene mutation. Await Windows regression and real browser review before acceptance.
+- **24 offline regression tests** now include an explicit synchronous Classic Explore SSR check. The real Next.js promise-based route is resolved in a separate async child component, preserving the historic one-canvas test contract. A fresh Windows regression is required before accepting or freezing AK.
 - **Further integration remains future and separately approval-gated:** adapt historical Explore scene objects to semantic recipes and optimize the existing `SolarSystemCanvas` pipeline, instead of indefinitely keeping two scene systems. Do not silently replace the classic renderer.
 
 ## Evaluation criteria
