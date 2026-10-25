@@ -62,7 +62,7 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 
 ## AI milestone implementation status (October 25, 2026)
 
-**E4-B3C-AI — Camera-Aware Adaptive DOT Fidelity** is implemented as a **new isolated offline preview** on branch `feature/e4b3c-ai-camera-aware-fidelity`; **Windows tests and browser visual acceptance are still pending**. The prototype composes AF-style camera positioning and AG/AH semantic visual tiers via a pure state model, without changing the accepted AF camera, AG renderer, AH schema, main Explore UI or Gemini transport.
+**E4-B3C-AI — Camera-Aware Adaptive DOT Fidelity** is implemented as an isolated offline preview on branch `feature/e4b3c-ai-camera-aware-fidelity`. **Windows functional verification passed** (25 focused tests, 202/202 test files, 3,341 passed with 2 skips, TypeScript/lint/build successful); the first Rocket-hull Deep Inspect desktop screenshot showed Dot Illustration with 598 points at 1.58×. Broader camera transitions, mobile/keyboard/reduced-motion and performance QA remain open. The prototype composes AF-style camera positioning and AG/AH semantic visual tiers via a pure state model, without changing the accepted AF camera, AG renderer, AH schema, main Explore UI or Gemini transport.
 
 - Overview → Skeleton at 1×; selecting any named AH object part → Dot Stroke and centered camera; Deep Inspect → Dot Illustration and closer camera.
 - Maintains stable part IDs and curated teaching text across all tiers; precompiled DOM layers crossfade without rerunning model APIs or mutating scenes.
