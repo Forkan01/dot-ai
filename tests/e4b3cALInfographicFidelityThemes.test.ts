@@ -8,6 +8,7 @@ import {
   AlClassicInfographic,AlInfographicPageSelector,
 } from "@/components/AlInfographicPageSelector";
 import AlStudentSemanticInfographic from "@/components/AlStudentSemanticInfographic";
+import StudentInfographic from "@/components/StudentInfographic";
 import {
   AL_TOUR_IDS,compileAlInfographicTour,
 } from "@/lib/semanticInfographicTours";
@@ -32,11 +33,13 @@ const themes:readonly InfographicThemeId[]=[
 describe("E4-B3C-AL — opt-in semantic infographic fidelity and teaching themes",()=>{
   it("preserves default InfographicPage as a synchronous classic component",()=>{
     const result=InfographicPage();
-    expect(result.type).toBe(AlClassicInfographic);
+    expect(result.type).toBe(StudentInfographic);
     expect(source("components/AlInfographicPageSelector.tsx"))
       .toContain("<StudentInfographic />");
     expect(source("app/infographic/page.tsx"))
       .toContain("export default function InfographicPage");
+    expect(source("app/infographic/page.tsx"))
+      .toContain("return <StudentInfographic />");
   });
 
   it("keeps legacy canvas rendered in direct synchronous SSR",()=>{
