@@ -86,7 +86,8 @@ export default function AcOfflineVisualPreviewPage() {
               <svg viewBox="0 0 800 600" className="absolute inset-0 h-full w-full">
                 {links.map(link => {
                   const from = graph.get(link.from), to = graph.get(link.to);
-                  if (!from || !to) return null;
+                  if (!from || !to || from.kind === "primitive-ref" ||
+                      to.kind === "primitive-ref") return null;
                   return (
                     <line key={link.id}
                       x1={(from.box.x + from.box.width / 2) * WIDTH}
