@@ -50,7 +50,7 @@ This resolves the user's observation that sparse outlines are excellent for expl
 | **AJ — Density & Performance Tuning** (accepted visual baseline) | Curvature-aware shared sample lattice, presets, contour highlight | 3,368-test regression and Rocket Desktop/Mobile comparison accepted; measured FPS not established |
 | **AK — Opt-In Adaptive Explore Integration** (implemented; pending Windows QA) | New student-facing curated adaptive view reachable inside `/explore`, while preserving classic lessons | Legacy/default route and opt-in checks, full regression/build, desktop/mobile screenshots, no provider or scene mutation |
 | **AL — Infographic Fidelity & Teaching Themes** (automated and representative desktop visual accepted; release QA ongoing) | Opt-in semantic DOT infographics on actual `/infographic` using validated T24 overlay contracts, AH named parts, AJ bounded density, and existing T24 themes/type | Full regression and classic route preservation; desktop/mobile screenshots; readable/high-contrast themes; release accessibility still open |
-| **AM — Safe AI Visual Planning** (offline pilot implemented; Windows QA pending) | Provider-neutral AI JSON plan validator over AH geometry, AJ budgets and T24 teaching overlays; synthetic new topics and explicit user-approved temporary scene preview | 30 focused offline tests, full regression, malformed output and scene-mutation rejection; later optional Gemini local adapter with separate quota safeguards |
+| **AM — Safe AI Visual Planning** (AM-A automated + representative desktop preview accepted; remaining manual QA open) | Provider-neutral AI JSON plan validator over AH geometry, AJ budgets and T24 teaching overlays; synthetic new topics and explicit user-approved temporary scene preview | 30 focused offline tests, full regression, malformed output and scene-mutation rejection; later optional Gemini local adapter with separate quota safeguards |
 
 ## Explicit AG scope and limitations
 
@@ -107,12 +107,12 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 
 ## AM milestone implementation status — October 25, 2026
 
-**E4-B3C-AM — Safe AI Visual Planning** initial offline pilot is implemented on `feature/e4b3c-am-safe-ai-visual-planning`; Windows automated and visual verification are **pending**. See `docs/e4b3c-am-safe-ai-visual-planning.md`.
+**E4-B3C-AM — Safe AI Visual Planning** initial offline pilot is implemented on `feature/e4b3c-am-safe-ai-visual-planning`; **Windows automated and representative Water Cycle desktop preview acceptance passed October 25, 2026; remaining manual QA is open**. See `docs/e4b3c-am-safe-ai-visual-planning.md`.
 
 - A **new exact-schema validation boundary** accepts one bounded JSON visual plan, validates AH versioned semantic paths and IDs, maps complete part descriptions into T24 `explains` and reading-order `flows-to` links, and compiles using existing AJ responsive particle budgets. Reject malformed, extra-field, executable, unbounded and unknown-reference data before any DOT render.
 - Two new **synthetic AI-shaped** topics (water cycle and an illustrative open-switch electric circuit) test generalization beyond the accepted four AH fixtures; neither originated from Gemini and neither is automatically fact-checked.
 - A new isolated `/am-preview` read-only student lab lets a reviewer inspect a JSON draft, explicitly **validate**, and then separately **approve a temporary SVG scene**. Draft edits and Revoke withdraw approval. Browser or project persistence is untouched.
-- **30 new focused offline tests** are committed. Expected full regression after Windows verification: **3,450 passing and 2 skipped across 206 test files**. These are targets, not measured results.
+- **30/30 focused tests passed** with **206/206 files green, 3,450 passing and 2 skipped** on Windows; TypeScript, ESLint and production build passed, Git clean, and `/am-preview` returned HTTP 200. User screenshots confirm safe pre-validation → explicit reviewed/approved state → **1,312/3,600 DOT-point** Water Cycle illustration with teaching inspector. **AM-A functional and representative desktop visual baseline accepted**; electric-circuit, malformed JSON, revocation, mobile, keyboard, theme and accessibility checks are still open.
 - The user welcomes **real Gemini API use when necessary**. No provider call was required for this first schema/security gate. A subsequent local-only Gemini transport can return strictly bounded output to the same validator while safeguarding the user's Windows credential and quota. No global automatic provider enablement, AI-generated scene writes, or production integration is included in this phase.
 
 ## Evaluation criteria
