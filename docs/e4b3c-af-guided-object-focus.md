@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-af-guided-object-focus-offline`
 **Frozen base:** AE Windows functional acceptance and H₂O screenshot review, commit `35cbece49f9d2b6d0b6b71298b30ba5c9c3f3513`.
-**Status:** Implemented in new files; Windows and browser verification PENDING. No new Gemini request authorized.
+**Status:** WINDOWS FUNCTIONAL VERIFICATION ACCEPTED on October 25, 2026: all 199 test files passed (3,268 tests passed, 2 skipped); typecheck, lint and production build green; selected Green leaves at 1.82× camera zoom visually confirmed in local browser. Further deep-panel, mobile, keyboard and reduced-motion manual visual QA remains open. Source frozen. No new Gemini requests.
 
 ## Goal
 
@@ -65,3 +65,26 @@ Open **http://127.0.0.1:3000/af-preview** at 100% zoom. Perform these checks:
 ## Security and freezing rules
 
 AF adds no Gemini calls, credential reads, private-host changes, recurring sends, native transport activation, user identity/billing operations, or public sharing. The earlier single Gemini trial authorization was consumed and must never be replayed. No previously accepted files were modified. After Windows QA and manual visual acceptance, freeze AF as the next offline Explore learning capability.
+
+
+## Windows verification and first camera-focus browser review — October 25, 2026
+
+The user shared the complete Windows PowerShell verification log and a screenshot of `/af-preview` showing Green leaves selected; they also confirmed, 'It's working great.' This record recognizes the exact observations without assuming that all browser interactions were shown.
+
+| Verification | Observed result |
+| --- | --- |
+| Git branch/worktree | `feature/e4b3c-af-guided-object-focus-offline`, tracking origin, clean |
+| Focused AF Vitest | **20/20 passed** |
+| Full regression | **199/199 files passed; 3,268 passed + 2 skipped** |
+| `npx tsc --noEmit` | Passed |
+| `npm run lint` | Passed |
+| `npm run build` | Next.js 16.3.5 build passed; static generation 11/11, including `/af-preview` |
+| Local server | Loopback Next.js dev server started and `GET /af-preview` returned HTTP 200 |
+
+**Screenshot observations:** A large dot-built green leaf is visibly selected at **Camera zoom 1.82×**. Its outline, magnified particle geometry and object label remain visible within the canvas, with sunlight, CO₂, sugar and O₂ relationship paths highlighted. The right-hand `SELECTED DOT OBJECT` inspector displays `Green leaves`, a scientifically-oriented explanation, a `Look closer inside this concept` control, and four graph-accurate connection choices. Labeled object fallback buttons are visible below the canvas. The user reported the interaction works well.
+
+**Not directly verified in that screenshot:** The deeper-view panel is **closed**, so its expanded magnified inset is covered by automated source/SSR tests but not confirmed by a browser screenshot. Relationship click-through / Back / Overview, 390px mobile layout, keyboard operation, reduced-motion effects and measured smoothness/contrast have not been independently observed here. Do not misstate them as manually accepted.
+
+**Disposition:** Accept AF's offline functional implementation, camera state/geometry, 20 focused tests, complete regression, typecheck/lint/build and **initial desktop Green leaves focus** visual QA as a frozen baseline. Track deeper-panel and accessibility/mobile browser checks separately before any public release. This commit updates documentation only; no tested source, tests or previous milestone code is changed.
+
+**Provider safety:** No additional Gemini provider call, credential read, network dispatch, public deployment or scene persistence occurred in AF. The prior one-time live-trial consent was consumed and must not be reused.
