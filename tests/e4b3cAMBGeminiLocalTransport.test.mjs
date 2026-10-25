@@ -105,7 +105,7 @@ describe("E4-B3C-AM-B — local one-shot Gemini-to-untrusted-DOT proposal",()=>{
     for(const term of [
       "dot-ai-semantic-visual-plan","dot-semantic-visual-recipe",
       "viewport","polyline","ellipse","bezier","fillHint",
-      "partId","meaning","exactly one step","480x360",
+      "partId","meaning","Exactly one step for each part","480x360",
       "contour, structure, detail",
     ])expect(s).toContain(term);
   });
