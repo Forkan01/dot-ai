@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** feature/e4b3c-ab-native-one-shot-gate
 **Immutable parent:** AA offline acceptance 35b6922c936e1b6eed5c95bc0c7f8a72c41113e1.
-**State:** OFFLINE WINDOWS VERIFICATION ACCEPTED on October 25, 2026; implementation frozen. Native Status, actual Windows .NET compilation SelfTest, 20 focused tests and all 195 test files passed. LiveOnce was NOT executed and no Google request or new credential read was approved.
+**State:** FIRST REAL GEMINI REQUEST SUCCEEDED on October 25, 2026, after separate explicit user consent and interactive local confirmation. Windows PowerShell reported HTTP 200 and an educational text answer. The AB implementation remains frozen; the live attempt is complete and must not be repeated.
 
 ## Goal
 
@@ -99,3 +99,25 @@ The informational Vite `configLoader: native` compatibility warning did not fail
 Only after a separate explicit consent for the exact one-prompt Gemini request, and review of the latest project eligibility/billing/key type, may the operator execute the fixed native LiveOnce command **once**. Do not retry automatically or after ambiguous errors. No API key values, private project identifiers or billing/account details belong in transcript or repository.
 
 **Last accepted baseline: 3,188 tests passed + 2 skipped, 195 test files; TypeScript, ESLint, build and Git clean. Google requests 0.**
+
+
+## First real Gemini request — observed October 25, 2026
+
+The user explicitly authorized **one** potentially billable real Gemini request after AB's Windows offline verification. They were instructed to check the project's Free-tier status in Google AI Studio; the transcript contains **no independent record of that account-specific billing check**, and no billing or quota charge is independently verified.
+
+The user supplied the following redacted PowerShell evidence from their own Windows PC:
+
+- `git pull --ff-only`: Already up to date. `git status`: on `feature/e4b3c-ab-native-one-shot-gate`, tracking origin, working tree clean.
+- Invoked `powershell.exe -NoProfile -File scripts/dot-gemini-ab-windows-once.ps1 -Mode LiveOnce` once in the provided log.
+- Accepted the terminal warning explaining potentially chargeable Google API traffic and the absence of a persistent one-use ledger.
+- Entered the exact per-invocation authorization phrase `SEND ONE DOT GEMINI REQUEST` at the interactive prompt.
+- Native program reported `DOT_AB_NATIVE {"stage":"E4-B3C-AB","status":"provider-200-text","httpStatus":200,"retryAllowed":false,"globallyDurableOneUse":false}`.
+- It printed `DOT_AB_EDUCATIONAL_TEXT` with a three-step photosynthesis explanation: Capture sunlight, Mix sunlight/water/CO2, and Make sugar while releasing oxygen.
+
+**Observed conclusion:** The OS-native key retrieval, Google HTTPS authentication, pinned Gemini text request, response receipt and educational-text extraction succeeded for this trial. HTTP 200 with returned text is evidence the provider accepted the actual stored key in this invocation. The single observed invocation does not prove model coverage for future calls, billing-free usage, durable global single-use enforcement or any live integration with DOT AI web routes.
+
+**No repeat:** The user only authorized this one trial. Do not rerun `LiveOnce`, even to reconfirm; the one-use limitation is per process and the ledger was skipped at user choice. `retryAllowed:false` and `globallyDurableOneUse:false` are retained. To learn actual quota or charges, inspect the Google AI Studio usage/billing dashboard without sending another request.
+
+**Privacy:** No credential bytes, key fragment, private project identifier or billing details appeared in the supplied transcript or were recorded here. The transport source and tests are unchanged; this is a documentation-only evidence/acceptance update.
+
+**Regression baseline retained:** 195/195 files passed, 3,188 tests passed + 2 skipped, TypeScript, lint, Next.js build and Git clean. This exact live transport succeeded once, but new UI/API integration is a separate development milestone requiring fresh approval.
