@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ah-semantic-dot-recipes`
 **Parent:** AG accepted evidence + approved fidelity preference, commit `d1b1d6d0a40aeca5aa7dab864989a396cb5ce488`.
-**State:** Implemented on isolated feature branch; Windows regression/build and screenshot QA **PENDING**. Existing DOT/AG/AF engines and native Gemini transport unchanged.
+**State:** Windows functional verification PASSED on October 25, 2026: 25/25 focused tests; 201/201 test files and 3,316 passes (2 skipped); TypeScript, ESLint, Next.js build and local HTTP 200 all passed. Ringed-planet semantic-part selection visually observed; three other authored objects and mobile/keyboard/accessibility review remain pending. Source frozen, Gemini transport unchanged.
 
 ## Approved goal
 
@@ -65,3 +65,27 @@ Share full PowerShell results and representative screenshots. At least one scree
 AH establishes the reusable semantic recipe interface. The approved roadmap then proposes camera-aware fidelity/level-of-detail transitions, performance/density tuning, and eventually seamless integration into the actual DOT Explore and Infographic workspaces. Those are **separate future milestones**, with full backwards-compatibility tests and explicit approval before changing accepted source or allowing any further Google API request.
 
 **Security guarantee of scope:** No additional Gemini calls, OS credential reads, external deployment, provider billing actions or data persistence are introduced in AH. The one real AB trial must not be rerun under its consumed prior authorization.
+
+
+## AH Windows verification and first planet visual review — October 25, 2026
+
+The user provided a Windows PowerShell verification log and one desktop screenshot of local `http://127.0.0.1:3000/ah-preview` showing a ringed-planet illustration with its ring selected. The screenshot verifies an actual rendered state; it does not establish full browser QA of all four new object domains.
+
+| Check | Observed evidence |
+| --- | --- |
+| Git checkout | `feature/e4b3c-ah-semantic-dot-recipes`, tracked origin, worktree clean |
+| Focused AH tests | **25/25 passed** |
+| Full regression | **201/201 test files passed; 3,316 passed + 2 skipped** (3,318 total) |
+| TypeScript | `npx tsc --noEmit` passed |
+| ESLint | `npm run lint` passed |
+| Build | `npm run build` succeeded; Next.js 16.3.5 compiled; static pages 13/13, including `○ /ah-preview` |
+| Local preview | Dev server on `127.0.0.1:3000`; `GET /ah-preview?...` returned HTTP 200 |
+| Warning | Nonfatal existing Vitest/Vite upcoming native configuration loader compatibility notice; no test failure |
+
+**Desktop ringed-planet screenshot:** The selected **Planet ring** is bright yellow with distinct DOT contours; **Planet globe** and **Nearby moon** are present and dimmed. The visible semantic part controls show **Planet globe: 337 dots / 4 visible paths**, **Planet ring: 265 dots / 2 paths**, and **Nearby moon: 50 dots / 3 paths**. The inspector shows text identifying rings as symbolic orbiting material and explicitly not drawn to scale. A 'Show all parts' control is available. This supports ringed-planet rendering and a correctly reflected ring-selected state.
+
+**Design observation, not a bug claim:** the background globe is extremely dim under selected-ring focus, which could obscure what the ring belongs to. Evaluate increased minimum inactive-part contrast or selective context emphasis in a future explicitly approved visual/accessibility refinement; do not change the accepted source based on this alone.
+
+**What is not yet shown:** Rocket, Flower and Neural network screenshots; alternate fidelity modes for those recipes; changing selection interactively through clicks; mobile and keyboard interactions; quantitative contrast or performance measurements. Automated checks cover their recipe contracts but cannot substitute for direct browser visual QA.
+
+**Acceptance disposition:** AH's reusable rendering schema/compilation, recipe catalog, regression/typecheck/lint/build and first ringed-planet desktop visual state are **functionally accepted and frozen**. The complete *four-object visual design sign-off remains open*. This is a documentation-only status update and makes no change to AH source, tests, previous accepted renderers, main Explore/Infographic routes or Gemini transport. No fresh Gemini calls or credential reads.
