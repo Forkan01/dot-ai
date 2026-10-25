@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ah-semantic-dot-recipes`
 **Parent:** AG accepted evidence + approved fidelity preference, commit `d1b1d6d0a40aeca5aa7dab864989a396cb5ce488`.
-**State:** Windows functional verification PASSED on October 25, 2026: 25/25 focused tests; 201/201 test files and 3,316 passes (2 skipped); TypeScript, ESLint, Next.js build and local HTTP 200 all passed. Ringed-planet semantic-part selection visually observed; three other authored objects and mobile/keyboard/accessibility review remain pending. Source frozen, Gemini transport unchanged.
+**State:** Windows functional verification and all four representative Dot Illustration desktop visual reviews PASSED on October 25, 2026. 25/25 focused tests, 201/201 test files and 3,316 passed (2 skipped); TypeScript, ESLint, build and loopback HTTP 200 succeeded. Rocket, Ringed planet, Flower and Neural network are visually recognizable. Manual mobile, keyboard, reduced-motion and quantitative accessibility/performance QA remain open. Source frozen, Gemini transport unchanged.
 
 ## Approved goal
 
@@ -89,3 +89,21 @@ The user provided a Windows PowerShell verification log and one desktop screensh
 **What is not yet shown:** Rocket, Flower and Neural network screenshots; alternate fidelity modes for those recipes; changing selection interactively through clicks; mobile and keyboard interactions; quantitative contrast or performance measurements. Automated checks cover their recipe contracts but cannot substitute for direct browser visual QA.
 
 **Acceptance disposition:** AH's reusable rendering schema/compilation, recipe catalog, regression/typecheck/lint/build and first ringed-planet desktop visual state are **functionally accepted and frozen**. The complete *four-object visual design sign-off remains open*. This is a documentation-only status update and makes no change to AH source, tests, previous accepted renderers, main Explore/Infographic routes or Gemini transport. No fresh Gemini calls or credential reads.
+
+
+## Complete four-object desktop visual QA — October 25, 2026
+
+The user supplied **four additional desktop screenshots** from local `/ah-preview`. These supersede the earlier entry's 'Rocket/Flower/Neural network not yet shown' limitation. Dot Illustration is selected in the new screenshots; the second Ringed planet image shows the complete unselected figure and complements the previously verified ring-selected screenshot.
+
+| Semantic visual recipe | Screenshot evidence | Desktop visual assessment |
+| --- | --- | --- |
+| **Rocket** | Upright rocket with turquoise body and pointed nose, blue circular viewing window, yellow fins and pink engine/exhaust. Named parts are listed in the inspector; Dot Illustration is selected. | **Pass**: coherent silhouette with clear component separation and visible DOT construction |
+| **Ringed planet** | Blue globe, yellow concentric rings and lavender nearby moon, shown together without an active dimmed subpart. Earlier screenshot demonstrated ring-focused selection. | **Pass**: globe, ring and moon are distinct and recognizably related; focused inactive dimming could later preserve more context |
+| **Flower** | Pink differentiated petal loops, yellow center, green upright stem and paired leaves. Inspector lists the four named semantic parts; Dot Illustration selected. | **Pass**: recognizable educational flower symbol with DOT points visible and parts semantically separated |
+| **Neural network** | Three blue input nodes, four green hidden nodes, two yellow output nodes, with individually dotted gray connections. Part list includes the three node layers and weighted connections. | **Pass**: architecture is readable as an illustrative 3→4→2 feed-forward network; central connection overlap may warrant future emphasis/decluttering controls |
+
+**Conclusion:** The four AH recipes are all identifiable in the desktop Dot Illustration preview and express component-level geometry. The mixed-domain design aim (space, biology, computing) has now been demonstrated visually rather than only by tests. This evidence does **not** prove precision engineering/anatomical/astronomical models or production-grade multi-topic AI generation. The current illustrated glyphs remain deliberately symbolic.
+
+**Still outstanding:** direct user observation of each click/keyboard selection sequence for every part and all three fidelity modes; mobile/narrow-screen rendering; screen reader/focus order; reduced-motion; contrast measurements; actual low-powered hardware performance; production integration. Screenshots do not certify those behaviors. The completed automated regressions are not being rerun for this documentation update.
+
+**Disposition:** Accept and freeze AH's functional implementation plus the representative four-object **desktop** visual baseline. Record targeted design candidates without altering code: (1) improve inactive-part context contrast, (2) reduce neural-network edge clutter when exploring individual layers, and (3) continue fidelity/selection accessibility QA. No new API calls, credentials, persistence or changes to accepted code.
