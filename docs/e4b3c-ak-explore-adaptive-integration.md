@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ak-explore-adaptive-integration`
 **Frozen baseline:** AJ complete desktop/mobile screenshot acceptance, commit `b4f27f71a9e419ee5ac6d83e91f33e8ceb453237`.
-**State:** Initial local Windows run: 23/23 AK focused tests, typecheck/lint/build passed, original and adaptive HTTP routes returned 200; full regression found 17 legacy synchronous SSR errors caused by async default ExplorePage. An AK-only route-boundary patch now retains a synchronous Classic Explore page while selecting adaptive with an async server child. **Reverification on Windows PENDING.** No Google Gemini requests.
+**State:** **AK automated functional verification PASSED on Windows October 25, 2026** after SSR compatibility patch: 24/24 focused tests, all 204/204 test files, 3,392 passed and 2 skipped; `npx tsc --noEmit`, ESLint, Next.js production build, Classic/Adaptive localhost HTTP 200 and clean Git. Earlier 17 synchronous-SSR regressions are resolved. Initial Rocket Overview desktop screenshot reviewed; **full visual Deep Inspect/mobile/accessibility sign-off PENDING.** No Google Gemini requests.
 
 ## Purpose and integration boundary
 
@@ -86,3 +86,25 @@ However, the first full regression reported **192 of 204 files passing, 12 files
 - The accepted `StudentExplore.tsx`, all existing regression tests, legacy canvas and scene logic, AH/AI/AJ engines, and Gemini/native transport remain unmodified.
 
 **Current status:** This is a committed correction, **not yet a verified pass**. Rerun the focused 24 tests, all 204 test files and build on Windows. Expected if successful: **3,392 passed and 2 skipped across 204 files**, plus TypeScript/lint/build green and clean Git. Treat the actual output as authoritative. Check both Classic Explore's live canvas and Adaptive Explore's route after rerun.
+
+
+## Post-correction Windows regression acceptance — October 25, 2026
+
+The user pulled `22eb827..e0c94dd` on `feature/e4b3c-ak-explore-adaptive-integration` and shared a new clean verification log. This is authoritative local Windows evidence after the asynchronous selection boundary was separated from the synchronous Classic Explore export.
+
+| Gate | Actual observed result |
+| --- | --- |
+| Focused AK regression | **24/24 passed** in `tests/e4b3cAKExploreIntegration.test.ts` |
+| Full Vitest regression | **204/204 test files passed; 3,392 passed, 2 skipped** (3,394 total); **0 failed** |
+| Previously failing E1, E2 and T25 SSR tests | **17/17 recovered**; no remaining suspended synchronous renders |
+| TypeScript | `npx tsc --noEmit` passed |
+| ESLint | `npm run lint` passed, no lint warning/errors |
+| Next.js | `npm run build` passed: Next.js 16.3.5 compiled and generated 15/15 static pages; Explore correctly remains a dynamic `ƒ /explore` route |
+| Browser server | `npm run dev -- --hostname 127.0.0.1` ready; both `/explore` and `/explore?experience=adaptive` returned HTTP **200** |
+| Git | On exact tracked AK feature branch, **working tree clean** |
+
+A nonfatal Vite/Vitest future native config-loader warning remains (ESM loaded as CommonJS); unrelated to AK's app or tests. Its presence does not invalidate the successful test run.
+
+**Disposition:** Accept and freeze AK's **automated functional and legacy route compatibility baseline**. Do not claim completed UX/accessibility/performance signoff. Previously supplied desktop Chrome screenshot verified the **Rocket Overview** at **246 dots, 1.00×**, real DOT student navigation, and an explanatory inspector. A complete route-level Deep Inspect with selection + return, mobile/narrow viewport layout, keyboard/Enter/Space and reduced-motion manual check are still required for complete visual milestone acceptance. The tests verify structural behavior and boundaries, but cannot establish all lived interactions.
+
+**Source freeze:** This evidence update is documentation-only. No application component, original Classic scene renderer, approved move/undo controls, prior AF–AJ logic, provider/Gemini transport or OS credential stores are changed.
