@@ -213,6 +213,9 @@ describe("E4-B3C-AL — opt-in semantic infographic fidelity and teaching themes
     expect(h.fontSizePx).toBeGreaterThan(b.fontSizePx);
     expect(b.fontSizePx).toBeGreaterThanOrEqual(caption.fontSizePx);
     expect(b.fontSizePx).toBeGreaterThanOrEqual(14);
+    const ui=source("components/AlStudentSemanticInfographic.tsx");
+    expect(ui).toContain('resolveInfographicTypography("heading"');
+    expect(ui).toContain('resolveInfographicTypography("body"');
   });
 
   it("compiles real bounded DOT point illustrations for all topics",()=>{
