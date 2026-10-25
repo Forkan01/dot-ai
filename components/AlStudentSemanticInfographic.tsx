@@ -196,16 +196,16 @@ export default function AlStudentSemanticInfographic(){
                           d={svgPath(path.points,path.closed)}
                           fill="none" stroke={part.color}
                           strokeOpacity={view.strokeOpacity*
-                            (path.role==="detail"?.7:1)}
-                          strokeWidth={path.role==="contour"?1.2:.85}
+                            (path.role === "detail" ? 0.7 : 1)}
+                          strokeWidth={path.role === "contour" ? 1.2 : 0.85}
                           strokeLinejoin="round" strokeLinecap="round"/>
                       ))}
                       {part.dots.map((dot,index)=>(
                         <circle key={index}
                           cx={dot.x} cy={dot.y}
-                          r={dot.role==="fill"?.7:view.dotRadius}
+                          r={dot.role === "fill" ? 0.7 : view.dotRadius}
                           fill={part.color}
-                          opacity={dot.role==="fill"?.36:1}/>
+                          opacity={dot.role === "fill" ? 0.36 : 1}/>
                       ))}
                     </g>
                   );
