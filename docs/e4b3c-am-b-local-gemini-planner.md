@@ -2,7 +2,7 @@
 
 **Branch:** `feature/e4b3c-am-b-local-gemini-planner`
 **Parent:** Accepted AM-A at `bc5b94a39857d89d431b257cab4859ad7068e900`.
-**Status:** **Windows offline acceptance PASSED October 25, 2026**: 24/24 focused AM-B tests; full regression 207/207 test files, 3,474 passing and 2 skipped; native keyless Status and SelfTest, TypeScript, lint and production build green; Git clean. **Real interactive LiveOnce provider request and AM-A validation of its result NOT YET VERIFIED**.
+**Status:** **AM-B real Gemini → validated DOT temporary preview integration PASSED October 25, 2026**: prior 24/24 focused and 207/207 full test files passing (3,474 passed, 2 skipped); user-triggered native Gemini HTTP 200 with provider token metadata; AM-A strict validation accepted four bicycle-brake parts and the user explicitly approved a 188-dot temporary DOT rendering. **Visual/educational fidelity NOT YET ACCEPTED**: the mechanism is schematic and poorly recognizable. No scene was saved or automatically applied.
 
 ## Product boundary and goal
 
@@ -104,3 +104,37 @@ The initial 1/24 test failure was due exclusively to a test assertion searching 
 **Next user-triggered step:** one interactive Windows `LiveOnce` request following the existing runbook; the operator must personally enter `SEND ONE DOT AM-B GEMINI PLAN`. A 200 HTTP status is still not full AM-A validation. If the script reports a non-200 response, unknown outcome, schema rejection, or fails to create a temp file, **do not rerun** before reviewing the result, since each execution may be billable. Keep credentials private, and paste generated JSON only into the local AM-A review form.
 
 **Source freeze:** This note and the roadmap are documentation-only changes. No PowerShell, native transport, tests, API endpoints, DOT scene, storage, provider requests or browser routes are modified by acceptance recording.
+
+
+## First live Gemini-to-DOT result — October 25, 2026
+
+**Evidence:** User-provided PowerShell transcript and three screenshots from the actual local `/am-preview` route, not a manually authored synthetic fixture.
+
+| Gate | Observed result |
+| --- | --- |
+| Native Gemini dispatch | User typed exact one-use authorization in interactive Windows PowerShell; **HTTP 200**, status `provider-200-json-untrusted` |
+| Model and usage | `gemini-3.5-flash-lite`; **661 prompt tokens, 1,125 output tokens, 1,786 total** (reported by provider) |
+| Output disposition | One untrusted JSON file saved under the user's Windows OS temp directory; receipt states `fullAmValidationPerformed:false`, `sceneSaved:false`, `retryAllowed:false`, `durableOneUse:false` |
+| AM-A strict validation | Browser displayed **How bicycle brakes work — 4 semantic parts** with the validated-schema message and four learning steps |
+| Human approval | Browser showed `Temporary preview approved`, plus explicit `Revoke preview`; user separately approved the preview |
+| Actual DOT renderer | Browser displayed **Bicycle Brake Mechanism — 188 / 2,000 dots** and a selected-part inspector; step 3 `Activating the Caliper` was selected in the later screenshot |
+| Project saving | No saved DOT scene claimed or observed |
+
+Generated teaching steps visible in the screenshot: **Pulling the Lever**, **Transmitting Tension**, **Activating the Caliper**, and **Generating Friction**. Their explanations describe mechanical input, cable tension, caliper-arm motion and friction with the rim. These are model claims that have NOT been independently fact-checked as a complete specific brake design.
+
+### Visual-quality assessment
+
+**Pipeline acceptance PASSED, illustration fidelity NOT accepted.** Although the user-generated JSON passed all current structural checks, the resulting picture is sparse (188 dots) and lacks the coherent visual geometry of a bicycle handbrake/rim-brake assembly. The visible elements read more like a small ellipse, a dashed connection, an unrecognizable triangular component, and a separate large circle than a mechanism the user could identify without labels. The later caliper highlight and learning text change correctly, but a selected semantic ID does not prove realistic structure. It is therefore **not portfolio-ready as a bicycle-braking visualization**.
+
+**Important conclusion:** Raising the DOT budget or oversampling alone cannot create missing mechanical relationships. An improved generator needs a higher-level semantic spatial plan: recognizable part contours, constrained contact/alignment relationships, component-scale consistency, oriented cable/housing and pads/rim contact, intended schematic viewpoint, and an independent visual-quality review before accepting a proposed scene. Do not silently draw those as if source data contained them. Human review should reject scientifically questionable mechanisms or labels even if the JSON schema is valid.
+
+### Proposed follow-up quality gate (no API call in this record)
+
+- Preserve the accepted AM-B one-shot native transport, AM-A validator and preview, and all AF–AL code.
+- Define quality acceptance separately from technical JSON validity: recognizable silhouette, semantically meaningful part geometry, connected spatial relationships, correct and legible labels, no fabricated hidden detail, and scene density appropriate to the complexity.
+- Create offline geometry/relationship diagnostics and benchmark visuals against the existing structured AH/AL illustrations. Any revision to the Gemini planning prompt or additional real trial must be a separately tracked new development step; past user approval for API usage does not imply an automatic retry or hidden dispatch.
+- Before accepting live generated illustrations as final, require both technical validation and a human-scored visual/educational quality gate.
+
+**Privacy:** Receipt includes a local temporary file path, but the documentation deliberately does not reproduce the user's personal Windows path or full untrusted model output. No credential text was displayed or transferred to GitHub.
+
+**Change scope:** The evidence record is documentation-only; accepted source and test results remain untouched.
