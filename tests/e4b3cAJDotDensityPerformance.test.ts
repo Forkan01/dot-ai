@@ -13,7 +13,7 @@ import {
 import {
   AJ_DEVICE_PRESETS, ajSampleSemanticPath,
   prepareAjDotSource, compileAjDotProfile,
-  type AjDeviceProfile, type AjDotSource,
+  type AjDeviceProfile,
 } from "@/lib/optimizedDotDensity";
 import type { AhCompiledPath } from "@/lib/semanticDotRecipes";
 import AjDotPerformanceLab from "@/components/AjDotPerformanceLab";
