@@ -50,7 +50,7 @@ This resolves the user's observation that sparse outlines are excellent for expl
 | **AJ — Density & Performance Tuning** (accepted visual baseline) | Curvature-aware shared sample lattice, presets, contour highlight | 3,368-test regression and Rocket Desktop/Mobile comparison accepted; measured FPS not established |
 | **AK — Opt-In Adaptive Explore Integration** (implemented; pending Windows QA) | New student-facing curated adaptive view reachable inside `/explore`, while preserving classic lessons | Legacy/default route and opt-in checks, full regression/build, desktop/mobile screenshots, no provider or scene mutation |
 | **AL — Infographic Fidelity & Teaching Themes** (automated and representative desktop visual accepted; release QA ongoing) | Opt-in semantic DOT infographics on actual `/infographic` using validated T24 overlay contracts, AH named parts, AJ bounded density, and existing T24 themes/type | Full regression and classic route preservation; desktop/mobile screenshots; readable/high-contrast themes; release accessibility still open |
-| **AM — Safe AI Visual Planning** (AM-A accepted; AM-B native Gemini bridge implemented, pending Windows/live QA) | Provider-neutral AI JSON plan validator over AH geometry, AJ budgets and T24 teaching overlays; synthetic new topics and explicit user-approved temporary scene preview | 30 focused offline tests, full regression, malformed output and scene-mutation rejection; later optional Gemini local adapter with separate quota safeguards |
+| **AM — Safe AI Visual Planning** (AM-A accepted; AM-B Windows offline verified, first live Gemini + review pending) | Provider-neutral AI JSON plan validator over AH geometry, AJ budgets and T24 teaching overlays; synthetic new topics and explicit user-approved temporary scene preview | 30 focused offline tests, full regression, malformed output and scene-mutation rejection; later optional Gemini local adapter with separate quota safeguards |
 
 ## Explicit AG scope and limitations
 
@@ -117,11 +117,11 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 
 ## AM-B real Gemini proposal bridge — October 25, 2026
 
-**Implemented, not yet verified:** isolated branch `feature/e4b3c-am-b-local-gemini-planner`, based on accepted AM-A. See `docs/e4b3c-am-b-local-gemini-planner.md`.
+**Windows offline acceptance passed October 25, 2026; live Gemini and DOT review pending:** isolated branch `feature/e4b3c-am-b-local-gemini-planner`, based on accepted AM-A. See `docs/e4b3c-am-b-local-gemini-planner.md`.
 
 - New Windows-only native PowerShell Gemini generator supports a keyless and networkless `Status` and `SelfTest`. `LiveOnce -Topic "..."` is explicitly human-authorized in a real interactive terminal after warning of potential quota/billing. No provider request has been launched by the developer tools.
 - Fixed model `gemini-3.5-flash-lite`, fixed Google HTTPS endpoint and saved Windows Credential Manager key target. Fixed JSON request schema/prompt guidance with one attempt, no automatic retries, redirects, tools or invisible auto-dispatch. Generated response is saved solely as an **untrusted OS-temp JSON file**, never as an accepted or persisted DOT project. The existing AM-A full validation and human temporary-preview gate remain mandatory.
-- **24 new offline security/transport tests** inspect the request, authorization and payload boundaries and exercise real keyless `Status`/C# `SelfTest` on the user's Windows checkout. Expected full regression **3,474 passed and 2 skipped across 207 files**; targets, not verified results.
+- **24/24 AM-B offline security/transport tests passed** on Windows, including keyless `Status` and native C# `SelfTest`. Entire suite **207/207 files passing with 3,474 passing and 2 skipped**; TypeScript/lint/build were green with no changes to their code paths, Git clean. A single case-sensitive test fixture typo was corrected test-only, then rerun successfully. The first real `LiveOnce` provider call and full AM-A validation of returned proposal are **not yet verified**.
 - Existing AM-A app UI and previous AF–AL implementations are **untouched**, all previous Gemini scripts and Next.js APIs remain frozen. A seamless browser-triggered provider integration needs a later, separately reviewed localhost authorization/CSRF/spending design.
 
 ## Evaluation criteria
