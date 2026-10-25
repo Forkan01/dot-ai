@@ -1,0 +1,13 @@
+/* AD-only visual illustration enhancements. No global DOT theme edits. */
+.ad-view .ad-flow-particle {
+  filter: drop-shadow(0 0 6px currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ad-view .ad-flow-particle {
+    display: none;
+  }
+  .ad-view .transition-opacity,
+  .ad-view .transition-colors {
+    transition-duration: 0ms !important;
+  }
+}
