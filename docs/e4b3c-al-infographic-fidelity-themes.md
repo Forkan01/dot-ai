@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-al-infographic-fidelity-themes`
 **Parent (accepted AK baseline):** `2e666e4732971cd5d3a7aeca4df1be7b1346247a`.
-**State:** AL source implemented on isolated branch; **Windows regression and desktop/mobile visual QA PENDING**. No provider access or scene/project writes.
+**State:** **Windows automated functional acceptance PASSED on October 25, 2026**: 27/27 AL tests, 205/205 test files, 3,419 passed, 2 skipped, TypeScript/lint/build green, Classic/Semantic HTTP 200 and Git clean. Desktop Paper-theme Rocket screenshot shows actual illustration and selected fins; **unusual empty upper illustration panel in the first screenshot needs a visual recheck**. Mobile, keyboard, reduced-motion and full visual acceptance PENDING. No provider access or scene/project writes.
 
 ## Why this integration is phased
 
@@ -82,3 +82,31 @@ Supply a screenshot of **Paper or High Contrast** with a non-first part selected
 ## Separation and security
 
 Do not allow the one previously used Gemini one-shot permission to authorize new requests. **No live Gemini dispatch, credential reads, billing, project serialization, automatic AI scene generation, file exports, scene mutations, external deployment or merging** is introduced or authorized. Future editable T24/AH model convergence will need explicit approval.
+
+
+## Windows regression and initial visual evidence — October 25, 2026
+
+User supplied a complete local PowerShell transcript from `feature/e4b3c-al-infographic-fidelity-themes` with the following observed facts:
+
+| Verification | Actual local result |
+| --- | --- |
+| Focused AL test run | **27/27 passed** (one file) |
+| Whole Vitest regression | **205/205 files passed**, **3,419 passed**, 2 skipped (3,421 total), 0 failed |
+| TypeScript | `npx tsc --noEmit` green |
+| ESLint | `npm run lint` green, no reported errors/warnings |
+| Production build | Next.js **16.3.5** green; **15/15 static pages** generated, dynamic `ƒ /infographic` and `ƒ /explore` included in route table |
+| Local HTTP | Original `/infographic` and opt-in `/infographic?experience=semantic` both returned HTTP **200** |
+| Git | Tracking the AL branch, **nothing to commit, working tree clean** |
+
+The previous Vite/Vitest configuration future-compatibility notice appears in the log but is nonfatal. Prior T24/T25 Infographic and Explore regression tests all passed.
+
+### Two desktop screenshots at default browser zoom
+
+- **A1** confirms the genuine student `/infographic?experience=semantic` URL, Paper theme selected, Rocket topic, Detailed mode, **1,191 DOT points**, readable guided learning cards, and `Classic Infographic` return link. However, most of the **upper left illustration card looks unexpectedly empty** in this frame; the title and drawing are not visible despite the count badge.
+- **A2** confirms a rendered recognizable Rocket DOT illustration on its intentionally dark canvas within the Paper theme. The teaching-focus panel reads **Part 3 of 4 · Notice the fins**, and the fins are strongly emphasized relative to the other semantic parts. The displayed figure is clear and the overall layout is visually consistent with the prior AH/AJ render style.
+
+**Disposition:** Accept the **automated functional baseline**, and accept **Paper theme legibility plus named-part highlighting as representative visual evidence**. Do NOT sign off the entire AL desktop visual route until the upper-left blank-panel observation is checked after a hard refresh and the user verifies that the illustration header/drawing appear at their intended position. There is not yet enough evidence to attribute this to a persistent CSS bug, a transient paint/loading state, a scrolling capture difference or a browser condition.
+
+**Remaining visual QA:** at 100% zoom perform Ctrl+Shift+R and inspect initial left panel before scrolling; verify title and drawing are visible without a large empty gap; switch Paper to Midnight and High Contrast and back; test Flower and Neural network, narrow ~390px layout, keyboard focus and reduced motion, previous/next selection and classic-return interaction. No FPS or memory improvement is claimed.
+
+**Source freeze:** This acceptance update is documentation-only; original T24/T25 canvas, AL implementation source, provider/native Gemini scripts and application persistence are unchanged. No new provider request or credential read.
