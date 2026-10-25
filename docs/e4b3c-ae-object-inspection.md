@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ae-object-inspection-offline`
 **Parent frozen milestone:** AD's complete three-stage desktop verification, commit `9ece79a01ca14db57fa262d0bd7e0df7b27c520c`.
-**State:** Implementation committed to new isolated files; local Windows test/build and browser checks pending. No new Gemini request permitted.
+**State:** Windows functional verification accepted on October 25, 2026: 20/20 AE tests, 198/198 test files and 3,248 passes (2 skipped), TypeScript/lint/build previously green, `/ae-preview` HTTP 200, and H₂O object-inspector screenshot verified. Desktop water inspection accepted; remaining multi-object, keyboard and mobile browser QA remains open. Source frozen; no new Gemini request.
 
 ## Goal
 
@@ -73,3 +73,34 @@ Share Windows test output plus a 100%-zoom screenshot of an actively selected ob
 No additional provider request, Windows Credential Manager read, billing operation, local ledger activation, global persistence, public deployment, or modification to frozen AB/AC/AD source occurs in AE. The prior one-time Gemini live authorization was consumed; do not rerun `LiveOnce`.
 
 After verified AE, a separate approved milestone may consider contextual semantic object selection directly inside DOT's main Explore workspace, deeper inside-object visualizations, and clearer links between curated semantic objects and existing DOT geometry. Keep review-only/approval boundaries and no-network default until separately authorized.
+
+
+## Windows verification and H₂O inspector screenshot — October 25, 2026
+
+The user pulled the test false-positive fix from commit `0d5ac1e5f25707f7e8fe99641fb6442af8ea6151`. The only modification was the comment of `app/ae-preview/page.tsx`, replacing an exact forbidden live-mode token mentioned in a no-execution comment. The test itself and previous accepted code were unchanged.
+
+**Windows PowerShell observations:**
+
+| Verification | Observed result |
+| --- | --- |
+| `git pull --ff-only`, `git status` | Fast-forwarded to `0d5ac1e`, tracking AE feature branch, clean worktree |
+| Focused `npx vitest run tests/e4b3cAEObjectInspection.test.ts` | **20 of 20 passed** |
+| Full `npx vitest run` | **198 of 198 test files passed; 3,248 passed and 2 skipped (3,250 total)** |
+| TypeScript, ESLint and production build | Passed in the previous local AE verification run; not rerun after the comment-only fix |
+| `/ae-preview` | Local Next.js server started on `127.0.0.1:3000`; HTTP **200** |
+| `git status` after tests | Clean and in sync with origin |
+
+The nonfatal Vite native config loader warning does not indicate failing tests.
+
+**User-supplied desktop screenshot of object selection:**
+
+- The `H₂O` water droplet is visibly selected, outlined, and bright blue; the connected Roots object and outgoing water-to-root path are highlighted, while unrelated objects are dimmed.
+- The right-hand `DOT OBJECT INSPECTOR` displays `H₂O`, its role `Raw material from soil · Mix`, explanatory prose about water uptake, and a `THINK ABOUT IT` question.
+- The `CONNECTED DOT OBJECTS` panel contains the `→ To Roots` button and the original labeled `H₂O from soil` relationship. The photo does not independently show the click-through to Roots happening; it confirms the affordance and correct selected state.
+- Labeled controls for the seven concepts appear below the illustration; the screenshot is sufficient for desktop layout and one real selected state but does not establish every interaction by direct manual trial.
+
+**Disposition:** AE's new object-selection contract, inspector presentation, focused test suite, whole-project regression and H₂O-inspection visual path are functionally accepted and the source is frozen. No implementation changes or tests are added by this documentation-only update.
+
+**Outstanding visual/accessibility QA:** directly select leaf and verify four connection actions in a browser; follow H₂O → Roots; test other objects, stage controls, keyboard focus/activation, mobile-width responsiveness and reduced-motion behavior. Existing automated tests cover deterministic graph logic, but do not replace those browser checks.
+
+**Safety preserved:** no Gemini requests, fresh credential reads, automatic scene/project changes, new provider entitlements or persistence from AE. A subsequent object-zoom or main-workspace integration needs its own separate approved milestone.
