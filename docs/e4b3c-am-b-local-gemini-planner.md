@@ -2,7 +2,7 @@
 
 **Branch:** `feature/e4b3c-am-b-local-gemini-planner`
 **Parent:** Accepted AM-A at `bc5b94a39857d89d431b257cab4859ad7068e900`.
-**Status:** Native transport + 24 offline tests implemented; Windows build and interactive provider call **NOT YET VERIFIED**.
+**Status:** **Windows offline acceptance PASSED October 25, 2026**: 24/24 focused AM-B tests; full regression 207/207 test files, 3,474 passing and 2 skipped; native keyless Status and SelfTest, TypeScript, lint and production build green; Git clean. **Real interactive LiveOnce provider request and AM-A validation of its result NOT YET VERIFIED**.
 
 ## Product boundary and goal
 
@@ -83,3 +83,24 @@ The actual filename and token counts depend on the local run. **Do not invent th
 Once manual live generation and validation is proven, consider a new AM-C milestone for low-friction local integration: a guarded localhost-only server-side request handler with explicit origin protection, limited billing policy, strict server validation, redacted usage receipts, and no browser/Next key access. Never allow client-supplied endpoints, unrestricted model selection, automatic retries, or persistent project writes by default.
 
 **Change-control:** no accepted older source changes, no silent provider calls, no new project persistence, no external hosting and no approved automatic scene application.
+
+## AM-B Windows offline acceptance — October 25, 2026
+
+The user shared local PowerShell logs from branch `feature/e4b3c-am-b-local-gemini-planner` with clean fast-forward of focused test-only commit `c838c847d94431c75e1be47b645efe94307dfd61`.
+
+| Check | Observed result |
+| --- | --- |
+| Focused AM-B | **24/24 passed** (including native Windows `Status` and C# `SelfTest`) |
+| Full regression | **207/207 files passing; 3,474 passing and 2 skipped** |
+| TypeScript | `npx tsc --noEmit` passed in previous same-source verification |
+| Lint | `npm run lint` passed in previous same-source verification |
+| Build | `npm run build` passed in previous same-source verification (Next.js 16.3.5) |
+| Git | On AM-B feature branch, synchronized with origin, working tree clean |
+
+The initial 1/24 test failure was due exclusively to a test assertion searching the lowercase text `exactly one step`, whereas the authored system prompt correctly says `Exactly one step for each part`. Commit `c838c847` corrects only that assertion. The fixed focused and full suites now pass. The Vite ESM native-loader deprecation notice is nonfatal.
+
+**Accepted scope:** AM-B implementation, keyless offline native transport check, and baseline backwards compatibility. Native `SelfTest` **does not read the credential, contact Google or prove that Gemini will return valid DOT JSON**. The live integration is not yet accepted.
+
+**Next user-triggered step:** one interactive Windows `LiveOnce` request following the existing runbook; the operator must personally enter `SEND ONE DOT AM-B GEMINI PLAN`. A 200 HTTP status is still not full AM-A validation. If the script reports a non-200 response, unknown outcome, schema rejection, or fails to create a temp file, **do not rerun** before reviewing the result, since each execution may be billable. Keep credentials private, and paste generated JSON only into the local AM-A review form.
+
+**Source freeze:** This note and the roadmap are documentation-only changes. No PowerShell, native transport, tests, API endpoints, DOT scene, storage, provider requests or browser routes are modified by acceptance recording.
