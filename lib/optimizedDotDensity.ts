@@ -71,9 +71,6 @@ export const AJ_DEVICE_PRESETS: Readonly<Record<AjDeviceProfile, {
   mobile: { label: "Mobile", description: "Conservative dots for compact devices", stride: 4, budget: 1100 },
 };
 
-const TIERS: readonly DotFidelityMode[] = [
-  "skeleton", "dot-stroke", "dot-illustration",
-];
 const TIER_STEP: Readonly<Record<DotFidelityMode, number>> = {
   skeleton: 4,
   "dot-stroke": 2,
