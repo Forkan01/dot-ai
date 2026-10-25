@@ -278,9 +278,9 @@ export default function AmVisualPlanningLab(){
                       ))}
                       {part.dots.map((dot,i)=>(
                         <circle key={i} cx={dot.x} cy={dot.y}
-                          r={dot.role==="fill"?.65:view.dotRadius}
+                          r={dot.role === "fill" ? 0.65 : view.dotRadius}
                           fill={part.color}
-                          opacity={dot.role==="fill"?.34:1}/>
+                          opacity={dot.role === "fill" ? 0.34 : 1}/>
                       ))}
                     </g>
                   ))}
