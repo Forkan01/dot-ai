@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-aj-dot-density-performance`
 **Parent/frozen baseline:** AI Windows functional acceptance and Rocket-hull Deep Inspect review, commit `da0b22717335570acc8c4430870e3d6cacfcb0b1`.
-**Status:** Implemented and source-reviewed; Windows verification and browser acceptance **PENDING**. No Gemini provider request or accepted DOT application source change.
+**Status:** First Windows run found one incorrect case-sensitive SSR text assertion and one unused constant lint warning; both received targeted AJ-only corrective commits. TypeScript/build passed; 26/27 AJ tests and 3,367/3,370 full-suite tests passed on the first run. **Post-fix Windows regression and visual browser acceptance PENDING.** No Gemini request or accepted DOT application source change.
 
 ## Goal
 
@@ -92,3 +92,22 @@ Share the Windows output and two screenshots at 100% zoom: Rocket hull in Deep I
 ## After acceptance
 
 Following functional, visual and accessibility QA, AJ can be frozen as a reusable optimizer prototype. The next steps involve Infographic fidelity consistency and a **separately approved integration plan** into DOT's real student-facing Explore workspace. Preserve automatic scene mutation and credential restrictions. The previous one-time Google request consent was consumed: **no further Gemini requests or credential reads are authorized by AJ**.
+
+
+## First Windows run and minimal corrective patch — October 25, 2026
+
+User-provided PowerShell log from `feature/e4b3c-aj-dot-density-performance` reported:
+
+- Focused **26/27** AJ tests passing. One test failed: `server-renders bounded DOT objects with real SVG circles` at test line 304, which asserted `expect(html).toContain("Dot")` although the actual rendered page uses the abbreviation `DOT` and lower-case `dots`. Output confirmed real `<svg>`, `<circle>`, semantic scene accessibility label, and stable overview data.
+- Full regression: **202 files passed, 1 file failed**; **3,367 passed, 1 failed, 2 skipped**. All previous test suites passed.
+- `npx tsc --noEmit` **passed**.
+- `npm run lint` produced **0 errors and 1 warning** for the unused `MODES` constant in `components/AjDotPerformanceLab.tsx`.
+- `npm run build` **passed** on Next.js 16.3.5, including the prerendered `/aj-preview` route. Git tree clean.
+- Existing future Vite native config-loader warning was nonfatal; unrelated to the AJ failure.
+
+Corrective patches on AJ branch only:
+
+1. Test assertion updated to the **actual, semantically useful** SVG accessibility label: `aria-label="Curvature-aware DOT scene: Rocket"`. Renderer rendering semantics untouched.
+2. Removed unused `MODES` constant from AJ preview component. There is no functional behavior change.
+
+**Current disposition:** This is a **provisional source fix**, not yet a verification pass. Rerun the single test, lint, full suite and build before accepting AJ. Do not claim 27/27 or 3,368 passing until observed on Windows. AH/AI and provider/native transport code remain unchanged.
