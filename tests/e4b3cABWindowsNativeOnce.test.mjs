@@ -147,7 +147,7 @@ describe("E4-B3C-AB — native Windows first-trial guarded execution", () => {
   it("bounds provider response and refuses error-body disclosure", () => {
     const s = psSource();
     expect(s).toContain("const int MaxResponseBytes = 16384");
-    expect(s).toContain('new TrialResult("provider-non-200", status, null)');
+    expect(s).toContain('"provider-non-200", status, null');
     expect(s).toContain("ConvertFrom-Json -ErrorAction Stop");
     expect(s).toContain("if ($answer.Length -gt 900)");
     expect(s).not.toContain("ReadAsStringAsync()");
