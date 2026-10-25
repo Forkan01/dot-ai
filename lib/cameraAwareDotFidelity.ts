@@ -225,13 +225,17 @@ export function aiCameraForFocus(
   // Use highest-detail bounds for the same camera center across tiers.
   const b = aiPartBounds(part);
   const { width, height } = bundle.recipe.viewport;
-  const maxZoom = state.phase === "deep" ? 3.15 : 2.05;
-  const framing = state.phase === "deep" ? 0.70 : 0.82;
-  const zoom = Math.max(1, Math.min(
-    maxZoom,
-    width * framing / b.width,
-    height * framing / b.height
+  const focusZoom = Math.max(1, Math.min(
+    2.05, width * 0.82 / b.width, height * 0.82 / b.height
   ));
+  // Deep Inspection must never zoom OUT from Object Focus, including for
+  // wide parts such as an entire neural-network connections layer.
+  const deepTarget = Math.min(
+    3.15, width * 0.70 / b.width, height * 0.70 / b.height
+  );
+  const zoom = state.phase === "deep"
+    ? Math.min(3.15, Math.max(focusZoom * 1.2, deepTarget))
+    : focusZoom;
   return {
     x: width / 2 - b.centerX * zoom,
     y: height / 2 - b.centerY * zoom,
