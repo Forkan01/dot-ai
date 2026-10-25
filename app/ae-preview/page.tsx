@@ -11,7 +11,7 @@ import "./ae-preview.css";
 /**
  * E4-B3C-AE isolated Explore object-inspection pilot.
  * The only data input is the accepted synthetic AC Gemini fixture.
- * No AB LiveOnce execution, credential access, fetch, project mutation,
+ * No live-provider execution, credential access, fetch, project mutation,
  * new scene schema or app-route rewrite.
  */
 export const metadata: Metadata = {
