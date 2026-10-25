@@ -1,0 +1,13 @@
+/* AE-only motion/accessibility treatment. No global DOT workspace changes. */
+.ae-view .ae-flow-particle {
+  filter: drop-shadow(0 0 5px currentColor);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ae-view .ae-flow-particle {
+    display: none;
+  }
+  .ae-view .transition-colors,
+  .ae-view .transition-opacity {
+    transition-duration: 0ms !important;
+  }
+}
