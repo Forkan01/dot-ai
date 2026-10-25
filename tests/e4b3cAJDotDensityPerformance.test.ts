@@ -301,7 +301,7 @@ describe("E4-B3C-AJ — curvature-aware, nested budgeted DOT scenes", () => {
     const html=renderToStaticMarkup(createElement(AjDotPerformanceLab));
     expect(html).toContain("<svg");
     expect(html).toContain("<circle");
-    expect(html).toContain("Dot");
+    expect(html).toContain('aria-label="Curvature-aware DOT scene: Rocket"');
     expect(html).toContain('data-aj-camera="overview"');
     expect(html).toContain('data-aj-tier="skeleton"');
     expect(html).toContain('data-aj-count=');
