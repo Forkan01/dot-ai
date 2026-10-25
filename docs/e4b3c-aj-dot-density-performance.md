@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-aj-dot-density-performance`
 **Parent/frozen baseline:** AI Windows functional acceptance and Rocket-hull Deep Inspect review, commit `da0b22717335570acc8c4430870e3d6cacfcb0b1`.
-**Status:** First Windows run found one incorrect case-sensitive SSR text assertion and one unused constant lint warning; both received targeted AJ-only corrective commits. TypeScript/build passed; 26/27 AJ tests and 3,367/3,370 full-suite tests passed on the first run. **Post-fix Windows regression and visual browser acceptance PENDING.** No Gemini request or accepted DOT application source change.
+**Status:** Post-fix Windows automated verification PASSED on October 25, 2026: 27/27 AJ tests, 203/203 test files, 3,368 passing and 2 skipped; TypeScript/lint/build green, `/aj-preview` built as static route and Git clean. **Browser visual acceptance, mobile, accessibility, and measured performance still PENDING.** Prior accepted DOT code and Gemini transport remain frozen.
 
 ## Goal
 
@@ -111,3 +111,24 @@ Corrective patches on AJ branch only:
 2. Removed unused `MODES` constant from AJ preview component. There is no functional behavior change.
 
 **Current disposition:** This is a **provisional source fix**, not yet a verification pass. Rerun the single test, lint, full suite and build before accepting AJ. Do not claim 27/27 or 3,368 passing until observed on Windows. AH/AI and provider/native transport code remain unchanged.
+
+
+## Post-fix Windows verification acceptance — October 25, 2026
+
+After the AJ-only corrective patch, the user provided a fresh PowerShell log showing the full Windows verification succeeded:
+
+| Check | Observed user log |
+| --- | --- |
+| Branch and fast-forward | `feature/e4b3c-aj-dot-density-performance` pulled `6d9fc55..3e55fcc`; clean worktree after verification |
+| Targeted AJ Vitest | **27 / 27 passed**, 1 file passed |
+| Whole project Vitest | **203 / 203 files passed; 3,368 passed, 2 skipped** (3,370 total) |
+| TypeScript | `npx tsc --noEmit` returned successfully |
+| ESLint | `npm run lint` returned with **no errors and no warnings** |
+| Production build | Next.js **16.3.5**, compilation, TypeScript, prerendering **15/15 static pages** and finalization succeeded; route list contains `○ /aj-preview` |
+| Git | Tracking origin, **nothing to commit, working tree clean** |
+
+The original case-sensitive assertion mismatch and unused constant warning are resolved. An unrelated advisory notice concerning Vitest/Vite future `configLoader: 'native'` compatibility continues to appear but does not affect these results.
+
+**Acceptance decision:** AJ's offline *automated functional baseline* is **PASSED and frozen**. Do **not** infer real browser visual quality, frame-rate improvement or mobile hardware performance from the tests. The full AJ release/design acceptance is still pending explicit user review of the local `http://127.0.0.1:3000/aj-preview` page, with a Desktop versus Mobile Deep Inspect comparison and a check that highlighted contours remain readable.
+
+**Remaining QA:** deep-inspect Rocket hull for Desktop and Mobile budgets; comparison of dot count/readability; interactive modes and transition quality; Flower/Ringed planet/Neural network checks; accessibility, reduced-motion and measured performance on real hardware. No further source changes or Gemini requests have been made for this acceptance documentation.
