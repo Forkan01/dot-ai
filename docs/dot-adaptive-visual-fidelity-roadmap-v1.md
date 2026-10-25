@@ -75,13 +75,13 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 
 ## AJ milestone implementation status — October 25, 2026
 
-**E4-B3C-AJ — Adaptive Dot Density & Performance** is implemented as a new isolated **offline** preview on branch `feature/e4b3c-aj-dot-density-performance`, pending Windows tests and visual browser acceptance. Previous E4-B3C-AF–AI code and the actual student Explore/Infographic engines remain frozen. See `docs/e4b3c-aj-dot-density-performance.md`.
+**E4-B3C-AJ — Adaptive Dot Density & Performance** is implemented as a new isolated **offline** preview on branch `feature/e4b3c-aj-dot-density-performance`. **Windows automated verification passed** on October 25, 2026 (27/27 AJ tests, 203/203 test files, 3,368 passing, 2 skipped, clean TypeScript/lint/build and Git); **visual browser acceptance remains pending**. Previous E4-B3C-AF–AI code and the actual student Explore/Infographic engines remain frozen. See `docs/e4b3c-aj-dot-density-performance.md`.
 
 - Uses one deterministic, curvature-weighted master sample per independently authored semantic path, with preserved sharp corners, endpoint anchors and progressive nested subsets at three fidelity levels.
 - Provides strict per-active-scene DOT caps: Desktop 3,600, Balanced 2,000 and Mobile 1,100, with automatic selection from viewport width and manual quality comparison controls. These are **render quality limits, not proven frame-rate benchmarks**.
 - Reuses AI's accepted semantic camera for part focus, but improves transitions by retaining shared dot coordinates and keeping at most two SVG fidelity layers mounted during crossfade.
 - Replaces the normal selected-part rectangular outline with a contour-based highlight while retaining visible keyboard focus and increasing the readability of nonselected contextual objects.
-- Includes a responsive preview, reduced-motion styling and **27** focused offline regression tests; actual Windows results, mobile accessibility tests, browser screenshots and performance measurements are pending.
+- Includes a responsive preview, reduced-motion styling and **27/27 passed** focused offline regression tests; all Windows functional gates passed. Mobile accessibility tests, browser screenshots and performance measurements remain pending.
 
 **Integration gate remains unchanged:** Do not automatically promote AJ into `/explore` or saved scene schemas. Do not make further Gemini requests under the consumed previous one-shot authorization. Later production integration requires explicit approval and validation on low-end hardware.
 
