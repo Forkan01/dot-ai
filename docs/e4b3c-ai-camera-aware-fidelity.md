@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ai-camera-aware-fidelity`
 **Frozen parent:** AH desktop gallery visual acceptance and fidelity roadmap, commit `082af90f1359850de6109f7f0203474a6c050471`.
-**Status:** Isolated implementation committed, awaiting user's Windows tests and browser visual QA. No live Gemini request or production integration authorized.
+**Status:** Windows functional verification PASSED October 25, 2026: 25/25 AI focused tests, all 202/202 test files, 3,341 passing and 2 skipped; TypeScript/lint/build green, `/ai-preview` HTTP 200, clean Git. User-supplied Rocket-hull Deep Inspect screenshot confirms the high-detail visual state at 1.58× and 598 DOT points. Full cross-tier motion, mobile, keyboard and reduced-motion manual QA remain outstanding. Frozen source; no provider request or production integration authorized.
 
 ## Purpose
 
@@ -84,3 +84,27 @@ Functional acceptance requires all tests/typecheck/lint/build green, UI renderin
 After AI is accepted, follow the approved roadmap with AJ density/performance tuning and eventual integration into the **real Explore Mode**. Consider contrast, node-edge clutter and low-end devices. Do not treat these prototypes as production-ready until product integration and browser visual checks are completed.
 
 **API consent boundary:** No new Gemini request is required, authorized or dispatched. Do not reuse the already consumed one-shot live-provider authorization.
+
+
+## AI Windows verification and Rocket Deep Inspect visual review — October 25, 2026
+
+The user supplied a complete PowerShell verification run and desktop Chrome screenshot at `/ai-preview`. This is grounded evidence for passing offline source checks plus one visible Deep Inspect state. It does not by itself prove every animation frame or keyboard/mobile mode.
+
+| Verification | User-observed result |
+| --- | --- |
+| Git | Branch `feature/e4b3c-ai-camera-aware-fidelity`, tracking origin, clean working tree |
+| AI focused tests | **25 of 25 passed** |
+| Full regression | **202 of 202 files passed; 3,341 passed + 2 skipped** (3,343 total) |
+| TypeScript | `npx tsc --noEmit` passed |
+| ESLint | `npm run lint` passed |
+| Production build | Next.js 16.3.5 build succeeded; 14/14 static pages, including `○ /ai-preview` |
+| Local preview | `GET /ai-preview` returned HTTP **200** from loopback address `127.0.0.1:3000` |
+| Vite warning | Nonfatal native-config-loader future compatibility notice, not a regression failure |
+
+**Screenshot:** UI label reads `DEEP INSPECT · DOT ILLUSTRATION`, **Rocket hull** selected, **598 dots at 1.58× zoom**. Enlarged turquoise rocket-hull outline and dots are visible; its blue window and yellow fins appear dimmed while the right-hand inspector retains the authored hull teaching description and mode details. `Back to object focus` and `Return to overview` remain available.
+
+**Visual refinement candidate:** conspicuous bright vertical strokes on either side of the large hull look consistent with the selected part's rectangular SVG hitbox/selection border, which may compete with the object's true dotted contour. Review whether a contour-following halo or subtler perimeter would improve visual teaching clarity; do not alter accepted AI source under this documentation-only acceptance.
+
+**Additional manual visual QA still open:** compare Overview 1×, Focus and Deep in successive screenshots or during live interaction; inspect switching selected parts; test Flower, Ringed planet and Neural network camera framing; mobile width near 390px; Tab/Enter/Space keyboard focus; reduced-motion preference; effects of high zoom on clipping/contrast; perception of layer crossfade versus abrupt point discontinuity. The automated checks support the intended transitions, but cannot certify those user-perceived effects.
+
+**Disposition:** Accept and freeze AI's **offline functional milestone** and this first Rocket-hull Deep Inspect screenshot, while keeping comprehensive visual/accessibility and performance signoff pending. No change to accepted AF/AG/AH, API handlers, native Gemini transport or one-time authorization. This evidence update is documentation only. The next planned milestone is AJ density/performance tuning, gated by a new user approval.
