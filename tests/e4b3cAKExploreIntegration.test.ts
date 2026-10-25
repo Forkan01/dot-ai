@@ -4,7 +4,6 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import ExplorePage from "@/app/explore/page";
-import StudentExplore from "@/components/StudentExplore";
 import AkStudentAdaptiveExplore from "@/components/AkStudentAdaptiveExplore";
 import { ahRecipeById, AH_SEMANTIC_RECIPE_CATALOG } from "@/lib/semanticDotRecipeCatalog";
 import {
@@ -83,7 +82,7 @@ describe("E4-B3C-AK — opt-in adaptive fidelity inside student Explore", () => 
     const html=renderToStaticMarkup(adaptive());
     expect(html).toContain("<svg");
     expect(html).toContain("<circle");
-    expect(html).toContain("<path");
+    expect(html).toContain("<rect");
     expect(html).toContain("Interactive DOT illustration: Rocket");
     expect(html).not.toContain("<img");
   });
@@ -187,7 +186,7 @@ describe("E4-B3C-AK — opt-in adaptive fidelity inside student Explore", () => 
     const html=renderToStaticMarkup(adaptive());
     expect(html).toContain("DOT object inspector");
     expect(html).toContain('aria-live="polite"');
-    expect(html).toContain("illustrative diagram");
+    expect(html).toContain("Nothing is saved or sent to Gemini");
   });
 
   it("stacks at narrow widths and retains navigation controls and depth buttons", () => {
