@@ -1,0 +1,66 @@
+# DOT AI — Adaptive Visual Fidelity Roadmap v1
+
+**Approved design direction:** October 25, 2026
+**Owner decision:** Use a recognizable, structured **2D educational illustration** aesthetic built from DOT primitives. Do not replace DOT with photorealistic raster images; keep geometry editable, inspectable, animatable and identifiable at deep zoom.
+**Anchor milestone:** E4-B3C-AG, based on the functionally accepted AF offline Explore focus/inspection (`10122e33c7af6df24e4fa92adb95877e49cea9bf`).
+**Plan status:** This document records a product decision and staged implementation plan. Each future integration step still requires review/approval. The AG implementation is prepared but Windows acceptance pending.
+
+## The design rule
+
+> **At a glance, a clean educational object. On inspection, visibly built from dots.**
+
+This resolves the user's observation that sparse outlines are excellent for explaining DOT structure but can look too diagrammatic to immediately recognize a leaf, water droplet, flower, rocket or molecule. We favor **semantic 2D clarity**, not photographic realism, blur, or brute-force increases in dot count.
+
+## Rendering tiers
+
+| Fidelity level | Typical product context | Visual treatment |
+| --- | --- | --- |
+| **1. Dot Skeleton** | Introduction, object anatomy/structure, initial construction | Sparse original DOT particles; explicit dot ownership; no fictional connecting lines |
+| **2. Dot Stroke** | Normal Explore focus, motion explanation | Medium-density, arc-length-spaced DOT particles arranged on intentionally authored contour/structure paths, with optional fine contour stroke |
+| **3. Dot Illustration** | Deep inspection, more advanced Explore, polished teaching visuals | Denser dots only where informative, clean silhouette, coherent semantic subparts (e.g., veins/stem), restrained fill hints, not a flat image |
+
+**Adaptive rather than indiscriminate:** Dot spacing and size may vary with viewing distance, learning intent, object semantics, path role (outer contour vs internal structure vs subtle detail), device capability and accessibility. Do not globally multiply particles without a purpose. The shape's important contours must remain readable at normal scale; its individual dots must remain visible at focus/deep zoom.
+
+## Technical contract and guardrails
+
+- **Semantic object first:** Keep object IDs, educational roles, scene transforms, graph relationships, teaching state and animation ownership independent of chosen rendering style.
+- **Topology-aware geometry:** Store contours, stems, veins, branches and molecule bonds as separate path segments. NEVER draw one connecting polyline through an unordered flat list of particle coordinates.
+- **Deterministic rendering:** Structured primitives generate dots reproducibly, from defined contours and sample spacing, without a second AI request or a raster intermediate. The pilot uses authored Bezier curves, rings and lines.
+- **Backwards compatible:** Existing E1/AD/AE/AF validated scenes and DOT particle APIs continue to function unchanged. New fidelity metadata must have a stable fallback to the existing renderer and preserve selection, animation and undo behavior.
+- **Performance budgets:** Per-object point caps, finite-coordinate validation, density calibration based on need, viewport and focus. Retain responsiveness on modest computers and phones; higher fidelity is not necessarily best at every zoom.
+- **Educational integrity:** Complex objects should be instantly identifiable and scientifically labeled. High-detail diagrams may show subparts, but avoid pretending a 2D icon is an anatomical cross-section, exact molecular structure or dynamic physical simulation.
+- **Access and motion:** Labeled object controls and keyboard navigation must survive style changes. Reduced-motion setting should preserve meaning even if animated dots are disabled.
+- **Safety:** Untrusted AI never supplies arbitrary SVG/HTML/scripts. Geometry is generated from validated structured shapes. Do not access Google credentials, make further Gemini requests, or enable hidden billing in visual-fidelity work.
+
+## Staged implementation from current baseline
+
+| Milestone | Scope | Acceptance gate |
+| --- | --- | --- |
+| **AG — Visual Fidelity Foundation** (now) | Pure reusable topology-aware paths and arc-length resampling; Dot Skeleton / Dot Stroke / Dot Illustration; safe caps; leaf blade/vein detail; seven curated photosynthesis glyphs; offline compare route `/ag-preview` | Local typecheck, ESLint, complete regression, screenshot at 100% zoom and visual inspection across modes; accepted AF remains untouched |
+| **AH — Semantic Rendering Recipes** (planned) | General recipe schema for reusable contours/regions/subparts, reusable icons beyond photosynthesis, including rocket, planets, neural networks | Backward-compatible contract, importer/validator, design preview and tests |
+| **AI — Camera-Aware Fidelity / Level of Detail** (planned) | Automatically change style as learner enters Overview → Focus → Deep Inspect, smooth transitions without dot jumping; preserve semantic object identity/selection | Stable transitions with AF camera, efficient memory, static/reduced-motion fallback, object reachability |
+| **AJ — Density & Performance Tuning** (planned) | Curvature/detail-aware spacing, adaptive performance bounds, caching, low-memory/mobile fallback, pixel-scale density QA | Browser QA at 100%, mobile, keyboard, slow/older hardware, objective particle counts |
+| **AK — Infographic Fidelity & Teaching Themes** (planned) | Clean infographic presentation of same semantic objects; diagram clarity at smaller sizes, palette/contrast, accessible labels | Readability, zoom, long content, connector routing, semantic object consistency |
+| **AL — Safe AI Visual Planning** (planned) | AI proposes validated semantic visual recipes from natural-language topics, review/approve before rendering; support broader lessons | No arbitrary executable markup, robust validation, offline evaluations and separate fresh approval for any billable request |
+
+## Explicit AG scope and limitations
+
+AG implements a **limited v1 experiment**, not yet the mature adaptive scene renderer:
+
+- A pure `lib/dotVisualFidelity.ts` compiles existing accepted photo-glyph identities to three read-only fidelity alternatives, using **separately authored geometry** and fixed per-mode point spacing; it does not yet estimate curvature or vary density continuously with camera distance.
+- The illustrative leaf uses two curved blade contours, original dot-style stem and veins, secondary detail strokes, and optional sparse interior point fill. Other glyphs use meaningful contours/rings/droplet/bonds/roots; this does not certify biological drawing fidelity of all future objects.
+- A standalone `/ag-preview` React gallery lets the learner compare styles on the same semantic object. It does **not** modify `/explore`, AF's camera, saved project structures, or the live Gemini transport.
+- A visual sample is not the same as a production-quality adaptive teaching renderer. A follow-up milestone must connect the accepted style engine to the primary Explore UI, with explicit approval.
+
+## Evaluation criteria
+
+1. **Recognition:** At 100% zoom, can an unfamiliar learner distinguish the sun, leaf, roots, water, CO₂, oxygen and symbolic sugar without reading all labels?
+2. **DOT identity:** At focus/deep zoom, are the points clearly inspectable as the object's construction medium?
+3. **Contour correctness:** No unexpected strokes between separate leaf blades, roots, atoms, or unrelated objects; dot paths do not cross text panels.
+4. **Meaningful density:** More detail should reveal actual structure, not simply increase computational cost; each tier has bounded dot counts.
+5. **Semantic stability:** Same object ID and teaching data across all tiers; no manual scene mutation or provider calls just to change rendering mode.
+6. **Practical rendering:** No clipped shapes at regular zoom, reasonable desktop/mobile readability and graceful reduced-motion behavior.
+
+## Change-control rule
+
+Do not modify previously accepted DOT development source unless the user separately approves a specific integration. AG begins as new files on a new feature branch. Tests and screenshots establish whether it is ready to become a reusable rendering subsystem.
