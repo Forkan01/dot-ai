@@ -158,7 +158,7 @@ describe("E4-B3C-AC — offline Gemini text to DOT Explore and Infographic", () 
     const o = Object.defineProperty({}, "candidates", { get: getter });
     expect(() => extractGeminiTeachingText(o)).toThrow();
     expect(getter).not.toHaveBeenCalled();
-    const e = source() as Record<string, unknown>;
+    const e = source() as unknown as Record<string, unknown>;
     const metadata = vi.fn(() => { throw Error("METADATA RAN"); });
     Object.defineProperty(e, "unusedMetadata", { get: metadata });
     // Top-level getters must be rejected, never evaluated.
