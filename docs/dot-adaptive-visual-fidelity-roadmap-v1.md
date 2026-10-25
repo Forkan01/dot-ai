@@ -85,6 +85,16 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 
 **Integration gate remains unchanged:** Do not automatically promote AJ into `/explore` or saved scene schemas. Do not make further Gemini requests under the consumed previous one-shot authorization. Later production integration requires explicit approval and validation on low-end hardware.
 
+## AK milestone implementation status — October 25, 2026
+
+**AK — Opt-In Adaptive Fidelity Integration for Student Explore** now implements a first **route-level** production-path integration on `feature/e4b3c-ak-explore-adaptive-integration`; local Windows verification and browser screenshots remain pending. It does not claim to have rewritten or integrated AJ into the old `SolarSystemCanvas` rendering loops.
+
+- The established `/explore` default continues to render the **original StudentExplore** (Sun/Earth and circuit lessons). Only an exact explicit `/explore?experience=adaptive` opt-in mounts the new student-facing AH/AI/AJ adaptive DOT visual learning experience. Each mode provides a direct link to the other.
+- Four curated semantic recipes are available through the real student navigation and `/explore` route, with the accepted AJ device budgets, AI focus camera and depth-aware LOD plus contour-based selection.
+- Existing scene schema, approved visual move/undo, editor, provider adapter, transport and previous AF–AJ implementation files are untouched. The only intentional old application-file edit is the small `app/explore/page.tsx` route entry point; all other functional AK code is added separately.
+- **23 new offline regression tests** check classic route preservation, opt-in allowlist, semantic identity, camera and rendering bounds, responsive and keyboard controls, no network calls and no accidental scene mutation. Await Windows regression and real browser review before acceptance.
+- **Further integration remains future and separately approval-gated:** adapt historical Explore scene objects to semantic recipes and optimize the existing `SolarSystemCanvas` pipeline, instead of indefinitely keeping two scene systems. Do not silently replace the classic renderer.
+
 ## Evaluation criteria
 
 1. **Recognition:** At 100% zoom, can an unfamiliar learner distinguish the sun, leaf, roots, water, CO₂, oxygen and symbolic sugar without reading all labels?
