@@ -264,12 +264,20 @@ namespace DotAiAmB
   $outputPath = Join-Path ([IO.Path]::GetTempPath()) ('dot-am-b-untrusted-' + [guid]::NewGuid().ToString('N') + '.json')
   [IO.File]::WriteAllText($outputPath,$text,(New-Object System.Text.UTF8Encoding($false)))
   $usage = $envelope.usageMetadata
+  $promptTokens = $null
+  $outputTokens = $null
+  $totalTokens = $null
+  if ($null -ne $usage) {
+    $promptTokens = $usage.promptTokenCount
+    $outputTokens = $usage.candidatesTokenCount
+    $totalTokens = $usage.totalTokenCount
+  }
   $receipt = [ordered]@{
     stage='E4-B3C-AM-B'; status='provider-200-json-untrusted'
     httpStatus=200; model='gemini-3.5-flash-lite'
-    promptTokens=if($usage){$usage.promptTokenCount}else{$null}
-    outputTokens=if($usage){$usage.candidatesTokenCount}else{$null}
-    totalTokens=if($usage){$usage.totalTokenCount}else{$null}
+    promptTokens=$promptTokens
+    outputTokens=$outputTokens
+    totalTokens=$totalTokens
     savedUntrustedJsonPath=$outputPath
     fullAmValidationPerformed=$false; sceneSaved=$false
     retryAllowed=$false; durableOneUse=$false
