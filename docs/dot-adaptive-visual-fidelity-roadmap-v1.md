@@ -44,12 +44,13 @@ This resolves the user's observation that sparse outlines are excellent for expl
 
 | Milestone | Scope | Acceptance gate |
 | --- | --- | --- |
-| **AG — Visual Fidelity Foundation** (now) | Pure reusable topology-aware paths and arc-length resampling; Dot Skeleton / Dot Stroke / Dot Illustration; safe caps; leaf blade/vein detail; seven curated photosynthesis glyphs; offline compare route `/ag-preview` | Local typecheck, ESLint, complete regression, screenshot at 100% zoom and visual inspection across modes; accepted AF remains untouched |
-| **AH — Semantic Rendering Recipes** (planned) | General recipe schema for reusable contours/regions/subparts, reusable icons beyond photosynthesis, including rocket, planets, neural networks | Backward-compatible contract, importer/validator, design preview and tests |
-| **AI — Camera-Aware Fidelity / Level of Detail** (planned) | Automatically change style as learner enters Overview → Focus → Deep Inspect, smooth transitions without dot jumping; preserve semantic object identity/selection | Stable transitions with AF camera, efficient memory, static/reduced-motion fallback, object reachability |
-| **AJ — Density & Performance Tuning** (planned) | Curvature/detail-aware spacing, adaptive performance bounds, caching, low-memory/mobile fallback, pixel-scale density QA | Browser QA at 100%, mobile, keyboard, slow/older hardware, objective particle counts |
-| **AK — Infographic Fidelity & Teaching Themes** (planned) | Clean infographic presentation of same semantic objects; diagram clarity at smaller sizes, palette/contrast, accessible labels | Readability, zoom, long content, connector routing, semantic object consistency |
-| **AL — Safe AI Visual Planning** (planned) | AI proposes validated semantic visual recipes from natural-language topics, review/approve before rendering; support broader lessons | No arbitrary executable markup, robust validation, offline evaluations and separate fresh approval for any billable request |
+| **AG — Visual Fidelity Foundation** (accepted) | Topology-aware points and three fidelity modes, read-only leaf pilot | Functional and leaf desktop visual QA passed; additional release QA tracked separately |
+| **AH — Semantic Rendering Recipes** (accepted) | Versioned semantic recipe compiler, Rocket, Planet, Flower, Neural network | Offline regression and four representative desktop illustrations reviewed; accessibility/hardware QA pending |
+| **AI — Camera-Aware Fidelity** (accepted functionally) | Discrete Overview → Focus → Deep inspect camera and detail with semantic identity | Full offline tests and first Rocket Deep Inspect screenshot passed; further browser QA open |
+| **AJ — Density & Performance Tuning** (accepted visual baseline) | Curvature-aware shared sample lattice, presets, contour highlight | 3,368-test regression and Rocket Desktop/Mobile comparison accepted; measured FPS not established |
+| **AK — Opt-In Adaptive Explore Integration** (implemented; pending Windows QA) | New student-facing curated adaptive view reachable inside `/explore`, while preserving classic lessons | Legacy/default route and opt-in checks, full regression/build, desktop/mobile screenshots, no provider or scene mutation |
+| **AL — Infographic Fidelity & Teaching Themes** (planned) | Clean infographic presentation of same semantic objects; diagram clarity at smaller sizes, palette/contrast, accessible labels | Readability, zoom, long content, connector routing, semantic object consistency |
+| **AM — Safe AI Visual Planning** (planned) | AI proposes validated semantic visual recipes from natural-language topics, review/approve before rendering; support broader lessons | No arbitrary executable markup, robust validation, offline evaluations and separate fresh approval for any billable request |
 
 ## Explicit AG scope and limitations
 
