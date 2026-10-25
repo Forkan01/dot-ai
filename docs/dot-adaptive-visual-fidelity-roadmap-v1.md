@@ -60,6 +60,19 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 - A standalone `/ag-preview` React gallery lets the learner compare styles on the same semantic object. It does **not** modify `/explore`, AF's camera, saved project structures, or the live Gemini transport.
 - A visual sample is not the same as a production-quality adaptive teaching renderer. A follow-up milestone must connect the accepted style engine to the primary Explore UI, with explicit approval.
 
+## AI milestone implementation status (October 25, 2026)
+
+**E4-B3C-AI — Camera-Aware Adaptive DOT Fidelity** is implemented as a **new isolated offline preview** on branch `feature/e4b3c-ai-camera-aware-fidelity`; **Windows tests and browser visual acceptance are still pending**. The prototype composes AF-style camera positioning and AG/AH semantic visual tiers via a pure state model, without changing the accepted AF camera, AG renderer, AH schema, main Explore UI or Gemini transport.
+
+- Overview → Skeleton at 1×; selecting any named AH object part → Dot Stroke and centered camera; Deep Inspect → Dot Illustration and closer camera.
+- Maintains stable part IDs and curated teaching text across all tiers; precompiled DOM layers crossfade without rerunning model APIs or mutating scenes.
+- Explicit keyboard controls, labeled fallback buttons, mobile-stacked inspector and `prefers-reduced-motion` fallback.
+- Guarantees deep zoom is closer than focus even when a part spans most of the scene. Zoom caps and the same detailed geometry bounds drive all camera centers.
+- This is **discrete focus-state level of detail**, not continuous camera-distance-driven sampling or an arbitrary AI-generated recipe pipeline.
+- Before acceptance, require full Windows regression, build, browser shots in all three tiers, and verify source-only changes are limited to new AI files plus this roadmap note.
+
+**Next, after acceptance:** AJ covers density/performance tuning; future explicit approval is still required to integrate camera-aware fidelity into the primary student Explore workspace. Any renewed Gemini call requires a fresh one-request authorization.
+
 ## Evaluation criteria
 
 1. **Recognition:** At 100% zoom, can an unfamiliar learner distinguish the sun, leaf, roots, water, CO₂, oxygen and symbolic sugar without reading all labels?
