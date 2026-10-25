@@ -6,7 +6,7 @@ import {
 } from "@/lib/semanticDotRecipeCatalog";
 import {
   compileAhSemanticRecipe,
-  type AhCompiledPath, type AhCompiledRecipe,
+  type AhCompiledPath,
 } from "@/lib/semanticDotRecipes";
 import type { DotFidelityMode, Point } from "@/lib/dotVisualFidelity";
 
@@ -111,7 +111,7 @@ export default function AhSemanticDotGallery() {
               {compiled.dotCount.toLocaleString("en-US")} dots
             </span>
           </div>
-          <svg role="img"
+          <svg role="group"
             aria-label={compiled.label+" in "+mode+" mode, with "+compiled.parts.length+" named semantic parts"}
             viewBox={"0 0 "+compiled.viewport.width+" "+compiled.viewport.height}
             className="mt-5 aspect-[4/3] w-full rounded-2xl border border-emerald-950 bg-[#061416]">
