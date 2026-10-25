@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   validateAhSemanticRecipe, compileAhSemanticRecipe,
-  type AhSemanticRecipeV1,
 } from "@/lib/semanticDotRecipes";
 import {
   AH_SEMANTIC_RECIPE_CATALOG, ahRecipeById,
@@ -16,7 +15,6 @@ const files = () => readFileSync(resolve(process.cwd(),
   "components/AhSemanticDotGallery.tsx"), "utf8");
 const fixture = (id = "learning-rocket") => ahRecipeById(id);
 const all = AH_SEMANTIC_RECIPE_CATALOG;
-const copy = (data:unknown) => structuredClone(data);
 const modes = ["skeleton","dot-stroke","dot-illustration"] as const;
 
 describe("E4-B3C-AH — validated, reusable semantic DOT rendering recipes", () => {
