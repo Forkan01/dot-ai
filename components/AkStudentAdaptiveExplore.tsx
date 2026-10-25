@@ -168,7 +168,7 @@ export default function AkStudentAdaptiveExplore() {
                   <g data-ak-tier={mode} aria-hidden="true" pointerEvents="none">
                     {visual.parts.map(part=>(
                       <g key={part.id}
-                        opacity={selected&&selected.id!==part.id?.46:1}>
+                        opacity={selected && selected.id !== part.id ? 0.46 : 1}>
                         {part.fillRegions.map((region,i)=>(
                           <path key={"fill-"+i} d={pathD(region,true)}
                             fill={part.color} fillOpacity=".10"/>
@@ -178,15 +178,15 @@ export default function AkStudentAdaptiveExplore() {
                             d={pathD(path.points,path.closed)}
                             fill="none" stroke={path.color}
                             strokeOpacity={visual.strokeOpacity*
-                              (path.role==="detail"?.65:1)}
-                            strokeWidth={path.role==="contour"?1.2:.8}
+                              (path.role === "detail" ? 0.65 : 1)}
+                            strokeWidth={path.role === "contour" ? 1.2 : 0.8}
                             strokeLinejoin="round" strokeLinecap="round"/>
                         ))}
                         {part.dots.map((dot,i)=>(
                           <circle key={i} cx={dot.x} cy={dot.y}
-                            r={dot.role==="fill"?.7:visual.dotRadius}
+                            r={dot.role === "fill" ? 0.7 : visual.dotRadius}
                             fill={part.color}
-                            opacity={dot.role==="fill"?.32:1}/>
+                            opacity={dot.role === "fill" ? 0.32 : 1}/>
                         ))}
                       </g>
                     ))}
