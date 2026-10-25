@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent } from "react";
 import { ahRecipeById, AH_SEMANTIC_RECIPE_CATALOG } from "@/lib/semanticDotRecipeCatalog";
 import type { AhCompiledPath } from "@/lib/semanticDotRecipes";
@@ -16,6 +16,27 @@ import {
 } from "@/lib/optimizedDotDensity";
 
 type DeviceChoice = AjDeviceProfile | "auto";
+
+function readViewportProfile(): AjDeviceProfile {
+  if (window.matchMedia("(max-width: 620px)").matches) return "mobile";
+  if (window.matchMedia("(min-width: 1150px)").matches) return "desktop";
+  return "balanced";
+}
+
+function subscribeViewport(onChange: () => void): () => void {
+  const mobile = window.matchMedia("(max-width: 620px)");
+  const desktop = window.matchMedia("(min-width: 1150px)");
+  mobile.addEventListener("change", onChange);
+  desktop.addEventListener("change", onChange);
+  return () => {
+    mobile.removeEventListener("change", onChange);
+    desktop.removeEventListener("change", onChange);
+  };
+}
+
+function serverViewportProfile(): AjDeviceProfile {
+  return "balanced";
+}
 const MODES: readonly DotFidelityMode[] = [
   "skeleton", "dot-stroke", "dot-illustration",
 ];
@@ -66,23 +87,10 @@ export default function AjDotPerformanceLab() {
   const [recipeId, setRecipeId] = useState("learning-rocket");
   const [focus, setFocus] = useState(aiInitialFocus);
   const [deviceChoice, setDeviceChoice] = useState<DeviceChoice>("auto");
-  const [viewportProfile, setViewportProfile] = useState<AjDeviceProfile>("balanced");
+  const viewportProfile = useSyncExternalStore(
+    subscribeViewport, readViewportProfile, serverViewportProfile
+  );
   const [outgoingMode, setOutgoingMode] = useState<DotFidelityMode | null>(null);
-
-  useEffect(() => {
-    const mobile = window.matchMedia("(max-width: 620px)");
-    const desktop = window.matchMedia("(min-width: 1150px)");
-    const update = () => setViewportProfile(
-      mobile.matches ? "mobile" : desktop.matches ? "desktop" : "balanced"
-    );
-    update();
-    mobile.addEventListener("change", update);
-    desktop.addEventListener("change", update);
-    return () => {
-      mobile.removeEventListener("change", update);
-      desktop.removeEventListener("change", update);
-    };
-  }, []);
 
   const profile = deviceChoice === "auto" ? viewportProfile : deviceChoice;
   const recipe = useMemo(() => ahRecipeById(recipeId), [recipeId]);
