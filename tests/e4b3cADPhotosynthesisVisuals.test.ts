@@ -5,7 +5,6 @@ import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import {
   buildPhotosynthesisVisualStory, type PhotosynthesisConcept,
-  type PhotosynthesisStage,
 } from "@/lib/photosynthesisDotVisuals";
 import {
   previewGeminiAsDotLessons, acSyntheticPhotosynthesisEnvelope,
