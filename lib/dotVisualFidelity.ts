@@ -243,7 +243,7 @@ export function buildDotFidelityView(glyph: PhotosynthesisGlyph,
   let dots:DotFidelityDot[];
   if(mode==="skeleton") {
     // Existing accepted source DOT points; no fictitious stroke topology.
-    dots=glyph.dots.filter((_,i)=>i%2===0).map(q=>({
+    dots=glyph.dots.filter((_,i)=>i%3===0).map(q=>({
       x:q.x,y:q.y,role:"outline" as const,
     }));
   } else {
