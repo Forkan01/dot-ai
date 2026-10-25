@@ -37,9 +37,6 @@ function subscribeViewport(onChange: () => void): () => void {
 function serverViewportProfile(): AjDeviceProfile {
   return "balanced";
 }
-const MODES: readonly DotFidelityMode[] = [
-  "skeleton", "dot-stroke", "dot-illustration",
-];
 
 function svgPath(points: readonly Point[], closed: boolean): string {
   return points.length < 2 ? "" :
