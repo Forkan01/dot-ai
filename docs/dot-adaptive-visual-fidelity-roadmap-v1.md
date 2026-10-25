@@ -3,7 +3,7 @@
 **Approved design direction:** October 25, 2026
 **Owner decision:** Use a recognizable, structured **2D educational illustration** aesthetic built from DOT primitives. Do not replace DOT with photorealistic raster images; keep geometry editable, inspectable, animatable and identifiable at deep zoom.
 **Anchor milestone:** E4-B3C-AG, based on the functionally accepted AF offline Explore focus/inspection (`10122e33c7af6df24e4fa92adb95877e49cea9bf`).
-**Plan status:** AG passed Windows verification (3,291 tests passing, 2 skipped) and its Leaf Dot Illustration was positively reviewed at 100% zoom. AH's reusable semantic recipe prototype has been implemented on a separate branch; its Windows/browser verification is pending. Integration with the production Explore renderer remains separately approval-gated.
+**Plan status:** AG passed Windows verification (3,291 tests passing, 2 skipped) and its Leaf Dot Illustration was positively reviewed at 100% zoom. AH's generic semantic recipe implementation passed Windows verification (25 focused tests, 3,316 passing + 2 skipped full suite), and its Ringed planet part-selection screenshot was reviewed. Rocket, Flower, Neural network and accessibility/mobile visual QA remain open. Integration with the production Explore renderer remains separately approval-gated.
 
 ## The design rule
 
