@@ -232,7 +232,7 @@ export default function AdPhotosynthesisExperience({ story }: Props) {
         </div>
         <p className="mt-5 text-xs leading-5 text-slate-400">
           The dots visualize relationships and inputs/outputs; they do not simulate
-          molecular chemistry or plant physiology. Gemini's educational wording
+          molecular chemistry or plant physiology. Gemini&apos;s educational wording
           remains an unverified draft. Nothing is saved or applied to DOT projects.
         </p>
       </section>
