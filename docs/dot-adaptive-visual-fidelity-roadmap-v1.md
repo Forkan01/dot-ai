@@ -32,6 +32,14 @@ This resolves the user's observation that sparse outlines are excellent for expl
 - **Access and motion:** Labeled object controls and keyboard navigation must survive style changes. Reduced-motion setting should preserve meaning even if animated dots are disabled.
 - **Safety:** Untrusted AI never supplies arbitrary SVG/HTML/scripts. Geometry is generated from validated structured shapes. Do not access Google credentials, make further Gemini requests, or enable hidden billing in visual-fidelity work.
 
+## First visual preference — Level 3 accepted
+
+**October 25, 2026:** The user verified all 23 AG tests and the full 200-file suite (3,291 passing, 2 skipped), passed TypeScript/lint/build, and reviewed the Leaf comparison in the local browser. The user's feedback was that **Dot Illustration looks great**. In the comparison, the leaf used 85 Skeleton, 149 Stroke and 591 Illustration dots. Full verification evidence is in `docs/e4b3c-ag-adaptive-dot-fidelity.md`.
+
+**Rendering preference (not yet a production setting):** Use Dot Illustration as the *leading candidate* for focused and deeper educational visuals; Dot Stroke for general-size readable silhouettes, transitions and reduced density; Dot Skeleton for teaching the DOT construction itself. Keep the mode tied to object semantics, viewing scale and learning purpose rather than simply raising dot count globally.
+
+**Explicitly not completed:** The main Explore renderer has not switched its default, AF camera does not yet adjust fidelity automatically, and other objects/mobile/accessibility/performance still require direct browser evaluation. Changes to existing accepted source remain subject to separate approval.
+
 ## Staged implementation from current baseline
 
 | Milestone | Scope | Acceptance gate |
