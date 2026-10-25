@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ag-adaptive-dot-fidelity`
 **Parent:** AF offline visual-focus acceptance, commit `10122e33c7af6df24e4fa92adb95877e49cea9bf`.
-**Status:** Implementation and updated product roadmap committed. Windows typecheck/tests/build and browser visual QA **PENDING**; no source acceptance claimed yet.
+**Status:** WINDOWS FUNCTIONAL VERIFICATION ACCEPTED on October 25, 2026. All 200 test files passed (3,291 passing, 2 skipped), TypeScript/lint/build passed, `/ag-preview` returned HTTP 200, and the user positively reviewed the Leaf Dot Illustration visual. Source frozen; other glyph, mobile and accessibility visual QA still pending.
 
 ## Approved design decision
 
@@ -68,3 +68,27 @@ Before integration, also review small-screen/mobile layout, keyboard focus and s
 Following test and visual feedback, propose **AH: semantic rendering recipe contract** for flexible dot-built objects beyond photosynthesis, then a separately approved integration with AF's guided camera/actual student Explore page. Do not automatically merge or rewrite earlier accepted milestones.
 
 **No new Gemini API call is made or authorized in AG.**
+
+
+## Windows acceptance and leaf visual review — October 25, 2026
+
+The user provided a complete local Windows PowerShell verification log and a Chrome screenshot of `/ag-preview` comparing the same green-leaf object at the three AG fidelity levels. They specifically said, **'The detailed dot illustration looks great.'** This is positive visual approval for the Level 3 leaf rendering, not authorization to change existing production routes or automatic zoom behavior.
+
+| Evidence | Observed result |
+| --- | --- |
+| Branch / Git | `feature/e4b3c-ag-adaptive-dot-fidelity`, tracking origin, clean working tree |
+| Focused AG tests | **23 of 23 passed** |
+| Full regression | **200 of 200 files passed; 3,291 passed + 2 skipped** |
+| `npx tsc --noEmit` | Passed |
+| `npm run lint` | Passed |
+| `npm run build` | Next.js 16.3.5 compiled successfully, TypeScript passed, 12/12 static pages generated, including `○ /ag-preview` |
+| Local dev server | Loopback host `127.0.0.1:3000`, `GET /ag-preview` returned HTTP 200 |
+| Vite configuration warning | Existing nonfatal forward-compatibility warning; no failing tests |
+
+**Screenshot:** The leaf is displayed side-by-side as Dot Skeleton (**85 dots**), Dot Stroke (**149 dots**), and Dot Illustration (**591 dots**). The chosen Level 3 panel shows smoother contours, an upper and lower blade, visible vein structure and subtle interior dots while retaining DOT particles. The selected mode control indicates Dot Illustration is selected for focus. The user expressed a clear positive preference for this result.
+
+**Design takeaway:** Treat **Dot Illustration as the current leading style for recognizable focused/deep educational objects**. Retain Dot Stroke for legible lower-detail presentation, animation and smaller-scale views; retain Dot Skeleton for construction teaching. Do not globally force 591 dots on all objects: use semantic path roles, responsive level-of-detail decisions and per-object budgets. The production default and automatic camera-driven transitions are still future integration work requiring separate approval.
+
+**Remaining QA:** The provided screenshot establishes Leaf comparison only, not the visual quality of Sunlight, Roots, H₂O, CO₂, Sugar or O₂ at Level 3. Mobile browser, keyboard/screen-reader interaction, performance across older devices and reduced-motion are also not manually verified by this screenshot. There is no measurement of frame rate or automatic detail switching.
+
+**Disposition:** Freeze AG's offline three-tier implementation, 23 focused tests, whole-project regression and leaf visual acceptance as a functional baseline. This evidence record is documentation-only; no existing renderer/AF camera/Explore/Infographic/API code, source geometry, tests or native Gemini transport is modified. No extra Google requests or credential reads were made during AG verification.
