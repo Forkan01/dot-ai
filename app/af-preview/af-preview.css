@@ -1,0 +1,30 @@
+/* E4-B3C-AF: scoped animation + accessible object focus rules only. */
+.af-view .af-camera-world {
+  transition: transform 600ms cubic-bezier(.22, .8, .25, 1);
+}
+.af-view .af-flow {
+  transition: opacity 240ms ease;
+}
+.af-view .af-object {
+  touch-action: manipulation;
+}
+.af-view .af-object:hover .af-object-hit {
+  stroke: #6ee7b7;
+  stroke-width: 2;
+}
+.af-view .af-object:focus-visible .af-object-hit {
+  stroke: #fef08a;
+  stroke-width: 3;
+}
+.af-view .af-traveling-dot {
+  filter: drop-shadow(0 0 5px #5eead4);
+}
+@media (prefers-reduced-motion: reduce) {
+  .af-view .af-camera-world,
+  .af-view .af-flow {
+    transition: none !important;
+  }
+  .af-view .af-traveling-dot {
+    display: none;
+  }
+}
