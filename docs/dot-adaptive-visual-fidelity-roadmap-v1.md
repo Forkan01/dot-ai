@@ -49,7 +49,7 @@ This resolves the user's observation that sparse outlines are excellent for expl
 | **AI — Camera-Aware Fidelity** (accepted functionally) | Discrete Overview → Focus → Deep inspect camera and detail with semantic identity | Full offline tests and first Rocket Deep Inspect screenshot passed; further browser QA open |
 | **AJ — Density & Performance Tuning** (accepted visual baseline) | Curvature-aware shared sample lattice, presets, contour highlight | 3,368-test regression and Rocket Desktop/Mobile comparison accepted; measured FPS not established |
 | **AK — Opt-In Adaptive Explore Integration** (implemented; pending Windows QA) | New student-facing curated adaptive view reachable inside `/explore`, while preserving classic lessons | Legacy/default route and opt-in checks, full regression/build, desktop/mobile screenshots, no provider or scene mutation |
-| **AL — Infographic Fidelity & Teaching Themes** (planned) | Clean infographic presentation of same semantic objects; diagram clarity at smaller sizes, palette/contrast, accessible labels | Readability, zoom, long content, connector routing, semantic object consistency |
+| **AL — Infographic Fidelity & Teaching Themes** (implemented, awaiting Windows QA) | Opt-in semantic DOT infographics on actual `/infographic` using validated T24 overlay contracts, AH named parts, AJ bounded density, and existing T24 themes/type | Full regression and classic route preservation; desktop/mobile screenshots; readable/high-contrast themes; release accessibility still open |
 | **AM — Safe AI Visual Planning** (planned) | AI proposes validated semantic visual recipes from natural-language topics, review/approve before rendering; support broader lessons | No arbitrary executable markup, robust validation, offline evaluations and separate fresh approval for any billable request |
 
 ## Explicit AG scope and limitations
@@ -95,6 +95,15 @@ AG implements a **limited v1 experiment**, not yet the mature adaptive scene ren
 - Existing scene schema, approved visual move/undo, editor, provider adapter, transport and previous AF–AJ implementation files are untouched. The only intentional old application-file edit is the small `app/explore/page.tsx` route entry point; all other functional AK code is added separately.
 - **24/24 offline regression tests passed**, including explicit synchronous Classic Explore SSR checks. Next.js Promise-based URL selection is resolved in a separate async child; previously failed E1/E2/T25 assertions also now pass in the full **3,392-test green regression**. Freeze functional source and obtain remaining browser UX/accessibility sign-off before full AK acceptance.
 - **Further integration remains future and separately approval-gated:** adapt historical Explore scene objects to semantic recipes and optimize the existing `SolarSystemCanvas` pipeline, instead of indefinitely keeping two scene systems. Do not silently replace the classic renderer.
+
+## AL milestone implementation status — October 25, 2026
+
+**E4-B3C-AL — Infographic Fidelity & Teaching Themes** has been implemented on isolated `feature/e4b3c-al-infographic-fidelity-themes`; **Windows full-suite and visual acceptance have not yet run**. The default student `/infographic` keeps the original T24/T25 Canvas and editor unchanged. Only the exact `?experience=semantic` opt-in accesses the new student-facing, read-only, curated semantic infographic experience. See `docs/e4b3c-al-infographic-fidelity-themes.md`.
+
+- A new pure compiler maps **four AH domain objects** and their part descriptions onto a strictly validated **T24 `DotInfographicLayerV1`** with panels, labeled explanatory steps, primitive references and learning-order links. The relationship order is pedagogical, not a misleading physical process.
+- The opt-in UI renders actual **AJ bounded DOT particles** in one SVG illustration, synchronizes selected semantic part highlights and explanatory HTML step cards, offers Outline/Detailed and Desktop/Balanced/Mobile density profiles, and applies **existing validated T24 Midnight/Paper/High-Contrast themes and responsive typography**.
+- New source is limited to AL-specific files and the **synchronous default** `app/infographic/page.tsx` entry-point switch. Its async request selector is a separate child, following the AK compatibility correction that restored legacy SSR regression tests. The T24/T25 existing student canvas, persistent project editing and past AF–AK implementations are frozen.
+- **27 offline focused tests** are committed. Expected after user Windows verification: 3,419 passing + 2 skipped across 205 test files. These are targets, not assertions of a completed run. Full integration into T24's saved `MultiObjectScene`/Canvas2D editor is a different, future approval-gated step.
 
 ## Evaluation criteria
 
