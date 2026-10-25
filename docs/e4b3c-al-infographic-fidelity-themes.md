@@ -110,3 +110,14 @@ The previous Vite/Vitest configuration future-compatibility notice appears in th
 **Remaining visual QA:** at 100% zoom perform Ctrl+Shift+R and inspect initial left panel before scrolling; verify title and drawing are visible without a large empty gap; switch Paper to Midnight and High Contrast and back; test Flower and Neural network, narrow ~390px layout, keyboard focus and reduced motion, previous/next selection and classic-return interaction. No FPS or memory improvement is claimed.
 
 **Source freeze:** This acceptance update is documentation-only; original T24/T25 canvas, AL implementation source, provider/native Gemini scripts and application persistence are unchanged. No new provider request or credential read.
+
+
+## AL pixel line-height layout correction — October 25, 2026
+
+The user supplied a new screenshot of `/infographic?experience=semantic` at **25% Chrome browser zoom**. The entire 1280 CSS-pixel content column was naturally reduced to around 320 physical screen pixels, but an **independent layout bug** produced massive vertical gaps in the left infographic card: the semantic title appeared well below the panel start and the DOT rocket illustration was pushed even farther down. This confirmed the earlier unexplained blank first screenshot was not acceptable design.
+
+**Root cause (verified by reviewing AL source):** `resolveInfographicTypography` returns `lineHeightPx` as a numeric *pixel count*. The AL React component incorrectly passed `style={{lineHeight: titleType.lineHeightPx}}` and the same for `bodyType`. React/CSS interprets numeric `line-height` as a **unitless multiplier**, so a 31.7 pixel intended line height became roughly 31.7 × font size in pixels, creating enormous whitespace. The original T24 typography utility is correct and remains frozen.
+
+**Small AL-only patch:** convert to explicit CSS pixel strings (`lineHeight: \`${titleType.lineHeightPx}px\`` and `lineHeight: \`${bodyType.lineHeightPx}px\``) in `components/AlStudentSemanticInfographic.tsx`. Add a targeted SSR `line-height:NNpx` regression check in the AL focused test suite. No AH/AJ geometry, T24 typography/themes/validators, scenes, API, persistence, or previously accepted component was altered.
+
+**Verification gate OPEN:** Rerun focused **28** AL tests; expected full suite **3,420 passing + 2 skipped** across **205 test files**, `npx tsc --noEmit`, lint and build. These are test **targets**, not observed results. Start the local server and open the AL page at **100% zoom** to inspect first-screen layout with Paper, Midnight and High Contrast themes. At 25% zoom the centered column will still be tiny by design; the abnormal extra **vertical gaps must be gone**. Only then consider this specific visual issue fixed/accepted.
