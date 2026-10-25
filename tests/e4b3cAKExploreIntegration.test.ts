@@ -1,9 +1,10 @@
-import { createElement, Fragment } from "react";
+import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import ExplorePage from "@/app/explore/page";
+import { AkClassicExplore, AkExplorePageSelector } from "@/components/AkExplorePageSelector";
 import AkStudentAdaptiveExplore from "@/components/AkStudentAdaptiveExplore";
 import { ahRecipeById, AH_SEMANTIC_RECIPE_CATALOG } from "@/lib/semanticDotRecipeCatalog";
 import {
@@ -22,31 +23,43 @@ const fixtures = AH_SEMANTIC_RECIPE_CATALOG.map(x=>x.id);
 const adaptive = () => createElement(AkStudentAdaptiveExplore);
 
 describe("E4-B3C-AK — opt-in adaptive fidelity inside student Explore", () => {
-  it("preserves the original StudentExplore as the classic default route", async () => {
-    const page=await ExplorePage({searchParams:Promise.resolve({})});
-    expect(page.type).toBe(Fragment);
-    expect(source("app/explore/page.tsx")).toContain("<StudentExplore />");
-    expect(source("app/explore/page.tsx")).toContain("import StudentExplore");
+  it("preserves the original StudentExplore as a synchronous classic default", () => {
+    const page=ExplorePage({});
+    expect(page.type).toBe(AkClassicExplore);
+    expect(source("components/AkExplorePageSelector.tsx")).toContain("<StudentExplore />");
+    expect(source("app/explore/page.tsx")).toContain("<AkClassicExplore />");
   });
 
-  it("also preserves classic route for existing topic query parameters", async () => {
+  it("regression: old tests can render the full Classic Explore synchronously", () => {
+    const html=renderToStaticMarkup(createElement(ExplorePage));
+    expect((html.match(/<canvas\b/g)||[])).toHaveLength(1);
+    expect(html).toContain('aria-label="Object inspector"');
+    expect(html).toContain('aria-label="Move Earth"');
+    expect(html).toContain('aria-label="Explore scene relationships"');
+  });
+
+  it("preserves classic URL choices including existing topic query parameters", async () => {
     for(const experience of [undefined,"classic","unknown",["adaptive","classic"]]) {
-      const page=await ExplorePage({
+      const page=await AkExplorePageSelector({
         searchParams:Promise.resolve({experience}),
       });
-      expect(page.type).toBe(Fragment);
+      expect(page.type).toBe(AkClassicExplore);
     }
   });
 
-  it("only the exact opt-in experience token activates new student rendering", async () => {
-    const page=await ExplorePage({
+  it("only the exact opt-in experience token activates the adaptive server route", async () => {
+    const page=await AkExplorePageSelector({
       searchParams:Promise.resolve({experience:"adaptive"}),
     });
     expect(page.type).toBe(AkStudentAdaptiveExplore);
+    const wrapper=ExplorePage({
+      searchParams:Promise.resolve({experience:"adaptive"}),
+    });
+    expect(wrapper.type).toBe(AkExplorePageSelector);
   });
 
   it("includes a discoverable internal opt-in link with a route back", () => {
-    const route=source("app/explore/page.tsx");
+    const route=source("components/AkExplorePageSelector.tsx");
     const experience=source("components/AkStudentAdaptiveExplore.tsx");
     expect(route).toContain('href="/explore?experience=adaptive"');
     expect(experience).toContain('href="/explore"');
@@ -223,6 +236,7 @@ describe("E4-B3C-AK — opt-in adaptive fidelity inside student Explore", () => 
       expect(spy).not.toHaveBeenCalled();
       for(const path of [
         "app/explore/page.tsx",
+        "components/AkExplorePageSelector.tsx",
         "components/AkStudentAdaptiveExplore.tsx",
         "app/explore/ak-explore.css",
       ]){
