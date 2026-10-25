@@ -1,0 +1,26 @@
+/* AI standalone visual focus prototype; no global workspace styling. */
+.ai-preview .ai-camera-world {
+  transition: transform 650ms cubic-bezier(.22,.8,.25,1);
+}
+.ai-preview .ai-fidelity-layer,
+.ai-preview .ai-fidelity-part {
+  transition: opacity 450ms ease;
+}
+.ai-preview .ai-part-hit {
+  touch-action: manipulation;
+}
+.ai-preview .ai-part-hit:hover rect {
+  stroke: #6ee7b7;
+  stroke-width: 2;
+}
+.ai-preview .ai-part-hit:focus-visible rect {
+  stroke: #fef08a;
+  stroke-width: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ai-preview .ai-camera-world,
+  .ai-preview .ai-fidelity-layer,
+  .ai-preview .ai-fidelity-part {
+    transition: none !important;
+  }
+}
