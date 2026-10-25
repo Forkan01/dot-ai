@@ -1,0 +1,18 @@
+/* AL student semantic infographic only; no legacy T24 canvas styles changed. */
+.al-infographic .al-focus:focus-visible {
+  outline: 3px solid #22d3ee;
+  outline-offset: 3px;
+}
+.al-infographic .al-step {
+  transition: border-color 180ms ease, background-color 180ms ease;
+  overflow-wrap: anywhere;
+}
+.al-infographic .al-contour-focus {
+  transition: stroke-opacity 180ms ease;
+}
+@media (prefers-reduced-motion: reduce) {
+  .al-infographic .al-step,
+  .al-infographic .al-contour-focus {
+    transition: none !important;
+  }
+}
