@@ -3,7 +3,7 @@
 **Date:** October 25, 2026
 **Branch:** `feature/e4b3c-ak-explore-adaptive-integration`
 **Frozen baseline:** AJ complete desktop/mobile screenshot acceptance, commit `b4f27f71a9e419ee5ac6d83e91f33e8ceb453237`.
-**State:** AK code and tests implemented; local Windows verification and browser QA PENDING. No Google Gemini requests.
+**State:** Initial local Windows run: 23/23 AK focused tests, typecheck/lint/build passed, original and adaptive HTTP routes returned 200; full regression found 17 legacy synchronous SSR errors caused by async default ExplorePage. An AK-only route-boundary patch now retains a synchronous Classic Explore page while selecting adaptive with an async server child. **Reverification on Windows PENDING.** No Google Gemini requests.
 
 ## Purpose and integration boundary
 
@@ -69,3 +69,19 @@ Provide screenshots of the new `/explore?experience=adaptive` **Deep Inspect** v
 ## Security and source-freeze rules
 
 AK makes no OS credential reads, Gemini requests, billing actions, API handler changes, external deployments, scene writes, automatic moves or undo changes. The original scene renderer and accepted AF–AJ modules are unmodified; only the existing `app/explore/page.tsx` is intentionally amended as a strictly allowlisted entry point. Do not merge to other protected branches or replace classic Explore without a separate explicit approval.
+
+
+## First Windows verification, regression and corrective patch — October 25, 2026
+
+User-supplied PowerShell transcript: clean checkout of AK; focused **23/23 tests passed**, TypeScript passed, ESLint passed, production build passed with dynamic `ƒ /explore` and no other route regressions. Both `/explore` and `/explore?experience=adaptive` served HTTP 200; the screenshot of the actual adaptive URL showed Rocket in Overview at **246 dots, 1.00× zoom** with a readable student inspector and existing DOT navigation.
+
+However, the first full regression reported **192 of 204 files passing, 12 files failing; 3,374 passing, 17 failing and 2 skipped tests**. All 17 failures were React `renderToStaticMarkup(createElement(ExplorePage))` calls in older E1/E2/T25 test suites. The async `export default async function ExplorePage` suspended where historical tests expect an immediately renderable classic SSR page. These failures did not establish deleted lesson controls; the new route's async boundary broke the prior *synchronous SSR component contract*.
+
+### Narrow AK-only correction
+
+- New `components/AkExplorePageSelector.tsx`: separates a synchronous `AkClassicExplore` wrapper (containing the unchanged existing `StudentExplore` and the opt-in link) from a Next.js 16 request-scoped async `AkExplorePageSelector` that awaits the Promise-valued search parameters and accepts only the literal `experience=adaptive` token.
+- Updated `app/explore/page.tsx`: the default export is synchronous again and accepts omitted props for existing direct SSR usage. An actual Next.js request still passes a Promise-valued searchParams and mounts the async server selector as a child. Default/classic mode still has the original one-canvas component; adaptive remains opt-in.
+- Updated `tests/e4b3cAKExploreIntegration.test.ts`: expanded focused suite to **24** tests; explicitly verifies synchronous classic `renderToStaticMarkup` with canvas, Move Earth, inspector and relationships; tests the async helper independently and strict route allowlist.
+- The accepted `StudentExplore.tsx`, all existing regression tests, legacy canvas and scene logic, AH/AI/AJ engines, and Gemini/native transport remain unmodified.
+
+**Current status:** This is a committed correction, **not yet a verified pass**. Rerun the focused 24 tests, all 204 test files and build on Windows. Expected if successful: **3,392 passed and 2 skipped across 204 files**, plus TypeScript/lint/build green and clean Git. Treat the actual output as authoritative. Check both Classic Explore's live canvas and Adaptive Explore's route after rerun.
