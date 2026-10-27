@@ -7,7 +7,10 @@ import {
   type StudentLearningIntent,
 } from "@/lib/studentLearningRoutes";
 
+const adaptiveExploreHref = "/explore?experience=adaptive";
+
 const suggestedTopics = [
+  { title: "Explore DOT objects", subtitle: "Inspect Rocket, Flower, Planet and Neural Network illustrations built from real DOT points", icon: "✦", href: adaptiveExploreHref, tag: "Interactive objects" },
   { title: "Sun & Earth", subtitle: "Understand movement with an interactive scene", icon: "☀", href: "/explore?topic=sun-earth-motion", tag: "Explore" },
   { title: "Circuit components", subtitle: "Inspect a battery, switch and bulb as a DOT diagram (not an electrical simulation)", icon: "⚡", href: "/explore?topic=circuit-components", tag: "Explore" },
   { title: "How DOT explains motion", subtitle: "Watch a guided, step-by-step visual explanation", icon: "◌", href: "/infographic?topic=sun-earth-motion", tag: "Infographic" },
@@ -100,8 +103,20 @@ export default function StudentHome(): JSX.Element {
           <p aria-live="polite" role="status" className="mt-3 min-h-5 text-sm text-amber-100/85">{status}</p>
         </form>
 
+        <div className="mt-5 flex w-full max-w-2xl flex-col gap-3 rounded-2xl border border-cyan-400/25 bg-cyan-400/[0.06] px-5 py-4 text-left sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-cyan-200">Featured · curated DOT illustrations</p>
+            <p className="mt-1 text-sm leading-6 text-slate-200">
+              Start with Rocket, inspect individual parts and zoom into DOT particles. Also explore Flower, Planet and Neural Network.
+            </p>
+          </div>
+          <a href={adaptiveExploreHref} aria-label="Explore curated adaptive DOT illustrations"
+            className="inline-flex shrink-0 items-center justify-center rounded-xl bg-cyan-300 px-4 py-3 text-sm font-semibold text-[#06202a] transition-colors hover:bg-cyan-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+            Explore DOT objects <span aria-hidden="true" className="ml-1.5">↗</span>
+          </a>
+        </div>
         <p className="mt-4 max-w-2xl text-xs leading-5 text-slate-500">
-          Offline demo lessons: Sun &amp; Earth and simple circuit components in Explore. The Infographic view remains Sun/Earth only. Circuit illustrations do not simulate electrical current.
+          Curated offline demo: Explore supports Sun/Earth and simple circuit lessons; adaptive DOT offers four authored object illustrations. The Infographic lesson remains Sun/Earth only. Typed prompts cannot generate arbitrary new objects or simulations.
         </p>
 
         <section aria-label="Suggested visual lessons" className="mt-16 w-full max-w-4xl text-left sm:mt-20">
@@ -115,7 +130,10 @@ export default function StudentHome(): JSX.Element {
           <div className="grid gap-4 sm:grid-cols-2">
             {suggestedTopics.map((topic) => (
               <a key={topic.href} href={topic.href}
-                className="group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 bg-[#101d31]/85 p-6 transition-colors hover:border-blue-300/40 hover:bg-[#172844] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
+                className={"group relative flex min-h-44 flex-col justify-between overflow-hidden rounded-[24px] border border-white/10 p-6 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 " +
+                  (topic.href === adaptiveExploreHref
+                    ? "bg-gradient-to-br from-[#0c3043] via-[#152a48] to-[#22224d] ring-1 ring-cyan-300/25 hover:border-cyan-300/60 sm:col-span-2"
+                    : "bg-[#101d31]/85 hover:border-blue-300/40 hover:bg-[#172844]")}>
                 <div aria-hidden="true" className="absolute -right-10 -top-12 h-36 w-36 rounded-full bg-blue-600/[0.13] blur-2xl" />
                 <div className="relative flex items-start justify-between gap-3">
                   <span aria-hidden="true" className="flex h-12 w-12 items-center justify-center rounded-2xl border border-blue-400/20 bg-blue-400/[0.09] text-2xl text-blue-200">{topic.icon}</span>
