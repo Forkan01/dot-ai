@@ -23,9 +23,6 @@ const mock = (recipeId = "learning-rocket") => {
     ],
   };
 };
-const clone = (x: unknown): Record<string,unknown> =>
-  JSON.parse(JSON.stringify(x)) as Record<string,unknown>;
-
 describe("E4-B3C-AM-C4A — reusable offline semantic-object intent", () => {
   it("resolves all four existing curated AH subjects without making geometry", () => {
     for (const r of AH_SEMANTIC_RECIPE_CATALOG) {
