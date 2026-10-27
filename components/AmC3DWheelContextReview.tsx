@@ -21,11 +21,19 @@ const PART_STYLE: Record<string,{label:string;color:string}> = {
   "left-pad": {label:"Left pad",color:"#fb7185"},
   "right-pad": {label:"Right pad",color:"#fb7185"},
 };
+const CONTEXT_POS:Record<string,readonly[number,number]>={
+  lever:[40,174],cable:[296,47],caliper:[554,104],fork:[546,229],
+  "wheel-tire":[639,264],"wheel-rim":[620,396],spokes:[398,354],hub:[512,291],
+};
+const CONTACT_POS:Record<string,readonly[number,number]>={
+  lever:[16,137],cable:[138,78],caliper:[362,142],
+  "left-pad":[215,256],"right-pad":[351,256],"wheel-rim":[346,304],tire:[352,190],
+};
 const WHEEL_DOTS = sampleReferenceDots(c3dWheelContext,5.1);
 
-function DotDiagram({plan,width,height,selected,mode,label,spacing,dots}:{
+function DotDiagram({plan,width,height,selected,mode,label,spacing,dots,showLabels}:{
   plan:Plan; width:number; height:number; selected:string|null;
-  mode:"dots"|"enhanced"; label:string; spacing:number;
+  mode:"dots"|"enhanced"; label:string; spacing:number; showLabels:boolean;
   dots?:ReadonlyArray<{partId:string;pathId:string;x:number;y:number}>;
 }) {
   const points=dots ?? sampleReferenceDots(plan,spacing);
@@ -51,6 +59,13 @@ function DotDiagram({plan,width,height,selected,mode,label,spacing,dots}:{
           fill={PART_STYLE[d.partId]?.color ?? "#e2e8f0"}
           opacity={intensity(d.partId)}/>
       )}
+      {showLabels && plan.parts.map(part=>{
+        const labelPos=(width===720?CONTEXT_POS:CONTACT_POS)[part.id];
+        if(!labelPos)return null;
+        return <text key={part.id} x={labelPos[0]} y={labelPos[1]} fontSize="10"
+          fontWeight="600" fill={PART_STYLE[part.id]?.color??"#e2e8f0"}
+          opacity={intensity(part.id)}>{PART_STYLE[part.id]?.label??part.id}</text>;
+      })}
     </svg>
   );
 }
@@ -131,7 +146,7 @@ export default function AmC3DWheelContextReview() {
           description="A 2D side-view CONTEXT illustration: bicycle wheel, tire, rim, spokes, hub, fork, brake cable and caliper. It is intentionally not an exact projection of the mechanism.">
           <div className="overflow-hidden rounded-2xl border border-white/10">
             <DotDiagram plan={c3dWheelContext} width={720} height={480}
-              mode={mode} selected={selected}
+              mode={mode} selected={selected} showLabels={showLabels}
               spacing={5.1} dots={WHEEL_DOTS}
               label="Read-only DOT bicycle wheel overview with visible fork, spokes and cable-actuated caliper"/>
           </div>
@@ -144,7 +159,7 @@ export default function AmC3DWheelContextReview() {
           description="Separate frontal cross-section schematic from C3C. The pad faces and rim sidewalls share this drawing's coordinates; the wheel-context view does not establish their contact.">
           <div className="overflow-hidden rounded-2xl border border-white/10">
             <DotDiagram plan={contactPlan} width={480} height={340}
-              mode={mode} selected={selected} spacing={3.8} dots={contactDots}
+              mode={mode} selected={selected} showLabels={showLabels} spacing={3.8} dots={contactDots}
               label="Read-only DOT frontal brake and rim-section geometry with testable left and right pad alignment"/>
           </div>
           <p className="mt-3 text-xs text-slate-400">
