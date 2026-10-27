@@ -168,7 +168,9 @@ export function previewC4SemanticPlan(
 ): AjDotProfile {
   if (proposal.status !== "review-required" || proposal.provenance !== "curated-ah" ||
       proposal.providerRequests !== 0 || proposal.sceneMutations !== 0 ||
-      proposal.humanVisualReviewRequired !== true) {
+      proposal.humanVisualReviewRequired !== true ||
+      proposal.scienceVerified !== false || proposal.providerVerified !== false ||
+      proposal.readOnly !== true) {
     throw new RangeError("C4 preview requires a validated unapproved proposal");
   }
   const rechecked = validateC4SemanticPlan(proposal.plan);
