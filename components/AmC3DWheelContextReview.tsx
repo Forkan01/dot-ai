@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { c3dWheelContext } from "@/lib/rimBrakeC3DWheelContext";
 import {
   inspectC3CPadRimContacts, rimBrakeC3CEngaged, rimBrakeC3CReleased,
@@ -56,7 +56,7 @@ function DotDiagram({plan,width,height,selected,mode,label,spacing,dots}:{
 }
 
 function Summary({name,description,children}:{
-  name:string;description:string;children:React.ReactNode
+  name:string;description:string;children:ReactNode
 }) {
   return (
     <section className="min-w-0 overflow-hidden rounded-3xl border border-white/10 bg-[#10212a] p-4 sm:p-6">
