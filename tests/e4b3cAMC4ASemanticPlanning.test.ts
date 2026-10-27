@@ -117,7 +117,7 @@ describe("E4-B3C-AM-C4A — reusable offline semantic-object intent", () => {
   });
   it("refuses forged preview records and unsupported profiles", () => {
     const proposal=validateC4SemanticPlan(mock());
-    expect(()=>previewC4SemanticPlan({...proposal,scienceVerified:true} as never)).not.toThrow();
+    expect(()=>previewC4SemanticPlan({...proposal,scienceVerified:true} as never)).toThrow();
     expect(()=>previewC4SemanticPlan({...proposal,status:"approved"} as never)).toThrow();
     expect(()=>previewC4SemanticPlan({...proposal,recipe:{...proposal.recipe,id:"other"}} as never)).toThrow();
     expect(()=>previewC4SemanticPlan(proposal,"unlimited" as never)).toThrow();
