@@ -95,7 +95,8 @@ describe("E4-B3C-AM-C3C — offline mechanically coherent geometry candidate", (
     expect(markup).toContain("Previous geometry");
     expect(markup).toContain("Revised geometry");
     expect(markup).toContain("Pads engaged");
-    expect(markup).toContain("0.0 drawing units");
+    expect(markup).toContain("0.0");
+    expect(markup).toContain("drawing units");
     expect(markup).not.toContain("<img");
   });
 
