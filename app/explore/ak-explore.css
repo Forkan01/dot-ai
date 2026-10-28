@@ -30,3 +30,12 @@
     animation: none !important;
   }
 }
+
+/* R2: consistent visible keyboard focus for the adaptive learner controls.
+ * Explicitly includes SVG part targets as well as HTML buttons and links. */
+.ak-explore button:focus-visible,
+.ak-explore a:focus-visible,
+.ak-explore [role="button"]:focus-visible {
+  outline: 2px solid #67e8f9;
+  outline-offset: 3px;
+}
