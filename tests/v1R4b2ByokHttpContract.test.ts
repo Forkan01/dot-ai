@@ -29,7 +29,7 @@ function harness() {
     reserveGeneration:vi.fn(async()=>({status:"missing" as const})),
     finishGeneration:vi.fn(async()=>{}),
   } satisfies ByokEncryptedSessionStore;
-  const authorize=vi.fn(async()=> "user_000001");
+  const authorize=vi.fn(async ():Promise<string|null> => "user_000001");
   const rateLimit=vi.fn(async()=>true);
   const deps:ByokHttpDependencies={
     enabled:true,trustedOrigin:ORIGIN,
