@@ -127,7 +127,7 @@ end
 rec.generationsUsed=rec.generationsUsed+1
 rec.lastUsedAtMs=now
 rec.lease={id=leaseId,untilMs=now+leaseMs}
-local remain=math.min(ttl,absolute-(now-rec.createdAtMs))
+local remain=math.min(idle,absolute-(now-rec.createdAtMs))
 if remain<=0 then
   redis.call("DEL",KEYS[1])
   return "expired"
@@ -249,7 +249,7 @@ export class ByokUpstashStore implements ByokEncryptedSessionStore {
       throw new RangeError("BYOK invalid session TTL");
     const result=await this.command([
       "SET",keyFor(record.sessionHash),JSON.stringify(record),
-      "NX","EX",absoluteTtlSeconds,
+      "NX","EX",Math.min(absoluteTtlSeconds,BYOK_POLICY.idleLifetimeMs/1000),
     ]);
     if(result!==null && result!=="OK")
       throw new Error("BYOK session storage unavailable");
