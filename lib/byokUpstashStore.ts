@@ -70,6 +70,11 @@ if not ok or type(rec)~="table" then
   return nil
 end
 local now=tonumber(ARGV[1])
+local ttl=redis.call("PTTL",KEYS[1])
+if ttl<=0 or ttl>tonumber(ARGV[2]) then
+  redis.call("DEL",KEYS[1])
+  return nil
+end
 if not rec.createdAtMs or not rec.lastUsedAtMs or
    rec.createdAtMs>now or rec.lastUsedAtMs>now or
    now-rec.createdAtMs>=tonumber(ARGV[2]) or
