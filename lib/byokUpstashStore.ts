@@ -178,7 +178,14 @@ function deserializeStoredRecord(value:unknown,hash:string,nowMs:number):ByokEnc
   if(parsed===null || typeof parsed!=="object" || Array.isArray(parsed))
     throw new RangeError("BYOK invalid stored response");
   const r=parsed as Record<string,unknown>;
-  if(r.version!==1 || r.sessionHash!==hash ||
+  const allowed=[
+    "version","provider","model","sessionHash","createdAtMs",
+    "lastUsedAtMs","generationsUsed","credential","lease",
+  ];
+  const required=allowed.filter(k=>k!=="lease");
+  if(Object.keys(r).some(k=>!allowed.includes(k)) ||
+    required.some(k=>!Object.hasOwn(r,k)) ||
+    r.version!==1 || r.sessionHash!==hash ||
     r.provider!=="gemini" || r.model!=="gemini-3.5-flash-lite" ||
     !validInteger(r.createdAtMs as number,0,Number.MAX_SAFE_INTEGER) ||
     !validInteger(r.lastUsedAtMs as number,r.createdAtMs as number,nowMs) ||
@@ -186,15 +193,41 @@ function deserializeStoredRecord(value:unknown,hash:string,nowMs:number):ByokEnc
     r.credential===null || typeof r.credential!=="object" || Array.isArray(r.credential)) {
     throw new RangeError("BYOK invalid stored response");
   }
+  if(Object.hasOwn(r,"lease")) {
+    const lease=r.lease;
+    if(lease===null || typeof lease!=="object" || Array.isArray(lease)) {
+      throw new RangeError("BYOK invalid stored response");
+    }
+    const state=lease as Record<string,unknown>;
+    if(Object.keys(state).sort().join(",")!=="id,untilMs" ||
+      typeof state.id!=="string" ||
+      !/^[0-9a-f-]{36}$/.test(state.id) ||
+      !validInteger(state.untilMs as number,0,Number.MAX_SAFE_INTEGER)) {
+      throw new RangeError("BYOK invalid stored response");
+    }
+  }
   const blob=r.credential as Record<string,unknown>;
-  if(blob.version!==1 || typeof blob.iv!=="string" ||
+  if(Object.keys(blob).sort().join(",")!=="ciphertext,iv,tag,version" ||
+    blob.version!==1 || typeof blob.iv!=="string" ||
     typeof blob.tag!=="string" || typeof blob.ciphertext!=="string" ||
-    blob.iv.length>100 || blob.tag.length>100 || blob.ciphertext.length>500) {
+    !/^[A-Za-z0-9_-]{16}$/.test(blob.iv) ||
+    !/^[A-Za-z0-9_-]{22}$/.test(blob.tag) ||
+    !/^[A-Za-z0-9_-]{20,400}$/.test(blob.ciphertext)) {
     throw new RangeError("BYOK invalid stored response");
   }
-  const result=r as unknown as ByokEncryptedSessionRecord;
-  if(byokSessionState(result,nowMs)==="idle-expired" ||
-     byokSessionState(result,nowMs)==="absolute-expired") return null;
+  // Rebuild a minimal view. Never return internal lease metadata or extras.
+  const result:ByokEncryptedSessionRecord={
+    version:1,provider:"gemini",model:"gemini-3.5-flash-lite",
+    sessionHash:hash,createdAtMs:r.createdAtMs as number,
+    lastUsedAtMs:r.lastUsedAtMs as number,
+    generationsUsed:r.generationsUsed as number,
+    credential:{
+      version:1,iv:blob.iv as string,tag:blob.tag as string,
+      ciphertext:blob.ciphertext as string,
+    },
+  };
+  const state=byokSessionState(result,nowMs);
+  if(state==="idle-expired" || state==="absolute-expired") return null;
   return result;
 }
 
