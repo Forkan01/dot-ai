@@ -5,7 +5,7 @@ import {
   handleByokConnect,handleByokStatus,handleByokDisconnect,
   type ByokHttpDependencies,
 } from "../lib/byokHttpContract";
-import { hashByokSessionToken } from "../lib/byokSessionCrypto";
+import { ownerBoundByokSessionHash } from "../lib/byokOwnerBinding";
 import type { ByokEncryptedSessionRecord } from "../lib/byokSessionCrypto";
 import type { ByokEncryptedSessionStore } from "../lib/byokStoreContract";
 
@@ -29,11 +29,12 @@ function harness() {
     reserveGeneration:vi.fn(async()=>({status:"missing" as const})),
     finishGeneration:vi.fn(async()=>{}),
   } satisfies ByokEncryptedSessionStore;
-  const authorize=vi.fn(async()=>true);
+  const authorize=vi.fn(async()=> "user_000001");
   const rateLimit=vi.fn(async()=>true);
   const deps:ByokHttpDependencies={
     enabled:true,trustedOrigin:ORIGIN,
-    masterKey:randomBytes(32),store,authorize,rateLimit,clock:()=>now,
+    masterKey:randomBytes(32),ownerBindingKey:randomBytes(32),
+    store,authorize,rateLimit,clock:()=>now,
   };
   const advance=(milliseconds:number)=>{now+=milliseconds;};
   return {deps,store,records,authorize,rateLimit,advance};
@@ -92,7 +93,7 @@ describe("V1-R4B2 HTTPS BYOK backend HTTP contracts (offline injection only)",()
   });
   it("rejects missing authentication or global rate-limit admission",async()=>{
     const noAuth=harness();
-    noAuth.authorize.mockResolvedValue(false);
+    noAuth.authorize.mockResolvedValue(null);
     expect((await handleByokConnect(request("connect"),noAuth.deps)).status).toBe(403);
     expect(noAuth.store.create).not.toHaveBeenCalled();
     const limited=harness();
@@ -157,7 +158,9 @@ describe("V1-R4B2 HTTPS BYOK backend HTTP contracts (offline injection only)",()
     expect(cookie).toMatch(/^__Host-dot-byok=[A-Za-z0-9_-]{43}$/);
     const stored=Array.from(h.records.values())[0];
     expect(JSON.stringify(stored)).not.toContain(TEST_KEY);
-    expect(stored.sessionHash).toBe(hashByokSessionToken(cookie.split("=")[1]));
+    expect(stored.sessionHash).toBe(ownerBoundByokSessionHash(
+      cookie.split("=")[1],"user_000001",h.deps.ownerBindingKey,
+    ));
     expect(h.store.create).toHaveBeenCalledWith(stored,1800);
   });
   it("blocks reconnect while a session cookie already exists",async()=>{
@@ -180,7 +183,7 @@ describe("V1-R4B2 HTTPS BYOK backend HTTP contracts (offline injection only)",()
     const h=harness(),{cookie}=await connected(h);
     expect((await handleByokStatus(request("status",{cookie,fetchSite:"cross-site"}),h.deps)).status).toBe(403);
     expect((await handleByokStatus(request("status",{cookie,fetchSite:null}),h.deps)).status).toBe(403);
-    h.authorize.mockResolvedValue(false);
+    h.authorize.mockResolvedValue(null);
     expect((await handleByokStatus(request("status",{cookie}),h.deps)).status).toBe(403);
   });
   it("treats absent cookie or revoked record as disconnected without showing secrets",async()=>{
@@ -232,6 +235,63 @@ describe("V1-R4B2 HTTPS BYOK backend HTTP contracts (offline injection only)",()
     const bad2=await handleByokStatus(request("status",{cookie:"__Host-dot-byok=garbage"}),h.deps);
     expect(await bad2.json()).toEqual({connected:false});
   });
+  it("never accepts boolean or request-controlled principal identities",async()=>{
+    const h=harness();
+    h.authorize.mockResolvedValueOnce(null);
+    expect((await handleByokConnect(request("connect"),h.deps)).status).toBe(403);
+    h.authorize.mockResolvedValueOnce("bad@address.example");
+    expect((await handleByokConnect(request("connect"),h.deps)).status).toBe(403);
+    h.authorize.mockResolvedValueOnce("short");
+    expect((await handleByokConnect(request("connect"),h.deps)).status).toBe(403);
+    expect(h.store.create).not.toHaveBeenCalled();
+  });
+
+  it("requires an independent valid HMAC secret distinct from AES key",async()=>{
+    const h=harness();
+    const bad={...h.deps,ownerBindingKey:new Uint8Array(1)};
+    expect((await handleByokConnect(request("connect"),bad)).status).toBe(403);
+    const reused={...h.deps,ownerBindingKey:h.deps.masterKey};
+    expect((await handleByokConnect(request("connect"),reused)).status).toBe(403);
+    expect(h.store.create).not.toHaveBeenCalled();
+  });
+
+  it("binds session status and disconnect to the logged-in principal",async()=>{
+    const h=harness(),{cookie}=await connected(h);
+    const originalHash=Array.from(h.records.keys())[0];
+    h.authorize.mockResolvedValue("user_000002");
+    const otherStatus=await handleByokStatus(request("status",{cookie}),h.deps);
+    expect(otherStatus.status).toBe(200);
+    expect(await otherStatus.json()).toEqual({connected:false});
+    expect(otherStatus.headers.get("set-cookie")).toContain("Max-Age=0");
+    const otherDisconnect=await handleByokDisconnect(request("disconnect",{cookie}),h.deps);
+    expect(otherDisconnect.status).toBe(200);
+    expect(h.records.has(originalHash)).toBe(true);
+    expect(h.store.revoke).toHaveBeenCalledWith(
+      ownerBoundByokSessionHash(cookie.split("=")[1],"user_000002",h.deps.ownerBindingKey),
+    );
+    h.authorize.mockResolvedValue("user_000001");
+    const restored=await handleByokStatus(request("status",{cookie}),h.deps);
+    expect((await restored.json()).connected).toBe(true);
+  });
+
+  it("lets a newly authenticated account replace a stale foreign-account cookie",async()=>{
+    const h=harness(),{cookie}=await connected(h);
+    h.authorize.mockResolvedValue("user_000002");
+    const r=await handleByokConnect(request("connect",{cookie}),h.deps);
+    expect(r.status).toBe(201);
+    const cookieB=bearer(r);
+    expect(cookieB).not.toEqual(cookie);
+    expect(h.records.size).toBe(2);
+    const statusB=await handleByokStatus(request("status",{cookie:cookieB}),h.deps);
+    expect((await statusB.json()).connected).toBe(true);
+  });
+
+  it("passes the authenticated principal to the shared rate-limit callback",async()=>{
+    const h=harness();
+    expect((await handleByokConnect(request("connect"),h.deps)).status).toBe(201);
+    expect(h.rateLimit).toHaveBeenCalledWith(expect.any(Request),"connect","user_000001");
+  });
+
   it("does not fetch providers, access process env, persist browser keys or log secrets",async()=>{
     const spy=vi.spyOn(globalThis,"fetch");
     try {
