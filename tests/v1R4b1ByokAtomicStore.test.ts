@@ -94,6 +94,7 @@ describe("V1-R4B1 BYOK — atomic encrypted Upstash Redis store adapter (offline
     const found=await store.read(rec.sessionHash,1_000_100);
     expect(found?.credential).toEqual(rec.credential);
     expect(found?.sessionHash).toBe(rec.sessionHash);
+    expect(found).not.toHaveProperty("lease");
     expect(calls[0].args[0]).toBe("EVAL");
     expect(calls[0].args[1]).toBe(BYOK_REDIS_READ_SCRIPT);
     expect(calls[0].args[3]).toBe("dot:byok:v1:"+rec.sessionHash);
@@ -111,9 +112,8 @@ describe("V1-R4B1 BYOK — atomic encrypted Upstash Redis store adapter (offline
     const {store}=fixture(JSON.stringify(rec));
     await expect(store.read(other.sessionHash,1000000)).rejects.toThrow();
     const wrong=fixture(JSON.stringify({...rec,apiKey:fakeKey}));
-    // Encrypted records are the only accepted payload; added fields must
-    // never be surfaced to a future route or logged.
-    await expect(wrong.store.read(other.sessionHash,1000000)).rejects.toThrow();
+    // Reject extra fields EVEN when the session hash matches.
+    await expect(wrong.store.read(rec.sessionHash,1000000)).rejects.toThrow();
   });
 
   it("atomically reserves one generation with one short lease and quota",async()=>{
