@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest",
-    "report:t22": "node scripts/export-t22-report.mjs"
+    "report:t22": "node scripts/export-t22-report.mjs",
+    "smoke:v1": "node scripts/v1-local-smoke.mjs"
   },
   "dependencies": {
     "next": "16.3.5",
