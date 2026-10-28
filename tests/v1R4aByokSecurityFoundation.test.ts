@@ -14,7 +14,7 @@ import {
 
 const secret = "AIzaFakeGeneratedTestKey_ABCDEFGHIJKLMNOPQRSTUVWXYZ_123456";
 const key=()=>randomBytes(BYOK_MASTER_KEY_BYTES);
-const input=()=>({provider:"gemini",model:"gemini-3.5-flash-lite",apiKey:secret});
+const input=()=>({provider:"gemini",model:"gemini-3.5-flash-lite",apiKey:secret} as const);
 const issue=(now=1000000)=>createByokEncryptedSession(input(),key(),now);
 const src=(file:string)=>readFileSync(resolve(process.cwd(),file),"utf8");
 
