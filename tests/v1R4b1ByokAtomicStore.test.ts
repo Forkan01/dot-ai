@@ -60,7 +60,7 @@ describe("V1-R4B1 BYOK — atomic encrypted Upstash Redis store adapter (offline
     const args=calls[0].args;
     expect(args[0]).toBe("SET");
     expect(args[1]).toBe("dot:byok:v1:"+record.sessionHash);
-    expect(args.slice(-3)).toEqual(["NX","EX",1800]);
+    expect(args.slice(-3)).toEqual(["NX","EX",900]);
     expect(args[2]).not.toContain(fakeKey);
     expect(args[2]).not.toContain("apiKey");
     expect(args[2]).not.toContain("token");
@@ -201,6 +201,7 @@ describe("V1-R4B1 BYOK — atomic encrypted Upstash Redis store adapter (offline
     expect(BYOK_REDIS_RESERVE_SCRIPT).toContain('rec.lease={id=leaseId,untilMs=now+leaseMs}');
     expect(BYOK_REDIS_RESERVE_SCRIPT).toContain('rec.lastUsedAtMs=now');
     expect(BYOK_REDIS_RESERVE_SCRIPT).toContain('redis.call("PTTL",KEYS[1])');
+    expect(BYOK_REDIS_RESERVE_SCRIPT).toContain("local remain=math.min(idle,absolute-(now-rec.createdAtMs))");
     expect(BYOK_REDIS_FINISH_SCRIPT).toContain('rec.lease.id~=ARGV[1]');
   });
 
