@@ -4,8 +4,11 @@ import {
 } from "./byokPolicy";
 import {
   BYOK_MASTER_KEY_BYTES, byokRemainingTtlSeconds,
-  createByokEncryptedSession, hashByokSessionToken,
 } from "./byokSessionCrypto";
+import {
+  assertByokPrincipal,assertDistinctByokSecrets,
+  createOwnerBoundByokSession,ownerBoundByokSessionHash,
+} from "./byokOwnerBinding";
 import type { ByokEncryptedSessionStore } from "./byokStoreContract";
 
 /**
@@ -24,11 +27,13 @@ export interface ByokHttpDependencies {
   /** Origin from trusted server configuration, never request headers. */
   readonly trustedOrigin: string;
   readonly masterKey: Uint8Array;
+  /** Independent server-side HMAC secret; never client-supplied or exposed. */
+  readonly ownerBindingKey: Uint8Array;
   readonly store: ByokEncryptedSessionStore;
-  /** MUST validate an authenticated identity via server-side session. */
-  readonly authorize: (request:Request)=>Promise<boolean>;
+  /** Resolve a stable non-PII account ID from TRUSTED server login state. */
+  readonly authorize: (request:Request)=>Promise<string|null>;
   /** MUST atomically enforce account- and network-level abuse throttling. */
-  readonly rateLimit: (request:Request,action:ByokAction)=>Promise<boolean>;
+  readonly rateLimit: (request:Request,action:ByokAction,principal:string)=>Promise<boolean>;
   readonly clock?:()=>number;
 }
 
@@ -76,12 +81,13 @@ function parseSessionCookie(request:Request):string|null {
 function assertConfig(deps:ByokHttpDependencies):void {
   if(!deps || deps.enabled!==true || !(deps.masterKey instanceof Uint8Array) ||
     deps.masterKey.length!==BYOK_MASTER_KEY_BYTES ||
-    !deps.store || typeof deps.store.create!=="function" ||
+    !deps.ownerBindingKey || !deps.store || typeof deps.store.create!=="function" ||
     typeof deps.store.read!=="function" || typeof deps.store.revoke!=="function" ||
     typeof deps.authorize!=="function" || typeof deps.rateLimit!=="function" ||
     typeof deps.trustedOrigin!=="string") {
     throw new Error("BYOK backend disabled or unconfigured");
   }
+  assertDistinctByokSecrets(deps.masterKey,deps.ownerBindingKey);
   // Validate the backend's configured origin without trusting the incoming URL.
   assertByokSameOrigin(deps.trustedOrigin,deps.trustedOrigin,"same-origin");
 }
@@ -111,16 +117,20 @@ function assertTarget(request:Request,origin:string,action:ByokAction):void {
   }
 }
 
-async function gate(request:Request,deps:ByokHttpDependencies,action:ByokAction):Promise<number> {
-  if(!deps?.enabled) return 403;
+type ByokGate = {readonly status:number;readonly principal?:string};
+async function gate(
+  request:Request,deps:ByokHttpDependencies,action:ByokAction,
+):Promise<ByokGate> {
+  if(!deps?.enabled) return {status:403};
   try {
     assertConfig(deps);
     assertTarget(request,deps.trustedOrigin,action);
-    if(!await deps.authorize(request)) return 403;
-    if(!await deps.rateLimit(request,action)) return 429;
-    return 200;
+    const principal=await deps.authorize(request);
+    assertByokPrincipal(principal);
+    if(!await deps.rateLimit(request,action,principal)) return {status:429};
+    return {status:200,principal};
   } catch {
-    return 403;
+    return {status:403};
   }
 }
 
@@ -164,11 +174,21 @@ export async function handleByokConnect(
 ):Promise<Response> {
   if(request.method!=="POST")return respond(405,{error:"POST required"});
   const allowed=await gate(request,deps,"connect");
-  if(allowed!==200)return respond(allowed,{error:"BYOK connection unavailable"});
+  if(allowed.status!==200)return respond(allowed.status,{error:"BYOK connection unavailable"});
   if(request.headers.get("content-type")?.split(";")[0].trim().toLowerCase()!=="application/json")
     return respond(415,{error:"JSON content required"});
-  if(parseSessionCookie(request)!==null)
-    return respond(409,{error:"Disconnect the existing session before reconnecting"});
+  const existingCookie=parseSessionCookie(request);
+  if(existingCookie!==null) {
+    try {
+      const sessionHash=ownerBoundByokSessionHash(
+        existingCookie,allowed.principal!,deps.ownerBindingKey,
+      );
+      const existing=await deps.store.read(sessionHash,clock(deps));
+      if(existing!==null) return respond(409,{error:"Disconnect the existing session before reconnecting"});
+    } catch {
+      return respond(503,{error:"BYOK connection unavailable"});
+    }
+  }
   let input:ReturnType<typeof validateByokConnectInput>;
   try {
     input=validateByokConnectInput(JSON.parse(await readBoundedBody(request)) as unknown);
@@ -177,7 +197,9 @@ export async function handleByokConnect(
   }
   try {
     const now=clock(deps);
-    const issued=createByokEncryptedSession(input,deps.masterKey,now);
+    const issued=createOwnerBoundByokSession(
+      input,deps.masterKey,deps.ownerBindingKey,allowed.principal!,now,
+    );
     const ttl=byokRemainingTtlSeconds(now,now);
     if(!await deps.store.create(issued.record,ttl))
       return respond(503,{error:"BYOK connection unavailable"});
@@ -202,12 +224,14 @@ export async function handleByokStatus(
 ):Promise<Response> {
   if(request.method!=="GET")return respond(405,{error:"GET required"});
   const allowed=await gate(request,deps,"status");
-  if(allowed!==200)return respond(allowed,{error:"BYOK status unavailable"});
+  if(allowed.status!==200)return respond(allowed.status,{error:"BYOK status unavailable"});
   const token=parseSessionCookie(request);
   if(!token)return respond(200,{connected:false});
   try {
     const now=clock(deps);
-    const record=await deps.store.read(hashByokSessionToken(token),now);
+    const record=await deps.store.read(
+      ownerBoundByokSessionHash(token,allowed.principal!,deps.ownerBindingKey),now,
+    );
     if(!record)return respond(200,{connected:false},cookieClear());
     const state=byokSessionState(record,now);
     if(state!=="active" && state!=="exhausted")
@@ -235,11 +259,13 @@ export async function handleByokDisconnect(
 ):Promise<Response> {
   if(request.method!=="POST")return respond(405,{error:"POST required"});
   const allowed=await gate(request,deps,"disconnect");
-  if(allowed!==200)return respond(allowed,{error:"BYOK disconnect unavailable"});
+  if(allowed.status!==200)return respond(allowed.status,{error:"BYOK disconnect unavailable"});
   const token=parseSessionCookie(request);
   if(!token)return respond(200,{connected:false},cookieClear());
   try {
-    await deps.store.revoke(hashByokSessionToken(token));
+    await deps.store.revoke(
+      ownerBoundByokSessionHash(token,allowed.principal!,deps.ownerBindingKey),
+    );
     return respond(200,{connected:false},cookieClear());
   } catch {
     // Do not claim revocation when storage is unavailable.
