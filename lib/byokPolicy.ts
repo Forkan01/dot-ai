@@ -34,7 +34,9 @@ export interface ByokSessionClock {
   readonly generationsUsed: number;
 }
 
-const SECRET_CHARS = /^[\x21-\x7e]+$/;
+// Gemini API keys use a URL-safe alphanumeric form; block markup and punctuation.
+// This is a shape check, not proof that the key is valid or free-tier eligible.
+const SECRET_CHARS = /^[A-Za-z0-9_-]+$/;
 const TOPIC_UNSAFE = /[<>{}\u0000-\u001f\u007f]/;
 
 function plainRecord(raw: unknown, keys: readonly string[]):Record<string,unknown> {
