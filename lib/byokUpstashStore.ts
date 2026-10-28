@@ -1,5 +1,3 @@
-import "server-only";
-
 import { randomUUID } from "node:crypto";
 import { BYOK_POLICY, byokSessionState } from "./byokPolicy";
 import type { ByokEncryptedSessionRecord } from "./byokSessionCrypto";
