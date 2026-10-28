@@ -40,15 +40,21 @@ function validInteger(value:number,min:number,max:number):boolean {
   return Number.isSafeInteger(value) && value>=min && value<=max;
 }
 function safeRecord(record:ByokEncryptedSessionRecord):void {
-  if(record===null || typeof record!=="object" || record.version!==1 ||
+  if(record===null || typeof record!=="object" || Array.isArray(record) ||
+    Object.keys(record).sort().join(",")!==
+      "createdAtMs,credential,generationsUsed,lastUsedAtMs,model,provider,sessionHash,version" ||
+    record.version!==1 ||
     record.provider!=="gemini" || record.model!=="gemini-3.5-flash-lite" ||
     !validInteger(record.createdAtMs,0,Number.MAX_SAFE_INTEGER) ||
     record.lastUsedAtMs!==record.createdAtMs ||
     record.generationsUsed!==0 || !record.credential ||
+    typeof record.credential!=="object" ||
+    Object.keys(record.credential).sort().join(",")!==
+      "ciphertext,iv,tag,version" ||
     record.credential.version!==1 ||
-    typeof record.credential.iv!=="string" ||
-    typeof record.credential.ciphertext!=="string" ||
-    typeof record.credential.tag!=="string") {
+    !/^[A-Za-z0-9_-]{16}$/.test(record.credential.iv) ||
+    !/^[A-Za-z0-9_-]{22}$/.test(record.credential.tag) ||
+    !/^[A-Za-z0-9_-]{20,400}$/.test(record.credential.ciphertext)) {
     throw new RangeError("BYOK invalid encrypted storage record");
   }
   assertHash(record.sessionHash);
