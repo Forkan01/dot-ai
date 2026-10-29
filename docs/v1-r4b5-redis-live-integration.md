@@ -3,7 +3,7 @@
 **Branch:** `feature/v1-r4b5-redis-integration-harness`  
 **Baseline:** user-verified R4B-4 — 92/92 focused security tests; 3,658 passing + 2 skipped across 220 files; lint/build/TS clean.
 
-**Implementation state:** integration harness committed; **no real Redis instance has been provisioned or tested yet**. This stage does NOT accept real Gemini keys, install a BYOK route, send AI requests, or deploy DOT.
+**Implementation state (updated 2026-10-29):** real scratch Upstash Redis integration **verified by the owner's Windows terminal log (6/6 tests passed)**; this is synthetic-data infrastructure validation only. This stage does NOT accept real Gemini keys, install a BYOK route, send AI requests, or deploy DOT.
 
 ## Why this stage exists
 
@@ -75,10 +75,10 @@ Remove-Item Env:\UPSTASH_REDIS_REST_TOKEN,Env:\UPSTASH_REDIS_REST_URL,Env:\DOT_B
 
 This runs exactly six real-network tests with only synthetic data. After the run, check the scratch database for any test keys left and delete the scratch database when no longer needed; never paste credentials into your report. On failure, remove the environment variables even if the test aborted. These commands are Windows PowerShell-specific.
 
-## Exit criteria — not yet achieved
+## Exit criteria — live Redis test verified, production readiness outstanding
 
 - Offline test suite and full regression pass on the user's machine.
-- **All six** opted-in integration tests pass against an actual scratch Upstash Redis REST backend; the provider account is never involved.
+- **Verified on 2026-10-29:** all six opted-in integration tests passed against the owner's scratch Upstash Redis REST backend, with synthetic credentials only. The terminal showed 1/1 file and 6/6 tests passed; connection variables were cleared afterward.
 - Confirm Redis Lua EVAL, `SET NX EX`, `PTTL`, `PSETEX`, parallel reservation, lease release, session deletion and rate-limit quota behavior.
 - Review quotas, clock skew, session TTL bounds, network limits, secret retention and provider billing separately.
 - Production identity and network attribution adapters remain **unconfigured**. They must be connected to a real login provider and verified hosting metadata, not user-controlled headers.
