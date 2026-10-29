@@ -1,4 +1,4 @@
-import { defineConfig } from "vitest/config";
+import { configDefaults, defineConfig } from "vitest/config";
 import path from "node:path";
 
 export default defineConfig({
@@ -9,5 +9,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Live Redis tests require a separate opt-in configuration and scratch DB.
+    exclude: [...configDefaults.exclude, "tests/integration/**"],
   },
 });
