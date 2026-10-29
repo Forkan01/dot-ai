@@ -159,6 +159,18 @@ describe("R4B5 REAL scratch Redis integration — synthetic credentials only",()
 
   it("enforces a 30-minute absolute deadline even if storage still has TTL",async()=>{
     const session=await created();
+    // Simulate legitimate activity at 14m and 28m; neither renews the
+    // original 30m absolute deadline (and both stay below 15m idle).
+    for(const elapsed of [14*60_000,28*60_000]){
+      const refresh=await store.reserveGeneration(
+        session.record.sessionHash,session.record.createdAtMs+elapsed,
+        BYOK_GENERATION_LEASE_MS,
+      );
+      expect(refresh.status).toBe("reserved");
+      if(refresh.status==="reserved")await store.finishGeneration(
+        session.record.sessionHash,refresh.reservationId,
+      );
+    }
     const nearEnd=session.record.createdAtMs+29*60_000;
     const claim=await store.reserveGeneration(
       session.record.sessionHash,nearEnd,BYOK_GENERATION_LEASE_MS,
