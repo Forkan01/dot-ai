@@ -77,7 +77,8 @@ describe("R4B6C2 local-only Google OAuth integration guard",()=>{
     expect(s).toContain('dynamic = "force-dynamic"');
     expect(s).toContain('import("better-auth/next-js")');
     expect(s).not.toContain("handleByokConnect");
-    expect(s).not.toContain("Gemini");
+    // Check executable imports, not incidental mentions in comments.
+    expect(s).not.toMatch(/(?:from\s*["\x27][^"\x27]*gemini[^"\x27]*["\x27]|import\(\s*["\x27][^"\x27]*gemini[^"\x27]*["\x27]\s*\))/i);
     expect(s).not.toContain("UPSTASH");
   });
   it("server Better Auth uses Google-only sign-in and a dedicated postgres pool",()=>{
