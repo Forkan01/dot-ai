@@ -1,5 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import type { JSX } from "react";
+import DotLocalAccountMenu from "@/components/DotLocalAccountMenu";
+import { useDotLocalAuthAvailability } from "@/components/DotLocalAuthAvailability";
 
 export interface StudentNavigationProps {
   readonly active: "home" | "explore" | "infographic";
@@ -7,6 +11,7 @@ export interface StudentNavigationProps {
 
 /** Shared student-first navigation, separate from the legacy Engine Lab mode. */
 export default function StudentNavigation({ active }: StudentNavigationProps): JSX.Element {
+  const localAuthEnabled = useDotLocalAuthAvailability();
   const linkClass = (selected: boolean) =>
     "rounded-xl px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 " +
     "focus-visible:outline-offset-2 focus-visible:outline-cyan-300 " +
@@ -37,6 +42,7 @@ export default function StudentNavigation({ active }: StudentNavigationProps): J
             className="ml-1 rounded-xl border border-white/10 px-3 py-2 text-sm font-medium text-slate-300 transition-colors hover:border-blue-300/30 hover:bg-white/[0.06] hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
             Engine Lab <span aria-hidden="true" className="hidden sm:inline">↗</span>
           </Link>
+          {localAuthEnabled && <DotLocalAccountMenu />}
         </nav>
       </div>
     </header>
