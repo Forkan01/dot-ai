@@ -88,11 +88,11 @@ https://www.better-auth.com/docs/concepts/cli
 Example explicit local migration after developer review, avoiding automatic `--yes`:
 
 ```powershell
-# Node >=20.6 is required for --env-file. This loads the ignored local file
-# for CLI subprocesses without printing its contents.
-$env:NODE_OPTIONS = "--env-file=.env.local"
-npx auth@1.7.14 migrate --config lib/auth.ts
-Remove-Item Env:\NODE_OPTIONS -ErrorAction SilentlyContinue
+# Run Node with --env-file directly (not through NODE_OPTIONS; that is prohibited).
+# The child npx process inherits secrets without printing them. Windows PowerShell:
+Remove-Item Env:NODE_OPTIONS -ErrorAction SilentlyContinue
+node --env-file=.env.local -e "const {spawnSync}=require('node:child_process');const r=spawnSync('cmd.exe',['/d','/s','/c','npx auth@1.7.14 migrate --config ./lib/auth.ts'],{stdio:'inherit'});process.exit(r.status ?? 1)"
+# Review the proposed tables before confirming; do not add --yes.
 ```
 
 If the CLI fails to read configuration or cannot apply a migration, **do not repeatedly retry blindly**. Report only redacted error text. A completed migration is a prerequisite for successful real Google login. The official Better Auth docs show PostgreSQL `pg.Pool` support and the `auth migrate` CLI.
