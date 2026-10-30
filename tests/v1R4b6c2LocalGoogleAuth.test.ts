@@ -105,6 +105,9 @@ describe("R4B6C2 local-only Google OAuth integration guard",()=>{
     expect(s).toContain('provider:"google"');
     expect(s).toContain("authClient.signOut()");
     expect(s).toContain("authClient.useSession()");
+    expect(s).toContain('import { useRouter } from "next/navigation"');
+    expect(s).toContain('router.replace("/sign-in")');
+    expect(s).not.toContain("window.location.assign");
   });
   it("offline Explore remains accessible without sign-in",()=>{
     const s=source("components/DotGoogleSignInPanel.tsx");
