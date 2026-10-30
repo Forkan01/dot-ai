@@ -27,7 +27,9 @@ describe("R4B6C2 local-only Google OAuth integration guard",()=>{
     })).toBe(false);
   });
   it("is disabled by default without accessing any secret or DB",()=>{
-    const result=dotLocalGoogleAuthStatus({});
+    // Next.js makes NODE_ENV required in NodeJS.ProcessEnv; keep the
+    // synthetic disabled environment complete without providing credentials.
+    const result=dotLocalGoogleAuthStatus({NODE_ENV:"development"});
     expect(result.ready).toBe(false);
     expect(result.authRoutesInstalled).toBe(false);
   });
