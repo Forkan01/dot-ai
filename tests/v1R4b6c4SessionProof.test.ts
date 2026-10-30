@@ -62,7 +62,7 @@ describe("R4B6C4 verified Better Auth database session -> owner-bound BYOK princ
   });
 
   it("reads a fresh authoritative session on each server authorization",async()=>{
-    const getSession=vi.fn(async()=>validSession());
+    const getSession=vi.fn(async(headers:Headers)=>{void headers;return validSession();});
     const verifier=makeDotBetterAuthSessionVerifier({issuer,principalKey:key(),
       getSession,clock:()=>now});
     expect((await verifier(headers("COOKIE_A")))?.authenticated).toBe(true);
