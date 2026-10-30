@@ -52,7 +52,7 @@ function fixture(){
     reserveGeneration:vi.fn(async()=>({status:"missing" as const})),
     finishGeneration:vi.fn(async()=>{}),
   } satisfies ByokEncryptedSessionStore;
-  const verifyHostSession=vi.fn(async(_request:Request):Promise<ByokVerifiedHostSession|null>=>{
+  const verifyHostSession=vi.fn(async():Promise<ByokVerifiedHostSession|null>=>{
     if(!accepted)return null;
     return {
       authenticated:true,subject:principal,issuer:ISSUER,
@@ -60,7 +60,7 @@ function fixture(){
       expiresAtMs:NOW+3600000,
     };
   });
-  const resolveTrustedNetwork=vi.fn(async(_request:Request)=>verifiedNetwork);
+  const resolveTrustedNetwork=vi.fn(async()=>verifiedNetwork);
   const redisRequest=vi.fn(async()=>{
     return new Response(JSON.stringify({result:redisOutcome}),{
       status:200,headers:{"Content-Type":"application/json"},
