@@ -14,7 +14,7 @@ export function DotLocalAuthAvailabilityProvider({
   children,
 }:{
   readonly enabled:boolean;
-  readonly children:ReactNode;
+  readonly children?:ReactNode;
 }) {
   return (
     <DotLocalAuthAvailabilityContext.Provider value={enabled}>
