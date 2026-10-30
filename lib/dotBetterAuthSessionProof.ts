@@ -47,7 +47,7 @@ function timestamp(value:unknown):number|null {
 export function makeDotBetterAuthSessionVerifier(
   config:DotBetterAuthSessionVerifierConfig,
 ):(request:Request)=>Promise<ByokVerifiedHostSession|null> {
-  const issuer=config?.issuer;
+  const issuer=config.issuer;
   let url:URL;
   try {url=new URL(issuer);}
   catch {throw new RangeError("DOT session verifier issuer unavailable");}
