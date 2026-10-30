@@ -1,12 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { createAuthClient } from "better-auth/react";
 
 const authClient = createAuthClient();
 
 /** Small opt-in auth screen; never asks the student for a Google password. */
 export default function DotGoogleSignInPanel() {
+  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState("");
@@ -32,7 +34,10 @@ export default function DotGoogleSignInPanel() {
     try {
       const result=await authClient.signOut();
       if(result.error) setError("Sign-out could not be completed. Please try again.");
-      else window.location.assign("/sign-in");
+      else {
+        router.replace("/sign-in");
+        router.refresh();
+      }
     } catch {
       setError("Sign-out is temporarily unavailable.");
     } finally {
