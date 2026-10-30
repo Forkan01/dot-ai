@@ -124,7 +124,7 @@ describe("R4B6C5 localhost-only Better Auth session-status probe",()=>{
   it("requires the verifier's exact true boolean; strings and objects cannot grant access",async()=>{
     for(const value of ["true",1,{authenticated:true},null,undefined]){
       const result=await handleDotLocalSessionProbe(req(),config(
-        async()=>value as boolean,
+        async()=>value as unknown as boolean,
       ));
       expect(await result.json()).toEqual({authenticated:false});
     }
