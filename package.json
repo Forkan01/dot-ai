@@ -13,13 +13,16 @@
     "test:byok:redis": "vitest run --config vitest.r4b5.live.config.ts"
   },
   "dependencies": {
+    "better-auth": "1.7.14",
     "next": "16.3.5",
+    "pg": "8.23.1",
     "react": "19.2.8",
     "react-dom": "19.2.8"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
+    "@types/pg": "8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
