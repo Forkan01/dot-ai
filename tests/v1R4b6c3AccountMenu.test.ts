@@ -27,7 +27,8 @@ describe("R4B6C3 account menu — local identity UI without production exposure"
     try {
       const markup=renderToStaticMarkup(createElement(
         DotLocalAuthAvailabilityProvider,
-        {enabled:false,children:createElement(StudentNavigation,{active:"home"})},
+        {enabled:false},
+        createElement(StudentNavigation,{active:"home"}),
       ));
       expect(markup).toContain("Engine Lab");
       expect(markup).not.toContain("Open account menu");
