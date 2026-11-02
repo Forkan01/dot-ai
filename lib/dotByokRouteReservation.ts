@@ -18,5 +18,8 @@ export function denyDotReservedByokPath(pathname: unknown): boolean {
     return true;
   }
   path = path.replaceAll(String.fromCharCode(92), "/").toLowerCase();
+  // Deeper encodings are ambiguous and should not pass a security guard.
+  if (path.includes("%")) return true;
+  while (path.includes("//")) path = path.replaceAll("//", "/");
   return path === "/api/byok" || path.startsWith("/api/byok/");
 }
