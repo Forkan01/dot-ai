@@ -17,6 +17,6 @@ export function denyDotReservedByokPath(pathname: unknown): boolean {
   } catch {
     return true;
   }
-  path = path.toLowerCase();
+  path = path.replaceAll(String.fromCharCode(92), "/").toLowerCase();
   return path === "/api/byok" || path.startsWith("/api/byok/");
 }
