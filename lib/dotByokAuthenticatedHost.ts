@@ -93,7 +93,7 @@ export function composeDotByokAuthenticatedHost(
 
   const verifyHostSession=makeDotBetterAuthSessionVerifier({
     issuer:config.expectedIssuer,
-    principalKey:config.principalKey,
+    principalKey:Uint8Array.from(config.principalKey),
     getSession:config.getDatabaseSession,
     clock:config.clock,
   });
@@ -110,9 +110,9 @@ export function composeDotByokAuthenticatedHost(
     enabled:true,
     trustedOrigin:config.trustedOrigin,
     expectedIssuer:config.expectedIssuer,
-    masterKey:config.masterKey,
-    ownerBindingKey:config.ownerBindingKey,
-    abuseFingerprintKey:config.abuseFingerprintKey,
+    masterKey:Uint8Array.from(config.masterKey),
+    ownerBindingKey:Uint8Array.from(config.ownerBindingKey),
+    abuseFingerprintKey:Uint8Array.from(config.abuseFingerprintKey),
     store,
     verifyHostSession,
     resolveTrustedNetwork:config.resolveTrustedNetwork,
