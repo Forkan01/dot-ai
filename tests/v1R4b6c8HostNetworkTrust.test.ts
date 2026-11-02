@@ -7,7 +7,7 @@ import {
   makeDotTrustedNetworkResolver,
   type DotVerifiedHostConnection,
 } from "../lib/dotPrivateHostNetworkTrust";
-import { makeByokRateLimitGate } from "../lib/byokSharedAbuseGate";
+import { makeByokRateLimitGate, type ByokAbuseAction } from "../lib/byokSharedAbuseGate";
 
 const key=()=>randomBytes(32);
 const request=(extras:Record<string,string>={})=>new Request(
@@ -138,7 +138,10 @@ describe("R4B-6C8 trusted host network attribution (offline, no real attester)",
 
   it("integrates with the existing fail-closed shared rate-limit adapter",async()=>{
     const get=resolver("203.0.113.10");
-    const consume=vi.fn(async()=>true);
+    const consume=vi.fn(async(action:ByokAbuseAction,principal:string,network:string,nowMs:number)=>{
+      void action;void principal;void network;void nowMs;
+      return true;
+    });
     const limit=makeByokRateLimitGate({consume},get,()=>1_900_000_000_000);
     expect(await limit(request(),"status","principal_0000001")).toBe(true);
     expect(consume).toHaveBeenCalledTimes(1);
@@ -150,7 +153,10 @@ describe("R4B-6C8 trusted host network attribution (offline, no real attester)",
     const get=makeDotTrustedNetworkResolver({
       fingerprintKey:key(),getVerifiedConnection:async()=>null,
     });
-    const consume=vi.fn(async()=>true);
+    const consume=vi.fn(async(action:ByokAbuseAction,principal:string,network:string,nowMs:number)=>{
+      void action;void principal;void network;void nowMs;
+      return true;
+    });
     const limit=makeByokRateLimitGate({consume},get);
     expect(await limit(request(),"connect","principal_0000001")).toBe(false);
     expect(consume).not.toHaveBeenCalled();
