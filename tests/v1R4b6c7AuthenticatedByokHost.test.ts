@@ -148,6 +148,20 @@ describe("R4B6C7 server-only authenticated encrypted BYOK composition",()=>{
     }finally{spy.mockRestore();}
   });
 
+  it("copies the validated secrets so caller mutation cannot change live bindings",async()=>{
+    const f=fixture();
+    const deps=composeDotByokAuthenticatedHost(f.config);
+    f.config.masterKey.fill(0);
+    f.config.ownerBindingKey.fill(0);
+    f.config.abuseFingerprintKey.fill(0);
+    f.config.principalKey.fill(0);
+    const response=await handleByokConnect(request("connect","a"),deps);
+    expect(response.status).toBe(201);
+    const cookie=issuedCookie(response);
+    const status=await handleByokStatus(request("status","a",cookie),deps);
+    expect((await status.json()).connected).toBe(true);
+  });
+
   it("rejects missing auth or trusted network adapters before constructing storage",()=>{
     const f=fixture();
     for(const patch of [
