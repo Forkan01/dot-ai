@@ -35,16 +35,18 @@ export function dotAliveBrandLayout(
     Math.floor(Math.min(width * (mobile ? 0.19 : 0.12), height * 0.16)),
     28, mobile ? 76 : 162,
   );
-  const taglineFontPx = clamp(Math.floor(width * (mobile ? 0.038 : 0.017)),
-    13, mobile ? 17 : 23);
-  const taglineParticles = Math.round(count * (mobile ? 0.31 : 0.27));
+  const taglineFontPx = clamp(
+    Math.floor(Math.min(width * (mobile ? 0.059 : 0.027), height * 0.047)),
+    17, mobile ? 25 : 38,
+  );
+  const taglineParticles = Math.round(count * (mobile ? 0.43 : 0.39));
   return {
-    titleCenterY: height * (mobile ? 0.385 : 0.415),
-    taglineCenterY: height * (mobile ? 0.475 : 0.53),
+    titleCenterY: height * (mobile ? 0.375 : 0.405),
+    taglineCenterY: height * (mobile ? 0.480 : 0.535),
     titleFontPx,
     taglineFontPx,
     titleMaxWidth: width * (mobile ? 0.82 : 0.69),
-    taglineMaxWidth: width * (mobile ? 0.84 : 0.54),
+    taglineMaxWidth: width * (mobile ? 0.86 : 0.59),
     titleParticles: count - taglineParticles,
     taglineParticles,
   };
