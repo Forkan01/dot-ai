@@ -118,13 +118,13 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("prefers-reduced-motion: reduce");
     expect(canvas).toContain("document.hidden");
     expect(canvas).toContain("ResizeObserver");
-    expect(canvas).toContain("resize.disconnect()");
+    expect(canvas).toContain("resize?.disconnect()");
     expect(canvas).toContain('removeEventListener("visibilitychange"');
   });
 
   it("has exactly one semantic heading and no permanently visible central DOM branding", () => {
     const html = render();
-    expect((html.match(/<h1\\b/g) ?? [])).toHaveLength(1);
+    expect((html.match(/<h1\b/g) ?? [])).toHaveLength(1);
     expect(html).toContain('<div class="sr-only"><h1>DOT AI</h1><p>LEARN VISUALLY</p>');
     const src = source("components/DotAlivePreview.tsx");
     expect(src).toContain("onReady={setCanvasReady}");
