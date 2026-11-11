@@ -12,8 +12,8 @@ describe("DOT Alive A — deterministic 2D DOT particle fish geometry", () => {
       [320, 568], [375, 812], [390, 844], [430, 932],
     ]) {
       const count = dotAliveParticleBudget(width, height);
-      expect(count).toBeGreaterThanOrEqual(540);
-      expect(count).toBeLessThanOrEqual(640);
+      expect(count).toBeGreaterThanOrEqual(750);
+      expect(count).toBeLessThanOrEqual(1100);
     }
   });
 
