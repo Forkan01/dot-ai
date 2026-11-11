@@ -236,7 +236,7 @@ export default function DotAliveCanvas({
       drawParticleSchool(ctx, dots, school, elapsed, phase, quietRef.current);
     };
 
-    const place = (targets: readonly Point[]) => {
+    const place = (targets: Point[]) => {
       setTargets(dots, targets);
       for (let i = 0; i < dots.length; i++) {
         dots[i].x = targets[i].x;
