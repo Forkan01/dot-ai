@@ -137,10 +137,10 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
   it("builds both title and tagline as separate DOT mask targets, not normal DOM text", () => {
     const canvas = source("components/DotAliveCanvas.tsx");
     expect(canvas).toContain("DOT_ALIVE_BRAND_TITLE");
-    expect(canvas).toContain("DOT_ALIVE_BRAND_TAGLINE.split");
+    expect(canvas).toContain("DOT_ALIVE_BRAND_TAGLINE, plan.taglineParticles");
     expect(canvas).toContain("plan.titleParticles");
     expect(canvas).toContain("plan.taglineParticles");
-    expect(canvas).toContain("return [...title, ...tagline]");
+    expect(canvas).toContain("const targets = [...title, ...tagline]");
     expect(canvas).toContain('ctx.getImageData(');
     expect(canvas).not.toContain("wordmarkTargets(");
   });
