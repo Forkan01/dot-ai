@@ -13,8 +13,8 @@ describe("V1-R4B6A private-host preparation — internal preview route isolation
   it("keeps site-level account authentication explicitly disabled",()=>{
     expect(BYOK_PRIVATE_HOST_AUTH_LIVE).toBe(false);
   });
-  it("blocks all 12 existing development preview routes in production",()=>{
-    expect(DOT_INTERNAL_PREVIEW_ROUTES).toHaveLength(12);
+  it("blocks all 13 existing development preview routes in production",()=>{
+    expect(DOT_INTERNAL_PREVIEW_ROUTES).toHaveLength(13);
     for(const route of DOT_INTERNAL_PREVIEW_ROUTES) {
       expect(isDotInternalPreviewRoute(route)).toBe(true);
       expect(denyDotPreviewInProduction(route,"production")).toBe(true);
