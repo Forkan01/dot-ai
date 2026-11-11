@@ -176,6 +176,31 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("motion?.addEventListener?.");
   });
 
+  it("uses individual glyph masks and explicit letter spacing for legibility", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("ctx.fillText(char, 0, glyphHeight / 2)");
+    expect(canvas).toContain('role === "tagline" ? fontPx * 0.16');
+    expect(canvas).toContain("allocateDotAliveGlyphCounts(");
+    expect(canvas).toContain("sampleDotAliveGlyphInk(");
+    expect(canvas).not.toContain('DOT_ALIVE_BRAND_TAGLINE.split("").join(" ")');
+  });
+
+  it("keeps distinct subtitle styling and stable spatial fish-to-glyph matching", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("matchDotAliveTargets(school, targets)");
+    expect(canvas).toContain('role: "title" | "tagline"');
+    expect(canvas).toContain('brandTargets?.[i]?.role === "tagline"');
+    expect(canvas).toContain('tagline ? (ctx.canvas.width < 900 ? 1.03 : 1.19)');
+  });
+
+  it("samples curved transitions from the DOT clock without residual jumps", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("updateDotTransition(transition, elapsed)");
+    expect(canvas).toContain("applyDotAliveArcMotion(");
+    expect(canvas).toContain("if (finished) transition = null");
+    expect(canvas).not.toContain("Math.random()");
+  });
+
   it("does not invoke any server call while prerendering the preview", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     try {
