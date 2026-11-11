@@ -27,7 +27,7 @@ export function dotAliveParticleBudget(width: number, height: number): number {
   if (!Number.isFinite(width) || !Number.isFinite(height) ||
       width <= 0 || height <= 0) throw new RangeError("Invalid DOT Alive viewport");
   const area = width * height;
-  if (width < 640) return clamp(Math.round(area / 750), 320, 640);
+  if (width < 640) return clamp(Math.round(area / 500), 540, 640);
   if (width < 1024) return clamp(Math.round(area / 850), 620, 1100);
   return clamp(Math.round(area / 1050), 850, 1800);
 }
