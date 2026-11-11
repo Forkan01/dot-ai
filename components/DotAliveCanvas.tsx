@@ -1,17 +1,22 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { createDots, setTargets, updateDots, type Dot } from "@/lib/dotEngine";
+import { createDots, setTargets, type Dot } from "@/lib/dotEngine";
+import { beginDotTransition, updateDotTransition, type DotTransition } from "@/lib/dotTransition";
 import {
-  createDotAliveSchoolTargets,
-  dotAliveParticleBudget,
-  dotAliveFishLayout,
-  DOT_ALIVE_TIMELINE,
-  type AlivePoint,
+  createDotAliveSchoolTargets, dotAliveParticleBudget,
+  DOT_ALIVE_TIMELINE, type AlivePoint,
 } from "@/lib/dotAliveScene";
+import {
+  DOT_ALIVE_BRAND_TAGLINE, DOT_ALIVE_BRAND_TITLE,
+  dotAliveBrandLayout, dotAliveFrameAt, selectDotAliveMaskPoints,
+  type DotAlivePhase,
+} from "@/lib/dotAliveBranding";
 
 interface DotAliveCanvasProps {
   readonly quiet?: boolean;
+  /** True only after both DOT title and tagline targets are paintable. */
+  readonly onReady?: (ready: boolean) => void;
 }
 
 const PALETTES = [
@@ -21,54 +26,66 @@ const PALETTES = [
   ["#96f4ec", "#53b5f9", "#9b8aff", "#ffffff"],
 ] as const;
 
-type Stage = "school" | "wordmark";
+type Point = { readonly x: number; readonly y: number };
 
-function stageAt(elapsed: number): Stage {
-  const loop = elapsed % DOT_ALIVE_TIMELINE.totalMs;
-  return loop < DOT_ALIVE_TIMELINE.schoolMs + DOT_ALIVE_TIMELINE.morphMs +
-    DOT_ALIVE_TIMELINE.wordmarkMs ? (
-    loop < DOT_ALIVE_TIMELINE.schoolMs ? "school" : "wordmark"
-  ) : "school";
-}
-
-/** Deterministic DOT positions sampled from a browser-local text mask. */
-function wordmarkTargets(
-  width: number, height: number, count: number,
-): Array<{ x: number; y: number }> {
+/**
+ * Rasterize glyphs once per resize to LOCAL mask pixels. Output is ordinary
+ * DOT targets: no images, SVG sprites, fonts fetched, or provider requests.
+ * The two lines are sampled independently so the small tagline cannot vanish.
+ */
+function rasterLine(
+  width: number, centerY: number, fontPx: number, maxWidth: number,
+  text: string, count: number, mobile: boolean,
+): Point[] {
+  const lineHeight = Math.ceil(Math.max(44, fontPx * 1.75));
   const mask = document.createElement("canvas");
-  mask.width = Math.max(1, Math.ceil(width));
-  mask.height = Math.max(1, Math.ceil(height));
+  mask.width = Math.ceil(width);
+  mask.height = lineHeight;
   const ctx = mask.getContext("2d", { willReadFrequently: true });
-  if (!ctx) {
-    return Array.from({ length: count }, (_, i) => ({
-      x: width * (0.27 + (i % 35) / 70),
-      y: height * (0.38 + Math.floor(i / 35) / 160),
-    }));
-  }
-  const size = Math.min(
-    width < 640 ? width * 0.18 : width * 0.13,
-    height * 0.17, 174,
-  );
+  if (!ctx) return [];
+  ctx.font = "900 " + fontPx + "px Arial, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  ctx.font = "900 " + Math.max(24, Math.floor(size)) + "px Arial, sans-serif";
-  // Constrain title to the usable canvas on narrow phones.
-  ctx.fillStyle = "#fff";
-  ctx.fillText("DOT AI", width / 2, height * 0.455, width * 0.85);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(text, mask.width / 2, lineHeight / 2, maxWidth);
+
   const pixels = ctx.getImageData(0, 0, mask.width, mask.height);
-  const candidates: Array<{ x: number; y: number }> = [];
-  const stride = width < 640 ? 3 : 4;
+  const candidates: Point[] = [];
+  const stride = mobile ? 2 : 3;
   for (let y = 0; y < mask.height; y += stride) {
     for (let x = 0; x < mask.width; x += stride) {
-      if (pixels.data[(y * mask.width + x) * 4 + 3] > 160) {
-        candidates.push({ x, y });
+      if (pixels.data[(y * mask.width + x) * 4 + 3] > 125) {
+        candidates.push({ x, y: centerY - lineHeight / 2 + y });
       }
     }
   }
-  if (candidates.length === 0) return [];
-  return Array.from({ length: count }, (_, i) =>
-    candidates[Math.floor(((i + 1) * 0.6180339887498949 % 1) * candidates.length)]
-  );
+  return selectDotAliveMaskPoints(candidates, count);
+}
+
+function createBrandTargets(
+  width: number, height: number, count: number,
+): Point[] | null {
+  try {
+    const plan = dotAliveBrandLayout(width, height, count);
+    const mobile = width < 640;
+    const title = rasterLine(
+      width, plan.titleCenterY, plan.titleFontPx, plan.titleMaxWidth,
+      DOT_ALIVE_BRAND_TITLE, plan.titleParticles, mobile,
+    );
+    // Spaced glyphs remain distinguishable in the finer subtitle dot mask.
+    const tagline = rasterLine(
+      width, plan.taglineCenterY, plan.taglineFontPx, plan.taglineMaxWidth,
+      DOT_ALIVE_BRAND_TAGLINE.split("").join(" "),
+      plan.taglineParticles, mobile,
+    );
+    if (title.length !== plan.titleParticles ||
+        tagline.length !== plan.taglineParticles) return null;
+    return [...title, ...tagline];
+  } catch {
+    // Canvas allocation, getImageData, and font rendering can fail.
+    // Leave a plain DOM fallback visible instead of a half-formed brand.
+    return null;
+  }
 }
 
 function renderOcean(
@@ -153,24 +170,27 @@ function renderOcean(
 function drawParticleSchool(
   ctx: CanvasRenderingContext2D,
   dots: readonly Dot[], school: readonly AlivePoint[],
-  elapsed: number, wordmark: boolean, quiet: boolean,
+  elapsed: number, phase: DotAlivePhase, quiet: boolean,
 ): void {
+  const brand = phase === "brand";
   for (let i = 0; i < dots.length; i++) {
-    const p = dots[i];
+    const dot = dots[i];
     const fish = school[i];
     const palette = PALETTES[fish.fish % PALETTES.length];
-    const paletteIndex = fish.part === "body" ? i % 3 :
+    const index = fish.part === "body" ? i % 3 :
       fish.part === "tail" ? 1 : fish.part === "fin" ? 2 : 3;
-    const x = p.x + (wordmark ? 0 :
-      Math.sin(elapsed / (quiet ? 2800 : 1450) + fish.fish * 1.9) * 5);
-    const y = p.y + (wordmark ? 0 :
-      Math.sin(elapsed / (quiet ? 3400 : 2200) + fish.fish * 2.6) * 3);
-    ctx.globalAlpha = quiet ? 0.68 : (fish.part === "eye" ? 1 : 0.86);
-    ctx.fillStyle = wordmark
-      ? ["#66dfff", "#9eabff", "#ca83ff", "#ffad79"][i % 4]
-      : palette[paletteIndex];
+    const isSchool = phase === "school";
+    const x = dot.x + (isSchool && !quiet
+      ? Math.sin(elapsed / 1450 + fish.fish * 1.9) * 5 : 0);
+    const y = dot.y + (isSchool && !quiet
+      ? Math.sin(elapsed / 2200 + fish.fish * 2.6) * 3 : 0);
+
+    ctx.globalAlpha = quiet ? 0.72 : (fish.part === "eye" ? 1 : 0.91);
+    ctx.fillStyle = brand || phase === "gather" || phase === "reform"
+      ? ["#66dfff", "#a8acff", "#d087ff", "#ffbb78"][i % 4]
+      : palette[index];
     ctx.beginPath();
-    ctx.arc(x, y, p.radius, 0, Math.PI * 2);
+    ctx.arc(x, y, dot.radius, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -180,7 +200,9 @@ function drawParticleSchool(
  * Isolated V1 preview canvas. DOM query/menu always remain accessible if
  * Canvas 2D is unavailable. No network, media assets, or provider calls.
  */
-export default function DotAliveCanvas({ quiet = false }: DotAliveCanvasProps) {
+export default function DotAliveCanvas({
+  quiet = false, onReady,
+}: DotAliveCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const quietRef = useRef(quiet);
   useEffect(() => { quietRef.current = quiet; }, [quiet]);
@@ -189,24 +211,38 @@ export default function DotAliveCanvas({ quiet = false }: DotAliveCanvasProps) {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d", { alpha: false });
-    if (!ctx) return;
+    if (!ctx) {
+      onReady?.(false);
+      return;
+    }
 
     let width = 1;
     let height = 1;
     let dots: Dot[] = [];
     let school: AlivePoint[] = [];
-    let logo: Array<{ x: number; y: number }> = [];
-    let stage: Stage = "school";
+    let logo: Point[] | null = null;
+    let phase: DotAlivePhase = "school";
+    let transition: DotTransition | null = null;
     let elapsed = 0;
     let lastFrame = 0;
     let frameId = 0;
+    let disposed = false;
+
     const motion = window.matchMedia?.("(prefers-reduced-motion: reduce)");
     let reduced = motion?.matches ?? false;
 
     const paint = () => {
       renderOcean(ctx, width, height, elapsed, reduced);
-      drawParticleSchool(ctx, dots, school, elapsed,
-        stage === "wordmark" && !reduced, quietRef.current);
+      drawParticleSchool(ctx, dots, school, elapsed, phase, quietRef.current);
+    };
+
+    const place = (targets: readonly Point[]) => {
+      setTargets(dots, targets);
+      for (let i = 0; i < dots.length; i++) {
+        dots[i].x = targets[i].x;
+        dots[i].y = targets[i].y;
+      }
+      transition = null;
     };
 
     const rebuild = () => {
@@ -220,36 +256,55 @@ export default function DotAliveCanvas({ quiet = false }: DotAliveCanvasProps) {
       school = createDotAliveSchoolTargets(
         dotAliveParticleBudget(width, height), width, height,
       );
-      logo = wordmarkTargets(width, height, school.length);
+      logo = createBrandTargets(width, height, school.length);
       dots = createDots(school.length, width, height);
-      // First paint is a fully formed static fish, not scattered loading noise.
       for (let i = 0; i < dots.length; i++) {
-        dots[i].x = school[i].x;
-        dots[i].y = school[i].y;
-        dots[i].radius = width < 640 ? 1.15 + (i % 3) * 0.35 :
-          1.25 + (i % 4) * 0.35;
+        dots[i].radius = width < 640
+          ? 1.20 + (i % 3) * 0.35 : 1.30 + (i % 4) * 0.38;
         dots[i].opacity = 0.9;
       }
-      setTargets(dots, school);
-      stage = "school";
+
+      phase = reduced && logo ? "brand" : "school";
+      place(phase === "brand" && logo ? logo : school);
       elapsed = 0;
       lastFrame = 0;
       paint();
+      // If either text mask failed, the visual DOM fallback remains shown.
+      if (!disposed) onReady?.(logo !== null);
     };
 
     const frame = (timestamp: number) => {
-      const dt = lastFrame === 0 ? 16.67 : Math.min(40, timestamp - lastFrame);
+      const dt = lastFrame === 0 ? 16.67 : Math.max(0, Math.min(40, timestamp - lastFrame));
       lastFrame = timestamp;
-      elapsed += dt * (quietRef.current ? 0.34 : 1);
-      const next = stageAt(elapsed);
-      if (next !== stage) {
-        stage = next;
-        setTargets(dots, stage === "wordmark" && logo.length === dots.length
-          ? logo : school);
+      elapsed += dt * (quietRef.current ? 0.25 : 1);
+      if (logo !== null) {
+        const state = dotAliveFrameAt(elapsed);
+        if (state.phase !== phase) {
+          phase = state.phase;
+          if (phase === "gather") {
+            setTargets(dots, logo);
+            transition = beginDotTransition(
+              dots, DOT_ALIVE_TIMELINE.morphMs,
+              elapsed - state.progress * DOT_ALIVE_TIMELINE.morphMs,
+              "ease-in-out",
+            );
+          } else if (phase === "reform") {
+            setTargets(dots, school);
+            transition = beginDotTransition(
+              dots, DOT_ALIVE_TIMELINE.reformMs,
+              elapsed - state.progress * DOT_ALIVE_TIMELINE.reformMs,
+              "ease-in-out",
+            );
+          } else {
+            place(phase === "brand" ? logo : school);
+          }
+        }
+        if (transition && updateDotTransition(transition, elapsed)) {
+          transition = null;
+        }
       }
-      updateDots(dots, dt);
       paint();
-      if (!reduced && !document.hidden)frameId = requestAnimationFrame(frame);
+      if (!reduced && !document.hidden) frameId = requestAnimationFrame(frame);
     };
 
     const pause = () => {
@@ -259,11 +314,12 @@ export default function DotAliveCanvas({ quiet = false }: DotAliveCanvasProps) {
     };
     const start = () => {
       pause();
-      if (!document.hidden && !reduced)frameId = requestAnimationFrame(frame);
-      else paint();
+      if (!document.hidden && !reduced && logo !== null) {
+        frameId = requestAnimationFrame(frame);
+      } else paint();
     };
     const onVisibility = () => {
-      if (document.hidden)pause();
+      if (document.hidden) pause();
       else start();
     };
     const onMotion = () => {
@@ -274,20 +330,31 @@ export default function DotAliveCanvas({ quiet = false }: DotAliveCanvasProps) {
 
     rebuild();
     start();
-    const resize = new ResizeObserver(() => {
-      rebuild();
-      start();
-    });
-    resize.observe(canvas);
+    const resize = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(() => {
+        rebuild();
+        start();
+      }) : null;
+    resize?.observe(canvas);
+    const onResize = () => {
+      if (!resize) {
+        rebuild();
+        start();
+      }
+    };
+    window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     motion?.addEventListener?.("change", onMotion);
+
     return () => {
+      disposed = true;
       pause();
-      resize.disconnect();
+      resize?.disconnect();
+      window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       motion?.removeEventListener?.("change", onMotion);
     };
-  }, []);
+  }, [onReady]);
 
   return (
     <canvas ref={canvasRef} aria-hidden="true"
