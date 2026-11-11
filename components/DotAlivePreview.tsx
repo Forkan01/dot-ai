@@ -27,6 +27,7 @@ export default function DotAlivePreview(): JSX.Element {
   const [status, setStatus] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
   const [quiet, setQuiet] = useState(false);
+  const [canvasReady, setCanvasReady] = useState(false);
   const localAuthEnabled = useDotLocalAuthAvailability();
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export default function DotAlivePreview(): JSX.Element {
   return (
     <main aria-label="DOT Alive aquarium homepage preview"
       className="relative isolate h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#021324] text-white">
-      <DotAliveCanvas quiet={quiet || menuOpen || prompt.length > 0} />
+      <DotAliveCanvas quiet={quiet || menuOpen || prompt.length > 0} onReady={setCanvasReady} />
 
       <div aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-[1] bg-gradient-to-b from-[#021324]/10 via-transparent to-[#020b19]/65" />
@@ -98,11 +99,21 @@ export default function DotAlivePreview(): JSX.Element {
         </div>
       </header>
 
-      <div className="pointer-events-none absolute inset-x-4 top-[40%] z-10 -translate-y-1/2 text-center sm:top-[40%]">
-        <h1 className="text-[clamp(2.7rem,9vw,7rem)] font-black leading-none tracking-[0.13em] text-white/85 [text-shadow:0_0_22px_rgba(77,203,255,0.55)]">
+      {/* The visible title/tagline are authored as real DOT targets on canvas.
+          Screen readers get stable semantic text; only Canvas failure gets
+          visible DOM typography. Avoid duplicate overlapping visual branding. */}
+      <div className="sr-only">
+        <h1>DOT AI</h1>
+        <p>LEARN VISUALLY</p>
+      </div>
+      <div aria-hidden="true" data-dot-alive-text-fallback="true"
+        className={canvasReady
+          ? "hidden"
+          : "pointer-events-none absolute inset-x-4 top-[40%] z-10 -translate-y-1/2 text-center"}>
+        <p className="text-[clamp(2.7rem,9vw,7rem)] font-black leading-none tracking-[0.13em] text-white/85 [text-shadow:0_0_22px_rgba(77,203,255,0.55)]">
           DOT AI
-        </h1>
-        <p className="mt-3 text-xs font-medium tracking-[0.5em] text-cyan-100/85 sm:text-base sm:tracking-[0.7em]">
+        </p>
+        <p className="mt-3 text-xs font-medium tracking-[0.4em] text-cyan-100/85 sm:text-base sm:tracking-[0.7em]">
           LEARN VISUALLY
         </p>
       </div>
