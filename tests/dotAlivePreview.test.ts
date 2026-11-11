@@ -105,7 +105,8 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     const canvas = source("components/DotAliveCanvas.tsx");
     expect(canvas).toContain('from "@/lib/dotEngine"');
     expect(canvas).toContain("createDotAliveSchoolTargets(");
-    expect(canvas).toContain("updateDots(dots, dt)");
+    expect(canvas).toContain("beginDotTransition(");
+    expect(canvas).toContain("updateDotTransition(transition, elapsed)");
     expect(canvas).toContain("setTargets(dots");
     expect(canvas).not.toContain("fetch(");
     expect(canvas).not.toContain("<video");
@@ -119,6 +120,60 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("ResizeObserver");
     expect(canvas).toContain("resize.disconnect()");
     expect(canvas).toContain('removeEventListener("visibilitychange"');
+  });
+
+  it("has exactly one semantic heading and no permanently visible central DOM branding", () => {
+    const html = render();
+    expect((html.match(/<h1\\b/g) ?? [])).toHaveLength(1);
+    expect(html).toContain('<div class="sr-only"><h1>DOT AI</h1><p>LEARN VISUALLY</p>');
+    const src = source("components/DotAlivePreview.tsx");
+    expect(src).toContain("onReady={setCanvasReady}");
+    expect(src).toContain('data-dot-alive-text-fallback="true"');
+    expect(src).toContain('canvasReady');
+    expect(src).toContain('? "hidden"');
+    expect(src).not.toContain('top-[40%] z-10 -translate-y-1/2 text-center sm:top-[40%]');
+  });
+
+  it("builds both title and tagline as separate DOT mask targets, not normal DOM text", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("DOT_ALIVE_BRAND_TITLE");
+    expect(canvas).toContain("DOT_ALIVE_BRAND_TAGLINE.split");
+    expect(canvas).toContain("plan.titleParticles");
+    expect(canvas).toContain("plan.taglineParticles");
+    expect(canvas).toContain("return [...title, ...tagline]");
+    expect(canvas).toContain('ctx.getImageData(');
+    expect(canvas).not.toContain("wordmarkTargets(");
+  });
+
+  it("uses real DOT timeline transitions for both directions, never two unsynced loops", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain('phase === "gather"');
+    expect(canvas).toContain('phase === "reform"');
+    expect(canvas).toContain('phase === "brand"');
+    expect(canvas).toContain("dotAliveFrameAt(elapsed)");
+    expect(canvas).toContain("DOT_ALIVE_TIMELINE.morphMs");
+    expect(canvas).toContain("DOT_ALIVE_TIMELINE.reformMs");
+    expect(canvas).toContain("setTargets(dots, logo)");
+    expect(canvas).toContain("setTargets(dots, school)");
+  });
+
+  it("shows a real visual text fallback if Canvas or either mask is unavailable", () => {
+    const src = source("components/DotAlivePreview.tsx");
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(src).toContain("canvasReady");
+    expect(src).toContain("DOT AI");
+    expect(src).toContain("LEARN VISUALLY");
+    expect(canvas).toContain("onReady?.(false)");
+    expect(canvas).toContain("onReady?.(logo !== null)");
+    expect(canvas).toContain("tagline.length !== plan.taglineParticles");
+  });
+
+  it("draws a stable particle wordmark with no requestAnimationFrame for reduced motion", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain('phase = reduced && logo ? "brand" : "school"');
+    expect(canvas).toContain("if (!document.hidden && !reduced && logo !== null)");
+    expect(canvas).toContain('prefers-reduced-motion: reduce');
+    expect(canvas).toContain("motion?.addEventListener?.");
   });
 
   it("does not invoke any server call while prerendering the preview", () => {
