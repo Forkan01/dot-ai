@@ -18,6 +18,7 @@ export const DOT_INTERNAL_PREVIEW_ROUTES = Object.freeze([
   "/am-c3-preview",
   "/am-c3c-preview",
   "/am-c3d-preview",
+  "/alive-preview",
 ] as const);
 
 /** Matches paths, not query strings. Subpaths also remain inaccessible. */
