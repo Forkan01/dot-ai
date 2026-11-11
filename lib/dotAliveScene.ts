@@ -27,7 +27,7 @@ export function dotAliveParticleBudget(width: number, height: number): number {
   if (!Number.isFinite(width) || !Number.isFinite(height) ||
       width <= 0 || height <= 0) throw new RangeError("Invalid DOT Alive viewport");
   const area = width * height;
-  if (width < 640) return clamp(Math.round(area / 500), 540, 640);
+  if (width < 640) return clamp(Math.round(area / 365), 750, 1100);
   if (width < 1024) return clamp(Math.round(area / 850), 620, 1100);
   return clamp(Math.round(area / 1050), 850, 1800);
 }
@@ -140,9 +140,9 @@ export function createDotAliveSchoolTargets(
 
 /** Foundation loop timing; actual transitions use the existing DOT engine. */
 export const DOT_ALIVE_TIMELINE = Object.freeze({
-  schoolMs: 6200,
-  morphMs: 1400,
-  wordmarkMs: 3300,
-  reformMs: 1400,
+  schoolMs: 5700,
+  morphMs: 1850,
+  wordmarkMs: 4400,
+  reformMs: 1950,
   get totalMs() { return this.schoolMs + this.morphMs + this.wordmarkMs + this.reformMs; },
 });
