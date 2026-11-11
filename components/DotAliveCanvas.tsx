@@ -9,9 +9,13 @@ import {
 } from "@/lib/dotAliveScene";
 import {
   DOT_ALIVE_BRAND_TAGLINE, DOT_ALIVE_BRAND_TITLE,
-  dotAliveBrandLayout, dotAliveFrameAt, selectDotAliveMaskPoints,
-  type DotAlivePhase,
+  dotAliveBrandLayout, dotAliveFrameAt, type DotAlivePhase,
 } from "@/lib/dotAliveBranding";
+import {
+  sampleDotAliveGlyphInk, allocateDotAliveGlyphCounts,
+  matchDotAliveTargets,
+} from "@/lib/dotAliveGlyphGeometry";
+import { applyDotAliveArcMotion } from "@/lib/dotAliveArcMotion";
 
 interface DotAliveCanvasProps {
   readonly quiet?: boolean;
@@ -27,63 +31,117 @@ const PALETTES = [
 ] as const;
 
 type Point = { readonly x: number; readonly y: number };
+type BrandPoint = Point & { readonly role: "title" | "tagline" };
 
 /**
- * Rasterize glyphs once per resize to LOCAL mask pixels. Output is ordinary
- * DOT targets: no images, SVG sprites, fonts fetched, or provider requests.
- * The two lines are sampled independently so the small tagline cannot vanish.
+ * Build clean, individual uppercase glyph masks. Each visible character gets
+ * its own particle budget: thin I/L and the small tagline remain legible.
+ * Letter spacing is explicit, never the fake "L E A R N" space trick.
+ *
+ * Targets are ordinary DOT points, not DOM/SVG/raster assets in the scene.
+ * Mask allocation happens only on resize, never in the animation loop.
  */
 function rasterLine(
   width: number, centerY: number, fontPx: number, maxWidth: number,
-  text: string, count: number, mobile: boolean,
-): Point[] {
-  const lineHeight = Math.ceil(Math.max(44, fontPx * 1.75));
-  const mask = document.createElement("canvas");
-  mask.width = Math.ceil(width);
-  mask.height = lineHeight;
-  const ctx = mask.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return [];
-  ctx.font = "900 " + fontPx + "px Arial, sans-serif";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = "#ffffff";
-  ctx.fillText(text, mask.width / 2, lineHeight / 2, maxWidth);
+  text: string, count: number, role: BrandPoint["role"],
+): BrandPoint[] {
+  const measureCanvas = document.createElement("canvas");
+  const measure = measureCanvas.getContext("2d");
+  if (!measure) return [];
+  measure.font = "900 " + fontPx + "px Arial, sans-serif";
+  const chars = Array.from(text);
+  const advances = chars.map(char => measure.measureText(char).width);
+  const spacing = role === "tagline" ? fontPx * 0.16 : fontPx * 0.035;
+  const naturalWidth = advances.reduce((sum, value) => sum + value, 0) +
+    (chars.length - 1) * spacing;
+  if (!Number.isFinite(naturalWidth) || naturalWidth <= 0) return [];
+  const horizontalScale = Math.min(1, maxWidth / naturalWidth);
+  const lineLeft = (width - naturalWidth * horizontalScale) / 2;
+  const padding = Math.ceil(fontPx * 0.18) + 4;
 
-  const pixels = ctx.getImageData(0, 0, mask.width, mask.height);
-  const candidates: Point[] = [];
-  const stride = mobile ? 2 : 3;
-  for (let y = 0; y < mask.height; y += stride) {
-    for (let x = 0; x < mask.width; x += stride) {
-      if (pixels.data[(y * mask.width + x) * 4 + 3] > 125) {
-        candidates.push({ x, y: centerY - lineHeight / 2 + y });
-      }
+  type Glyph = {
+    readonly mask: Uint8ClampedArray;
+    readonly width: number;
+    readonly height: number;
+    readonly offsetX: number;
+    readonly offsetY: number;
+    readonly area: number;
+  };
+  const glyphs: Glyph[] = [];
+  let cursor = lineLeft;
+  for (let i = 0; i < chars.length; i++) {
+    const char = chars[i];
+    const glyphWidth = Math.ceil(advances[i] * horizontalScale + padding * 2);
+    const glyphHeight = Math.ceil(fontPx * 1.7 + padding * 2);
+    const mask = document.createElement("canvas");
+    mask.width = Math.max(1, glyphWidth);
+    mask.height = Math.max(1, glyphHeight);
+    const ctx = mask.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return [];
+    ctx.font = "900 " + fontPx + "px Arial, sans-serif";
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = "#ffffff";
+    ctx.setTransform(horizontalScale, 0, 0, 1, padding, 0);
+    ctx.fillText(char, 0, glyphHeight / 2);
+    const ink = ctx.getImageData(0, 0, mask.width, mask.height);
+    let area = 0;
+    for (let n = 3; n < ink.data.length; n += 4) {
+      if (ink.data[n] >= 120) area++;
+    }
+    glyphs.push({
+      mask: ink.data,
+      width: mask.width,
+      height: mask.height,
+      offsetX: cursor - padding,
+      offsetY: centerY - glyphHeight / 2,
+      area,
+    });
+    cursor += (advances[i] + spacing) * horizontalScale;
+  }
+
+  const counts = allocateDotAliveGlyphCounts(
+    glyphs.map(item => item.area), count,
+  );
+  const points: BrandPoint[] = [];
+  for (let i = 0; i < glyphs.length; i++) {
+    const glyph = glyphs[i];
+    if (counts[i] === 0) continue;
+    const selected = sampleDotAliveGlyphInk(
+      glyph.mask, glyph.width, glyph.height, counts[i],
+    );
+    if (selected.length !== counts[i]) return [];
+    for (const point of selected) {
+      points.push({
+        x: glyph.offsetX + point.x,
+        y: glyph.offsetY + point.y,
+        role,
+      });
     }
   }
-  return selectDotAliveMaskPoints(candidates, count);
+  return points;
 }
 
 function createBrandTargets(
-  width: number, height: number, count: number,
-): Point[] | null {
+  width: number, height: number, school: readonly AlivePoint[],
+): BrandPoint[] | null {
   try {
-    const plan = dotAliveBrandLayout(width, height, count);
-    const mobile = width < 640;
+    const plan = dotAliveBrandLayout(width, height, school.length);
     const title = rasterLine(
       width, plan.titleCenterY, plan.titleFontPx, plan.titleMaxWidth,
-      DOT_ALIVE_BRAND_TITLE, plan.titleParticles, mobile,
+      DOT_ALIVE_BRAND_TITLE, plan.titleParticles, "title",
     );
-    // Spaced glyphs remain distinguishable in the finer subtitle dot mask.
     const tagline = rasterLine(
       width, plan.taglineCenterY, plan.taglineFontPx, plan.taglineMaxWidth,
-      DOT_ALIVE_BRAND_TAGLINE.split("").join(" "),
-      plan.taglineParticles, mobile,
+      DOT_ALIVE_BRAND_TAGLINE, plan.taglineParticles, "tagline",
     );
     if (title.length !== plan.titleParticles ||
         tagline.length !== plan.taglineParticles) return null;
-    return [...title, ...tagline];
+    const targets = [...title, ...tagline];
+    // Stable spatial matching keeps the swarms from crossing the whole scene.
+    return matchDotAliveTargets(school, targets);
   } catch {
-    // Canvas allocation, getImageData, and font rendering can fail.
-    // Leave a plain DOM fallback visible instead of a half-formed brand.
+    // Canvas allocation, getImageData and font rendering can fail; the
+    // plain, accessible HTML fallback stays visible in that case.
     return null;
   }
 }
@@ -170,6 +228,7 @@ function renderOcean(
 function drawParticleSchool(
   ctx: CanvasRenderingContext2D,
   dots: readonly Dot[], school: readonly AlivePoint[],
+  brandTargets: readonly BrandPoint[] | null,
   elapsed: number, phase: DotAlivePhase, quiet: boolean,
 ): void {
   const brand = phase === "brand";
@@ -180,17 +239,27 @@ function drawParticleSchool(
     const index = fish.part === "body" ? i % 3 :
       fish.part === "tail" ? 1 : fish.part === "fin" ? 2 : 3;
     const isSchool = phase === "school";
+    const motion = quiet ? 0 : elapsed;
+    const fishWave = Math.sin(motion / 1650 + fish.fish * 1.9);
+    // Gentle body swim; slightly stronger fin/tail motion than body motion.
     const x = dot.x + (isSchool && !quiet
-      ? Math.sin(elapsed / 1450 + fish.fish * 1.9) * 5 : 0);
+      ? fishWave * (fish.part === "tail" ? 6 : 2.4) : 0);
     const y = dot.y + (isSchool && !quiet
-      ? Math.sin(elapsed / 2200 + fish.fish * 2.6) * 3 : 0);
+      ? Math.sin(motion / 2100 + fish.fish * 2.6) *
+        (fish.part === "fin" ? 3.5 : 1.6) : 0);
 
-    ctx.globalAlpha = quiet ? 0.72 : (fish.part === "eye" ? 1 : 0.91);
+    const tagline = brandTargets?.[i]?.role === "tagline";
+    const radius = isSchool ? dot.radius :
+      tagline ? (ctx.canvas.width < 900 ? 1.03 : 1.19) :
+      (ctx.canvas.width < 900 ? 1.52 : 1.70);
+    ctx.globalAlpha = brand ? 0.98 : quiet ? 0.78 : 0.91;
     ctx.fillStyle = brand || phase === "gather" || phase === "reform"
-      ? ["#66dfff", "#a8acff", "#d087ff", "#ffbb78"][i % 4]
+      ? tagline
+        ? ["#b8f5ff", "#f3f8ff", "#a9dcff", "#e7bfff"][i % 4]
+        : ["#66e9ff", "#9cbcff", "#d98dff", "#ffbf86"][i % 4]
       : palette[index];
     ctx.beginPath();
-    ctx.arc(x, y, dot.radius, 0, Math.PI * 2);
+    ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -220,7 +289,7 @@ export default function DotAliveCanvas({
     let height = 1;
     let dots: Dot[] = [];
     let school: AlivePoint[] = [];
-    let logo: Point[] | null = null;
+    let logo: BrandPoint[] | null = null;
     let phase: DotAlivePhase = "school";
     let transition: DotTransition | null = null;
     let elapsed = 0;
@@ -233,7 +302,7 @@ export default function DotAliveCanvas({
 
     const paint = () => {
       renderOcean(ctx, width, height, elapsed, reduced);
-      drawParticleSchool(ctx, dots, school, elapsed, phase, quietRef.current);
+      drawParticleSchool(ctx, dots, school, logo, elapsed, phase, quietRef.current);
     };
 
     const place = (targets: Point[]) => {
@@ -256,7 +325,7 @@ export default function DotAliveCanvas({
       school = createDotAliveSchoolTargets(
         dotAliveParticleBudget(width, height), width, height,
       );
-      logo = createBrandTargets(width, height, school.length);
+      logo = createBrandTargets(width, height, school);
       dots = createDots(school.length, width, height);
       for (let i = 0; i < dots.length; i++) {
         dots[i].radius = width < 640
@@ -299,8 +368,12 @@ export default function DotAliveCanvas({
             place(phase === "brand" ? logo : school);
           }
         }
-        if (transition && updateDotTransition(transition, elapsed)) {
-          transition = null;
+        if (transition) {
+          const finished = updateDotTransition(transition, elapsed);
+          if (finished) transition = null;
+          else applyDotAliveArcMotion(
+            transition, elapsed, width < 640 ? 8 : 14,
+          );
         }
       }
       paint();
