@@ -39,7 +39,7 @@ export function createDotAliveAmbientSchool(
       const advance = mobile ? 19 : 29;
       const centerX = g.x + (fish - (g.n - 1) / 2) * advance;
       const centerY = g.y + Math.sin(fish * 1.77 + group * 2.1) * (mobile ? 7 : 10);
-      const count = mobile ? 20 : 26;
+      const count = mobile ? 30 : 36;
       for (let i = 0; i < count; i++) {
         const local = dotAliveFishLocalPoint(i, count);
         output.push({
