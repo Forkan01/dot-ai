@@ -31,6 +31,10 @@ import { rebaseDotAliveDots, dotAliveResizeEaseMs } from "@/lib/dotAliveResponsi
 import {
   dotAliveMorphAppearance, blendDotAliveHex, applyDotAliveVisibleHandoff,
 } from "@/lib/dotAliveMorphContinuity";
+import {
+  createDotAliveSignatureWhale, type DotAliveWhalePlan,
+} from "@/lib/dotAliveSignatureWhale";
+import { renderDotAliveSignatureWhale } from "@/lib/dotAliveSignatureWhaleCanvas";
 
 interface DotAliveCanvasProps {
   readonly quiet?: boolean;
@@ -358,6 +362,7 @@ export default function DotAliveCanvas({
     let fishes: readonly AliveFish[] = [];
     let ambientDots: Dot[] = [];
     let ambientTargets: DotAliveAmbientPoint[] = [];
+    let signatureWhale: DotAliveWhalePlan | null = null;
     let backdrop: HTMLCanvasElement | null = null;
     let swimEnergy = 1;
     let lastPaintedSchoolPose = new Float64Array(0);
@@ -374,6 +379,11 @@ export default function DotAliveCanvas({
 
     const paint = () => {
       renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop);
+      const schoolTime = elapsed % DOT_ALIVE_TIMELINE.totalMs;
+      renderDotAliveSignatureWhale(
+        ctx, signatureWhale, schoolTime, DOT_ALIVE_TIMELINE.schoolMs,
+        phase, reduced, swimEnergy,
+      );
       drawDotAliveAmbientSchool(
         ctx, ambientDots, ambientTargets, elapsed, phase, reduced,
       );
@@ -423,6 +433,9 @@ export default function DotAliveCanvas({
       // Static scenery is rasterized once per resize, not every frame.
       backdrop = makeDotAliveOceanBackdrop(width, height);
       fishes = dotAliveFishLayout(width, height);
+      signatureWhale = width >= 240 && height >= 360
+        ? createDotAliveSignatureWhale(width, height)
+        : null;
       ambientTargets = createDotAliveAmbientSchool(width, height);
       ambientDots = createDots(ambientTargets.length, width, height);
       setTargets(ambientDots, ambientTargets);
