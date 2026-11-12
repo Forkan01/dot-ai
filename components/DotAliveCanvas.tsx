@@ -446,7 +446,12 @@ export default function DotAliveCanvas({
       if (resizeFrameId !== 0) return;
       resizeFrameId = requestAnimationFrame(() => {
         resizeFrameId = 0;
-        if (!disposed) rebuild();
+        if (disposed) return;
+        const changed = rebuild();
+        // Recover from an earlier temporary mask/context failure: there was
+        // no active animation RAF to preserve in that case.
+        if (changed && frameId === 0 && logo !== null &&
+            !reduced && !document.hidden) start();
       });
     };
     const resize = typeof ResizeObserver !== "undefined"
