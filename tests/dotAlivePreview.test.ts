@@ -399,6 +399,55 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(painter).not.toContain("fetch(");
   });
 
+  it("renders C5B jellyfish and living water behind the approved whale and fish", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    const ocean = canvas.indexOf("renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop)");
+    const water = canvas.indexOf("renderDotAliveLivingWater(ctx, livingWater, elapsed, phase, reduced)", ocean);
+    const jelly = canvas.indexOf("renderDotAliveJellyfish(", water);
+    const whale = canvas.indexOf("renderDotAliveSignatureWhale(", jelly);
+    const fish = canvas.indexOf("drawParticleSchool(", whale);
+    expect(ocean).toBeGreaterThan(0);
+    expect(water).toBeGreaterThan(ocean);
+    expect(jelly).toBeGreaterThan(water);
+    expect(whale).toBeGreaterThan(jelly);
+    expect(fish).toBeGreaterThan(whale);
+  });
+
+  it("rebuilds C5B plans only on resize and preserves existing seamless morph pool", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    const rebuildStart = canvas.indexOf("const rebuild = (force = false)");
+    const frameStart = canvas.indexOf("const frame = (timestamp: number)");
+    const water = canvas.indexOf("createDotAliveLivingWater(width, height)");
+    const jelly = canvas.indexOf("createDotAliveJellyfish(width, height)");
+    expect(water).toBeGreaterThan(rebuildStart);
+    expect(jelly).toBeGreaterThan(rebuildStart);
+    expect(water).toBeLessThan(frameStart);
+    expect(jelly).toBeLessThan(frameStart);
+    expect(canvas).toContain("rebaseDotAliveDots(");
+    expect(canvas).toContain("applyDotAliveVisibleHandoff(dots, lastPaintedSchoolPose)");
+    expect(canvas).toContain("setTargets(dots, logo)");
+    expect(canvas).not.toContain("setTargets(dots, jellyfish)");
+    expect(canvas).not.toContain("setTargets(dots, livingWater)");
+  });
+
+  it("retains reduced-motion branding and adds no assets, requests or extra RAF", () => {
+    const jelly = source("lib/dotAliveJellyfishCanvas.ts");
+    const water = source("lib/dotAliveLivingWater.ts");
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(jelly).toContain('phase !== "school"');
+    expect(jelly).toContain("reducedMotion");
+    expect(water).toContain("if (!field || reducedMotion) return");
+    expect(canvas).toContain("onReady?.(logo !== null)");
+    expect(canvas).toContain("prefers-reduced-motion: reduce");
+    expect(jelly).not.toContain("requestAnimationFrame(");
+    expect(jelly).not.toContain("fetch(");
+    expect(water).not.toContain("requestAnimationFrame(");
+    expect(water).not.toContain("fetch(");
+    const ui = source("components/DotAlivePreview.tsx");
+    expect(ui).toContain('<h1>DOT AI</h1>');
+    expect(ui).toContain("<p>LEARN VISUALLY</p>");
+  });
+
   it("does not invoke any server call while prerendering the preview", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     try {
