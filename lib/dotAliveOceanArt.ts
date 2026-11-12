@@ -4,6 +4,8 @@
  * This is rendered into an offscreen bitmap ONCE per canvas resize.
  * The visible page still contains a single animated DOT canvas.
  */
+import { dotAliveLightRays } from "./dotAliveVolumetricLight";
+
 interface ReefSegment {
   readonly ax: number; readonly ay: number;
   readonly bx: number; readonly by: number;
@@ -30,15 +32,22 @@ export function createDotAliveReefSegments(
         ? width * (0.025 + group * (mobile ? 0.070 : 0.050))
         : width * (0.975 - group * (mobile ? 0.070 : 0.050));
       const rootY = height * (0.965 - (group % 2) * 0.025);
-      const size = Math.min(height * 0.14, width * (mobile ? 0.14 : 0.085));
+      const size = Math.min(height * 0.18, width * (mobile ? 0.24 : 0.13));
       const color: ReefSegment["color"] =
         group % 3 === 0 ? "cyan" : group % 3 === 1 ? "coral" : "violet";
       for (let twig = -2; twig <= 2; twig++) {
         let x = rootX, y = rootY;
         for (let level = 0; level < 4; level++) {
-          const step = size * (0.23 - level * 0.025);
-          const dx = twig * step * (0.16 + 0.08 * level);
-          const nx = clamp(x + dx, 0, width);
+          const step = size * (0.25 - level * 0.022);
+          // Slightly different curvature/branching across each fan:
+          // never perfectly mirrored mechanical triangles.
+          const drift = Math.sin(
+            (twig + 2) * 1.37 + group * 2.1 + level * 0.93,
+          ) * step * 0.11;
+          const dx = twig * step * (0.20 + 0.065 * level) + drift;
+          const nx = side < 0
+            ? clamp(x + dx, 0, width * 0.32)
+            : clamp(x - dx, width * 0.68, width);
           const ny = y - step;
           stems.push({
             ax: x, ay: y, bx: nx, by: ny,
@@ -75,23 +84,34 @@ function drawBackdrop(
   ctx.fillStyle = glow;
   ctx.fillRect(0, 0, width, height);
 
-  // Soft, tapered shafts. Layered low alpha avoids hard triangular stripes.
-  for (let i = 0; i < (width < 640 ? 5 : 8); i++) {
-    const x = width * (0.17 + i * (width < 640 ? 0.16 : 0.095));
-    const spread = width * (width < 640 ? 0.09 : 0.062);
-    const ray = ctx.createLinearGradient(0, 0, 0, height * 0.83);
-    ray.addColorStop(0, "rgba(105,229,255,0.070)");
-    ray.addColorStop(0.6, "rgba(80,182,224,0.019)");
-    ray.addColorStop(1, "rgba(70,145,205,0)");
-    ctx.fillStyle = ray;
-    ctx.beginPath();
-    ctx.moveTo(x - spread * 0.38, 0);
-    ctx.lineTo(x + spread * 0.38, 0);
-    ctx.lineTo(x + spread * 1.85, height * 0.85);
-    ctx.lineTo(x - spread * 1.85, height * 0.85);
-    ctx.closePath();
-    ctx.fill();
+  // Feathered volume lighting: overlapping broad strokes rather than
+  // hard-edged filled triangles. Pre-rasterized once per resize.
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  for (const light of dotAliveLightRays(width, height)) {
+    const beam = ctx.createLinearGradient(0, 0, 0, light.endY);
+    beam.addColorStop(0, "rgba(138,239,255,0.16)");
+    beam.addColorStop(0.28, "rgba(105,206,244,0.095)");
+    beam.addColorStop(0.70, "rgba(79,159,214,0.035)");
+    beam.addColorStop(1, "rgba(65,138,205,0)");
+    // Wide faint outer edges, narrow brighter inner core.
+    for (let pass = 0; pass < 5; pass++) {
+      const spread = 1.45 - pass * 0.22;
+      ctx.lineWidth = light.width * spread;
+      ctx.lineCap = "round";
+      ctx.globalAlpha = light.intensity * (0.10 + pass * 0.040);
+      ctx.strokeStyle = beam;
+      ctx.beginPath();
+      ctx.moveTo(light.x, -height * 0.13);
+      ctx.bezierCurveTo(
+        light.x + light.bend * 0.12, height * 0.18,
+        light.x + light.bend * 0.70, light.endY * 0.67,
+        light.x + light.bend, light.endY,
+      );
+      ctx.stroke();
+    }
   }
+  ctx.restore();
 
   // Deep silhouettes on the edges; deliberately no rocks over logo text.
   for (const side of [-1, 1] as const) {
@@ -149,28 +169,40 @@ function drawBackdrop(
     ctx.stroke();
   }
 
-  // DOT-lit corals: short fixed paths with bright tip dots.
+  // Organic side-reef branches: curved stems, soft colored bloom and
+  // individually glowing DOT tips. Still safely outside the central brand.
   const colors = {
-    cyan: ["rgba(31,166,202,0.23)", "rgba(86,241,255,0.88)"],
-    violet: ["rgba(147,79,198,0.20)", "rgba(197,121,255,0.86)"],
-    coral: ["rgba(246,115,79,0.24)", "rgba(255,177,112,0.92)"],
+    cyan: ["rgba(68,192,222,0.50)", "#5bf2ff"],
+    violet: ["rgba(178,110,224,0.43)", "#db9aff"],
+    coral: ["rgba(255,143,105,0.48)", "#ffbf89"],
   } as const;
+  ctx.save();
   for (const segment of createDotAliveReefSegments(width, height)) {
     const color = colors[segment.color];
+    const midX = (segment.ax + segment.bx) / 2;
+    const midY = (segment.ay + segment.by) / 2 - 2.5;
     ctx.strokeStyle = color[0];
     ctx.lineWidth = segment.width;
+    ctx.lineCap = "round";
+    ctx.shadowColor = color[1];
+    ctx.shadowBlur = 4;
+    ctx.globalAlpha = 0.88;
     ctx.beginPath();
     ctx.moveTo(segment.ax, segment.ay);
-    ctx.lineTo(segment.bx, segment.by);
+    ctx.quadraticCurveTo(midX, midY, segment.bx, segment.by);
     ctx.stroke();
+    ctx.shadowBlur = 7;
     ctx.fillStyle = color[1];
-    ctx.globalAlpha = 0.46;
+    ctx.globalAlpha = 0.73;
     ctx.beginPath();
-    ctx.arc(segment.bx, segment.by, Math.max(0.55, segment.width * 0.48),
-      0, Math.PI * 2);
+    ctx.arc(
+      segment.bx, segment.by,
+      Math.max(0.75, segment.width * 0.54),
+      0, Math.PI * 2,
+    );
     ctx.fill();
   }
-  ctx.globalAlpha = 1;
+  ctx.restore();
 
   // Ocean vignette keeps the central interface comfortably readable.
   const vignette = ctx.createRadialGradient(
