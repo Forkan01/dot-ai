@@ -381,7 +381,7 @@ export default function DotAliveCanvas({
       renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop);
       const schoolTime = elapsed % DOT_ALIVE_TIMELINE.totalMs;
       renderDotAliveSignatureWhale(
-        ctx, signatureWhale, schoolTime, DOT_ALIVE_TIMELINE.schoolMs,
+        ctx, signatureWhale, width, schoolTime, DOT_ALIVE_TIMELINE.schoolMs,
         phase, reduced, swimEnergy,
       );
       drawDotAliveAmbientSchool(
