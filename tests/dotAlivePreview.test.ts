@@ -190,7 +190,8 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("matchDotAliveTargets(school, targets)");
     expect(canvas).toContain('role: "title" | "tagline"');
     expect(canvas).toContain('brandTargets?.[i]?.role === "tagline"');
-    expect(canvas).toContain('tagline ? (ctx.canvas.width < 900 ? 1.03 : 1.19)');
+    expect(canvas).toContain("tagline ? (width < 640 ? 1.14 : 1.42)");
+    expect(canvas).toContain('dotAliveFishLightStyle(fish, fishes[fish.fish], i)');
   });
 
   it("samples curved transitions from the DOT clock without residual jumps", () => {
@@ -230,9 +231,10 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("dotAliveFishLayout(width, height)");
     expect(canvas).toContain("dotAliveSwimOffset(");
     expect(canvas).toContain("dotAliveSwimEnvelope(");
-    expect(canvas).toContain('fish.part === "gill"');
-    expect(canvas).toContain('fish.part === "contour"');
-    expect(canvas).toContain('fish.part === "pupil"');
+    const lighting = source("lib/dotAliveFishLighting.ts");
+    expect(lighting).toContain('part === "gill"');
+    expect(lighting).toContain('part === "contour"');
+    expect(lighting).toContain('part === "pupil"');
     expect(canvas).not.toContain("Math.random()");
   });
 
@@ -287,6 +289,35 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(ui).toContain("onReady={setCanvasReady}");
     expect(ui).toContain('<h1>DOT AI</h1>');
     expect(ui).toContain("<p>LEARN VISUALLY</p>");
+  });
+
+  it("uses light-aware fish contour, scale glints and subtle body underpainting", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("dotAliveFishLightStyle(");
+    expect(canvas).toContain("dotAliveFishAura(");
+    expect(canvas).toContain("ctx.createRadialGradient(");
+    expect(canvas).toContain("ctx.ellipse(");
+    expect(canvas).toContain("style.haloAlpha");
+    expect(canvas).not.toContain("Math.random()");
+  });
+
+  it("keeps the brand particle-only while making the tagline larger and brighter", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    const brand = source("lib/dotAliveBranding.ts");
+    expect(canvas).toContain("tagline ? (width < 640 ? 1.14 : 1.42)");
+    expect(canvas).toContain('["#ecfcff", "#e4f7ff", "#c9e9ff", "#f1deff"]');
+    expect(canvas).toContain("i % 5 === 0 ? 0.15 : 0");
+    expect(brand).toContain("mobile ? 0.46 : 0.43");
+    expect(canvas).toContain("onReady?.(logo !== null)");
+  });
+
+  it("renders feathered ocean shafts with organic reefs and no hard triangles", () => {
+    const ocean = source("lib/dotAliveOceanArt.ts");
+    expect(ocean).toContain("dotAliveLightRays(width, height)");
+    expect(ocean).toContain('ctx.globalCompositeOperation = "screen"');
+    expect(ocean).toContain("ctx.bezierCurveTo(");
+    expect(ocean).toContain("ctx.quadraticCurveTo(midX, midY, segment.bx, segment.by)");
+    expect(ocean).not.toContain("ctx.moveTo(x - spread * 0.38, 0)");
   });
 
   it("does not invoke any server call while prerendering the preview", () => {
