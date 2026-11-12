@@ -33,15 +33,24 @@ export function dotAliveSwimOffset(
   const bend = Math.pow(rear, 1.55) *
     Math.sin(t * (3.1 + id * 0.14) + rear * 2.1 + id) *
     Math.min(17, fish.length * 0.095);
+  // Dorsal and ventral fins flutter with slightly separated phases,
+  // rather than opening and closing in perfect mechanical synchrony.
   const fin = point.part === "fin"
-    ? Math.sin(t * 4.1 + id * 2.5) * Math.min(4.0, fish.length * 0.025)
+    ? Math.sin(
+      t * (3.5 + id * 0.13) + id * 2.5 +
+      (point.y < fish.y ? 0 : 1.35),
+    ) * Math.min(3.8, fish.length * 0.023)
     : 0;
+  // A smaller traveling wave joins the shoulder to the caudal tail.
+  const bodyWave = rear * Math.sin(
+    t * (2.4 + id * 0.12) - rear * 2.8 + id * 0.4,
+  ) * Math.min(2.2, fish.length * 0.011);
   const tail = point.part === "tail" ? 1.25 : 1;
   const eye = point.part === "eye" || point.part === "pupil" ? 0.5 : 1;
 
   return {
     x: strength * (swayX + 0.15 * rear * bend * fish.direction),
-    y: strength * (swayY + bend * tail * eye + fin),
+    y: strength * (swayY + bend * tail * eye + bodyWave + fin),
   };
 }
 
