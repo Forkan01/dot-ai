@@ -39,6 +39,29 @@ describe("DOT Alive B — coordinated two-line DOT particle branding", () => {
     }
   });
 
+  it("makes C4 subtitle substantially larger on desktop without collision", () => {
+    for (const [width, height] of [[1440, 900], [1649, 746], [1920, 1080]]) {
+      const p = dotAliveBrandLayout(width, height, 1500);
+      expect(p.taglineFontPx).toBeGreaterThanOrEqual(40);
+      expect(p.taglineFontPx).toBeLessThan(p.titleFontPx);
+      expect(p.taglineCenterY - p.titleCenterY)
+        .toBeGreaterThan(p.titleFontPx * 0.85);
+      expect(p.taglineParticles).toBe(Math.round(1500 * 0.43));
+      expect(p.titleParticles).toBeGreaterThan(p.taglineParticles);
+    }
+  });
+
+  it("keeps the upgraded mobile tagline within viewport and density bounds", () => {
+    for (const [width, height] of [[320,568],[390,844],[430,932]]) {
+      const p = dotAliveBrandLayout(width, height, 900);
+      expect(p.taglineFontPx).toBeGreaterThanOrEqual(21);
+      expect(p.taglineFontPx).toBeLessThanOrEqual(29);
+      expect(p.taglineMaxWidth).toBeLessThan(width);
+      expect(p.taglineParticles).toBe(Math.round(900 * 0.46));
+      expect(p.titleCenterY).toBeLessThan(p.taglineCenterY);
+    }
+  });
+
   it("rejects malformed layouts and unsafe particle allocations", () => {
     for (const value of [-1, 0, NaN, Infinity]) {
       expect(() => dotAliveBrandLayout(value, 800, 600)).toThrow();
