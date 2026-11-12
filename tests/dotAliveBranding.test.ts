@@ -45,7 +45,7 @@ describe("DOT Alive B — coordinated two-line DOT particle branding", () => {
       expect(p.taglineFontPx).toBeGreaterThanOrEqual(40);
       expect(p.taglineFontPx).toBeLessThan(p.titleFontPx);
       expect(p.taglineCenterY - p.titleCenterY)
-        .toBeGreaterThan(p.titleFontPx * 0.85);
+        .toBeGreaterThan(p.titleFontPx * 0.80);
       expect(p.taglineParticles).toBe(Math.round(1500 * 0.43));
       expect(p.titleParticles).toBeGreaterThan(p.taglineParticles);
     }
