@@ -223,6 +223,38 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("cancelAnimationFrame(resizeFrameId)");
   });
 
+  it("renders semantic fish with articulated motion, not random moving blobs", () => {
+    const canvas=source("components/DotAliveCanvas.tsx");
+    const scene=source("lib/dotAliveScene.ts");
+    expect(scene).toContain("dotAliveFishLocalPoint(i, portion)");
+    expect(canvas).toContain("dotAliveFishLayout(width, height)");
+    expect(canvas).toContain("dotAliveSwimOffset(");
+    expect(canvas).toContain("dotAliveSwimEnvelope(");
+    expect(canvas).toContain('fish.part === "gill"');
+    expect(canvas).toContain('fish.part === "contour"');
+    expect(canvas).toContain('fish.part === "pupil"');
+    expect(canvas).not.toContain("Math.random()");
+  });
+
+  it("caches scenic ocean geometry across frames and rebuilds it on resize only", () => {
+    const canvas=source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("makeDotAliveOceanBackdrop(width, height)");
+    expect(canvas).toContain("renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop)");
+    expect(canvas).toContain("new ResizeObserver(scheduleResize)");
+    expect(canvas).toContain("rebaseDotAliveDots(");
+  });
+
+  it("retains screen-reader and static/reduced-motion branding without remote assets", () => {
+    const canvas=source("components/DotAliveCanvas.tsx");
+    const preview=source("components/DotAlivePreview.tsx");
+    expect(preview).toContain('className="sr-only"');
+    expect(preview).toContain("onReady={setCanvasReady}");
+    expect(canvas).toContain('phase = reduced && logo ? "brand" : dotAliveFrameAt(elapsed).phase');
+    expect(canvas).toContain("onReady?.(logo !== null)");
+    expect(canvas).not.toContain("fetch(");
+    expect(canvas).not.toContain("<img");
+  });
+
   it("does not invoke any server call while prerendering the preview", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     try {
