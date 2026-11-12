@@ -208,7 +208,8 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("const initialized = previousDots.length > 0");
     expect(canvas).toContain('phase = reduced && logo ? "brand" : dotAliveFrameAt(elapsed).phase');
     expect(canvas).not.toContain("elapsed = 0;\\n      lastFrame = 0;\\n      paint();");
-    expect(canvas).toContain("rebuild();\\n      }) : null;");
+    expect(canvas).toContain("new ResizeObserver(scheduleResize)");
+    expect(canvas).toContain("resizeFrameId = requestAnimationFrame(");
     expect(canvas).not.toContain("rebuild();\\n        start();");
   });
 
@@ -219,6 +220,7 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("Math.abs(nextHeight - height) < 0.5");
     expect(canvas).toContain("rebuild(true);");
     expect(canvas).toContain("resize?.disconnect()");
+    expect(canvas).toContain("cancelAnimationFrame(resizeFrameId)");
   });
 
   it("does not invoke any server call while prerendering the preview", () => {
