@@ -158,12 +158,15 @@ export function dotAliveJellyPose(
       energy < 0 || energy > 1) {
     throw new RangeError("Invalid DOT Alive jellyfish motion");
   }
-  if (schoolTimeMs >= schoolDurationMs) {
+  if (schoolTimeMs === 0 || schoolTimeMs >= schoolDurationMs) {
     return { x: point.x, y: point.y, opacity: 0 };
   }
   const progress = schoolTimeMs / schoolDurationMs;
   const opacity = smooth(schoolTimeMs / 850) *
     smooth((schoolDurationMs - schoolTimeMs) / 1100);
+  if (energy === 0) {
+    return { x: point.x, y: point.y, opacity };
+  }
   const motionEnvelope = Math.sin(Math.PI * progress) ** 2 * energy;
   const clock = schoolTimeMs / 1000;
   const pulse = Math.sin(clock * 2.05 + plan.id * 1.37);
