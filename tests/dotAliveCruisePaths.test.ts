@@ -94,6 +94,6 @@ describe("DOT Alive C3 — natural forward cruising with stable morph endpoints"
     expect(()=>dotAliveCruiseOffset(f,-1,1000,duration,1440,900)).toThrow();
     expect(()=>dotAliveCruiseOffset(f,0,1000,0,1440,900)).toThrow();
     expect(()=>dotAliveCruiseOffset(f,0,1000,duration,1440,900,1.1)).toThrow();
-    expect(()=>dotAliveCruiseOffset({...f,direction:0 as 1},0,1000,duration,1440,900)).toThrow();
+    expect(()=>dotAliveCruiseOffset({...f,direction:0 as unknown as 1},0,1000,duration,1440,900)).toThrow();
   });
 });
