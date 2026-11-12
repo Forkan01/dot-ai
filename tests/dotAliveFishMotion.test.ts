@@ -69,6 +69,31 @@ describe("DOT Alive C2 — natural fish body and tail motion", () => {
     }
   });
 
+  it("animates dorsal and ventral fins out of phase while keeping a shared body", () => {
+    const fish = dotAliveFishLayout(1440,900)[0];
+    const dorsal = { x:fish.x, y:fish.y-fish.length*0.22,
+      fish:0, part:"fin" as const };
+    const ventral = { x:fish.x, y:fish.y+fish.length*0.20,
+      fish:0, part:"fin" as const };
+    const upper = dotAliveSwimOffset(dorsal,fish,2050);
+    const lower = dotAliveSwimOffset(ventral,fish,2050);
+    expect(Math.abs(upper.y-lower.y)).toBeGreaterThan(0.2);
+  });
+
+  it("keeps the added traveling body wave within the bounded motion budget", () => {
+    for(const [width,height] of [[320,568],[390,844],[1440,900]]) {
+      const fish=dotAliveFishLayout(width,height);
+      const points=createDotAliveSchoolTargets(1100,width,height);
+      for(const t of [300,1100,2200,3300,4700]){
+        for(const point of points) {
+          const motion=dotAliveSwimOffset(point,fish[point.fish],t);
+          expect(Math.abs(motion.x)).toBeLessThan(16);
+          expect(Math.abs(motion.y)).toBeLessThan(29);
+        }
+      }
+    }
+  });
+
   it("rejects invalid time, duration and motion energy", () => {
     const p=school[0];
     for(const bad of [-1,NaN,Infinity,1.1]) {
