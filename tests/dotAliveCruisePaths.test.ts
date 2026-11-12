@@ -63,9 +63,23 @@ describe("DOT Alive C3 — natural forward cruising with stable morph endpoints"
     const a=dotAliveCruiseOffset(f,0,t,duration,390,844);
     const b=dotAliveCruiseOffset(f,0,t,duration,390,844);
     expect(a).toEqual(b);
+    // Both mobile widths may legitimately hit the same capped cruise
+    // distance. Resizing must preserve the clock and recompute from the
+    // new geometry—not force a different numerical offset.
+    const resizedFish = dotAliveFishLayout(320,568)[0];
+    const resized = dotAliveCruiseOffset(
+      resizedFish,0,t,duration,320,568,
+    );
+    expect(resized).toEqual(dotAliveCruiseOffset(
+      resizedFish,0,t,duration,320,568,
+    ));
+    expect(Number.isFinite(resized.x)).toBe(true);
+    expect(Number.isFinite(resized.y)).toBe(true);
+    expect(resized.x * resizedFish.direction).toBeGreaterThan(0);
+    expect(Math.abs(resized.x)).toBeLessThanOrEqual(26);
     expect(dotAliveCruiseOffset(
-      dotAliveFishLayout(320,568)[0],0,t,duration,320,568,
-    ).x).not.toBe(a.x);
+      resizedFish,0,duration,duration,320,568,
+    )).toEqual({x:0,y:0});
   });
 
   it("dims movement smoothly as quiet-mode energy decreases", () => {
