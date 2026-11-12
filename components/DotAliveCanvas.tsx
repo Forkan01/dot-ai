@@ -9,6 +9,7 @@ import {
 } from "@/lib/dotAliveScene";
 import { dotAliveSwimOffset, dotAliveSwimEnvelope } from "@/lib/dotAliveFishMotion";
 import { dotAliveCruiseOffset } from "@/lib/dotAliveCruisePaths";
+import { createDotAliveWakePoints } from "@/lib/dotAliveFishWakes";
 import {
   createDotAliveAmbientSchool, dotAliveAmbientMotion,
   type DotAliveAmbientPoint,
@@ -214,6 +215,23 @@ function drawParticleSchool(
       ),
     )
     : [];
+
+  // Short, low-opacity wake dots render behind the semantic fish body.
+  // They are absent during branding and dissolve before gather begins.
+  if (isSchool && motionStrength > 0) {
+    const wakes = createDotAliveWakePoints(
+      fishes, schoolProgress, DOT_ALIVE_TIMELINE.schoolMs,
+      width, height, swimEnergy,
+    );
+    for (const wake of wakes) {
+      ctx.globalAlpha = wake.alpha;
+      ctx.fillStyle = PALETTES[wake.fish % PALETTES.length][0];
+      ctx.beginPath();
+      ctx.arc(wake.x, wake.y, wake.radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
 
   for (let i = 0; i < dots.length; i++) {
     const dot = dots[i];
