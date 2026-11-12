@@ -96,9 +96,10 @@ export interface DotAliveFishAura {
   readonly alpha: number;
 }
 export function dotAliveFishAura(
-  fish: AliveFish, motionX: number, motionY: number,
+  fish: AliveFish, fishIndex: number, motionX: number, motionY: number,
 ): DotAliveFishAura {
   if (![fish.x, fish.y, fish.length, motionX, motionY].every(Number.isFinite) ||
+      !Number.isSafeInteger(fishIndex) || fishIndex < 0 ||
       fish.length <= 0) {
     throw new RangeError("Invalid DOT Alive fish aura");
   }
@@ -107,7 +108,7 @@ export function dotAliveFishAura(
     y: fish.y + motionY,
     radiusX: fish.length * 0.39,
     radiusY: fish.length * 0.188,
-    color: ["#5ae6ff", "#ff9c8f", "#87baff", "#91eadd"][0],
+    color: ["#5ae6ff", "#ff9c8f", "#87baff", "#91eadd"][fishIndex % 4],
     alpha: 0.085,
   };
 }
