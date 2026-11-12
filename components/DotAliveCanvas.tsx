@@ -274,9 +274,6 @@ function drawParticleSchool(
   for (let i = 0; i < dots.length; i++) {
     const dot = dots[i];
     const fish = school[i];
-    const palette = PALETTES[fish.fish % PALETTES.length];
-    const index = fish.part === "body" ? i % 3 :
-      fish.part === "tail" ? 1 : fish.part === "fin" ? 2 : 3;
     // Only the rendering pose wiggles; underlying DOT targets remain stable
     // and can be morphed without a discontinuity when the school phase ends.
     const offset = isSchool && motionStrength > 0
