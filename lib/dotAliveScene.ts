@@ -4,7 +4,9 @@
  * These are semantic DOT particle targets, not images or model output.
  * Local Canvas 2D renders the same targets; no per-frame randomness.
  */
-export type AlivePart = "body" | "tail" | "fin" | "eye";
+import { dotAliveFishLocalPoint, type DotAliveFishPart } from "./dotAliveFishAnatomy";
+
+export type AlivePart = DotAliveFishPart;
 export interface AlivePoint {
   readonly x: number;
   readonly y: number;
@@ -18,8 +20,6 @@ export interface AliveFish {
   readonly direction: 1 | -1;
   readonly share: number;
 }
-const GOLD = 0.6180339887498949;
-const fract = (value: number): number => value - Math.floor(value);
 const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value));
 
@@ -60,57 +60,6 @@ export function dotAliveFishLayout(width: number, height: number): readonly Aliv
       length: Math.min(width * 0.18, 195), direction: -1, share: 0.20 },
   ];
 }
-function trianglePoint(
-  t: number, u: number,
-  a: readonly [number, number],
-  b: readonly [number, number],
-  c: readonly [number, number],
-): readonly [number, number] {
-  const s = Math.sqrt(t);
-  return [
-    (1 - s) * a[0] + s * (1 - u) * b[0] + s * u * c[0],
-    (1 - s) * a[1] + s * (1 - u) * b[1] + s * u * c[1],
-  ];
-}
-function fishLocalPoint(index: number, total: number): {
-  readonly x: number; readonly y: number; readonly part: AlivePart;
-} {
-  const share = index / Math.max(1, total);
-  const u = fract((index + 1) * GOLD);
-  const v = fract((index + 1) * 0.7548776662);
-  if (share < 0.68) {
-    // Dense elliptical silhouette with a tapered head region.
-    const theta = 2 * Math.PI * u;
-    const r = Math.sqrt(v);
-    let x = 0.015 + 0.38 * r * Math.cos(theta);
-    const y = 0.19 * r * Math.sin(theta) * (1 - 0.27 * Math.max(0, x));
-    // A pointed nose, not a perfect circular blob.
-    if (x > 0.26) x += 0.10 * ((x - 0.26) / 0.14);
-    return { x, y, part: "body" };
-  }
-  if (share < 0.85) {
-    const upper = index % 2 === 0;
-    const point = upper
-      ? trianglePoint(u, v, [-0.30, 0], [-0.61, -0.23], [-0.52, 0.015])
-      : trianglePoint(u, v, [-0.30, 0], [-0.61, 0.23], [-0.52, -0.015]);
-    return { x: point[0], y: point[1], part: "tail" };
-  }
-  if (share < 0.93) {
-    const point = trianglePoint(u, v, [-0.21, -0.09], [0.01, -0.31], [0.16, -0.12]);
-    return { x: point[0], y: point[1], part: "fin" };
-  }
-  if (share < 0.98) {
-    const point = trianglePoint(u, v, [-0.11, 0.10], [0.09, 0.26], [0.20, 0.12]);
-    return { x: point[0], y: point[1], part: "fin" };
-  }
-  const angle = 2 * Math.PI * u;
-  return {
-    x: 0.275 + 0.018 * Math.cos(angle),
-    y: -0.052 + 0.018 * Math.sin(angle),
-    part: "eye",
-  };
-}
-
 /** Convert stable local fish geometry into world-space DOT targets. */
 export function createDotAliveSchoolTargets(
   count: number, width: number, height: number,
@@ -125,7 +74,7 @@ export function createDotAliveSchoolTargets(
     const portion = f === fish.length - 1
       ? remaining : Math.min(remaining, Math.round(count * fish[f].share));
     for (let i = 0; i < portion; i++) {
-      const local = fishLocalPoint(i, portion);
+      const local = dotAliveFishLocalPoint(i, portion);
       points.push({
         x: fish[f].x + local.x * fish[f].length * fish[f].direction,
         y: fish[f].y + local.y * fish[f].length,
