@@ -320,6 +320,44 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(ocean).not.toContain("ctx.moveTo(x - spread * 0.38, 0)");
   });
 
+  it("carries the exact painted C4 fish pose into the first gather transition", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("lastPaintedSchoolPose[i * 2] = x");
+    expect(canvas).toContain("lastPaintedSchoolPose[i * 2 + 1] = y");
+    expect(canvas).toContain("lastPaintedSchoolPose = new Float64Array(school.length * 2)");
+    const snapshot = canvas.indexOf(
+      "applyDotAliveVisibleHandoff(dots, lastPaintedSchoolPose)");
+    const target = canvas.indexOf("setTargets(dots, logo)", snapshot);
+    const transition = canvas.indexOf("transition = beginDotTransition(", target);
+    expect(snapshot).toBeGreaterThan(0);
+    expect(target).toBeGreaterThan(snapshot);
+    expect(transition).toBeGreaterThan(target);
+  });
+
+  it("transforms cinematic fish styling into the brand instead of flashing plain fish", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("dotAliveMorphAppearance(");
+    expect(canvas).toContain("blendDotAliveHex(style.fill, brandColor, brandWeight)");
+    expect(canvas).toContain("fishRadius * fishWeight + brandRadius * brandWeight");
+    expect(canvas).toContain("aura.alpha * appearance.auraWeight");
+    expect(canvas).toContain("fishHalo * fishWeight + brandHalo * brandWeight");
+    expect(canvas).not.toContain("const halo = isSchool ? style.haloAlpha");
+    expect(canvas).not.toContain("const radius = isSchool\\n      ? dot.radius");
+  });
+
+  it("keeps the live morphology, accessible fallback and no-reset resize invariants", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("rebaseDotAliveDots(");
+    expect(canvas).toContain("dotAliveResizeEaseMs(elapsed, phase)");
+    expect(canvas).toContain("onReady?.(logo !== null)");
+    expect(canvas).toContain("dotAliveFrameAt(elapsed)");
+    expect(canvas).toContain("if (!document.hidden && !reduced && logo !== null)");
+    expect(canvas).not.toContain("fetch(");
+    const preview = source("components/DotAlivePreview.tsx");
+    expect(preview).toContain('<h1>DOT AI</h1>');
+    expect(preview).toContain("<p>LEARN VISUALLY</p>");
+  });
+
   it("does not invoke any server call while prerendering the preview", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     try {
