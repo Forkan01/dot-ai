@@ -80,13 +80,25 @@ describe("DOT Alive C5B — subtle marine snow and living sea reflections", () =
 
   it("remains visually subdued during particle-brand hold", () => {
     const field=createDotAliveLivingWater(390,844);
-    const {ctx,arc,stroke}=mockContext();
-    renderDotAliveLivingWater(ctx,field,4100,"brand",false);
-    expect(arc).toHaveBeenCalledTimes(field.motes.length);
-    expect(stroke).toHaveBeenCalledTimes(2);
-    // The renderer intentionally limits its brand lighting to 34% intensity.
-    const source=renderDotAliveLivingWater.toString();
-    expect(source).toContain('phase === "brand" ? 0.34');
+    const school=mockContext();
+    const brand=mockContext();
+    const schoolAlpha:number[]=[];
+    const brandAlpha:number[]=[];
+    Object.defineProperty(school.ctx,"globalAlpha",{
+      set:(n:number)=>{schoolAlpha.push(n);},
+      get:()=>schoolAlpha.at(-1)??1,
+    });
+    Object.defineProperty(brand.ctx,"globalAlpha",{
+      set:(n:number)=>{brandAlpha.push(n);},
+      get:()=>brandAlpha.at(-1)??1,
+    });
+    renderDotAliveLivingWater(school.ctx,field,4100,"school",false);
+    renderDotAliveLivingWater(brand.ctx,field,4100,"brand",false);
+    expect(brand.arc).toHaveBeenCalledTimes(field.motes.length);
+    expect(brand.stroke).toHaveBeenCalledTimes(2);
+    expect(brandAlpha.length).toBe(schoolAlpha.length);
+    expect(brandAlpha[0]).toBeCloseTo(schoolAlpha[0]*0.34);
+    expect(brandAlpha.at(-1)).toBeLessThan(schoolAlpha.at(-1)!);
   });
 
   it("rejects invalid viewport and motion input rather than leaking NaN DOTs", () => {
