@@ -439,17 +439,21 @@ export default function DotAliveCanvas({
 
     rebuild();
     start();
-    const resize = typeof ResizeObserver !== "undefined"
-      ? new ResizeObserver(() => {
-        // The existing requestAnimationFrame loop keeps running with its
-        // original clock; no cancel/restart or phase reset on resize.
-        rebuild();
-      }) : null;
-    resize?.observe(canvas);
-    const onResize = () => {
-      // Also handle devicePixelRatio changes and no-ResizeObserver browsers.
-      rebuild();
+    // Group multiple ResizeObserver/window resize events into one layout
+    // computation per frame. The animation RAF/clock is never restarted.
+    let resizeFrameId = 0;
+    const scheduleResize = () => {
+      if (resizeFrameId !== 0) return;
+      resizeFrameId = requestAnimationFrame(() => {
+        resizeFrameId = 0;
+        if (!disposed) rebuild();
+      });
     };
+    const resize = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver(scheduleResize) : null;
+    resize?.observe(canvas);
+    // Also handle devicePixelRatio changes and no-ResizeObserver browsers.
+    const onResize = scheduleResize;
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     motion?.addEventListener?.("change", onMotion);
@@ -457,6 +461,7 @@ export default function DotAliveCanvas({
     return () => {
       disposed = true;
       pause();
+      cancelAnimationFrame(resizeFrameId);
       resize?.disconnect();
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
