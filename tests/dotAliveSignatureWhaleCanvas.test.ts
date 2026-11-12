@@ -30,7 +30,7 @@ describe("DOT Alive C5 — signature whale stays behind fish and outside brandin
   it("does not render the whale in brand, gather or reform phases", () => {
     for(const phase of ["gather","brand","reform"] as const) {
       const {ctx,arc,ellipse}=mockCanvas();
-      renderDotAliveSignatureWhale(ctx,plan,2800,duration,phase,false,1,);
+      renderDotAliveSignatureWhale(ctx,plan,1440,2800,duration,phase,false,1);
       expect(arc).not.toHaveBeenCalled();
       expect(ellipse).not.toHaveBeenCalled();
     }
@@ -38,22 +38,22 @@ describe("DOT Alive C5 — signature whale stays behind fish and outside brandin
 
   it("keeps the reduced-motion brand completely free of whale animation", () => {
     const {ctx,arc,fill}=mockCanvas();
-    renderDotAliveSignatureWhale(ctx,plan,2800,duration,"school",true,1);
+    renderDotAliveSignatureWhale(ctx,plan,1440,2800,duration,"school",true,1);
     expect(arc).not.toHaveBeenCalled();
     expect(fill).not.toHaveBeenCalled();
   });
 
   it("does not add a separate creature when its plan is unavailable", () => {
     const {ctx,arc}=mockCanvas();
-    renderDotAliveSignatureWhale(ctx,null,2800,duration,"school",false,1);
+    renderDotAliveSignatureWhale(ctx,null,1440,2800,duration,"school",false,1);
     expect(arc).not.toHaveBeenCalled();
   });
 
   it("fades the whale in and out instead of flashing at phase boundaries", () => {
     const {ctx,arc}=mockCanvas();
-    renderDotAliveSignatureWhale(ctx,plan,0,duration,"school",false,1);
+    renderDotAliveSignatureWhale(ctx,plan,1440,0,duration,"school",false,1);
     expect(arc).not.toHaveBeenCalled();
-    renderDotAliveSignatureWhale(ctx,plan,duration-5,duration,"school",false,1);
+    renderDotAliveSignatureWhale(ctx,plan,1440,duration-5,duration,"school",false,1);
     expect(arc).not.toHaveBeenCalled();
   });
 
