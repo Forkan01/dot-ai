@@ -358,6 +358,47 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(preview).toContain("<p>LEARN VISUALLY</p>");
   });
 
+  it("places one semantic signature whale behind the four morphing fish", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    const ocean = canvas.indexOf("renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop)");
+    const whale = canvas.indexOf("renderDotAliveSignatureWhale(", ocean);
+    const ambient = canvas.indexOf("drawDotAliveAmbientSchool(", whale);
+    const foreground = canvas.indexOf("drawParticleSchool(", ambient);
+    expect(ocean).toBeGreaterThan(0);
+    expect(whale).toBeGreaterThan(ocean);
+    expect(ambient).toBeGreaterThan(whale);
+    expect(foreground).toBeGreaterThan(ambient);
+    expect(canvas).toContain("signatureWhale = width >= 240 && height >= 360");
+    expect(canvas).toContain("createDotAliveSignatureWhale(width, height)");
+  });
+
+  it("keeps the signature whale independent of the verified C4B morph pool", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("createBrandTargets(width, height, school)");
+    expect(canvas).toContain("createDots(school.length, width, height)");
+    expect(canvas).toContain("applyDotAliveVisibleHandoff(dots, lastPaintedSchoolPose)");
+    expect(canvas).toContain("setTargets(dots, logo)");
+    expect(canvas).toContain("setTargets(dots, school)");
+    expect(canvas).not.toContain("setTargets(dots, signatureWhale)");
+    expect(canvas).not.toContain("Math.random()");
+  });
+
+  it("rebuilds whale geometry on responsive reflow, not during every animation frame", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    const painter = source("lib/dotAliveSignatureWhaleCanvas.ts");
+    const rebuildStart = canvas.indexOf("const rebuild = (force = false)");
+    const frameStart = canvas.indexOf("const frame = (timestamp: number)");
+    const planAt = canvas.indexOf("createDotAliveSignatureWhale(width, height)");
+    expect(planAt).toBeGreaterThan(rebuildStart);
+    expect(planAt).toBeLessThan(frameStart);
+    expect(canvas).toContain("const schoolTime = elapsed % DOT_ALIVE_TIMELINE.totalMs");
+    expect(canvas).toContain("rebaseDotAliveDots(");
+    expect(painter).toContain('phase !== "school"');
+    expect(painter).toContain("reducedMotion");
+    expect(painter).not.toContain("requestAnimationFrame(");
+    expect(painter).not.toContain("fetch(");
+  });
+
   it("does not invoke any server call while prerendering the preview", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     try {
