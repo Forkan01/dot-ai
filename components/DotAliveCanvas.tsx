@@ -16,6 +16,7 @@ import {
   matchDotAliveTargets,
 } from "@/lib/dotAliveGlyphGeometry";
 import { applyDotAliveArcMotion } from "@/lib/dotAliveArcMotion";
+import { rebaseDotAliveDots, dotAliveResizeEaseMs } from "@/lib/dotAliveResponsiveReflow";
 
 interface DotAliveCanvasProps {
   readonly quiet?: boolean;
@@ -314,32 +315,67 @@ export default function DotAliveCanvas({
       transition = null;
     };
 
-    const rebuild = () => {
+    let pixelRatio = 0;
+    /**
+     * Resizing is a scene reflow, NOT an animation restart. Keep the current
+     * DOT clock, current phase, and scaled on-screen particle positions.
+     * A short eased transition settles into the new responsive targets.
+     */
+    const rebuild = (force = false): boolean => {
       const bounds = canvas.getBoundingClientRect();
-      width = Math.max(1, bounds.width);
-      height = Math.max(1, bounds.height);
-      const dpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const nextWidth = Math.max(1, bounds.width);
+      const nextHeight = Math.max(1, bounds.height);
+      const nextDpr = Math.min(2, Math.max(1, window.devicePixelRatio || 1));
+      if (!force && dots.length > 0 &&
+          Math.abs(nextWidth - width) < 0.5 &&
+          Math.abs(nextHeight - height) < 0.5 &&
+          nextDpr === pixelRatio) {
+        return false;
+      }
+
+      const previousWidth = width;
+      const previousHeight = height;
+      const previousDots = dots;
+      const initialized = previousDots.length > 0;
+      width = nextWidth;
+      height = nextHeight;
+      pixelRatio = nextDpr;
+      canvas.width = Math.round(width * nextDpr);
+      canvas.height = Math.round(height * nextDpr);
+      ctx.setTransform(nextDpr, 0, 0, nextDpr, 0, 0);
+
       school = createDotAliveSchoolTargets(
         dotAliveParticleBudget(width, height), width, height,
       );
       logo = createBrandTargets(width, height, school);
-      dots = createDots(school.length, width, height);
+      dots = initialized
+        ? rebaseDotAliveDots(
+          previousDots, school.length,
+          previousWidth, previousHeight, width, height,
+        )
+        : createDots(school.length, width, height);
       for (let i = 0; i < dots.length; i++) {
         dots[i].radius = width < 640
           ? 1.20 + (i % 3) * 0.35 : 1.30 + (i % 4) * 0.38;
         dots[i].opacity = 0.9;
       }
 
-      phase = reduced && logo ? "brand" : "school";
-      place(phase === "brand" && logo ? logo : school);
-      elapsed = 0;
-      lastFrame = 0;
+      phase = reduced && logo ? "brand" : dotAliveFrameAt(elapsed).phase;
+      const targets = phase === "brand" || phase === "gather"
+        ? logo ?? school : school;
+      if (!initialized || reduced || logo === null) {
+        // First paint and reduced motion are static; no running timeline
+        // needs to be replaced. A missing text mask keeps the DOM fallback.
+        place(targets);
+      } else {
+        setTargets(dots, targets);
+        transition = beginDotTransition(
+          dots, dotAliveResizeEaseMs(elapsed, phase), elapsed, "ease-in-out",
+        );
+      }
       paint();
-      // If either text mask failed, the visual DOM fallback remains shown.
       if (!disposed) onReady?.(logo !== null);
+      return true;
     };
 
     const frame = (timestamp: number) => {
@@ -397,7 +433,7 @@ export default function DotAliveCanvas({
     };
     const onMotion = () => {
       reduced = motion?.matches ?? false;
-      rebuild();
+      rebuild(true);
       start();
     };
 
@@ -405,15 +441,14 @@ export default function DotAliveCanvas({
     start();
     const resize = typeof ResizeObserver !== "undefined"
       ? new ResizeObserver(() => {
+        // The existing requestAnimationFrame loop keeps running with its
+        // original clock; no cancel/restart or phase reset on resize.
         rebuild();
-        start();
       }) : null;
     resize?.observe(canvas);
     const onResize = () => {
-      if (!resize) {
-        rebuild();
-        start();
-      }
+      // Also handle devicePixelRatio changes and no-ResizeObserver browsers.
+      rebuild();
     };
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
