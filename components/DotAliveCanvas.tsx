@@ -8,6 +8,7 @@ import {
   DOT_ALIVE_TIMELINE, type AlivePoint, type AliveFish,
 } from "@/lib/dotAliveScene";
 import { dotAliveSwimOffset, dotAliveSwimEnvelope } from "@/lib/dotAliveFishMotion";
+import { dotAliveFishLightStyle, dotAliveFishAura } from "@/lib/dotAliveFishLighting";
 import { dotAliveCruiseOffset } from "@/lib/dotAliveCruisePaths";
 import { createDotAliveWakePoints } from "@/lib/dotAliveFishWakes";
 import {
@@ -170,8 +171,8 @@ function drawDotAliveAmbientSchool(
   reduced: boolean,
 ): void {
   if (reduced) return;
-  const baseAlpha = phase === "school" ? 0.31 :
-    phase === "brand" ? 0.085 : 0.14;
+  const baseAlpha = phase === "school" ? 0.48 :
+    phase === "brand" ? 0.085 : 0.17;
   let currentGroup = -1;
   let currentFish = -1;
   let shift = { x: 0, y: 0 };
@@ -187,7 +188,7 @@ function drawDotAliveAmbientSchool(
       point.group === 0 ? "#70dafa" : "#aaa5fa";
     ctx.beginPath();
     ctx.arc(dots[i].x + shift.x, dots[i].y + shift.y,
-      point.part === "eye" ? 0.97 : 0.73, 0, Math.PI * 2);
+      point.part === "eye" ? 1.26 : 0.94, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -215,6 +216,43 @@ function drawParticleSchool(
       ),
     )
     : [];
+
+  // A barely visible translucent light volume unifies body silhouette.
+  // It follows the same cruise + shoulder motion as the actual DOT anatomy;
+  // the luminous body itself is still made from individual semantic particles.
+  if (isSchool) {
+    for (let i = 0; i < fishes.length; i++) {
+      const fish = fishes[i];
+      const center: AlivePoint = {
+        x: fish.x, y: fish.y, fish: i, part: "body",
+      };
+      const offset = motionStrength > 0
+        ? dotAliveSwimOffset(center, fish, elapsed, motionStrength)
+        : { x: 0, y: 0 };
+      const drift = cruise[i];
+      const aura = dotAliveFishAura(
+        fish, i, offset.x + (drift?.x ?? 0),
+        offset.y + (drift?.y ?? 0),
+      );
+      ctx.save();
+      const light = ctx.createRadialGradient(
+        aura.x, aura.y - aura.radiusY * 0.22, 0,
+        aura.x, aura.y, aura.radiusX,
+      );
+      light.addColorStop(0, aura.color);
+      light.addColorStop(0.54, aura.color);
+      light.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.globalAlpha = aura.alpha;
+      ctx.fillStyle = light;
+      ctx.beginPath();
+      ctx.ellipse(
+        aura.x, aura.y, aura.radiusX, aura.radiusY, 0,
+        0, Math.PI * 2,
+      );
+      ctx.fill();
+      ctx.restore();
+    }
+  }
 
   // Short, low-opacity wake dots render behind the semantic fish body.
   // They are absent during branding and dissolve before gather begins.
@@ -249,29 +287,33 @@ function drawParticleSchool(
     const y = dot.y + offset.y + (drift?.y ?? 0);
 
     const tagline = brandTargets?.[i]?.role === "tagline";
+    const style = dotAliveFishLightStyle(fish, fishes[fish.fish], i);
     const radius = isSchool
-      ? fish.part === "pupil" ? 1.4 :
-        fish.part === "eye" ? Math.max(1.6, dot.radius) :
-        fish.part === "contour" ? dot.radius * 0.85 :
-        fish.part === "scale" || fish.part === "gill" ? dot.radius * 0.78 :
-        dot.radius
-      : tagline ? (ctx.canvas.width < 900 ? 1.03 : 1.19) :
-        (ctx.canvas.width < 900 ? 1.52 : 1.70);
-
-    ctx.globalAlpha = brand ? 0.98
-      : fish.part === "eye" || fish.part === "pupil" ? 1
-      : Math.max(0.76, 0.91 - (1 - swimEnergy) * 0.12);
-    ctx.fillStyle = !isSchool
+      ? dot.radius * style.radiusScale
+      : tagline ? (width < 640 ? 1.14 : 1.42)
+      : (width < 640 ? 1.56 : 1.73);
+    const color = !isSchool
       ? tagline
-        ? ["#b8f5ff", "#f3f8ff", "#a9dcff", "#e7bfff"][i % 4]
+        ? ["#ecfcff", "#e4f7ff", "#c9e9ff", "#f1deff"][i % 4]
         : ["#66e9ff", "#9cbcff", "#d98dff", "#ffbf86"][i % 4]
-      : fish.part === "pupil" ? "#06233f"
-      : fish.part === "eye" ? "#fff5d5"
-      : fish.part === "gill" ? "#a7f6ff"
-      : fish.part === "scale" ? "#ffe6af"
-      : fish.part === "contour" ? palette[0]
-      : palette[index];
+      : style.fill;
 
+    // Only selected glints get a larger halo: readable fish anatomy and
+    // a brighter tagline without a costly Canvas shadow per particle.
+    const halo = isSchool ? style.haloAlpha :
+      tagline && i % 5 === 0 ? 0.15 : 0;
+    if (halo > 0) {
+      ctx.globalAlpha = halo;
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.arc(x, y, radius * (isSchool ? 2.6 : 2.2), 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = isSchool
+      ? style.alpha * (0.93 + 0.07 * swimEnergy)
+      : brand ? 0.99 : 0.93;
+    ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
     ctx.fill();
