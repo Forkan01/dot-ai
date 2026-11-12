@@ -28,6 +28,9 @@ import {
 } from "@/lib/dotAliveGlyphGeometry";
 import { applyDotAliveArcMotion } from "@/lib/dotAliveArcMotion";
 import { rebaseDotAliveDots, dotAliveResizeEaseMs } from "@/lib/dotAliveResponsiveReflow";
+import {
+  dotAliveMorphAppearance, blendDotAliveHex, applyDotAliveVisibleHandoff,
+} from "@/lib/dotAliveMorphContinuity";
 
 interface DotAliveCanvasProps {
   readonly quiet?: boolean;
@@ -201,9 +204,13 @@ function drawParticleSchool(
   width: number, height: number,
   brandTargets: readonly BrandPoint[] | null,
   elapsed: number, phase: DotAlivePhase, swimEnergy: number,
+  lastPaintedSchoolPose: Float64Array,
 ): void {
   const brand = phase === "brand";
   const isSchool = phase === "school";
+  const appearance = dotAliveMorphAppearance(
+    phase, dotAliveFrameAt(elapsed).progress,
+  );
   const schoolProgress = elapsed % DOT_ALIVE_TIMELINE.totalMs;
   const motionStrength = isSchool
     ? dotAliveSwimEnvelope(schoolProgress, DOT_ALIVE_TIMELINE.schoolMs) * swimEnergy
@@ -220,7 +227,7 @@ function drawParticleSchool(
   // A barely visible translucent light volume unifies body silhouette.
   // It follows the same cruise + shoulder motion as the actual DOT anatomy;
   // the luminous body itself is still made from individual semantic particles.
-  if (isSchool) {
+  if (appearance.auraWeight > 0) {
     for (let i = 0; i < fishes.length; i++) {
       const fish = fishes[i];
       const center: AlivePoint = {
@@ -242,7 +249,7 @@ function drawParticleSchool(
       light.addColorStop(0, aura.color);
       light.addColorStop(0.54, aura.color);
       light.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.globalAlpha = aura.alpha;
+      ctx.globalAlpha = aura.alpha * appearance.auraWeight;
       ctx.fillStyle = light;
       ctx.beginPath();
       ctx.ellipse(
@@ -282,34 +289,40 @@ function drawParticleSchool(
     const drift = cruise[fish.fish];
     const x = dot.x + offset.x + (drift?.x ?? 0);
     const y = dot.y + offset.y + (drift?.y ?? 0);
+    if (isSchool) {
+      lastPaintedSchoolPose[i * 2] = x;
+      lastPaintedSchoolPose[i * 2 + 1] = y;
+    }
 
     const tagline = brandTargets?.[i]?.role === "tagline";
     const style = dotAliveFishLightStyle(fish, fishes[fish.fish], i);
-    const radius = isSchool
-      ? dot.radius * style.radiusScale
-      : tagline ? (width < 640 ? 1.14 : 1.42)
+    const brandRadius = tagline ? (width < 640 ? 1.14 : 1.42)
       : (width < 640 ? 1.56 : 1.73);
-    const color = !isSchool
-      ? tagline
-        ? ["#ecfcff", "#e4f7ff", "#c9e9ff", "#f1deff"][i % 4]
-        : ["#66e9ff", "#9cbcff", "#d98dff", "#ffbf86"][i % 4]
-      : style.fill;
-
-    // Only selected glints get a larger halo: readable fish anatomy and
-    // a brighter tagline without a costly Canvas shadow per particle.
-    const halo = isSchool ? style.haloAlpha :
-      tagline && i % 5 === 0 ? 0.15 : 0;
+    const fishRadius = dot.radius * style.radiusScale;
+    const fishWeight = appearance.fishWeight;
+    const brandWeight = 1 - fishWeight;
+    const radius = fishRadius * fishWeight + brandRadius * brandWeight;
+    const brandColor = tagline
+      ? ["#ecfcff", "#e4f7ff", "#c9e9ff", "#f1deff"][i % 4]
+      : ["#66e9ff", "#9cbcff", "#d98dff", "#ffbf86"][i % 4];
+    // Do not drop back to pre-C4 particle styling before the morph. At the
+    // first gather frame these are still the exact cinematic fish dots.
+    const color = blendDotAliveHex(style.fill, brandColor, brandWeight);
+    const brandHalo = tagline && i % 5 === 0 ? 0.15 : 0;
+    const fishHalo = style.haloAlpha;
+    const halo = fishHalo * fishWeight + brandHalo * brandWeight;
     if (halo > 0) {
       ctx.globalAlpha = halo;
       ctx.fillStyle = color;
       ctx.beginPath();
-      ctx.arc(x, y, radius * (isSchool ? 2.6 : 2.2), 0, Math.PI * 2);
+      ctx.arc(x, y, radius * (2.6 * fishWeight + 2.2 * brandWeight),
+        0, Math.PI * 2);
       ctx.fill();
     }
 
-    ctx.globalAlpha = isSchool
-      ? style.alpha * (0.93 + 0.07 * swimEnergy)
-      : brand ? 0.99 : 0.93;
+    const fishAlpha = style.alpha * (0.93 + 0.07 * swimEnergy);
+    const brandAlpha = brand ? 0.99 : 0.93;
+    ctx.globalAlpha = fishAlpha * fishWeight + brandAlpha * brandWeight;
     ctx.fillStyle = color;
     ctx.beginPath();
     ctx.arc(x, y, radius, 0, Math.PI * 2);
@@ -347,6 +360,7 @@ export default function DotAliveCanvas({
     let ambientTargets: DotAliveAmbientPoint[] = [];
     let backdrop: HTMLCanvasElement | null = null;
     let swimEnergy = 1;
+    let lastPaintedSchoolPose = new Float64Array(0);
     let logo: BrandPoint[] | null = null;
     let phase: DotAlivePhase = "school";
     let transition: DotTransition | null = null;
@@ -364,7 +378,8 @@ export default function DotAliveCanvas({
         ctx, ambientDots, ambientTargets, elapsed, phase, reduced,
       );
       drawParticleSchool(
-        ctx, dots, school, fishes, width, height, logo, elapsed, phase, swimEnergy,
+        ctx, dots, school, fishes, width, height, logo, elapsed, phase,
+        swimEnergy, lastPaintedSchoolPose,
       );
     };
 
@@ -419,6 +434,7 @@ export default function DotAliveCanvas({
       school = createDotAliveSchoolTargets(
         dotAliveParticleBudget(width, height), width, height,
       );
+      lastPaintedSchoolPose = new Float64Array(school.length * 2);
       logo = createBrandTargets(width, height, school);
       dots = initialized
         ? rebaseDotAliveDots(
@@ -464,6 +480,10 @@ export default function DotAliveCanvas({
         if (state.phase !== phase) {
           phase = state.phase;
           if (phase === "gather") {
+            // Snapshot already contains the EXACT last painted fish pose,
+            // including tail/fin bend, cruise and in-progress resize reflow.
+            // Do not insert a canonical/legacy fish frame before morphing.
+            applyDotAliveVisibleHandoff(dots, lastPaintedSchoolPose);
             setTargets(dots, logo);
             transition = beginDotTransition(
               dots, DOT_ALIVE_TIMELINE.morphMs,
