@@ -255,6 +255,40 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).not.toContain("<img");
   });
 
+  it("makes the large fish cruise rather than just flexing at fixed positions", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("dotAliveCruiseOffset(");
+    expect(canvas).toContain("dotAliveSwimOffset(");
+    expect(canvas).toContain("const x = dot.x + offset.x + (drift?.x ?? 0)");
+    expect(canvas).toContain("const y = dot.y + offset.y + (drift?.y ?? 0)");
+    expect(canvas).toContain("createDotAliveWakePoints(");
+    expect(canvas).toContain('phase === "school"');
+  });
+
+  it("composes distant semantic DOT fish separately from branding targets", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("createDotAliveAmbientSchool(width, height)");
+    expect(canvas).toContain("setTargets(ambientDots, ambientTargets)");
+    expect(canvas).toContain("drawDotAliveAmbientSchool(");
+    expect(canvas).toContain("dotAliveAmbientMotion(point, elapsed)");
+    expect(canvas).toContain("if (reduced) return");
+    expect(canvas).toContain("rebaseDotAliveDots(");
+    expect(canvas).not.toContain("fetch(");
+    expect(canvas).not.toContain("Math.random()");
+  });
+
+  it("retains the original particle morph and accessible fallback", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    const ui = source("components/DotAlivePreview.tsx");
+    expect(canvas).toContain("setTargets(dots, logo)");
+    expect(canvas).toContain("setTargets(dots, school)");
+    expect(canvas).toContain("dotAliveFrameAt(elapsed)");
+    expect(canvas).toContain("onReady?.(logo !== null)");
+    expect(ui).toContain("onReady={setCanvasReady}");
+    expect(ui).toContain('<h1>DOT AI</h1>');
+    expect(ui).toContain("<p>LEARN VISUALLY</p>");
+  });
+
   it("does not invoke any server call while prerendering the preview", () => {
     const fetchSpy = vi.spyOn(globalThis, "fetch");
     try {
