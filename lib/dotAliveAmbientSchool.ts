@@ -28,7 +28,7 @@ export function createDotAliveAmbientSchool(
   }
   const mobile = width < 640;
   const groups = [
-    { x: width * (mobile ? 0.60 : 0.67), y: height * 0.19, n: mobile ? 4 : 6, direction: -1 as const },
+    { x: width * (mobile ? 0.82 : 0.80), y: height * (mobile ? 0.135 : 0.145), n: mobile ? 4 : 6, direction: -1 as const },
     { x: width * (mobile ? 0.37 : 0.46), y: height * (mobile ? 0.68 : 0.67), n: mobile ? 3 : 5, direction: 1 as const },
   ];
   const output: DotAliveAmbientPoint[] = [];
