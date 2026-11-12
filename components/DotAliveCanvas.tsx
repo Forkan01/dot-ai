@@ -8,6 +8,11 @@ import {
   DOT_ALIVE_TIMELINE, type AlivePoint, type AliveFish,
 } from "@/lib/dotAliveScene";
 import { dotAliveSwimOffset, dotAliveSwimEnvelope } from "@/lib/dotAliveFishMotion";
+import { dotAliveCruiseOffset } from "@/lib/dotAliveCruisePaths";
+import {
+  createDotAliveAmbientSchool, dotAliveAmbientMotion,
+  type DotAliveAmbientPoint,
+} from "@/lib/dotAliveAmbientSchool";
 import {
   makeDotAliveOceanBackdrop, renderDotAliveOcean,
 } from "@/lib/dotAliveOceanArt";
@@ -151,10 +156,47 @@ function createBrandTargets(
   }
 }
 
+/**
+ * Distant fish are also native DOT points, rendered behind the four
+ * foreground morphing creatures. No GIF, texture, external image or video.
+ */
+function drawDotAliveAmbientSchool(
+  ctx: CanvasRenderingContext2D,
+  dots: readonly Dot[],
+  targets: readonly DotAliveAmbientPoint[],
+  elapsed: number,
+  phase: DotAlivePhase,
+  reduced: boolean,
+): void {
+  if (reduced) return;
+  const baseAlpha = phase === "school" ? 0.31 :
+    phase === "brand" ? 0.085 : 0.14;
+  let currentGroup = -1;
+  let currentFish = -1;
+  let shift = { x: 0, y: 0 };
+  for (let i = 0; i < dots.length; i++) {
+    const point = targets[i];
+    if (point.group !== currentGroup || point.fish !== currentFish) {
+      currentGroup = point.group;
+      currentFish = point.fish;
+      shift = dotAliveAmbientMotion(point, elapsed);
+    }
+    ctx.globalAlpha = baseAlpha * point.depth;
+    ctx.fillStyle = point.part === "eye" ? "#ebfbff" :
+      point.group === 0 ? "#70dafa" : "#aaa5fa";
+    ctx.beginPath();
+    ctx.arc(dots[i].x + shift.x, dots[i].y + shift.y,
+      point.part === "eye" ? 0.97 : 0.73, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+
 function drawParticleSchool(
   ctx: CanvasRenderingContext2D,
   dots: readonly Dot[], school: readonly AlivePoint[],
   fishes: readonly AliveFish[],
+  width: number, height: number,
   brandTargets: readonly BrandPoint[] | null,
   elapsed: number, phase: DotAlivePhase, swimEnergy: number,
 ): void {
@@ -164,6 +206,14 @@ function drawParticleSchool(
   const motionStrength = isSchool
     ? dotAliveSwimEnvelope(schoolProgress, DOT_ALIVE_TIMELINE.schoolMs) * swimEnergy
     : 0;
+  const cruise = isSchool && motionStrength > 0
+    ? fishes.map((fish, index) =>
+      dotAliveCruiseOffset(
+        fish, index, schoolProgress, DOT_ALIVE_TIMELINE.schoolMs,
+        width, height, swimEnergy,
+      ),
+    )
+    : [];
 
   for (let i = 0; i < dots.length; i++) {
     const dot = dots[i];
@@ -176,8 +226,9 @@ function drawParticleSchool(
     const offset = isSchool && motionStrength > 0
       ? dotAliveSwimOffset(fish, fishes[fish.fish], elapsed, motionStrength)
       : { x: 0, y: 0 };
-    const x = dot.x + offset.x;
-    const y = dot.y + offset.y;
+    const drift = cruise[fish.fish];
+    const x = dot.x + offset.x + (drift?.x ?? 0);
+    const y = dot.y + offset.y + (drift?.y ?? 0);
 
     const tagline = brandTargets?.[i]?.role === "tagline";
     const radius = isSchool
@@ -235,6 +286,8 @@ export default function DotAliveCanvas({
     let dots: Dot[] = [];
     let school: AlivePoint[] = [];
     let fishes: readonly AliveFish[] = [];
+    let ambientDots: Dot[] = [];
+    let ambientTargets: DotAliveAmbientPoint[] = [];
     let backdrop: HTMLCanvasElement | null = null;
     let swimEnergy = 1;
     let logo: BrandPoint[] | null = null;
@@ -250,8 +303,11 @@ export default function DotAliveCanvas({
 
     const paint = () => {
       renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop);
+      drawDotAliveAmbientSchool(
+        ctx, ambientDots, ambientTargets, elapsed, phase, reduced,
+      );
       drawParticleSchool(
-        ctx, dots, school, fishes, logo, elapsed, phase, swimEnergy,
+        ctx, dots, school, fishes, width, height, logo, elapsed, phase, swimEnergy,
       );
     };
 
@@ -295,6 +351,13 @@ export default function DotAliveCanvas({
       // Static scenery is rasterized once per resize, not every frame.
       backdrop = makeDotAliveOceanBackdrop(width, height);
       fishes = dotAliveFishLayout(width, height);
+      ambientTargets = createDotAliveAmbientSchool(width, height);
+      ambientDots = createDots(ambientTargets.length, width, height);
+      setTargets(ambientDots, ambientTargets);
+      for (let i = 0; i < ambientDots.length; i++) {
+        ambientDots[i].x = ambientTargets[i].x;
+        ambientDots[i].y = ambientTargets[i].y;
+      }
 
       school = createDotAliveSchoolTargets(
         dotAliveParticleBudget(width, height), width, height,
