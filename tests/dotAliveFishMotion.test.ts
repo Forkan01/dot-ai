@@ -75,9 +75,20 @@ describe("DOT Alive C2 — natural fish body and tail motion", () => {
       fish:0, part:"fin" as const };
     const ventral = { x:fish.x, y:fish.y+fish.length*0.20,
       fish:0, part:"fin" as const };
-    const upper = dotAliveSwimOffset(dorsal,fish,2050);
-    const lower = dotAliveSwimOffset(ventral,fish,2050);
-    expect(Math.abs(upper.y-lower.y)).toBeGreaterThan(0.2);
+    // Fin tips can briefly pass through the same offset even when their
+    // phases differ. Compare their fin-only displacement over time rather
+    // than asserting separation at one arbitrary instant.
+    const samples = [350, 850, 1350, 2050, 2700, 3350, 4100];
+    const differences = samples.map(time => {
+      const upper = dotAliveSwimOffset(dorsal,fish,time).y -
+        dotAliveSwimOffset({...dorsal,part:"body"},fish,time).y;
+      const lower = dotAliveSwimOffset(ventral,fish,time).y -
+        dotAliveSwimOffset({...ventral,part:"body"},fish,time).y;
+      return Math.abs(upper-lower);
+    });
+    expect(Math.max(...differences)).toBeGreaterThan(1);
+    expect(differences.filter(delta => delta > 0.2).length)
+      .toBeGreaterThanOrEqual(4);
   });
 
   it("keeps the added traveling body wave within the bounded motion budget", () => {
