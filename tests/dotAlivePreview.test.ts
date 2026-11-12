@@ -170,7 +170,7 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
 
   it("draws a stable particle wordmark with no requestAnimationFrame for reduced motion", () => {
     const canvas = source("components/DotAliveCanvas.tsx");
-    expect(canvas).toContain('phase = reduced && logo ? "brand" : "school"');
+    expect(canvas).toContain('phase = reduced && logo ? "brand" : dotAliveFrameAt(elapsed).phase');
     expect(canvas).toContain("if (!document.hidden && !reduced && logo !== null)");
     expect(canvas).toContain('prefers-reduced-motion: reduce');
     expect(canvas).toContain("motion?.addEventListener?.");
@@ -199,6 +199,26 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(canvas).toContain("applyDotAliveArcMotion(");
     expect(canvas).toContain("if (finished) transition = null");
     expect(canvas).not.toContain("Math.random()");
+  });
+
+  it("reflows the current phase on resize without replaying the fish sequence", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("rebaseDotAliveDots(");
+    expect(canvas).toContain("dotAliveResizeEaseMs(elapsed, phase)");
+    expect(canvas).toContain("const initialized = previousDots.length > 0");
+    expect(canvas).toContain('phase = reduced && logo ? "brand" : dotAliveFrameAt(elapsed).phase');
+    expect(canvas).not.toContain("elapsed = 0;\\n      lastFrame = 0;\\n      paint();");
+    expect(canvas).toContain("rebuild();\\n      }) : null;");
+    expect(canvas).not.toContain("rebuild();\\n        start();");
+  });
+
+  it("skips redundant same-size rebuilds and preserves the existing frame scheduler", () => {
+    const canvas = source("components/DotAliveCanvas.tsx");
+    expect(canvas).toContain("nextDpr === pixelRatio");
+    expect(canvas).toContain("Math.abs(nextWidth - width) < 0.5");
+    expect(canvas).toContain("Math.abs(nextHeight - height) < 0.5");
+    expect(canvas).toContain("rebuild(true);");
+    expect(canvas).toContain("resize?.disconnect()");
   });
 
   it("does not invoke any server call while prerendering the preview", () => {
