@@ -35,6 +35,7 @@ const weights: Record<DotAliveWhalePart, number> = {
 export function renderDotAliveSignatureWhale(
   ctx: CanvasRenderingContext2D,
   plan: DotAliveWhalePlan | null,
+  viewportWidth: number,
   elapsedMs: number,
   schoolDurationMs: number,
   phase: DotAlivePhase,
@@ -47,8 +48,7 @@ export function renderDotAliveSignatureWhale(
     plan.points[0], plan, elapsedMs, schoolDurationMs, motionEnergy,
   );
   if (first.opacity <= 0.001) return;
-  const width = ctx.canvas.width;
-  const mobile = width < 900;
+  const mobile = viewportWidth < 640;
 
   ctx.save();
   // The whale remains a background element: soft underlighting, no opaque
