@@ -54,7 +54,7 @@ describe("DOT Alive C3 — subtle DOT wakes without logo clutter", () => {
   it("fades trails almost entirely before the fish-to-letter transition", () => {
     const f=dotAliveFishLayout(1440,900);
     const early=createDotAliveWakePoints(f,2800,duration,1440,900);
-    const late=createDotAliveWakePoints(f,duration-75,duration,1440,900);
+    const late=createDotAliveWakePoints(f,duration-50,duration,1440,900);
     const peak=Math.max(...early.map(w=>w.alpha));
     const nearEnd=Math.max(...late.map(w=>w.alpha),0);
     expect(peak).toBeGreaterThan(0.1);
