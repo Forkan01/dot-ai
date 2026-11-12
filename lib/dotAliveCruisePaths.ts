@@ -37,7 +37,7 @@ export function dotAliveCruiseOffset(
       (fish.direction !== 1 && fish.direction !== -1)) {
     throw new RangeError("Invalid DOT Alive cruise geometry or time");
   }
-  if (energy === 0 || elapsedMs >= schoolDurationMs) {
+  if (energy === 0 || elapsedMs === 0 || elapsedMs >= schoolDurationMs) {
     return { x: 0, y: 0 };
   }
 
