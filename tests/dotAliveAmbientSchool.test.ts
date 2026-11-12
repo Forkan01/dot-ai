@@ -18,8 +18,8 @@ describe("DOT Alive C3 — light-weight semantic DOT background shoals", () => {
   it("renders tiny readable fish with body, forked tail, fin and eye", () => {
     const points=createDotAliveAmbientSchool(1440,900);
     const parts=new Set(points.map(p=>p.part));
-    for(const part of ["body","tail","fin","eye"]) {
-      expect(parts.has(part as typeof points[number]["part"])).toBe(true);
+    for(const part of ["body","tail","fin","eye"] as const) {
+      expect(parts.has(part)).toBe(true);
     }
     expect(new Set(points.map(p=>p.group))).toEqual(new Set([0,1]));
     expect(new Set(points.map(p=>p.group+":"+p.fish)).size).toBe(11);
