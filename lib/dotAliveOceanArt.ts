@@ -191,10 +191,14 @@ export function makeDotAliveOceanBackdrop(
       width < 1 || height < 1 || width > 6000 || height > 6000) return null;
   try {
     const canvas = document.createElement("canvas");
-    canvas.width = Math.ceil(width);
-    canvas.height = Math.ceil(height);
+    // Bound offscreen memory on wide/high-DPI displays. The cached bitmap is
+    // atmospheric scenery, not the sharp DOT fish or particle typography.
+    const scale = Math.min(1, 1920 / width, 1080 / height);
+    canvas.width = Math.max(1, Math.ceil(width * scale));
+    canvas.height = Math.max(1, Math.ceil(height * scale));
     const ctx = canvas.getContext("2d");
     if (!ctx) return null;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
     drawBackdrop(ctx, width, height);
     return canvas;
   } catch {
