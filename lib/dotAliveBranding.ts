@@ -36,17 +36,17 @@ export function dotAliveBrandLayout(
     28, mobile ? 76 : 162,
   );
   const taglineFontPx = clamp(
-    Math.floor(Math.min(width * (mobile ? 0.059 : 0.027), height * 0.047)),
-    17, mobile ? 25 : 38,
+    Math.floor(Math.min(width * (mobile ? 0.068 : 0.032), height * 0.058)),
+    18, mobile ? 29 : 48,
   );
-  const taglineParticles = Math.round(count * (mobile ? 0.43 : 0.39));
+  const taglineParticles = Math.round(count * (mobile ? 0.46 : 0.43));
   return {
     titleCenterY: height * (mobile ? 0.375 : 0.405),
     taglineCenterY: height * (mobile ? 0.480 : 0.535),
     titleFontPx,
     taglineFontPx,
     titleMaxWidth: width * (mobile ? 0.82 : 0.69),
-    taglineMaxWidth: width * (mobile ? 0.86 : 0.59),
+    taglineMaxWidth: width * (mobile ? 0.88 : 0.62),
     titleParticles: count - taglineParticles,
     taglineParticles,
   };
