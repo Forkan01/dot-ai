@@ -35,6 +35,14 @@ import {
   createDotAliveSignatureWhale, type DotAliveWhalePlan,
 } from "@/lib/dotAliveSignatureWhale";
 import { renderDotAliveSignatureWhale } from "@/lib/dotAliveSignatureWhaleCanvas";
+import {
+  createDotAliveJellyfish, type DotAliveJellyPlan,
+} from "@/lib/dotAliveJellyfish";
+import { renderDotAliveJellyfish } from "@/lib/dotAliveJellyfishCanvas";
+import {
+  createDotAliveLivingWater, renderDotAliveLivingWater,
+  type DotAliveWaterField,
+} from "@/lib/dotAliveLivingWater";
 
 interface DotAliveCanvasProps {
   readonly quiet?: boolean;
@@ -363,6 +371,8 @@ export default function DotAliveCanvas({
     let ambientDots: Dot[] = [];
     let ambientTargets: DotAliveAmbientPoint[] = [];
     let signatureWhale: DotAliveWhalePlan | null = null;
+    let jellyfish: readonly DotAliveJellyPlan[] = [];
+    let livingWater: DotAliveWaterField | null = null;
     let backdrop: HTMLCanvasElement | null = null;
     let swimEnergy = 1;
     let lastPaintedSchoolPose = new Float64Array(0);
@@ -379,7 +389,12 @@ export default function DotAliveCanvas({
 
     const paint = () => {
       renderDotAliveOcean(ctx, width, height, elapsed, reduced, backdrop);
+      renderDotAliveLivingWater(ctx, livingWater, elapsed, phase, reduced);
       const schoolTime = elapsed % DOT_ALIVE_TIMELINE.totalMs;
+      renderDotAliveJellyfish(
+        ctx, jellyfish, width, schoolTime, DOT_ALIVE_TIMELINE.schoolMs,
+        phase, reduced, swimEnergy,
+      );
       renderDotAliveSignatureWhale(
         ctx, signatureWhale, width, schoolTime, DOT_ALIVE_TIMELINE.schoolMs,
         phase, reduced, swimEnergy,
@@ -432,10 +447,14 @@ export default function DotAliveCanvas({
       ctx.setTransform(nextDpr, 0, 0, nextDpr, 0, 0);
       // Static scenery is rasterized once per resize, not every frame.
       backdrop = makeDotAliveOceanBackdrop(width, height);
+      livingWater = createDotAliveLivingWater(width, height);
       fishes = dotAliveFishLayout(width, height);
       signatureWhale = width >= 240 && height >= 360
         ? createDotAliveSignatureWhale(width, height)
         : null;
+      jellyfish = width >= 240 && height >= 360
+        ? createDotAliveJellyfish(width, height)
+        : [];
       ambientTargets = createDotAliveAmbientSchool(width, height);
       ambientDots = createDots(ambientTargets.length, width, height);
       setTargets(ambientDots, ambientTargets);
