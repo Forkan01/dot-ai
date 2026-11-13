@@ -1,0 +1,202 @@
+import { resampleDotStroke } from "@/lib/dotVisualFidelity";
+import {
+  validateDotAnimatedAnswerPlan,
+  type DotAnimatedAnswerPlanV1,
+  type DotAnswerPoint,
+  type DotAnswerAction,
+  type DotAnswerObjectMotion,
+} from "@/lib/dotAnimatedAnswerTypes";
+
+export interface DotAnswerCompiledPoint extends DotAnswerPoint {
+  readonly objectId: string;
+  readonly color: string;
+  readonly radius: number;
+  readonly motion: DotAnswerObjectMotion;
+  readonly role: "contour" | "structure" | "detail" | "fill";
+}
+export interface DotAnswerCompiledScene {
+  readonly plan: DotAnimatedAnswerPlanV1;
+  readonly points: readonly DotAnswerCompiledPoint[];
+  readonly dotCount: number;
+  readonly readOnly: true;
+  readonly providerRequests: 0;
+}
+export interface DotAnswerFlowParticle extends DotAnswerPoint {
+  readonly id: string;
+  readonly kind: DotAnswerAction["kind"];
+  readonly color: string;
+  readonly radius: number;
+  readonly opacity: number;
+}
+export interface DotAnswerFrame {
+  readonly elapsedMs: number;
+  readonly caption: string;
+  readonly actionId: string | null;
+  readonly progress: number;
+  readonly particles: readonly DotAnswerFlowParticle[];
+}
+
+const clamp = (n: number, lo: number, hi: number): number =>
+  Math.max(lo, Math.min(hi, n));
+
+function inside(q: DotAnswerPoint, shape: readonly DotAnswerPoint[]): boolean {
+  let contains = false;
+  for (let i = 0, j = shape.length - 1; i < shape.length; j = i++) {
+    const a = shape[i], b = shape[j];
+    if ((a.y > q.y) !== (b.y > q.y) &&
+        q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) {
+      contains = !contains;
+    }
+  }
+  return contains;
+}
+
+/** Local, deterministic stippling of explicit closed contours, never blobs. */
+function fillContour(
+  shape: readonly DotAnswerPoint[],
+  color: string,
+  objectId: string,
+  motion: DotAnswerObjectMotion,
+): DotAnswerCompiledPoint[] {
+  const minX = Math.max(0, Math.min(...shape.map(q => q.x)));
+  const maxX = Math.min(480, Math.max(...shape.map(q => q.x)));
+  const minY = Math.max(0, Math.min(...shape.map(q => q.y)));
+  const maxY = Math.min(360, Math.max(...shape.map(q => q.y)));
+  const dots: DotAnswerCompiledPoint[] = [];
+  // Grid offsets are fixed so redraws/replays have identical DOT identities.
+  for (let y = minY + 5; y < maxY - 4; y += 7.5) {
+    for (let x = minX + 5; x < maxX - 4; x += 7.5) {
+      if (!inside({ x, y }, shape)) continue;
+      dots.push({
+        x, y, objectId, color, motion, role: "fill", radius: 1.05,
+      });
+      if (dots.length >= 185) return dots;
+    }
+  }
+  return dots;
+}
+
+/**
+ * Reuse the AG semantic stroke sampler. Motion and geometry are compiled
+ * once, bounded in the DOT design space; no model JavaScript or SVG markup.
+ */
+export function compileDotAnimatedAnswer(
+  raw: unknown,
+): DotAnswerCompiledScene {
+  const plan = validateDotAnimatedAnswerPlan(raw);
+  const points: DotAnswerCompiledPoint[] = [];
+  for (const object of plan.objects) {
+    for (const path of object.paths) {
+      const spacing = path.role === "contour" ? 3.5 :
+        path.role === "structure" ? 4.4 : 6.1;
+      const sampled = resampleDotStroke({
+        id: object.id + "-" + path.id,
+        role: path.role,
+        closed: path.closed,
+        points: path.points,
+      }, spacing);
+      for (const q of sampled) {
+        points.push({
+          ...q,
+          objectId: object.id,
+          color: object.color,
+          motion: object.motion,
+          role: path.role,
+          radius: path.role === "detail" ? 1.0 : 1.6,
+        });
+      }
+      if (path.role === "contour" && path.closed) {
+        points.push(...fillContour(
+          path.points, object.color, object.id, object.motion,
+        ));
+      }
+      if (points.length > 3600) {
+        throw new RangeError("Animated DOT scene exceeds GPU/CPU dot budget");
+      }
+    }
+  }
+  if (points.length < 120) {
+    throw new RangeError("Animated DOT scene lacks meaningful particle geometry");
+  }
+  return {
+    plan, points, dotCount: points.length,
+    readOnly: true, providerRequests: 0,
+  };
+}
+
+export function pointOnDotCurve(
+  curve: DotAnswerAction["curve"],
+  progress: number,
+): DotAnswerPoint {
+  if (!Number.isFinite(progress)) {
+    throw new RangeError("DOT flow requires finite progress");
+  }
+  const t = clamp(progress, 0, 1), u = 1 - t;
+  const [a, b, c, d] = curve;
+  return {
+    x: u ** 3 * a.x + 3 * u * u * t * b.x +
+      3 * u * t * t * c.x + t ** 3 * d.x,
+    y: u ** 3 * a.y + 3 * u * u * t * b.y +
+      3 * u * t * t * c.y + t ** 3 * d.y,
+  };
+}
+
+/**
+ * Frame sampling is pure and frame-rate independent.
+ * Every visible moving DOT belongs to a semantic action with a direction.
+ */
+export function sampleDotAnimatedAnswerFrame(
+  scene: DotAnswerCompiledScene, ms: number,
+): DotAnswerFrame {
+  if (!Number.isFinite(ms) || ms < 0) {
+    throw new RangeError("DOT answer clock requires nonnegative finite time");
+  }
+  const elapsedMs = ms % scene.plan.durationMs;
+  const active = scene.plan.actions.filter(action =>
+    elapsedMs >= action.startMs &&
+    elapsedMs < action.startMs + action.durationMs);
+  const current = active[active.length - 1] ??
+    [...scene.plan.actions].reverse().find(q =>
+      elapsedMs >= q.startMs + q.durationMs);
+  const particles: DotAnswerFlowParticle[] = [];
+  for (const action of active) {
+    const elapsed = (elapsedMs - action.startMs) / action.durationMs;
+    for (let i = 0; i < action.particleCount; i++) {
+      // Short staggered train of directional dots, never random jitter.
+      const t = elapsed * 1.7 - i / (action.particleCount * 0.9);
+      if (t < 0 || t > 1) continue;
+      const at = pointOnDotCurve(action.curve, t);
+      const opacity = clamp(Math.min(t * 7, (1 - t) * 7), 0, 1);
+      particles.push({
+        ...at,
+        id: action.id + "-" + i,
+        kind: action.kind,
+        color: action.color,
+        radius: 1.8 + 0.8 * (i % 3) / 2,
+        opacity,
+      });
+    }
+  }
+  return {
+    elapsedMs,
+    caption: current?.caption ?? scene.plan.answer,
+    actionId: active[active.length - 1]?.id ?? null,
+    progress: elapsedMs / scene.plan.durationMs,
+    particles,
+  };
+}
+
+/** Semantic products become visible when the process actually produces them. */
+export function dotAnswerObjectOpacity(
+  plan: DotAnimatedAnswerPlanV1,
+  objectId: string,
+  timeMs: number,
+): number {
+  const object = plan.objects.find(q => q.id === objectId);
+  if (!object) return 0;
+  if (object.kind !== "product") return 1;
+  const reveal = plan.actions.find(q =>
+    q.toId === objectId && (q.kind === "transform" || q.kind === "release"));
+  if (!reveal) return 0;
+  return clamp((timeMs - reveal.startMs) / 1100, 0, 1);
+}

@@ -35,14 +35,17 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(html).toContain('aria-label="Visualize selected learning topic"');
   });
 
-  it("retains Explore and Infographic choices and valid radio semantics", () => {
+  it("offers a single direct animation input without a presentation-style mode picker", () => {
     const html = render();
-    expect(html).toContain("Explore");
-    expect(html).toContain("Infographic");
-    expect(html).toContain('name="learning-view"');
-    expect((html.match(/type="radio"/g) ?? [])).toHaveLength(2);
-    expect(html).toContain('value="explore"');
-    expect(html).toContain('value="infographic"');
+    expect(html).toContain("Offline photosynthesis demo");
+    expect(html).toContain('aria-label="Visualize selected learning topic"');
+    expect(html).not.toContain('name="learning-view"');
+    expect(html).not.toContain('value="infographic"');
+    expect((html.match(/type="radio"/g) ?? [])).toHaveLength(0);
+    const src = source("components/DotAlivePreview.tsx");
+    expect(src).toContain("resolveOfflineDotAnimatedAnswer(topic)");
+    expect(src).toContain("<DotAnimatedAnswerSession");
+    expect(src).not.toContain("<DotAliveAiReviewSession");
   });
 
   it("has a keyboard-operable Options trigger", () => {
@@ -57,7 +60,7 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(src).toContain("/explore?topic=sun-earth-motion");
     expect(src).toContain("/explore?topic=circuit-components");
     expect(src).toContain("/explore?experience=adaptive");
-    expect(src).toContain("/infographic?topic=sun-earth-motion");
+    expect(src).not.toContain('"/infographic?topic=sun-earth-motion"');
     expect(src).toContain(">Samples</p>");
     expect(src).toContain("samples.map((item)");
     expect(src).toContain("localAuthEnabled &&");

@@ -94,15 +94,15 @@ describe("DOT Alive C7 — unified offline learning journey", () => {
     expect(ui).toContain("Arbitrary AI generation isn't enabled yet.");
   });
 
-  it("opens all four curated Options samples in-app, without exposing workspaces", () => {
+  it("opens three curated Options samples in-app without promoting infographic mode", () => {
     const ui = source("components/DotAlivePreview.tsx");
     const sampleRoutes = [
       "/explore?topic=sun-earth-motion",
       "/explore?topic=circuit-components",
       "/explore?experience=adaptive",
-      "/infographic?topic=sun-earth-motion",
     ];
     for(const route of sampleRoutes) expect(ui).toContain(route);
+    expect(ui).not.toContain('"/infographic?topic=sun-earth-motion"');
     expect(ui).toContain("event.preventDefault()");
     expect(ui).toContain("setLesson(dotAliveLessonFromRoute(item.href))");
     expect(ui).not.toContain("Explore workspace");

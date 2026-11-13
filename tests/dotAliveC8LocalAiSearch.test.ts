@@ -306,8 +306,12 @@ describe("C8A local Gemini visual search boundary", () => {
     const review = read("components/DotAliveAiReviewSession.tsx");
     expect(home).toContain("resolveStudentLearningPrompt(prompt, intent)");
     expect(home).toContain("setLesson(dotAliveLessonFromRoute(route))");
-    expect(home).toContain("await requestDotAliveAiVisual(topic, intent)");
-    expect(home).toContain("<DotAliveAiReviewSession");
+    // C8B deliberately disconnects C8A static review proposals from the
+    // student homepage; the restricted provider route stays intact for C8D.
+    expect(home).not.toContain("requestDotAliveAiVisual(");
+    expect(home).not.toContain("<DotAliveAiReviewSession");
+    expect(home).toContain("resolveOfflineDotAnimatedAnswer(topic)");
+    expect(home).toContain("<DotAnimatedAnswerSession");
     expect(home).toContain("Arbitrary AI generation isn't enabled yet.");
     expect(route).toContain('process.env.DOT_ALIVE_AI_LOCAL_ENABLED === "true"');
     expect(route).toContain('process.env.NODE_ENV === "development"');
