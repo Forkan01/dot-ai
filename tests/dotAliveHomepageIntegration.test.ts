@@ -83,7 +83,8 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
       "/infographic?topic=sun-earth-motion",
     ]) expect(src).toContain(route);
     expect(src).toContain("resolveStudentLearningPrompt(prompt, intent)");
-    expect(src).toContain("window.location.assign(route)");
+    expect(src).toContain("setLesson(dotAliveLessonFromRoute(route))");
+    expect(src).not.toContain("window.location.assign(route)");
     const html = render(createElement(DotAlivePreview, { mode:"home" }));
     expect(html).toContain('name="learning-view"');
     expect(html).toContain('value="explore"');

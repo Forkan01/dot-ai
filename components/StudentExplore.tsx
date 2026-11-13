@@ -47,7 +47,7 @@ import {
 } from "@/lib/exploreCameraTransition";
 import {
   resolveExploreTopicQuery,
-  type ExploreTopicResolution,
+  type ExploreTopicResolution, type ExploreTopicId,
 } from "@/lib/exploreTopicRouting";
 import type { PreviewObjectProperties } from "@/lib/objectProperties";
 import type { VisualObject } from "@/lib/visualObjects";
@@ -71,9 +71,10 @@ type InspectorView = "understand" | "properties";
 interface ExploreSessionProps {
   readonly activeLesson: ExploreLessonV1;
   readonly topicWarning: string | null;
+  readonly embedded?: boolean;
 }
 
-function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionProps): JSX.Element {
+function StudentExploreSession({ activeLesson, topicWarning, embedded = false }: ExploreSessionProps): JSX.Element {
   const [earthMoved, setEarthMoved] = useState(false);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [selectedProperties, setSelectedProperties] =
@@ -731,7 +732,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           }}
         />
       </div>
-      <StudentNavigation active="explore" />
+      {!embedded && <StudentNavigation active="explore" />}
 
       <div className="pointer-events-none absolute inset-x-0 top-24 z-10 flex justify-center px-4">
         <div className="max-w-xl rounded-full border border-blue-300/15 bg-[#0a1729]/85 px-5 py-2.5 text-center text-sm text-slate-200 backdrop-blur-xl">
@@ -1145,10 +1146,12 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           Local Sun &amp; Earth keyframe illustration — not an orbital physics simulation.
           {objects.length > 0 ? " " + objects.length + " scene objects loaded." : ""}
         </p>
-        <Link href="/infographic?topic=sun-earth-motion"
-          className="mt-3 inline-block rounded-md text-sm font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 sm:hidden">
-          Learn step by step <span aria-hidden="true">↗</span>
-        </Link>
+        {!embedded && (
+          <Link href="/infographic?topic=sun-earth-motion"
+            className="mt-3 inline-block rounded-md text-sm font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 sm:hidden">
+            Learn step by step <span aria-hidden="true">↗</span>
+          </Link>
+        )}
           </>
         )}
         {activeLesson.id === "circuit-components" && (
@@ -1159,7 +1162,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
         )}
       </aside>
 
-      {activeLesson.id === "sun-earth-motion" && (
+      {!embedded && activeLesson.id === "sun-earth-motion" && (
       <div className="pointer-events-auto absolute bottom-5 right-4 z-20 hidden max-w-[240px] rounded-2xl border border-white/10 bg-[#0d192b]/90 px-4 py-3 text-xs text-slate-300 backdrop-blur-lg sm:bottom-6 sm:right-6">
         <Link href="/infographic?topic=sun-earth-motion"
           className="font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
@@ -1177,11 +1180,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
  * receipts; the existing single canvas is keyed by the same lesson identity.
  * The server and first hydrated render always use the accepted Sun/Earth scene.
  */
-export default function StudentExplore(): JSX.Element {
+export default function StudentExplore({
+  embeddedTopic, embedded = false,
+}: { readonly embeddedTopic?: ExploreTopicId; readonly embedded?: boolean } = {}): JSX.Element {
   const [topicInfo, setTopicInfo] = useState<ExploreTopicResolution>({
-    topicId: "sun-earth-motion", warning: null,
+    topicId: embeddedTopic ?? "sun-earth-motion", warning: null,
   });
   useEffect(() => {
+    if (embeddedTopic) return;
     const syncTopic = () => {
       setTopicInfo(resolveExploreTopicQuery(window.location.search));
     };
@@ -1192,15 +1198,17 @@ export default function StudentExplore(): JSX.Element {
       window.clearTimeout(timer);
       window.removeEventListener("popstate", syncTopic);
     };
-  }, []);
+  }, [embeddedTopic]);
 
+  const resolvedTopic = embeddedTopic ?? topicInfo.topicId;
   const activeLesson = useMemo(
-    () => getExploreLessonFixture(topicInfo.topicId)
+    () => getExploreLessonFixture(resolvedTopic)
       ?? getExploreLessonFixture("sun-earth-motion")!,
-    [topicInfo.topicId]
+    [resolvedTopic]
   );
   return (
     <StudentExploreSession key={activeLesson.id}
-      activeLesson={activeLesson} topicWarning={topicInfo.warning} />
+      activeLesson={activeLesson} topicWarning={embeddedTopic ? null : topicInfo.warning}
+      embedded={embedded} />
   );
 }
