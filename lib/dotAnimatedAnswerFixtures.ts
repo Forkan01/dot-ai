@@ -183,8 +183,21 @@ const raw: DotAnimatedAnswerPlanV1 = {
       id: "sugar", label: "Sugars made in leaves", kind: "product",
       motion: "glow", color: "#a2ffb6", anchor: p(306, 175),
       paths: [
-        path("sugar-ring", "contour", circle(306, 181, 12, 12), true),
-        path("sugar-bond", "detail", [p(300, 175), p(312, 187)]),
+        // Distinctive hexagonal sugar emblem, a schematic icon rather than
+        // an atomically accurate glucose structure.
+        path("sugar-hexagon", "contour", [
+          p(306, 166), p(318, 173), p(318, 187),
+          p(306, 194), p(294, 187), p(294, 173),
+        ], true),
+        path("sugar-bond-left", "detail", [
+          p(298, 174), p(298, 185),
+        ]),
+        path("sugar-bond-right", "detail", [
+          p(314, 174), p(314, 185),
+        ]),
+        path("sugar-cross", "detail", [
+          p(299, 180), p(313, 180),
+        ]),
       ],
     },
     {
