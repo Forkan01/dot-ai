@@ -3,6 +3,10 @@
 import { useEffect, useState, type FormEvent, type JSX } from "react";
 import Link from "next/link";
 import DotAliveCanvas from "@/components/DotAliveCanvas";
+import DotAliveLearningSession from "@/components/DotAliveLearningSession";
+import {
+  dotAliveLessonFromRoute, type DotAliveLesson,
+} from "@/lib/dotAliveUnifiedLesson";
 import DotLocalAccountMenu from "@/components/DotLocalAccountMenu";
 import { useDotLocalAuthAvailability } from "@/components/DotLocalAuthAvailability";
 import {
@@ -31,6 +35,7 @@ export default function DotAlivePreview({
   const [menuOpen, setMenuOpen] = useState(false);
   const [quiet, setQuiet] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
+  const [lesson, setLesson] = useState<DotAliveLesson | null>(null);
   const localAuthEnabled = useDotLocalAuthAvailability();
 
   useEffect(() => {
@@ -52,10 +57,23 @@ export default function DotAlivePreview({
       );
       return;
     }
-    setStatus("Opening your curated DOT visual lesson.");
-    // Use an existing allowlisted route. Never send raw user input to a model.
-    window.location.assign(route);
+    // The allowlisted offline lesson now opens in the SAME React app view,
+    // not in a second user-facing workspace or a raw-query navigation.
+    setMenuOpen(false);
+    setStatus("");
+    setLesson(dotAliveLessonFromRoute(route));
   };
+
+  if (lesson) {
+    return <DotAliveLearningSession lesson={lesson}
+      onClose={() => {
+        setLesson(null);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }}
+      onSwitch={setLesson} />;
+  }
 
   return (
     <main aria-label={mode === "home"
@@ -86,6 +104,15 @@ export default function DotAlivePreview({
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.17em] text-cyan-200">Samples</p>
               {samples.map((item) => (
                 <Link key={item.href} href={item.href}
+                  onClick={(event) => {
+                    // Adaptive DOT objects keep their existing opt-in route
+                    // until their own renderer is integrated in a later slice.
+                    if (item.href === "/explore?experience=adaptive") return;
+                    event.preventDefault();
+                    setMenuOpen(false);
+                    setStatus("");
+                    setLesson(dotAliveLessonFromRoute(item.href));
+                  }}
                   className="block rounded-lg px-3 py-2.5 text-sm text-slate-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                   {item.label}
                 </Link>
