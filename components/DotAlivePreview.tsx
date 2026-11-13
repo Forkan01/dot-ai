@@ -90,11 +90,6 @@ export default function DotAlivePreview({
                   {item.label}
                 </Link>
               ))}
-              <div className="my-2 border-t border-white/15" />
-              <Link href="/studio"
-                className="block rounded-lg px-3 py-2.5 text-sm text-slate-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
-                Engine Lab
-              </Link>
               {localAuthEnabled && (
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
                   <DotLocalAccountMenu />
