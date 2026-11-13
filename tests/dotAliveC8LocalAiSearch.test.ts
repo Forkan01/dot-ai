@@ -209,8 +209,21 @@ describe("C8A local Gemini visual search boundary", () => {
     const upstream = vi.fn(async (_input: RequestInfo | URL, init?: RequestInit) => {
       const headers = init?.headers as Record<string,string>;
       expect(headers["x-goog-api-key"]).toBe("fake-key");
-      expect(JSON.parse(init?.body as string).generationConfig.responseMimeType)
-        .toBe("application/json");
+      const body = JSON.parse(init?.body as string);
+      expect(body.generationConfig.responseMimeType).toBe("application/json");
+      const schema = body.generationConfig.responseJsonSchema;
+      expect(schema.type).toBe("object");
+      expect(schema.required).toEqual([
+        "format", "version", "topic", "summary", "recipe", "steps",
+      ]);
+      expect(schema.additionalProperties).toBe(false);
+      expect(schema.properties.recipe.properties.parts.minItems).toBe(2);
+      expect(schema.properties.recipe.properties.parts.maxItems).toBe(4);
+      expect(schema.properties.recipe.properties.parts.items.properties.paths.items
+        .properties.geometry.anyOf).toHaveLength(3);
+      expect(schema.properties.steps.items.required).toEqual([
+        "partId", "title", "explanation", "question",
+      ]);
       return Response.json({
         candidates: [{
           finishReason: "STOP",
