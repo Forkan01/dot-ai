@@ -143,7 +143,10 @@ export default function DotAnimatedAnswerSession({
       dot.targetX = q.x;
       dot.targetY = q.y;
     });
-    setTargets(dots, scene.points);
+    // DOT compiler deliberately returns immutable semantic targets. The
+    // existing DOT engine accepts a mutable array type, so pass a detached
+    // plain-coordinate array without weakening the compiler's read-only API.
+    setTargets(dots, scene.points.map(({ x, y }) => ({ x, y })));
     const transition: DotTransition = beginDotTransition(
       dots, 1400, 0, "ease-in-out",
     );
