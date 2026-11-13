@@ -233,7 +233,13 @@ export function dotAnswerProductFormation(
   const start = reveal.startMs + reveal.durationMs * .40;
   const end = reveal.startMs + reveal.durationMs * .78;
   const t = clamp((timeMs - start) / (end - start), 0, 1);
-  return t * t * (3 - 2 * t);
+  // Let products dissolve into the atmosphere at the end of the repeated
+  // explanation; jumping immediately from a finished molecule to nothing
+  // on the next loop would break DOT Alive's visual continuity.
+  const out = clamp((plan.durationMs - timeMs) / 440, 0, 1);
+  const enter = t * t * (3 - 2 * t);
+  const leave = out * out * (3 - 2 * out);
+  return enter * leave;
 }
 
 /** Appearance opacity uses the same causal formation clock. */
