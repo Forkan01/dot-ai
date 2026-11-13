@@ -1146,10 +1146,12 @@ function StudentExploreSession({ activeLesson, topicWarning, embedded = false }:
           Local Sun &amp; Earth keyframe illustration — not an orbital physics simulation.
           {objects.length > 0 ? " " + objects.length + " scene objects loaded." : ""}
         </p>
-        <Link href="/infographic?topic=sun-earth-motion"
-          className="mt-3 inline-block rounded-md text-sm font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 sm:hidden">
-          Learn step by step <span aria-hidden="true">↗</span>
-        </Link>
+        {!embedded && (
+          <Link href="/infographic?topic=sun-earth-motion"
+            className="mt-3 inline-block rounded-md text-sm font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300 sm:hidden">
+            Learn step by step <span aria-hidden="true">↗</span>
+          </Link>
+        )}
           </>
         )}
         {activeLesson.id === "circuit-components" && (
@@ -1160,7 +1162,7 @@ function StudentExploreSession({ activeLesson, topicWarning, embedded = false }:
         )}
       </aside>
 
-      {activeLesson.id === "sun-earth-motion" && (
+      {!embedded && activeLesson.id === "sun-earth-motion" && (
       <div className="pointer-events-auto absolute bottom-5 right-4 z-20 hidden max-w-[240px] rounded-2xl border border-white/10 bg-[#0d192b]/90 px-4 py-3 text-xs text-slate-300 backdrop-blur-lg sm:bottom-6 sm:right-6">
         <Link href="/infographic?topic=sun-earth-motion"
           className="font-medium text-blue-200 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
