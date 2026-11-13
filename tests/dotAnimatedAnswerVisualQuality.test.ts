@@ -118,6 +118,14 @@ describe("DOT Alive C8C — organic living scene visual quality", () => {
         plan, objectId, action.startMs + action.durationMs * .85,
       )).toBe(1);
     }
+    expect(dotAnswerObjectOpacity(plan, "sugar", 15900)).toBe(1);
+    expect(dotAnswerObjectOpacity(plan, "oxygen", 15900)).toBe(1);
+    expect(dotAnswerProductFormation(plan, "sugar", 16350))
+      .toBeLessThan(1);
+    expect(dotAnswerProductFormation(plan, "oxygen", 16350))
+      .toBeLessThan(1);
+    expect(dotAnswerProductFormation(plan, "oxygen", plan.durationMs))
+      .toBe(0);
     expect(dotAnswerObjectOpacity(plan, "plant", 0)).toBe(1);
     expect(() => dotAnswerProductFormation(plan, "sugar", -1)).toThrow();
   });
