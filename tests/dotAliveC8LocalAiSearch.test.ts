@@ -50,6 +50,75 @@ describe("C8A local Gemini visual search boundary", () => {
     expect(dependencies.generate).not.toHaveBeenCalled();
   });
 
+  it("accepts Next.js normalized localhost URL with a 127.0.0.1 caller on the same port", async () => {
+    // Next.js may normalize Request.url to localhost although the original
+    // browser or PowerShell client reached 127.0.0.1:3000.
+    const normalized = "http://localhost:3000/api/ai/alive";
+    const headers = {
+      host: "127.0.0.1:3000",
+      "x-forwarded-host": "localhost:3000",
+      "x-forwarded-proto": "http",
+    };
+    const dependencies = enabled();
+    const get = await handleDotAliveAiHttp(
+      new Request(normalized, { headers }), dependencies,
+    );
+    expect(get.status).toBe(200);
+    expect(await get.json()).toEqual({ enabled: true });
+    expect(dependencies.generate).not.toHaveBeenCalled();
+    const post = await handleDotAliveAiHttp(
+      new Request(normalized, {
+        method: "POST",
+        headers: {
+          ...headers,
+          origin: "http://127.0.0.1:3000",
+          "content-type": "application/json",
+          "sec-fetch-site": "same-origin",
+        },
+        body: JSON.stringify(data),
+      }), dependencies,
+    );
+    expect(post.status).toBe(200);
+    expect(dependencies.generate).toHaveBeenCalledTimes(1);
+  });
+
+  it("rejects external or cross-port forwarding despite hostname normalization", async () => {
+    const attempts = [
+      { host: "dot.example:3000" },
+      { host: "127.0.0.1:4000" },
+      { "x-forwarded-host": "dot.example:3000" },
+      { "x-forwarded-host": "127.0.0.1:4000" },
+      { "x-forwarded-host": "localhost:3000, dot.example" },
+      { "x-forwarded-proto": "https" },
+    ];
+    for (const override of attempts) {
+      const dependencies = enabled();
+      const res = await handleDotAliveAiHttp(
+        new Request("http://localhost:3000/api/ai/alive", {
+          headers: { host: "127.0.0.1:3000", ...override },
+        }), dependencies,
+      );
+      expect(res.status).toBe(403);
+      expect(dependencies.generate).not.toHaveBeenCalled();
+    }
+    // Caller Origin must match the browser's actual Host even when req.url
+    // is normalized to localhost.
+    const dependencies = enabled();
+    const wrongOrigin = await handleDotAliveAiHttp(
+      new Request("http://localhost:3000/api/ai/alive", {
+        method: "POST",
+        headers: {
+          host: "127.0.0.1:3000",
+          origin: "http://localhost:3000",
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }), dependencies,
+    );
+    expect(wrongOrigin.status).toBe(403);
+    expect(dependencies.generate).not.toHaveBeenCalled();
+  });
+
   it("returns a bounded validated DOT semantic proposal; never an approved scene", async () => {
     const dependencies = enabled();
     const res = await handleDotAliveAiHttp(request(), dependencies);
