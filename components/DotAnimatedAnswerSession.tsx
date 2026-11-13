@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type JSX } from "react";
-import { createDots, setTargets, type Dot } from "@/lib/dotEngine";
+import { createDots, setTargets } from "@/lib/dotEngine";
 import {
   beginDotTransition, updateDotTransition, type DotTransition,
 } from "@/lib/dotTransition";
 import {
-  compileDotAnimatedAnswer,
-  sampleDotAnimatedAnswerFrame, dotAnswerObjectOpacity,
-  type DotAnswerCompiledScene, type DotAnswerFrame,
+  compileDotAnimatedAnswer, sampleDotAnimatedAnswerFrame,
 } from "@/lib/dotAnimatedAnswerCompiler";
+import { dotAnswerParticleStyle } from "@/lib/dotAnimatedAnswerVisuals";
+import { renderDotAnimatedAnswer } from "@/lib/dotAnimatedAnswerPainter";
 import type { DotAnimatedAnswerPlanV1 } from "@/lib/dotAnimatedAnswerTypes";
 
 export interface DotAnimatedAnswerSessionProps {
@@ -18,86 +18,6 @@ export interface DotAnimatedAnswerSessionProps {
 }
 
 const W = 480, H = 360;
-
-function paint(
-  ctx: CanvasRenderingContext2D,
-  scene: DotAnswerCompiledScene,
-  dots: readonly Dot[],
-  frame: DotAnswerFrame,
-  width: number, height: number,
-  reduced: boolean,
-): void {
-  ctx.clearRect(0, 0, width, height);
-  const bg = ctx.createLinearGradient(0, 0, width, height);
-  bg.addColorStop(0, "#031021");
-  bg.addColorStop(.55, "#08263a");
-  bg.addColorStop(1, "#041a24");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, width, height);
-  const scale = Math.min(width / W, height / H);
-  ctx.save();
-  ctx.translate((width - W * scale) / 2, (height - H * scale) / 2);
-  ctx.scale(scale, scale);
-
-  // Atmospheric lighting stays entirely behind semantic DOT objects.
-  const solarGlow = ctx.createRadialGradient(89, 77, 8, 89, 77, 132);
-  solarGlow.addColorStop(0, "rgba(255,196,96,.15)");
-  solarGlow.addColorStop(.32, "rgba(255,196,96,.055)");
-  solarGlow.addColorStop(1, "rgba(255,196,96,0)");
-  ctx.fillStyle = solarGlow;
-  ctx.fillRect(0, 0, W, H);
-  const ground = ctx.createLinearGradient(0, 288, 0, H);
-  ground.addColorStop(0, "rgba(56,74,57,0)");
-  ground.addColorStop(.24, "rgba(60,78,62,.24)");
-  ground.addColorStop(1, "rgba(67,57,51,.38)");
-  ctx.fillStyle = ground;
-  ctx.fillRect(0, 288, W, H - 288);
-
-  const clock = reduced ? 0 : frame.elapsedMs;
-  for (let i = 0; i < scene.points.length; i++) {
-    const point = scene.points[i];
-    const dot = dots[i];
-    const visibility = dotAnswerObjectOpacity(
-      scene.plan, point.objectId, frame.elapsedMs,
-    );
-    if (visibility < .001) continue;
-    const growth = point.motion === "sway"
-      ? Math.max(0, (299 - point.y) / 180)
-      : 0;
-    const sway = reduced ? 0 :
-      point.motion === "sway"
-        ? Math.sin(clock / 1150 + point.y / 72) * growth * 3.1
-        : point.motion === "glow"
-          ? Math.sin(clock / 900 + point.x / 50) * .55
-          : 0;
-    const ySway = !reduced && point.motion === "sway"
-      ? Math.sin(clock / 1580 + point.x / 44) * growth * .9 : 0;
-    const alpha = visibility * (point.role === "fill" ? .44 :
-      point.role === "detail" ? .65 : .95);
-    ctx.globalAlpha = alpha;
-    ctx.fillStyle = point.color;
-    ctx.beginPath();
-    ctx.arc(dot.x + sway, dot.y + ySway, point.radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  // All moving particles are sampled from named, validated causal actions:
-  // light -> leaves, water -> leaf, CO2 -> leaf, synthesis, oxygen release.
-  for (const q of frame.particles) {
-    ctx.globalAlpha = q.opacity * .18;
-    ctx.fillStyle = q.color;
-    ctx.beginPath();
-    ctx.arc(q.x, q.y, q.radius * 3.8, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalAlpha = q.opacity;
-    ctx.beginPath();
-    ctx.arc(q.x, q.y, q.radius, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-  ctx.restore();
-}
 
 /**
  * Real DOT-native, single-canvas animated answer.
@@ -108,6 +28,10 @@ export default function DotAnimatedAnswerSession({
   plan, onClose,
 }: DotAnimatedAnswerSessionProps): JSX.Element {
   const scene = useMemo(() => compileDotAnimatedAnswer(plan), [plan]);
+  const styles = useMemo(
+    () => scene.points.map(dotAnswerParticleStyle),
+    [scene],
+  );
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -154,6 +78,10 @@ export default function DotAnimatedAnswerSession({
     let raf = 0;
     let lastTime = 0;
     let elapsed = 0;
+    // Morph forms only once; narration loops indefinitely without resetting
+    // living DOT targets or suddenly snapping the organic plant sway.
+    let formationElapsed = 0;
+    let motionClockMs = 0;
     let lastCaption = "";
     let lastAction: string | null = null;
 
@@ -168,14 +96,16 @@ export default function DotAnimatedAnswerSession({
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     const draw = (ms: number, reduced: boolean) => {
-      if (reduced) {
-        // A still frame shows the actual finished objects, never a morph.
-        updateDotTransition(transition, 1400);
-      } else {
-        updateDotTransition(transition, Math.min(ms, 1400));
-      }
+      // The initial DOT gathering completes once; later narration loops
+      // must not rewind the shape back to a cloud of particles.
+      updateDotTransition(
+        transition, reduced ? 1400 : formationElapsed,
+      );
       const frame = sampleDotAnimatedAnswerFrame(scene, ms);
-      paint(ctx, scene, dots, frame, width, height, reduced);
+      renderDotAnimatedAnswer(
+        ctx, scene, dots, styles, frame,
+        width, height, motionClockMs, reduced,
+      );
       if (frame.caption !== lastCaption) {
         lastCaption = frame.caption;
         setCaption(frame.caption);
@@ -207,6 +137,8 @@ export default function DotAnimatedAnswerSession({
         lastTime = now;
         if (!document.hidden && !pausedRef.current) {
           elapsed = (elapsed + dt) % scene.plan.durationMs;
+          formationElapsed = Math.min(1400, formationElapsed + dt);
+          motionClockMs += dt;
           draw(elapsed, false);
         }
         raf = window.requestAnimationFrame(frame);
@@ -220,7 +152,7 @@ export default function DotAnimatedAnswerSession({
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [scene, replayKey, reducedMotion, stillStep]);
+  }, [scene, styles, replayKey, reducedMotion, stillStep]);
 
   return (
     <main aria-label="DOT animated answer"
@@ -229,7 +161,7 @@ export default function DotAnimatedAnswerSession({
       <canvas ref={canvasRef}
         aria-label={"DOT particle animation of " + plan.question}
         role="img"
-        className="absolute inset-x-0 top-[76px] block h-[calc(100%_-_252px)] w-full sm:top-[84px] sm:h-[calc(100%_-_276px)]"
+        className="absolute inset-0 block h-full w-full"
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#031021]/85 to-transparent"/>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#031021]/85 to-transparent"/>
