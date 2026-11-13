@@ -223,7 +223,7 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     expect(await dotAliveAnimationAiReady(fetchReady as typeof fetch)).toBe(true);
     expect(fetchReady).toHaveBeenCalledTimes(1);
     expect(fetchReady.mock.calls[0][0]).toBe("/api/ai/alive/animate");
-    expect(fetchReady.mock.calls[0][1].method).toBe("GET");
+    expect(fetchReady.mock.calls[0][1]?.method).toBe("GET");
 
     const response = Response.json({
       plan: minimal, mode: "dot-animated-answer",
