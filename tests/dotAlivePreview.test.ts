@@ -70,7 +70,8 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
   it("preserves the existing offline learning resolver, never calls Gemini", () => {
     const code = source("components/DotAlivePreview.tsx");
     expect(code).toContain("resolveStudentLearningPrompt(prompt, intent)");
-    expect(code).toContain("window.location.assign(route)");
+    expect(code).toContain("setLesson(dotAliveLessonFromRoute(route))");
+    expect(code).not.toContain("window.location.assign(route)");
     expect(code).not.toContain("/api/byok");
     expect(code).not.toContain("/api/ai/plan");
     expect(code).not.toContain("GOOGLE_CLIENT_SECRET");
