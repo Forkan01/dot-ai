@@ -18,10 +18,13 @@ const samples = [
 ] as const;
 
 /**
- * DOT Alive first isolated view — local Canvas 2D, real DOM controls.
- * The curated offline learning resolver is exactly the same as StudentHome.
+ * Shared DOT Alive screen for the isolated preview and rollout homepage.
+ * Both modes use the same Canvas, accessible DOM controls and offline resolver.
+ * Only the semantic page label differs; rendering never duplicates the engine.
  */
-export default function DotAlivePreview(): JSX.Element {
+export default function DotAlivePreview({
+  mode = "preview",
+}: { readonly mode?: "preview" | "home" }): JSX.Element {
   const [prompt, setPrompt] = useState("");
   const [intent, setIntent] = useState<StudentLearningIntent>("explore");
   const [status, setStatus] = useState("");
@@ -55,7 +58,10 @@ export default function DotAlivePreview(): JSX.Element {
   };
 
   return (
-    <main aria-label="DOT Alive aquarium homepage preview"
+    <main aria-label={mode === "home"
+      ? "DOT AI living aquarium homepage"
+      : "DOT Alive aquarium homepage preview"}
+      data-dot-alive-mode={mode}
       className="relative isolate h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#021324] text-white">
       <DotAliveCanvas quiet={quiet || menuOpen || prompt.length > 0} onReady={setCanvasReady} />
 
@@ -77,6 +83,16 @@ export default function DotAlivePreview(): JSX.Element {
           {menuOpen && (
             <nav id="dot-alive-options" aria-label="DOT Alive options"
               className="absolute right-0 top-14 z-50 w-[min(82vw,280px)] rounded-2xl border border-cyan-300/25 bg-[#071c35]/95 p-3 text-left shadow-2xl shadow-black/50 backdrop-blur-xl">
+              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.17em] text-cyan-200">Workspaces</p>
+              <Link href="/explore"
+                className="block rounded-lg px-3 py-2.5 text-sm text-slate-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Explore workspace
+              </Link>
+              <Link href="/infographic"
+                className="block rounded-lg px-3 py-2.5 text-sm text-slate-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Infographic workspace
+              </Link>
+              <div className="my-2 border-t border-white/15" />
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.17em] text-cyan-200">Samples</p>
               {samples.map((item) => (
                 <Link key={item.href} href={item.href}
