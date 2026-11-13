@@ -124,10 +124,12 @@ export default function AkStudentAdaptiveExplore({
               select one part, then look closer to reveal more detail.
             </p>
           </div>
-          <Link href="/explore"
-            className="rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-cyan-400/60 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
-            Classic Explore lessons
-          </Link>
+          {!embedded && (
+            <Link href="/explore"
+              className="rounded-xl border border-white/20 px-4 py-2.5 text-sm font-medium text-slate-200 hover:border-cyan-400/60 hover:text-white focus-visible:outline-2 focus-visible:outline-cyan-300">
+              Classic Explore lessons
+            </Link>
+          )}
         </div>
 
         <nav aria-label="Choose learning object"
@@ -334,8 +336,9 @@ export default function AkStudentAdaptiveExplore({
         </section>
 
         <p className="mt-4 text-xs leading-5 text-slate-400">
-          This opt-in Explore experience uses four curated visual recipes. The
-          original Sun/Earth and circuit lessons remain available in Classic Explore.
+          {embedded
+            ? "Choose an object above to inspect its DOT structure. Use Aquarium to return to the main learning canvas."
+            : "This opt-in Explore experience uses four curated visual recipes. The original Sun/Earth and circuit lessons remain available in Classic Explore."}
         </p>
       </div>
     </main>
