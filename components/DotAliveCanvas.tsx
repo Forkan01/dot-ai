@@ -50,6 +50,9 @@ interface DotAliveCanvasProps {
   readonly onReady?: (ready: boolean) => void;
 }
 
+const TITLE_DOT_COLORS = ["#66e9ff", "#9cbcff", "#d98dff", "#ffbf86"] as const;
+const TAGLINE_DOT_COLORS = ["#ecfcff", "#e4f7ff", "#c9e9ff", "#f1deff"] as const;
+
 const PALETTES = [
   ["#62eaff", "#539aff", "#bc86ff", "#fff7d9"],
   ["#ffba72", "#ff755f", "#be77ff", "#fff2cc"],
@@ -316,8 +319,8 @@ function drawParticleSchool(
     const brandWeight = 1 - fishWeight;
     const radius = fishRadius * fishWeight + brandRadius * brandWeight;
     const brandColor = tagline
-      ? ["#ecfcff", "#e4f7ff", "#c9e9ff", "#f1deff"][i % 4]
-      : ["#66e9ff", "#9cbcff", "#d98dff", "#ffbf86"][i % 4];
+      ? TAGLINE_DOT_COLORS[i % 4]
+      : TITLE_DOT_COLORS[i % 4];
     // Do not drop back to pre-C4 particle styling before the morph. At the
     // first gather frame these are still the exact cinematic fish dots.
     const color = blendDotAliveHex(style.fill, brandColor, brandWeight);
