@@ -1,0 +1,66 @@
+# DOT Alive C8A — Local Gemini Visual Search Pilot
+
+Branch: feature/dot-alive-c8-local-ai-visual-search
+Base: C7A unified learning shell (PR #22)
+Status: Source and regression tests committed; Windows test, lint, TypeScript, production build, browser verification, and actual Gemini generation PENDING. Not released.
+
+## User journey
+
+- Existing authored Sun/Earth, circuit, adaptive and infographic lessons run offline in the established C7 in-page renderer.
+- For a new topic (4–120 characters) when the local pilot is enabled:
+  1. The browser sends exactly one user-triggered request to /api/ai/alive.
+  2. The server sends one Gemini generateContent request.
+  3. The answer must pass AM semantic recipe, bounded geometry, point-budget and teaching-step checks.
+  4. An in-page visual-plan review opens with no URL navigation.
+  5. The student explicitly clicks Render temporary DOT preview.
+  6. Existing AH/AJ geometry compiles real DOT points with Explore part inspection or Infographic guided steps.
+  7. Aquarium returns to the homepage; generated material is not persisted.
+- Offline mode remains the default. The automatic local availability GET never calls the provider.
+
+This is AI-generated topic-to-visual teaching, NOT live Google web search, an authoritative factual source, an unrestricted scene engine or a physics simulation. Human science and visual-quality review remain essential.
+
+## Local opt-in
+
+1. Confirm local .env.local stays ignored by Git (.gitignore contains .env*).
+2. Add these lines to the local .env.local, using your own real key without sending that key through chat or committing it:
+
+    DOT_ALIVE_AI_LOCAL_ENABLED=true
+    GEMINI_API_KEY=<YOUR_OWN_GEMINI_API_KEY>
+    DOT_ALIVE_GEMINI_MODEL=gemini-3.5-flash-lite
+
+   The model must be available to your Gemini API account. The Next.js server does not automatically read the Windows Credential Manager entry created for the old PowerShell pilot.
+3. Restart Next.js on loopback only:
+
+    npm run dev -- --hostname 127.0.0.1
+
+4. Open http://127.0.0.1:3000 and look for the Local Gemini pilot ready hint.
+5. First test curated offline lessons; then enter a new topic such as How does photosynthesis work? in Explore or Infographic. Submitting can incur API charges. A failure, timeout or invalid response may have used quota; DO NOT immediately retry.
+6. Review the generated steps; only render if you wish to inspect them temporarily. No automatic saved output.
+7. Disable by setting DOT_ALIVE_AI_LOCAL_ENABLED=false and restarting. Production remains denied regardless of this flag.
+
+## Safety boundaries
+
+- Node local-development only; exact loopback URL, same-origin POST, host/forwarded header checks, JSON-only and 2 KiB bounded request body.
+- API key and model configured only on the server. Provider host fixed. No user-provided endpoint/model/key, no C8 BYOK, no secret in responses or logs.
+- The existing AM validator rejects unknown fields, unsafe geometry, invalid references and unbounded point generation.
+- One process-local in-flight guard and 60-second cooldown prevent immediate duplicate attempts; this is NOT durable or a production spending cap.
+- No retries, storage, scene mutations, automatic approval, deployment or hidden model calls.
+- AI output may be factually wrong or geometrically unclear despite structural validation. Public use later requires authentication, durable rate/spend quotas, observability and a separate security review.
+
+## Windows checks (zero model requests)
+
+    git fetch origin
+    git switch --track origin/feature/dot-alive-c8-local-ai-visual-search
+    npx vitest run tests/dotAliveC8LocalAiSearch.test.ts tests/dotAliveUnifiedLearning.test.ts tests/dotAliveHomepageIntegration.test.ts tests/dotAlivePreview.test.ts
+    npm run lint
+    npx tsc --noEmit
+    npm run build
+    npx vitest run
+    npm audit --omit=dev
+    git status --short
+
+If the C8 branch already exists locally, switch to it and use git pull --ff-only instead. Stop the dev server before TypeScript/build checks to prevent generated .next file clashes.
+
+Browser acceptance: Aquarium visuals unchanged; curated lessons still open and return at /; disabled pilot shows the truthful offline limit; enabled pilot reports readiness; a new topic triggers one visible request and opens in-page review; explicit approval precedes DOT rendering; inspect parts in Explore and teaching steps in Infographic; return via Aquarium; 390x844 and 320x568 responsive checks; no console or hydration errors; no secret exposure. Production POST denied.
+
+Do not merge or deploy before successful Windows tests, actual browser checks, and visual approval.
