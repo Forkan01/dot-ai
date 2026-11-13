@@ -23,7 +23,7 @@ This is **not** authorization to open production API, Gemini, BYOK, private auth
 3. `components/DotAlivePreview.tsx` now has two modes:
    - `preview` (default): existing `/alive-preview` semantics and QA behavior unchanged.
    - `home`: same visual scene, fieldset, keyboard controls, fallback, animation and menu, but a true homepage screen-reader label.
-   - **C6B update:** the Options dropdown shows the four curated **Samples**, **Engine Lab**, and the conditionally available local **Sign in** control. Redundant **Explore workspace / Infographic workspace** shortcuts are removed. Their `/explore` and `/infographic` pages remain intact and are reached through homepage mode submissions and curated lesson links.
+   - **C6C update:** the Options dropdown shows only the four curated **Samples** plus the conditionally available local **Sign in** control. **Explore workspace**, **Infographic workspace**, and **Engine Lab** shortcuts are hidden. Their existing `/explore`, `/infographic`, and `/studio` page implementations remain intact for internal use, and curated learning navigation continues through the homepage. No workspace functionality is deleted.
 4. `app/alive-preview/page.tsx` remains a distinct preview page, still prohibited by `lib/v1PrivateHostRoutePolicy.ts` and `proxy.ts` in production. The root route isn't added to that preview ban.
 5. All prompt submissions still use the allowlisted `resolveStudentLearningPrompt`. Unsupported topics show the accurate offline limitation; there is **no** model/API call or arbitrary prompt-based backend access. No auth or server secrets are exported to the client.
 
@@ -40,7 +40,7 @@ The user approved starting homepage integration, **not** deploying a public site
 - `/` rendering exactly one Canvas and one semantic heading when enabled;
 - exact preservation and recovery of the original StudentHome with the flag off;
 - no changes to `/alive-preview` default mode or production route denial;
-- Explore and Infographic modes, curated lesson URLs, Studio/Engine Lab, streamlined menu, preserved internal `/explore` and `/infographic` pages;
+- Explore and Infographic modes, curated lesson URLs, **Samples-only** menu, conditional account access, and preserved internal `/explore`, `/infographic`, and `/studio` pages;
 - no API calls or secrets during server rendering;
 - C4B morph, C5 whale/jellyfish, C1 reflow, reduced-motion and single-engine preservation.
 
@@ -78,7 +78,7 @@ In Chrome compare:
 - `http://localhost:3000/` — **DOT Alive aquarium as the actual homepage**.
 - `http://localhost:3000/alive-preview` — same scene using the isolated preview mode.
 - `http://localhost:3000/explore`, `http://localhost:3000/infographic`, and `http://localhost:3000/studio` — existing learning and lab routes remain intact.
-- Verify Options opens via keyboard and Escape closes it. The menu shows **Samples** and **Engine Lab** (plus **Sign in** when available), with **no Workspaces section**. Both learning modes still submit authored lesson URLs and unsupported prompts do not trigger API calls.
+- Verify Options opens via keyboard and Escape closes it. The menu shows **Samples** (plus **Sign in** when available), with **no Workspaces or Engine Lab section**. `/studio` still loads when visited directly; both learning modes still submit authored lesson URLs and unsupported prompts do not trigger API calls.
 - Verify whale/jellyfish swim, fish become readable text without an older-fish flash, hidden-tab pause, resize continuity and static reduced-motion branding. Use 1440×900 desktop, 390×844 and 320×568 mobile, plus a real phone if possible.
 - Browser console should be free of Canvas and hydration errors. Mobile should have no horizontal scrolling; focus and submit remain responsive.
 
