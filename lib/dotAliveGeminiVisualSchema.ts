@@ -1,13 +1,13 @@
 /**
- * C8A: compact subset of JSON Schema supported by Gemini generateContent.
- * It guides shape only. The independent AM/AH/AJ validators still enforce
- * safe text, exact field sets, semantic IDs, geometrical fit, dot budgets,
- * complete learning order, and human review.
+ * C8A local pilot: guide only JSON field shapes, NOT numerical or list sizes.
  *
- * No patterns, const, minLength, maxLength or unsupported JSON Schema features.
+ * Gemini may reject deep output schemas with many nested array maximums and
+ * numerical bounds (HTTP 400). Keep the provider grammar light and enforce
+ * exact versions, dimensions, geometry, IDs, dot budgets and review via
+ * independent AM/AH/AJ runtime validators.
  */
-const x = { type: "number", minimum: 24, maximum: 456 } as const;
-const y = { type: "number", minimum: 24, maximum: 336 } as const;
+const x = { type: "number" } as const;
+const y = { type: "number" } as const;
 const point = {
   type: "object",
   properties: { x, y },
@@ -19,7 +19,7 @@ const polyline = {
   description: "Open 2+ points or closed 3+ points, without intersections required.",
   properties: {
     kind: { type: "string", enum: ["polyline"] },
-    points: { type: "array", minItems: 2, maxItems: 12, items: point },
+    points: { type: "array", items: point },
     closed: { type: "boolean" },
   },
   required: ["kind", "points", "closed"],
@@ -30,10 +30,10 @@ const ellipse = {
   description: "Ellipse entirely within 480x360 viewport; center 70..410 / 70..290 and radii <=55.",
   properties: {
     kind: { type: "string", enum: ["ellipse"] },
-    cx: { type: "number", minimum: 70, maximum: 410 },
-    cy: { type: "number", minimum: 70, maximum: 290 },
-    rx: { type: "number", minimum: 3, maximum: 55 },
-    ry: { type: "number", minimum: 3, maximum: 55 },
+    cx: { type: "number" },
+    cy: { type: "number" },
+    rx: { type: "number" },
+    ry: { type: "number" },
   },
   required: ["kind", "cx", "cy", "rx", "ry"],
   additionalProperties: false,
@@ -60,14 +60,14 @@ export const DOT_ALIVE_GEMINI_VISUAL_SCHEMA = {
   description: "A temporary educational DOT visual proposal, not a verified simulation.",
   properties: {
     format: { type: "string", enum: ["dot-ai-semantic-visual-plan"] },
-    version: { type: "integer", enum: [1] },
+    version: { type: "integer", description: "Exactly 1; checked by DOT locally." },
     topic: { type: "string", description: "A plain-text topic, 4 to 120 characters." },
     summary: { type: "string", description: "10 to 220 characters, plain text." },
     recipe: {
       type: "object",
       properties: {
         format: { type: "string", enum: ["dot-semantic-visual-recipe"] },
-        version: { type: "integer", enum: [1] },
+        version: { type: "integer", description: "Exactly 1; checked by DOT locally." },
         id: { type: "string", description: "Lowercase kebab-case ID, 1 to 48 characters." },
         label: { type: "string", description: "Plain short diagram label." },
         category: { type: "string", enum: ["space", "biology", "computing", "other"] },
@@ -75,14 +75,14 @@ export const DOT_ALIVE_GEMINI_VISUAL_SCHEMA = {
         viewport: {
           type: "object",
           properties: {
-            width: { type: "integer", enum: [480] },
-            height: { type: "integer", enum: [360] },
+            width: { type: "integer", description: "Exactly 480; checked by DOT locally." },
+            height: { type: "integer", description: "Exactly 360; checked by DOT locally." },
           },
           required: ["width", "height"],
           additionalProperties: false,
         },
         parts: {
-          type: "array", minItems: 2, maxItems: 4,
+          type: "array",
           description: "2 to 4 distinct visual parts. Every part has one matching teaching step.",
           items: {
             type: "object",
@@ -92,7 +92,7 @@ export const DOT_ALIVE_GEMINI_VISUAL_SCHEMA = {
               meaning: { type: "string", description: "Scientifically cautious explanatory text." },
               color: { type: "string", description: "Literal six-digit #RRGGBB color." },
               paths: {
-                type: "array", minItems: 1, maxItems: 3,
+                type: "array",
                 description: "1 to 3 independent DOT contour/structure/detail paths.",
                 items: {
                   type: "object",
@@ -116,7 +116,7 @@ export const DOT_ALIVE_GEMINI_VISUAL_SCHEMA = {
       additionalProperties: false,
     },
     steps: {
-      type: "array", minItems: 2, maxItems: 4,
+      type: "array",
       description: "Exactly one step per part with the same partId.",
       items: {
         type: "object",
