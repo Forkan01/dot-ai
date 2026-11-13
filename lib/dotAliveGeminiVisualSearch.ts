@@ -20,6 +20,32 @@ const MAX_UPSTREAM_BYTES = 131072;
 const MAX_JSON_CHARS = 24000;
 const DEFAULT_TIMEOUT_MS = 30000;
 
+/** Bounded diagnostic categories only; no model body, credentials or prompt. */
+export type DotAliveGeminiFailureCode =
+  | "provider-400" | "provider-401" | "provider-403"
+  | "provider-404" | "provider-429" | "provider-5xx"
+  | "provider-other" | "network-or-timeout" | "response-oversize"
+  | "response-invalid" | "response-incomplete" | "dot-plan-rejected";
+
+export class DotAliveGeminiFailure extends Error {
+  readonly code: DotAliveGeminiFailureCode;
+  constructor(code: DotAliveGeminiFailureCode) {
+    super("DOT Alive Gemini request failed: " + code);
+    this.name = "DotAliveGeminiFailure";
+    this.code = code;
+  }
+}
+
+function httpFailureCode(status: number): DotAliveGeminiFailureCode {
+  if (status === 400) return "provider-400";
+  if (status === 401) return "provider-401";
+  if (status === 403) return "provider-403";
+  if (status === 404) return "provider-404";
+  if (status === 429) return "provider-429";
+  if (status >= 500 && status <= 599) return "provider-5xx";
+  return "provider-other";
+}
+
 function object(value: unknown): Record<string, unknown> {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     throw new RangeError("Invalid Gemini visual response envelope");
@@ -105,33 +131,52 @@ export async function generateDotAliveGeminiVisualPlan(
       },
     );
   } catch {
-    throw new Error("Gemini visual request failed or timed out; outcome may be unknown");
+    throw new DotAliveGeminiFailure("network-or-timeout");
   }
   if (!response.ok) {
     // Never echo provider bodies, headers, account state or credentials.
-    throw new Error("Gemini visual provider returned an unsuccessful status");
+    throw new DotAliveGeminiFailure(httpFailureCode(response.status));
   }
   const advertised = response.headers.get("content-length");
   if (advertised && Number(advertised) > MAX_UPSTREAM_BYTES) {
-    throw new RangeError("Gemini visual response is too large");
+    throw new DotAliveGeminiFailure("response-oversize");
   }
   let raw: string;
   try {
     raw = await response.text();
   } catch {
-    throw new Error("Gemini visual response was unreadable");
+    throw new DotAliveGeminiFailure("response-invalid");
   }
   if (!raw || raw.length > MAX_UPSTREAM_BYTES) {
-    throw new RangeError("Gemini visual response is empty or too large");
+    throw new DotAliveGeminiFailure("response-oversize");
   }
   let decoded: unknown;
   try {
     decoded = JSON.parse(raw) as unknown;
   } catch {
-    throw new RangeError("Gemini visual response was not valid JSON");
+    throw new DotAliveGeminiFailure("response-invalid");
   }
-  const proposal = parseAmVisualPlanJson(extractDotAliveGeminiJson(decoded));
-  // Return ONLY the validated, unapproved semantic plan. Geometry/teaching
-  // claims remain unverified and must be visibly reviewed before rendering.
-  return proposal.plan;
+  // Candidate completion is a safe, small field to classify. Never expose
+  // raw Gemini output, detailed parser errors or provider response bodies.
+  if (decoded && typeof decoded === "object" &&
+      "candidates" in decoded && Array.isArray(decoded.candidates) &&
+      decoded.candidates.length === 1 &&
+      decoded.candidates[0] && typeof decoded.candidates[0] === "object" &&
+      "finishReason" in decoded.candidates[0] &&
+      decoded.candidates[0].finishReason === "MAX_TOKENS") {
+    throw new DotAliveGeminiFailure("response-incomplete");
+  }
+  let text: string;
+  try {
+    text = extractDotAliveGeminiJson(decoded);
+  } catch {
+    throw new DotAliveGeminiFailure("response-invalid");
+  }
+  try {
+    const proposal = parseAmVisualPlanJson(text);
+    // The validated, detached visual plan is still UNAPPROVED.
+    return proposal.plan;
+  } catch {
+    throw new DotAliveGeminiFailure("dot-plan-rejected");
+  }
 }
