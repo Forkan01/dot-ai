@@ -178,8 +178,10 @@ export default function DotAnimatedAnswerSession({
         </button>
         <p className="max-w-[55vw] pt-2 text-right text-[10px] font-semibold uppercase tracking-[.15em] text-cyan-100/75 sm:text-xs">
           DOT · Animated Answer
-          <span className="hidden sm:inline">
-            {source === "gemini" ? " · AI-generated · Unverified" : " · Offline Preview"}
+          <span className={source === "gemini"
+            ? "block text-[9px] text-amber-200 sm:inline sm:text-xs"
+            : "hidden sm:inline"}>
+            {source === "gemini" ? "AI-generated · Unverified" : " · Offline Preview"}
           </span>
         </p>
       </header>
