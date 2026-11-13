@@ -228,8 +228,10 @@ export function dotAnswerProductFormation(
   const reveal = plan.actions.find(q =>
     q.toId === objectId && (q.kind === "transform" || q.kind === "release"));
   if (!reveal) return 0;
-  const start = reveal.startMs + reveal.durationMs * .14;
-  const end = reveal.startMs + reveal.durationMs * .48;
+  // The visible product forms only as the traveling material reaches its
+  // destination (late-midway through the action), not at action start.
+  const start = reveal.startMs + reveal.durationMs * .40;
+  const end = reveal.startMs + reveal.durationMs * .78;
   const t = clamp((timeMs - start) / (end - start), 0, 1);
   return t * t * (3 - 2 * t);
 }
