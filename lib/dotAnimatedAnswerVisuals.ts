@@ -1,5 +1,5 @@
 import { blendDotAliveHex } from "@/lib/dotAliveMorphContinuity";
-import type { DotAnswerCompiledPoint } from "@/lib/dotAnimatedAnswerCompiler";
+import type { DotAnswerCompiledPoint, DotAnswerSceneBounds } from "@/lib/dotAnimatedAnswerCompiler";
 
 /**
  * C8C: DOT-native art direction shared by the canvas and deterministic tests.
@@ -25,22 +25,49 @@ const clamp = (value: number, lo: number, hi: number) =>
 /** A full-bleed canvas with an accessible top header and bottom narration. */
 export function layoutDotAnimatedStage(
   width: number, height: number,
+  focus?: DotAnswerSceneBounds,
 ): DotAnswerStageLayout {
   if (![width, height].every(Number.isFinite) || width <= 0 || height <= 0) {
     throw new RangeError("DOT animated stage requires finite positive size");
   }
   const mobile = width < 640;
-  const topClearance = mobile ? 78 : 90;
-  const bottomClearance = mobile ? 192 : 210;
+  // The top Aquarium header and bottom explanation are DOM controls, not
+  // space occupied by DOT geometry. Leave room for both at every viewport.
+  const topClearance = mobile ? 78 : focus ? 72 : 90;
+  const bottomClearance = mobile ? 192 : focus ? 190 : 210;
   const availableHeight = Math.max(130, height - topClearance - bottomClearance);
-  const sideMargin = mobile ? 10 : Math.max(22, Math.min(56, width * .045));
+  const sideMargin = mobile ? 12 : Math.max(24, Math.min(58, width * .045));
+  if (focus) {
+    const { minX, maxX, minY, maxY } = focus;
+    if (![minX, maxX, minY, maxY].every(Number.isFinite) ||
+        minX < 0 || minY < 0 || maxX > 480 || maxY > 360 ||
+        minX >= maxX || minY >= maxY) {
+      throw new RangeError("DOT focused composition requires bounded scene geometry");
+    }
+    const subjectWidth = maxX - minX;
+    const subjectHeight = maxY - minY;
+    const scale = Math.min(
+      (width - 2 * sideMargin) / subjectWidth,
+      availableHeight / subjectHeight,
+    );
+    // Intentionally allow the *unused* outside edges of the 480x360
+    // design space beyond the safe region. The entire validated semantic
+    // subject and motion curves remain visible and centered.
+    const x = (width - subjectWidth * scale) / 2 - minX * scale;
+    const y = topClearance +
+      (availableHeight - subjectHeight * scale) / 2 - minY * scale;
+    return { x, y, scale, topClearance, bottomClearance };
+  }
+  // Legacy no-focus behavior used by existing scene/layout utilities.
   const scale = Math.min(
     (width - Math.min(width * .08, sideMargin * 2)) / 480,
     availableHeight / 360,
   );
-  const x = (width - 480 * scale) / 2;
-  const y = topClearance + (availableHeight - 360 * scale) / 2;
-  return { x, y, scale, topClearance, bottomClearance };
+  return {
+    x: (width - 480 * scale) / 2,
+    y: topClearance + (availableHeight - 360 * scale) / 2,
+    scale, topClearance, bottomClearance,
+  };
 }
 
 /**
