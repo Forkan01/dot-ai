@@ -141,35 +141,66 @@ export function createDotAliveJellyfish(
 }
 
 /**
- * Slow, pulsing bell + softly undulating arms. Absolute-time evaluation
- * survives resize and tab suspension without a second animation clock.
+ * Precompute common sine and envelope terms once per jellyfish per frame.
+ * Every DOT still uses the same absolute-time pose equations.
  */
-export function dotAliveJellyPose(
-  point: DotAliveJellyPoint,
+export interface DotAliveJellyMotionFrame {
+  readonly opacity: number;
+  readonly active: boolean;
+  readonly motionEnabled: boolean;
+  readonly motionEnvelope: number;
+  readonly clock: number;
+  readonly pulse: number;
+  readonly swayLimit: number;
+  readonly rise: number;
+  readonly cruiseX: number;
+}
+export function dotAliveJellyMotionFrame(
   plan: Pick<DotAliveJellyPlan, "id" | "centerX" | "centerY" | "size">,
   schoolTimeMs: number,
   schoolDurationMs: number,
   energy = 1,
-): DotAliveJellyPose {
-  if (![point.x, point.y, plan.centerX, plan.centerY, plan.size,
+): DotAliveJellyMotionFrame {
+  if (![plan.centerX, plan.centerY, plan.size,
         schoolTimeMs, schoolDurationMs, energy].every(Number.isFinite) ||
       !Number.isSafeInteger(plan.id) || plan.id < 0 ||
       plan.size <= 0 || schoolTimeMs < 0 || schoolDurationMs <= 0 ||
       energy < 0 || energy > 1) {
     throw new RangeError("Invalid DOT Alive jellyfish motion");
   }
-  if (schoolTimeMs === 0 || schoolTimeMs >= schoolDurationMs) {
-    return { x: point.x, y: point.y, opacity: 0 };
+  const active = schoolTimeMs > 0 && schoolTimeMs < schoolDurationMs;
+  const progress = active ? schoolTimeMs / schoolDurationMs : 0;
+  const opacity = active
+    ? smooth(schoolTimeMs / 850) *
+      smooth((schoolDurationMs - schoolTimeMs) / 1100)
+    : 0;
+  const period = active ? Math.sin(Math.PI * progress) ** 2 : 0;
+  const motionEnvelope = period * energy;
+  return {
+    opacity,
+    active,
+    motionEnabled: active && energy > 0,
+    motionEnvelope,
+    clock: schoolTimeMs / 1000,
+    pulse: active ? Math.sin(schoolTimeMs / 1000 * 2.05 + plan.id * 1.37) : 0,
+    swayLimit: Math.min(7.5, plan.size * 0.063),
+    rise: -period * Math.min(7.5, plan.size * 0.061) * energy,
+    cruiseX: period * (plan.id === 0 ? 5 : -4) * energy,
+  };
+}
+
+export function dotAliveJellyPoseFromFrame(
+  point: DotAliveJellyPoint,
+  plan: Pick<DotAliveJellyPlan, "id" | "centerX" | "centerY" | "size">,
+  frame: DotAliveJellyMotionFrame,
+): DotAliveJellyPose {
+  if (![point.x, point.y, plan.centerX, plan.centerY, plan.size]
+      .every(Number.isFinite) || plan.size <= 0) {
+    throw new RangeError("Invalid DOT Alive jellyfish point");
   }
-  const progress = schoolTimeMs / schoolDurationMs;
-  const opacity = smooth(schoolTimeMs / 850) *
-    smooth((schoolDurationMs - schoolTimeMs) / 1100);
-  if (energy === 0) {
-    return { x: point.x, y: point.y, opacity };
+  if (!frame.motionEnabled) {
+    return { x: point.x, y: point.y, opacity: frame.opacity };
   }
-  const motionEnvelope = Math.sin(Math.PI * progress) ** 2 * energy;
-  const clock = schoolTimeMs / 1000;
-  const pulse = Math.sin(clock * 2.05 + plan.id * 1.37);
   const localX = point.x - plan.centerX;
   const localY = point.y - plan.centerY;
   const isBell = point.part === "bell" ||
@@ -177,18 +208,30 @@ export function dotAliveJellyPose(
     point.part === "glint";
   const depth = clamp(localY / (plan.size * 0.94), 0, 1);
   const expansion = isBell
-    ? 1 - 0.058 * pulse * motionEnvelope : 1;
+    ? 1 - 0.058 * frame.pulse * frame.motionEnvelope : 1;
   const sway = isBell ? 0 :
-    Math.sin(clock * 1.18 + depth * 5.9 +
+    Math.sin(frame.clock * 1.18 + depth * 5.9 +
       point.strand * 0.76 + plan.id) *
-    Math.min(7.5, plan.size * 0.063) * depth * motionEnvelope;
-  const rise = -(Math.sin(Math.PI * progress) ** 2) *
-    Math.min(7.5, plan.size * 0.061) * energy;
+    frame.swayLimit * depth * frame.motionEnvelope;
   return {
-    x: plan.centerX + localX * expansion + sway +
-      Math.sin(Math.PI * progress) ** 2 * (plan.id === 0 ? 5 : -4) * energy,
-    y: point.y + rise +
-      (isBell ? localY * 0.028 * pulse * motionEnvelope : 0),
-    opacity,
+    x: plan.centerX + localX * expansion + sway + frame.cruiseX,
+    y: point.y + frame.rise +
+      (isBell ? localY * 0.028 * frame.pulse * frame.motionEnvelope : 0),
+    opacity: frame.opacity,
   };
+}
+
+/** Compatibility wrapper for all existing geometry and animation callers. */
+export function dotAliveJellyPose(
+  point: DotAliveJellyPoint,
+  plan: Pick<DotAliveJellyPlan, "id" | "centerX" | "centerY" | "size">,
+  schoolTimeMs: number,
+  schoolDurationMs: number,
+  energy = 1,
+): DotAliveJellyPose {
+  return dotAliveJellyPoseFromFrame(
+    point, plan, dotAliveJellyMotionFrame(
+      plan, schoolTimeMs, schoolDurationMs, energy,
+    ),
+  );
 }
