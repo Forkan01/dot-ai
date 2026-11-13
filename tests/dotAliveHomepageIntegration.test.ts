@@ -74,10 +74,9 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect((preview.match(/<canvas\b/g) ?? [])).toHaveLength(1);
   });
 
-  it("keeps Explore and Infographic modes, curated lessons and Studio accessible", () => {
+  it("keeps Explore and Infographic modes and curated lesson destinations accessible", () => {
     const src = source("components/DotAlivePreview.tsx");
     for (const route of [
-      'href="/studio"',
       "/explore?topic=sun-earth-motion",
       "/explore?topic=circuit-components",
       "/explore?experience=adaptive",
@@ -101,7 +100,8 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect(src).not.toContain('<Link href="/infographic"');
     expect(src).toContain(">Samples</p>");
     expect(src).toContain("samples.map((item)");
-    expect(src).toContain("Engine Lab");
+    expect(src).not.toContain("Engine Lab");
+    expect(src).not.toContain('href="/studio"');
     expect(src).toContain("<DotLocalAccountMenu />");
     expect(src).toContain("localAuthEnabled &&");
     expect(src).toContain('aria-label="DOT Alive options"');
@@ -113,10 +113,13 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect(preview).toContain('aria-label="Options"');
   });
 
-  it("preserves both learning destinations as actual internal pages", () => {
+  it("preserves both learning destinations and the unlinked Studio implementation", () => {
     const explore = source("app/explore/page.tsx");
     const infographic = source("app/infographic/page.tsx");
+    const studio = source("app/studio/page.tsx");
     const ui = source("components/DotAlivePreview.tsx");
+    expect(studio).toContain("DotWorkspace");
+    expect(studio).toContain("StudioPage");
     expect(explore).toContain("AkExplorePageSelector");
     expect(explore).toContain("AkClassicExplore");
     expect(infographic).toContain("AlInfographicPageSelector");
