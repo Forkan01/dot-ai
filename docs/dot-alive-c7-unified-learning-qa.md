@@ -32,7 +32,7 @@ This remains an **offline curated demonstration**. It is **not** unrestricted te
 3. `components/DotAliveLearningSession.tsx`: a full-screen accessible learner shell with Back to Aquarium button; in-session mode switching only for Sun/Earth; dynamic imports of existing Explore/Infographic/adaptive components (the heavier scene code is not required for the initial aquarium's interactive DOM). Each scene retains its own live DOT rendering and teaching controls. No new physics implementation or second aquarium RAF loop.
 4. `components/StudentExplore.tsx`: optional `embeddedTopic` bypasses reading the browser URL and chooses the verified authored lesson explicitly; `embedded` hides the legacy StudentNavigation and cross-page Infographic shortcuts, since the shell supplies its own return/mode controls. Standalone `/explore` behavior and links remain unchanged.
 5. `components/StudentInfographic.tsx`: optional `embedded` hides the old StudentNavigation; reuses `InfographicLivePreview variant="student"` with both established scene layers and guidance controls unchanged. Standalone `/infographic` remains unchanged.
-6. `components/AkStudentAdaptiveExplore.tsx`: optional `embedded` hides the old navigation and reserves enough top space for the shared return controls. Its four semantic DOT object recipes, focus stages and fidelity behavior remain untouched, and `/explore?experience=adaptive` still works independently.
+6. `components/AkStudentAdaptiveExplore.tsx`: optional `embedded` hides the old navigation, hides the standalone “Classic Explore lessons” route link, and reserves enough top space for the shared return controls. Embedded sessions point users back to the shared Aquarium button; the four semantic DOT object recipes, focus stages and fidelity behavior remain untouched, and `/explore?experience=adaptive` still works independently.
 
 ## C7 boundaries and honesty
 
@@ -44,7 +44,7 @@ This remains an **offline curated demonstration**. It is **not** unrestricted te
 
 ## Regression tests
 
-New `tests/dotAliveUnifiedLearning.test.ts` (**12 tests**) checks allowlist, unsupported prompt failure, mode switching constraints, in-page session mounting, four menu samples, reusing the existing interactive Explore and guided Infographic engines, embedded adaptive objects, accessible return controls, unchanged production gates, and no second aquarium loop or provider requests.
+New `tests/dotAliveUnifiedLearning.test.ts` (**12 tests**) checks allowlist, unsupported prompt failure, mode switching constraints, in-page session mounting, four menu samples, reusing the existing interactive Explore and guided Infographic engines, embedded adaptive objects and route-escape protection, accessible return controls, unchanged production gates, and no second aquarium loop or provider requests.
 
 Updated two older tests that incorrectly required `window.location.assign(route)` from the aquarium; they now assert in-page scene selection.
 
