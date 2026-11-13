@@ -237,7 +237,7 @@ export default function DotAlivePreview({
         <div className="flex items-center justify-between gap-3 px-2 pb-1">
           <p className="text-xs text-cyan-100/80 sm:text-sm">
             {animationAiStatus === "ready"
-              ? "Local Gemini animation ready · New topics use one API call"
+              ? "Local Gemini animation ready · New topics make one potentially billable API call"
               : "Watch the answer unfold in DOT particles · Offline photosynthesis demo"}
           </p>
           <button type="submit" aria-label="Visualize selected learning topic"
