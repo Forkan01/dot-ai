@@ -62,11 +62,18 @@ describe("DOT Alive C8C2 — one full-screen signature background", () => {
   });
 
   it("paints only full-viewport base and glows, never a smaller scenic box", () => {
-    const stop = vi.fn();
+    const stop = vi.fn((_offset: number, _color: string) => undefined);
     const gradient = () => ({ addColorStop: stop });
-    const fillRect = vi.fn();
-    const createLinearGradient = vi.fn(gradient);
-    const createRadialGradient = vi.fn(gradient);
+    const fillRect = vi.fn((
+      _x: number, _y: number, _width: number, _height: number,
+    ) => undefined);
+    const createLinearGradient = vi.fn((
+      _x0: number, _y0: number, _x1: number, _y1: number,
+    ) => gradient());
+    const createRadialGradient = vi.fn((
+      _x0: number, _y0: number, _r0: number,
+      _x1: number, _y1: number, _r1: number,
+    ) => gradient());
     const ctx = {
       globalAlpha: 1,
       fillStyle: "",
