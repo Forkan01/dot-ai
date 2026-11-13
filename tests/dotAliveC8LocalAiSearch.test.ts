@@ -217,8 +217,15 @@ describe("C8A local Gemini visual search boundary", () => {
         "format", "version", "topic", "summary", "recipe", "steps",
       ]);
       expect(schema.additionalProperties).toBe(false);
-      expect(schema.properties.recipe.properties.parts.minItems).toBe(2);
-      expect(schema.properties.recipe.properties.parts.maxItems).toBe(4);
+      // Provider schema is intentionally guidance-only: nested maxItems,
+      // numeric enums/bounds can cause HTTP 400 on Gemini. Independent DOT
+      // validators enforce budgets, dimensions and exact values.
+      expect(schema.properties.recipe.properties.parts.minItems).toBeUndefined();
+      expect(schema.properties.recipe.properties.parts.maxItems).toBeUndefined();
+      expect(schema.properties.recipe.properties.parts.items.properties.paths.maxItems).toBeUndefined();
+      expect(schema.properties.recipe.properties.version.enum).toBeUndefined();
+      expect(schema.properties.recipe.properties.viewport.properties.width.enum).toBeUndefined();
+      expect(schema.properties.recipe.properties.viewport.properties.height.enum).toBeUndefined();
       expect(schema.properties.recipe.properties.parts.items.properties.paths.items
         .properties.geometry.anyOf).toHaveLength(3);
       expect(schema.properties.steps.items.required).toEqual([
@@ -242,6 +249,44 @@ describe("C8A local Gemini visual search boundary", () => {
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
     );
     expect(sentUrl).not.toContain("fake-key");
+  });
+
+  it("avoids provider-side grammar-budget constraints while DOT still validates geometry", async () => {
+    const { DOT_ALIVE_GEMINI_VISUAL_SCHEMA: schema } = await import(
+      "../lib/dotAliveGeminiVisualSchema"
+    );
+    const check = (value: unknown): void => {
+      if (!value || typeof value !== "object") return;
+      if (Array.isArray(value)) {
+        value.forEach(check);
+        return;
+      }
+      const object = value as Record<string, unknown>;
+      expect(object).not.toHaveProperty("maxItems");
+      expect(object).not.toHaveProperty("minItems");
+      expect(object).not.toHaveProperty("minimum");
+      expect(object).not.toHaveProperty("maximum");
+      if (Array.isArray(object.enum)) {
+        expect(object.enum.every(q => typeof q === "string")).toBe(true);
+      }
+      Object.values(object).forEach(check);
+    };
+    check(schema);
+
+    // Relaxing the provider's *hint* never bypasses strict local AM/AH gates.
+    const dependencies = enabled();
+    const generate = vi.fn(async () => ({
+      ...amSyntheticPlan("water-cycle"),
+      recipe: {
+        ...amSyntheticPlan("water-cycle").recipe,
+        viewport: { width: 999, height: 360 },
+      },
+    }));
+    const res = await handleDotAliveAiHttp(request(), {
+      ...dependencies, generate: generate as unknown as typeof dependencies.generate,
+    });
+    expect(res.status).toBe(502);
+    expect(generate).toHaveBeenCalledTimes(1);
   });
 
   it("refuses malformed and incomplete Gemini candidates", () => {
