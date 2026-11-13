@@ -45,7 +45,27 @@ export async function requestDotAliveAiVisual(
     if (response.status === 403) {
       throw new Error("Local AI search is disabled. Offline samples remain available.");
     }
-    throw new Error("AI could not produce a valid DOT visual proposal. Check provider usage before retrying.");
+    // The local route returns only a fixed-category redacted error code.
+    // Never forward arbitrary upstream text or a provider response body.
+    let code = "unclassified";
+    try {
+      const body: unknown = await response.json();
+      const allowed = [
+        "provider-400", "provider-401", "provider-403", "provider-404",
+        "provider-429", "provider-5xx", "provider-other",
+        "network-or-timeout", "response-oversize", "response-invalid",
+        "response-incomplete", "dot-plan-rejected",
+      ];
+      if (body && typeof body === "object" && !Array.isArray(body) &&
+          "code" in body && typeof body.code === "string" &&
+          allowed.includes(body.code)) code = body.code;
+    } catch {
+      // Use an unclassified error rather than exposing raw response data.
+    }
+    throw new Error(
+      "AI visual request failed (" + code +
+      "). Do not retry until we check model access and usage.",
+    );
   }
   const body: unknown = await response.json();
   if (!body || typeof body !== "object" || Array.isArray(body) ||
