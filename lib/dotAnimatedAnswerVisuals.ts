@@ -33,8 +33,8 @@ export function layoutDotAnimatedStage(
   const mobile = width < 640;
   // The top Aquarium header and bottom explanation are DOM controls, not
   // space occupied by DOT geometry. Leave room for both at every viewport.
-  const topClearance = mobile ? 78 : focus ? 72 : 90;
-  const bottomClearance = mobile ? 192 : focus ? 190 : 210;
+  const topClearance = mobile ? 78 : focus ? 60 : 90;
+  const bottomClearance = mobile ? 192 : focus ? 164 : 210;
   const availableHeight = Math.max(130, height - topClearance - bottomClearance);
   const sideMargin = mobile ? 12 : Math.max(24, Math.min(58, width * .045));
   if (focus) {
