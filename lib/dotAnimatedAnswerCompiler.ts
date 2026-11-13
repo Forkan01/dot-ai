@@ -209,17 +209,36 @@ export function sampleDotAnimatedAnswerFrame(
   };
 }
 
-/** Semantic products become visible when the process actually produces them. */
-export function dotAnswerObjectOpacity(
+/**
+ * A product cannot exist before its causal synthesis/release action.
+ * Its dots progressively converge into the authored shape as the
+ * incoming material arrives. Return an eased formation fraction.
+ */
+export function dotAnswerProductFormation(
   plan: DotAnimatedAnswerPlanV1,
   objectId: string,
   timeMs: number,
 ): number {
+  if (!Number.isFinite(timeMs) || timeMs < 0) {
+    throw new RangeError("DOT product formation needs a finite timeline");
+  }
   const object = plan.objects.find(q => q.id === objectId);
   if (!object) return 0;
   if (object.kind !== "product") return 1;
   const reveal = plan.actions.find(q =>
     q.toId === objectId && (q.kind === "transform" || q.kind === "release"));
   if (!reveal) return 0;
-  return clamp((timeMs - reveal.startMs) / 1100, 0, 1);
+  const start = reveal.startMs + reveal.durationMs * .14;
+  const end = reveal.startMs + reveal.durationMs * .48;
+  const t = clamp((timeMs - start) / (end - start), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
+/** Appearance opacity uses the same causal formation clock. */
+export function dotAnswerObjectOpacity(
+  plan: DotAnimatedAnswerPlanV1,
+  objectId: string,
+  timeMs: number,
+): number {
+  return dotAnswerProductFormation(plan, objectId, timeMs);
 }
