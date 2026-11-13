@@ -52,13 +52,19 @@ describe("DOT Alive A — isolated responsive single-canvas homepage preview", (
     expect(html).toContain('aria-controls="dot-alive-options"');
   });
 
-  it("keeps authored Samples and Engine Lab in the menu source", () => {
+  it("keeps curated samples and conditional account access without showing unfinished Studio", () => {
     const src = source("components/DotAlivePreview.tsx");
     expect(src).toContain("/explore?topic=sun-earth-motion");
     expect(src).toContain("/explore?topic=circuit-components");
     expect(src).toContain("/explore?experience=adaptive");
     expect(src).toContain("/infographic?topic=sun-earth-motion");
-    expect(src).toContain('href="/studio"');
+    expect(src).toContain(">Samples</p>");
+    expect(src).toContain("samples.map((item)");
+    expect(src).toContain("localAuthEnabled &&");
+    expect(src).toContain("<DotLocalAccountMenu />");
+    expect(src).not.toContain("Engine Lab");
+    expect(src).not.toContain('href="/studio"');
+    expect(source("app/studio/page.tsx")).toContain("<DotWorkspace />");
   });
 
   it("preserves the existing offline learning resolver, never calls Gemini", () => {
