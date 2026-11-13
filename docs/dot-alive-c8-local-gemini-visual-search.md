@@ -149,6 +149,50 @@ Only after those checks and explicit user decision may the local homepage
 submit a single new topic again. On failure, report the fixed error category
 in parentheses rather than retrying. Never paste the key or raw provider body.
 
+## Provider-400 compatibility patch (schema simplification)
+
+The configured Gemini model was confirmed accessible via the read-only
+models.get check, but a subsequent deliberate generation returned HTTP 400.
+The original provider error body was discarded by the C8 transport, so its
+exact rejection field is unknown.
+
+Google's structured-output guidance documents 400 INVALID_ARGUMENT failures
+for schemas with excessive branching, nested array maxItems and numeric
+constraints. The initial DOT schema had nested minItems/maxItems, numeric
+minimum/maximum and integer enum values for fixed dimensions/versions.
+
+This patch deliberately removes:
+- all minItems/maxItems grammar constraints in the provider schema,
+- all numeric min/max grammar constraints,
+- numeric enums for versions and fixed viewport dimensions.
+
+The schema still guides the requested JSON object shapes, required keys,
+string-category enums and geometry variants. The server's independent
+AM/AH/AJ strict validators **remain unchanged**, including the 2-6-part
+budget, exact dimensions/versions, length limits, finite geometry and
+review-required boundary. The model may still generate an invalid plan,
+which is rejected rather than automatically repaired or retried.
+
+Provider HTTP 400 failures are now categorized only via a bounded error
+envelope, e.g., provider-schema-400, provider-request-400 or provider-400.
+Raw provider messages, request headers, credentials and prompts are never
+logged, returned or stored.
+
+**This change has not been validated against the live generation endpoint.**
+It reduces known compatibility risks but does not establish the cause of
+the earlier 400 or guarantee the next attempt will work. Run these local,
+non-generating checks first:
+
+    git pull --ff-only
+    npx vitest run tests/dotAliveC8LocalAiSearch.test.ts tests/dotAliveC8Diagnostics.test.ts
+    npx tsc --noEmit
+    npm run lint
+    npm run build
+
+Do not repeat a live AI prompt just to probe schema errors. A later live
+trial is a deliberate potentially billable user action and should happen
+only once after the updated checks pass.
+
 ## Safety boundaries
 
 - Node local-development only; exact loopback URL, same-origin POST, host/forwarded header checks, JSON-only and 2 KiB bounded request body.
