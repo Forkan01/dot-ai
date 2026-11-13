@@ -4,6 +4,8 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import type { KeyboardEvent } from "react";
 import Link from "next/link";
 import StudentNavigation from "@/components/StudentNavigation";
+// The learner also mounts from DOT Alive, not only the /explore route.
+import "@/app/explore/ak-explore.css";
 import {
   AH_SEMANTIC_RECIPE_CATALOG, ahRecipeById,
 } from "@/lib/semanticDotRecipeCatalog";
