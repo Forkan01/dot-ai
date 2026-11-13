@@ -51,6 +51,8 @@ export function dotAnswerObjectPose(
   return {
     x: x * settle,
     y: y * settle,
-    rotation: rotation * settle,
+    // Whole-turn rotations end at their original orientation naturally,
+    // so do not reverse-spin them during the loop-reset interval.
+    rotation,
   };
 }
