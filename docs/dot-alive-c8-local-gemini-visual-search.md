@@ -38,6 +38,37 @@ This is AI-generated topic-to-visual teaching, NOT live Google web search, an au
 6. Review the generated steps; only render if you wish to inspect them temporarily. No automatic saved output.
 7. Disable by setting DOT_ALIVE_AI_LOCAL_ENABLED=false and restarting. Production remains denied regardless of this flag.
 
+## C8A local-readiness 403 fix
+
+Next.js 16 may normalize a loopback request URL from 127.0.0.1 to
+localhost, while Host/X-Forwarded-Host retain another loopback spelling.
+The original C8A exact-host-string match returned 403 even for legitimate
+local requests. The fix accepts localhost, 127.0.0.1 and [::1] aliases
+only when they have the same port, and keeps remote hosts/forwarded hosts,
+cross-port aliases, external Origin, and HTTPS blocked.
+
+After pulling the fix, stop/restart the development server on loopback:
+
+    git pull --ff-only
+    npx vitest run tests/dotAliveC8LocalAiSearch.test.ts
+    npm run dev -- --hostname 127.0.0.1
+
+From a separate PowerShell tab, the following is a safe **no-Gemini-call**
+readiness check:
+
+    Invoke-RestMethod http://127.0.0.1:3000/api/ai/alive
+
+Expected: enabled = true, or enabled = false if the local opt-in or key
+is not loaded. If an HTTP error remains, inspect only response status/body
+(no secrets or environment dumps):
+
+    curl.exe -i http://127.0.0.1:3000/api/ai/alive
+
+When enabled is false, check exact local variable NAMES, not values:
+DOT_ALIVE_AI_LOCAL_ENABLED, GEMINI_API_KEY, DOT_ALIVE_GEMINI_MODEL.
+Restart the server after modifying .env.local. No model call is made until
+the user submits a previously unsupported topic.
+
 ## Safety boundaries
 
 - Node local-development only; exact loopback URL, same-origin POST, host/forwarded header checks, JSON-only and 2 KiB bounded request body.
