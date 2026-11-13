@@ -17,6 +17,10 @@ const InfographicLesson = dynamic(() => import("@/components/StudentInfographic"
   ssr: false,
   loading: () => <p role="status" className="px-5 pt-24 text-sm text-cyan-100">Preparing guided DOT infographic…</p>,
 });
+const AdaptiveLesson = dynamic(() => import("@/components/AkStudentAdaptiveExplore"), {
+  ssr: false,
+  loading: () => <p role="status" className="px-5 pt-24 text-sm text-cyan-100">Preparing adaptive DOT objects…</p>,
+});
 
 export interface DotAliveLearningSessionProps {
   readonly lesson: DotAliveLesson;
@@ -41,8 +45,11 @@ export default function DotAliveLearningSession({
     <section role="region" aria-label="DOT visual learning session"
       data-dot-learning-session={lesson.intent}
       data-dot-learning-topic={lesson.topic}
-      className="relative h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#07101e] text-white">
-      {lesson.intent === "explore" ? (
+      className={"relative h-[100dvh] min-h-[440px] w-full bg-[#07101e] text-white " +
+        (lesson.topic === "adaptive-dot-objects" ? "overflow-y-auto" : "overflow-hidden")}>
+      {lesson.topic === "adaptive-dot-objects" ? (
+        <AdaptiveLesson embedded />
+      ) : lesson.intent === "explore" ? (
         <ExploreLesson key={lesson.topic} embedded embeddedTopic={lesson.topic} />
       ) : (
         <InfographicLesson key={lesson.topic} embedded />
