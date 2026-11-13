@@ -122,7 +122,7 @@ export default function DotAnimatedAnswerSession({
       resize();
       const stage = reducedMotion
         ? scene.plan.actions[stillStep].startMs +
-          scene.plan.actions[stillStep].durationMs * .52
+          scene.plan.actions[stillStep].durationMs * .88
         : elapsed;
       draw(stage, reducedMotion);
     });
@@ -130,7 +130,7 @@ export default function DotAnimatedAnswerSession({
 
     if (reducedMotion) {
       const stage = scene.plan.actions[stillStep].startMs +
-        scene.plan.actions[stillStep].durationMs * .52;
+        scene.plan.actions[stillStep].durationMs * .88;
       draw(stage, true);
     } else {
       const frame = (now: number) => {
