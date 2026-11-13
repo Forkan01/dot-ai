@@ -39,8 +39,16 @@ DotAnimatedAnswerSession.
   the local animation opt-in returns enabled=true. No extra mode picker.
 - components/DotAnimatedAnswerSession.tsx — unobtrusive
   "AI-generated · Unverified" label for model results, not a review page.
+- lib/dotAnimatedAnswerObjectMotion.ts — pure object pose planner for
+  whole-object translation and rotation (mechanical DOT processes).
+- Existing dotAnimatedAnswerTypes/Compiler/Painter now allow bounded
+  move/rotate actions as backward-compatible version-one primitives; the
+  compiled path/trajectory bounds include all moved/rotated semantic DOTs.
+  Motion is executed by our own renderer, never by model-supplied code.
 - tests/dotAliveC8DAnimatedAi.test.ts — mocked local boundaries, strict
   plans, provider behavior, no retries, client validation and offline paths.
+- tests/dotAliveC8DMechanicalMotion.test.ts — moving object/rotating wheel,
+  viewport bounds, deterministic poses and lack of fake particle trails.
 
 ### Development security and cost limits
 
@@ -91,7 +99,7 @@ Stop the current dev server and run:
     git fetch origin
     git switch --track origin/feature/dot-alive-c8d-local-ai-animated-answers
 
-    npx vitest run tests/dotAliveC8DAnimatedAi.test.ts tests/dotAliveC8LocalAiSearch.test.ts tests/dotAliveC8Diagnostics.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts
+    npx vitest run tests/dotAliveC8DAnimatedAi.test.ts tests/dotAliveC8DMechanicalMotion.test.ts tests/dotAliveC8LocalAiSearch.test.ts tests/dotAliveC8Diagnostics.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts
     npx tsc --noEmit
     npm run lint
     npm run build
