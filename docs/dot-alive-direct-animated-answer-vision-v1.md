@@ -36,7 +36,7 @@ camera/focus, accessibility, and safety. Never execute model-supplied code.
 
 ### Proposed typed, versioned wire contract (design, not currently accepted)
 
-\`\`\`json
+```json
 {
   "format": "dot-animated-answer",
   "version": 1,
@@ -57,7 +57,7 @@ camera/focus, accessibility, and safety. Never execute model-supplied code.
     { "kind": "release", "from": "plant", "to": "oxygen", "label": "Oxygen is released" }
   ]
 }
-\`\`\`
+```
 
 Illustrative ONLY. Actual implementation must use **bounded, validated
 geometry and actions**, not arbitrary strings or these unvalidated object
