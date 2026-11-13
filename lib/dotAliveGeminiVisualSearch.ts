@@ -23,7 +23,8 @@ const DEFAULT_TIMEOUT_MS = 30000;
 
 /** Bounded diagnostic categories only; no model body, credentials or prompt. */
 export type DotAliveGeminiFailureCode =
-  | "provider-400" | "provider-401" | "provider-403"
+  | "provider-400" | "provider-schema-400" | "provider-request-400"
+  | "provider-401" | "provider-403"
   | "provider-404" | "provider-429" | "provider-5xx"
   | "provider-other" | "network-or-timeout" | "response-oversize"
   | "response-invalid" | "response-incomplete" | "dot-plan-rejected";
@@ -45,6 +46,55 @@ function httpFailureCode(status: number): DotAliveGeminiFailureCode {
   if (status === 429) return "provider-429";
   if (status >= 500 && status <= 599) return "provider-5xx";
   return "provider-other";
+}
+
+/**
+ * Interpret only a small, bounded provider error body for safe categories.
+ * No raw body, prompt, path, API key or account data is returned or logged.
+ * A generic 400 remains generic if the provider gives no known field hint.
+ */
+async function classifyBadRequest(response: Response): Promise<DotAliveGeminiFailureCode> {
+  if (!response.body) return "provider-400";
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 8192) return "provider-400";
+      chunks.push(value);
+    }
+  } catch {
+    return "provider-400";
+  } finally {
+    await reader.cancel().catch(() => undefined);
+    reader.releaseLock();
+  }
+  try {
+    const buffer = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) {
+      buffer.set(chunk, offset);
+      offset += chunk.byteLength;
+    }
+    const envelope: unknown = JSON.parse(new TextDecoder().decode(buffer));
+    if (!envelope || typeof envelope !== "object" || !("error" in envelope) ||
+        !envelope.error || typeof envelope.error !== "object" ||
+        !("message" in envelope.error) ||
+        typeof envelope.error.message !== "string") return "provider-400";
+    const message = envelope.error.message.slice(0, 4096);
+    if (/response.?json.?schema|response.?schema|schema.*(complex|invalid|unsupported)|maxitems|minitems|additionalproperties|anyof/i.test(message)) {
+      return "provider-schema-400";
+    }
+    if (/generation.?config|system.?instruction|contents\[|temperature|maxoutputtokens/i.test(message)) {
+      return "provider-request-400";
+    }
+    return "provider-400";
+  } catch {
+    return "provider-400";
+  }
 }
 
 function object(value: unknown): Record<string, unknown> {
@@ -144,8 +194,11 @@ export async function generateDotAliveGeminiVisualPlan(
     throw new DotAliveGeminiFailure("network-or-timeout");
   }
   if (!response.ok) {
-    // Never echo provider bodies, headers, account state or credentials.
-    throw new DotAliveGeminiFailure(httpFailureCode(response.status));
+    // Read only a bounded error envelope on 400, to classify schema/config
+    // problems without leaking Google's raw response or sensitive data.
+    const code = response.status === 400
+      ? await classifyBadRequest(response) : httpFailureCode(response.status);
+    throw new DotAliveGeminiFailure(code);
   }
   const advertised = response.headers.get("content-length");
   if (advertised && Number(advertised) > MAX_UPSTREAM_BYTES) {
