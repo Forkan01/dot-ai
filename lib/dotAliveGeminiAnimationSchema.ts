@@ -80,8 +80,14 @@ export const DOT_GEMINI_ANIMATION_SCHEMA = {
         type: "object",
         properties: {
           id: { type: "string", description: "Unique lowercase kebab-case action ID" },
-          kind: { type: "string", enum: ["flow", "release", "pulse", "transform"] },
-          fromId: { type: "string", description: "Existing source object ID" },
+          kind: {
+            type: "string",
+            enum: ["flow", "release", "pulse", "transform", "move", "rotate"],
+          },
+          fromId: {
+            type: "string",
+            description: "Existing source object ID, or object being moved/rotated",
+          },
           toId: { type: "string", description: "Existing destination object ID" },
           startMs: { type: "integer" },
           durationMs: { type: "integer" },
