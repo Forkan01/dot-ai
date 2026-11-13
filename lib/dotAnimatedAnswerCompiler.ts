@@ -250,8 +250,12 @@ export function dotAnswerProductFormation(
   if (!reveal) return 0;
   // The visible product forms only as the traveling material reaches its
   // destination (late-midway through the action), not at action start.
-  const start = reveal.startMs + reveal.durationMs * .40;
-  const end = reveal.startMs + reveal.durationMs * .78;
+  // A released molecule assembles at the leaf early enough to travel as
+  // one intact DOT object. Sugars instead gather in place inside the leaf.
+  const start = reveal.startMs +
+    reveal.durationMs * (reveal.kind === "release" ? .29 : .40);
+  const end = reveal.startMs +
+    reveal.durationMs * (reveal.kind === "release" ? .72 : .78);
   const t = clamp((timeMs - start) / (end - start), 0, 1);
   // Let products dissolve into the atmosphere at the end of the repeated
   // explanation; jumping immediately from a finished molecule to nothing
