@@ -40,7 +40,12 @@ describe("DOT Alive C8B — direct animated answer, offline", () => {
     expect(validated.actions.map(q => q.kind)).toContain("flow");
     expect(validated.actions.map(q => q.kind)).toContain("release");
     expect(validated.actions.map(q => q.kind)).toContain("transform");
-    expect(parseDotAnimatedAnswerJson(JSON.stringify(plan))).toEqual(plan);
+    const serialized = JSON.stringify(plan);
+    // A model-transport-ready plan must pass our existing strict 32 KB gate.
+    // Dense authored Bézier/ellipse vertices are quantized before validation;
+    // the point compiler performs high-fidelity sampling after parsing.
+    expect(serialized.length).toBeLessThanOrEqual(32000);
+    expect(parseDotAnimatedAnswerJson(serialized)).toEqual(plan);
   });
 
   it("teaches named causal relationships in a bounded timeline", () => {
