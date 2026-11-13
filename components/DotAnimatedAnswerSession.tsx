@@ -226,7 +226,7 @@ export default function DotAnimatedAnswerSession({
       <canvas ref={canvasRef}
         aria-label={"DOT particle animation of " + plan.question}
         role="img"
-        className="absolute inset-x-0 top-[76px] block h-[calc(100%-252px)] w-full sm:top-[84px] sm:h-[calc(100%-276px)]"
+        className="absolute inset-x-0 top-[76px] block h-[calc(100%_-_252px)] w-full sm:top-[84px] sm:h-[calc(100%_-_276px)]"
       />
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#031021]/85 to-transparent"/>
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#031021]/85 to-transparent"/>
