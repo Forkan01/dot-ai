@@ -28,7 +28,15 @@ export interface DotAnswerFlowParticle extends DotAnswerPoint {
   readonly radius: number;
   readonly opacity: number;
 }
+export interface DotAnswerArrival {
+  readonly x: number;
+  readonly y: number;
+  readonly color: string;
+  readonly strength: number;
+  readonly actionId: string;
+}
 export interface DotAnswerFrame {
+  readonly arrivals: readonly DotAnswerArrival[];
   readonly elapsedMs: number;
   readonly caption: string;
   readonly actionId: string | null;
@@ -64,13 +72,16 @@ function fillContour(
   const maxY = Math.min(360, Math.max(...shape.map(q => q.y)));
   const dots: DotAnswerCompiledPoint[] = [];
   // Grid offsets are fixed so redraws/replays have identical DOT identities.
-  for (let y = minY + 5; y < maxY - 4; y += 7.5) {
-    for (let x = minX + 5; x < maxX - 4; x += 7.5) {
+  // Dense but bounded interior DOT masks. The fish-like light styling is
+  // applied in the renderer; these coordinates remain stable across frames.
+  const spacing = objectId === "plant" ? 4.7 : 5.5;
+  for (let y = minY + 3; y < maxY - 3; y += spacing) {
+    for (let x = minX + 3; x < maxX - 3; x += spacing) {
       if (!inside({ x, y }, shape)) continue;
       dots.push({
         x, y, objectId, color, motion, role: "fill", radius: 1.05,
       });
-      if (dots.length >= 185) return dots;
+      if (dots.length >= 260) return dots;
     }
   }
   return dots;
@@ -159,8 +170,20 @@ export function sampleDotAnimatedAnswerFrame(
     [...scene.plan.actions].reverse().find(q =>
       elapsedMs >= q.startMs + q.durationMs);
   const particles: DotAnswerFlowParticle[] = [];
+  const arrivals: DotAnswerArrival[] = [];
   for (const action of active) {
     const elapsed = (elapsedMs - action.startMs) / action.durationMs;
+    // Arrival illumination makes the destination respond to a causal flow.
+    // No particle teleportation or source-independent decorative flash.
+    if (elapsed > .45) {
+      const strength = clamp((elapsed - .45) / .34, 0, 1) *
+        (1 - clamp((elapsed - .94) / .06, 0, 1));
+      arrivals.push({
+        x: action.curve[3].x, y: action.curve[3].y,
+        color: action.color, strength,
+        actionId: action.id,
+      });
+    }
     for (let i = 0; i < action.particleCount; i++) {
       // Short staggered train of directional dots, never random jitter.
       const t = elapsed * 1.7 - i / (action.particleCount * 0.9);
@@ -182,7 +205,7 @@ export function sampleDotAnimatedAnswerFrame(
     caption: current?.caption ?? scene.plan.answer,
     actionId: active[active.length - 1]?.id ?? null,
     progress: elapsedMs / scene.plan.durationMs,
-    particles,
+    particles, arrivals,
   };
 }
 
