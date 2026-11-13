@@ -74,21 +74,22 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect((preview.match(/<canvas\b/g) ?? [])).toHaveLength(1);
   });
 
-  it("keeps Explore and Infographic modes and curated lesson destinations accessible", () => {
+  it("keeps curated Explore samples but prioritizes a single animated answer", () => {
     const src = source("components/DotAlivePreview.tsx");
     for (const route of [
       "/explore?topic=sun-earth-motion",
       "/explore?topic=circuit-components",
       "/explore?experience=adaptive",
-      "/infographic?topic=sun-earth-motion",
     ]) expect(src).toContain(route);
+    expect(src).toContain("resolveOfflineDotAnimatedAnswer(topic)");
+    expect(src).toContain("setAnimatedAnswer(animation)");
     expect(src).toContain("resolveStudentLearningPrompt(prompt, intent)");
     expect(src).toContain("setLesson(dotAliveLessonFromRoute(route))");
     expect(src).not.toContain("window.location.assign(route)");
     const html = render(createElement(DotAlivePreview, { mode:"home" }));
-    expect(html).toContain('name="learning-view"');
-    expect(html).toContain('value="explore"');
-    expect(html).toContain('value="infographic"');
+    expect(html).toContain("Offline photosynthesis demo");
+    expect(html).not.toContain('name="learning-view"');
+    expect(html).not.toContain('value="infographic"');
     expect(html).toContain('role="status"');
   });
 
@@ -125,9 +126,9 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect(explore).toContain("AkClassicExplore");
     expect(infographic).toContain("AlInfographicPageSelector");
     expect(infographic).toContain("StudentInfographic");
-    expect(ui).toContain('name="learning-view"');
-    expect(ui).toContain('value="explore"');
-    expect(ui).toContain('value="infographic"');
+    expect(ui).not.toContain('name="learning-view"');
+    expect(ui).not.toContain('value="infographic"');
+    expect(ui).toContain("resolveOfflineDotAnimatedAnswer(topic)");
     expect(ui).toContain("resolveStudentLearningPrompt(prompt, intent)");
   });
 
