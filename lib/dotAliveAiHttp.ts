@@ -62,13 +62,20 @@ function loopbackAuthority(value: string | null, port: string): boolean {
   }
 }
 
-function localRequest(req: Request): boolean {
+/**
+ * Shared local-only host boundary for the legacy C8A and new C8D
+ * animation route. Reject every path except the two explicitly owned
+ * endpoints. The full origin check for POST is applied by each handler.
+ */
+export function dotAliveLocalOnlyRequest(
+  req: Request, expectedPath: "/api/ai/alive" | "/api/ai/alive/animate",
+): boolean {
   let url: URL;
   try { url = new URL(req.url); } catch { return false; }
   if (url.protocol !== "http:" ||
       !LOOPBACK_HOSTS.has(url.hostname) ||
       url.username || url.password ||
-      url.pathname !== "/api/ai/alive" || url.search || url.hash) return false;
+      url.pathname !== expectedPath || url.search || url.hash) return false;
   const port = url.port || "80";
   const host = req.headers.get("host");
   if (host !== null && !loopbackAuthority(host, port)) return false;
@@ -82,11 +89,15 @@ function localRequest(req: Request): boolean {
   return true;
 }
 
+function localRequest(req: Request): boolean {
+  return dotAliveLocalOnlyRequest(req, "/api/ai/alive");
+}
+
 function object(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-async function readLimitedJson(request: Request): Promise<unknown> {
+export async function readLimitedDotAliveJson(request: Request): Promise<unknown> {
   const advertised = request.headers.get("content-length");
   if (advertised !== null &&
       (!Number.isSafeInteger(Number(advertised)) ||
@@ -159,7 +170,7 @@ export async function handleDotAliveAiHttp(
   let topic: string;
   let intent: string;
   try {
-    const input = await readLimitedJson(request);
+    const input = await readLimitedDotAliveJson(request);
     if (!object(input) || Object.keys(input).length !== 2 ||
         !Object.hasOwn(input, "topic") || !Object.hasOwn(input, "intent") ||
         typeof input.topic !== "string" ||

@@ -16,6 +16,8 @@ import type { DotAnimatedAnswerPlanV1 } from "@/lib/dotAnimatedAnswerTypes";
 export interface DotAnimatedAnswerSessionProps {
   readonly plan: DotAnimatedAnswerPlanV1;
   readonly onClose: () => void;
+  /** Source disclosure without introducing a review screen or slideshow. */
+  readonly source?: "offline" | "gemini";
 }
 
 const W = 480, H = 360;
@@ -26,7 +28,7 @@ const W = 480, H = 360;
  * Reuses actual DOT particle targets and the DOT transition clock.
  */
 export default function DotAnimatedAnswerSession({
-  plan, onClose,
+  plan, onClose, source = "offline",
 }: DotAnimatedAnswerSessionProps): JSX.Element {
   const scene = useMemo(() => compileDotAnimatedAnswer(plan), [plan]);
   const signatureMood = useMemo(() => resolveDotSignatureMood(plan.question), [plan.question]);
@@ -175,7 +177,12 @@ export default function DotAnimatedAnswerSession({
           ← Aquarium
         </button>
         <p className="max-w-[55vw] pt-2 text-right text-[10px] font-semibold uppercase tracking-[.15em] text-cyan-100/75 sm:text-xs">
-          DOT · Animated Answer <span className="hidden sm:inline">· Offline Preview</span>
+          DOT · Animated Answer
+          <span className={source === "gemini"
+            ? "block text-[9px] text-amber-200 sm:inline sm:text-xs"
+            : "hidden sm:inline"}>
+            {source === "gemini" ? "AI-generated · Unverified" : " · Offline Preview"}
+          </span>
         </p>
       </header>
 

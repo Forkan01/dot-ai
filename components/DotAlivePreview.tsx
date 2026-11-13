@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type JSX } from "react";
+import { useEffect, useRef, useState, type FormEvent, type JSX } from "react";
 import Link from "next/link";
 import DotAliveCanvas from "@/components/DotAliveCanvas";
 import DotAliveLearningSession from "@/components/DotAliveLearningSession";
@@ -9,6 +9,9 @@ import {
   resolveOfflineDotAnimatedAnswer,
 } from "@/lib/dotAnimatedAnswerFixtures";
 import type { DotAnimatedAnswerPlanV1 } from "@/lib/dotAnimatedAnswerTypes";
+import {
+  dotAliveAnimationAiReady, requestDotAliveAnimatedAnswer,
+} from "@/lib/dotAliveAnimationClient";
 import {
   dotAliveLessonFromRoute, type DotAliveLesson,
 } from "@/lib/dotAliveUnifiedLesson";
@@ -44,6 +47,11 @@ export default function DotAlivePreview({
   const [lesson, setLesson] = useState<DotAliveLesson | null>(null);
   const [animatedAnswer, setAnimatedAnswer] =
     useState<DotAnimatedAnswerPlanV1 | null>(null);
+  const [answerOrigin, setAnswerOrigin] = useState<"offline" | "gemini">("offline");
+  const [animationAiStatus, setAnimationAiStatus] =
+    useState<"checking" | "ready" | "disabled">("checking");
+  const [animationPending, setAnimationPending] = useState(false);
+  const animationPendingRef = useRef(false);
   const localAuthEnabled = useDotLocalAuthAvailability();
 
   useEffect(() => {
@@ -54,8 +62,17 @@ export default function DotAlivePreview({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    let alive = true;
+    void dotAliveAnimationAiReady().then(ready => {
+      if (alive) setAnimationAiStatus(ready ? "ready" : "disabled");
+    });
+    return () => { alive = false; };
+  }, []);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (animationPendingRef.current) return;
     const topic = prompt.trim();
     if (!topic) {
       setStatus("Enter a topic to begin. Try “How does photosynthesis work?”");
@@ -67,6 +84,7 @@ export default function DotAlivePreview({
     if (animation) {
       setMenuOpen(false);
       setStatus("");
+      setAnswerOrigin("offline");
       setAnimatedAnswer(animation);
       return;
     }
@@ -77,15 +95,43 @@ export default function DotAlivePreview({
       setLesson(dotAliveLessonFromRoute(route));
       return;
     }
-    setStatus(
-      "Arbitrary AI generation isn't enabled yet. " +
-      "Try “How does photosynthesis work?” for the offline DOT animation. " +
-      "No API request was made.",
-    );
+    if (animationAiStatus !== "ready") {
+      setStatus(
+        "Arbitrary AI generation isn't enabled yet. " +
+        "Try “How does photosynthesis work?” for the offline DOT animation. " +
+        "No API request was made.",
+      );
+      return;
+    }
+    if (topic.length < 4 || topic.length > 120 ||
+        /[<>{}\u0000-\u001f\u007f]/.test(topic)) {
+      setStatus("Please use a 4–120 character plain-text question.");
+      return;
+    }
+    // One explicit potentially billable provider POST per click, never a
+    // background trigger, no auto-retries, no optimistic fake DOT plan.
+    animationPendingRef.current = true;
+    setAnimationPending(true);
+    setStatus("Gemini is planning a DOT animation… One API call is in progress.");
+    try {
+      const plan = await requestDotAliveAnimatedAnswer(topic);
+      setAnswerOrigin("gemini");
+      setMenuOpen(false);
+      setStatus("");
+      setAnimatedAnswer(plan);
+    } catch (error) {
+      setStatus(error instanceof Error
+        ? error.message
+        : "AI animation generation failed. Check usage before retrying.");
+    } finally {
+      animationPendingRef.current = false;
+      setAnimationPending(false);
+    }
   };
 
   if (animatedAnswer) {
     return <DotAnimatedAnswerSession plan={animatedAnswer}
+      source={answerOrigin}
       onClose={() => {
         setAnimatedAnswer(null);
         setPrompt("");
@@ -175,6 +221,7 @@ export default function DotAlivePreview({
       </div>
 
       <form onSubmit={submit} aria-label="Learn a concept with DOT"
+        aria-busy={animationPending}
         className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-2rem)] max-w-[760px] -translate-x-1/2 rounded-[28px] border border-cyan-200/45 bg-[#0b2443]/85 p-3 text-left shadow-[0_14px_80px_rgba(0,10,31,0.6)] ring-1 ring-cyan-300/10 backdrop-blur-xl sm:bottom-[8%] sm:p-5">
         <label htmlFor="dot-alive-prompt" className="sr-only">
           Ask DOT what you want to understand
@@ -189,11 +236,14 @@ export default function DotAlivePreview({
           className="block min-h-[62px] w-full resize-none rounded-xl bg-transparent px-3 py-2 text-base leading-7 text-white outline-none placeholder:text-blue-100/70 focus-visible:ring-2 focus-visible:ring-cyan-300/60 sm:text-lg" />
         <div className="flex items-center justify-between gap-3 px-2 pb-1">
           <p className="text-xs text-cyan-100/80 sm:text-sm">
-            Watch the answer unfold in DOT particles · Offline photosynthesis demo
+            {animationAiStatus === "ready"
+              ? "Local Gemini animation ready · New topics make one potentially billable API call"
+              : "Watch the answer unfold in DOT particles · Offline photosynthesis demo"}
           </p>
           <button type="submit" aria-label="Visualize selected learning topic"
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-cyan-200/65 bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-xl font-bold text-white shadow-[0_0_20px_rgba(57,161,255,0.42)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:h-14 sm:w-14">
-            <span aria-hidden="true">➤</span>
+            disabled={animationPending}
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-cyan-200/65 bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-xl font-bold text-white shadow-[0_0_20px_rgba(57,161,255,0.42)] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-55 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:h-14 sm:w-14">
+            <span aria-hidden="true">{animationPending ? "…" : "➤"}</span>
           </button>
         </div>
         <p aria-live="polite" role="status"

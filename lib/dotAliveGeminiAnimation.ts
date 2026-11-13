@@ -1,0 +1,203 @@
+import {
+  compileDotAnimatedAnswer,
+} from "@/lib/dotAnimatedAnswerCompiler";
+import {
+  parseDotAnimatedAnswerJson,
+  type DotAnimatedAnswerPlanV1,
+} from "@/lib/dotAnimatedAnswerTypes";
+import {
+  DotAliveGeminiFailure,
+  extractDotAliveGeminiJson,
+} from "@/lib/dotAliveGeminiVisualSearch";
+import { DOT_GEMINI_ANIMATION_SCHEMA } from "@/lib/dotAliveGeminiAnimationSchema";
+import type { DotAliveGeminiOptions } from "@/lib/dotAliveGeminiVisualSearch";
+
+/**
+ * C8D local Gemini animation planner.
+ * The provider returns *only JSON data*: named DOT objects, geometry,
+ * directed causal motion and captions. No code, HTML, SVG, remote assets,
+ * executable shaders or JavaScript. No retries, storage or auto-save.
+ */
+const HOST = "https://generativelanguage.googleapis.com/v1beta/models/";
+const MAX_RESPONSE_BYTES = 96_000;
+const MAX_TOPIC_LENGTH = 120;
+const MAX_OUTPUT_TOKENS = 8192;
+
+export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
+  "You are a visual animation planner for DOT AI, not a slideshow, infographic or essay generator.",
+  "Return exactly one JSON object satisfying the given dot-animated-answer V1 schema.",
+  "Create ONE understandable animated explanation of the user's question.",
+  "The entire answer should be largely understandable from the OBJECTS and MOTION without reading paragraphs.",
+  "Use exactly 480x360 viewport, version 1, format dot-animated-answer.",
+  "Use 3 to 6 recognizable visual objects and 2 to 5 sequential causal actions.",
+  "Every object needs 1-4 simple DOT geometry paths. Each path has 2-12 coordinate points, in canvas space x=0..480,y=0..360.",
+  "Use a handful of clear contours and detail lines for recognizable objects, not generic circle/rectangle placeholders.",
+  "For a closed path use at least 3 non-collinear vertices; for an open line use at least 2.",
+  "No HTML, markdown, code, equations in markup, URLs, images, or extra JSON fields.",
+  "Use unique lowercase kebab-case IDs, six-digit hex colors and accurate short captions.",
+  "Each action has 4 Bezier curve points, uses existing fromId and toId, and has a duration of 1200-5000 ms.",
+  "All action start/duration windows fit a 10000-20000 ms integer timeline and SHOULD NOT overlap.",
+  "Use 8-20 particles per flow, not thousands. Use flow, release, pulse and transform to show material/energy changes.",
+  "For mechanical processes, use move to translate the ENTIRE source object's DOTs toward a different target object; use rotate to turn a wheel, gear or planet as an intact object.",
+  "For move, fromId is the MOVING object and toId is a DIFFERENT target object. The four-point curve starts near the moving object anchor and ends near the target anchor. Keep the full moved object inside the viewport.",
+  "For rotate, fromId and toId are the SAME object and the authored object anchor is its rotation center; include four identical anchor points as the curve. A rotation is one smooth full turn.",
+  "Do not use moving dot trails as a substitute when the educational event is a wheel turning, pads squeezing, a piston sliding or an orbit.",
+  "For bicycle brakes, animate a moving brake pad to the wheel and the wheel rotating; a cable may also transmit a flow signal.",
+  "Object identities and geometry remain stable while they move, rotate or pulse. Every event must communicate cause and effect.",
+  "Objects marked product must have a transform or release action targeting that exact product ID.",
+  "Place the relevant objects, curves and products in a coherent, readable spatial layout.",
+  "Use factual, appropriately simplified, scientifically cautious wording.",
+  "Do not invent physical mechanisms, imply impossible transformations, or present speculation as certainty.",
+  "If a question is not naturally dynamic, animate a truthful cause-and-effect or conceptual sequence, not arbitrary decoration.",
+  "Make the JSON short. Avoid unnecessary paths or long prose. Do not narrate the generation process.",
+].join("\n");
+
+export interface DotAliveGeminiAnimationOptions extends DotAliveGeminiOptions {
+  readonly fetchImpl?: typeof fetch;
+}
+
+function cleanTopic(topic: string): string {
+  if (typeof topic !== "string" ||
+      topic.length < 4 || topic.length > MAX_TOPIC_LENGTH ||
+      topic.trim() !== topic ||
+      /[<>{}\u0000-\u001f\u007f]/.test(topic)) {
+    throw new RangeError("DOT animation topic must be 4–120 safe characters");
+  }
+  return topic;
+}
+
+async function readBoundedResponse(response: Response): Promise<unknown> {
+  const advertised = response.headers.get("content-length");
+  if (advertised !== null &&
+      (Number(advertised) > MAX_RESPONSE_BYTES ||
+       !Number.isFinite(Number(advertised)))) {
+    throw new DotAliveGeminiFailure("response-oversize");
+  }
+  if (!response.body) throw new DotAliveGeminiFailure("response-invalid");
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > MAX_RESPONSE_BYTES) {
+        await reader.cancel().catch(() => undefined);
+        throw new DotAliveGeminiFailure("response-oversize");
+      }
+      chunks.push(value);
+    }
+  } catch (error) {
+    if (error instanceof DotAliveGeminiFailure) throw error;
+    throw new DotAliveGeminiFailure("response-invalid");
+  } finally {
+    reader.releaseLock();
+  }
+  const raw = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    raw.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(raw)) as unknown;
+  } catch {
+    throw new DotAliveGeminiFailure("response-invalid");
+  }
+}
+
+function statusCode(status: number): ConstructorParameters<typeof DotAliveGeminiFailure>[0] {
+  if (status === 400) return "provider-400";
+  if (status === 401) return "provider-401";
+  if (status === 403) return "provider-403";
+  if (status === 404) return "provider-404";
+  if (status === 429) return "provider-429";
+  if (status >= 500 && status < 600) return "provider-5xx";
+  return "provider-other";
+}
+
+export async function generateDotAliveGeminiAnimation(
+  topicInput: string,
+  options: DotAliveGeminiAnimationOptions,
+): Promise<DotAnimatedAnswerPlanV1> {
+  const topic = cleanTopic(topicInput);
+  if (typeof options?.apiKey !== "string" || !options.apiKey.trim() ||
+      options.apiKey.length > 2048 ||
+      typeof options.model !== "string" ||
+      !/^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(options.model)) {
+    throw new RangeError("Invalid server-only animation provider configuration");
+  }
+  const timeoutMs = options.timeoutMs ?? 45000;
+  if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1000 ||
+      timeoutMs > 60000) {
+    throw new RangeError("Invalid animation request timeout");
+  }
+  const payload = {
+    systemInstruction: { parts: [{ text: DOT_ANIMATION_SYSTEM_INSTRUCTION }] },
+    contents: [{ role: "user", parts: [{
+      text: "Animate the answer to this question: " + topic +
+        "\nThe plan.question value must exactly match the question. " +
+        "Use your own safe semantic IDs and paths, and do not request additional tools.",
+    }] }],
+    generationConfig: {
+      responseMimeType: "application/json",
+      responseJsonSchema: DOT_GEMINI_ANIMATION_SCHEMA,
+      temperature: 0.25,
+      maxOutputTokens: MAX_OUTPUT_TOKENS,
+    },
+  };
+  let response: Response;
+  try {
+    response = await (options.fetchImpl ?? fetch)(
+      HOST + options.model + ":generateContent",
+      {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": options.apiKey,
+          "content-type": "application/json",
+        },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(timeoutMs),
+        cache: "no-store",
+        redirect: "error",
+        credentials: "omit",
+      },
+    );
+  } catch {
+    throw new DotAliveGeminiFailure("network-or-timeout");
+  }
+  if (!response.ok) {
+    // Deliberately discard Google error bodies, account information,
+    // authorization details, prompts and raw model output.
+    throw new DotAliveGeminiFailure(statusCode(response.status));
+  }
+  const envelope = await readBoundedResponse(response);
+  if (envelope && typeof envelope === "object" &&
+      "candidates" in envelope && Array.isArray(envelope.candidates) &&
+      envelope.candidates.length === 1 &&
+      envelope.candidates[0] &&
+      typeof envelope.candidates[0] === "object" &&
+      "finishReason" in envelope.candidates[0] &&
+      envelope.candidates[0].finishReason === "MAX_TOKENS") {
+    throw new DotAliveGeminiFailure("response-incomplete");
+  }
+  let json: string;
+  try {
+    json = extractDotAliveGeminiJson(envelope);
+  } catch {
+    throw new DotAliveGeminiFailure("response-invalid");
+  }
+  try {
+    const plan = parseDotAnimatedAnswerJson(json);
+    if (plan.question !== topic) {
+      throw new RangeError("Generated answer did not preserve the question");
+    }
+    // Structural validity alone is insufficient: ensure every generated
+    // contour compiles to bounded actual DOT points before reaching browser.
+    compileDotAnimatedAnswer(plan);
+    return plan;
+  } catch {
+    throw new DotAliveGeminiFailure("dot-plan-rejected");
+  }
+}

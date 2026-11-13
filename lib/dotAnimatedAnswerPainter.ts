@@ -5,6 +5,7 @@ import {
 import {
   sampleDotProductPose, sampleDotFluidPoint,
 } from "@/lib/dotAnimatedAnswerExpressive";
+import { dotAnswerObjectPose } from "@/lib/dotAnimatedAnswerObjectMotion";
 import {
   layoutDotAnimatedStage, dotAnswerOrganicOffset,
   type DotAnswerParticleStyle,
@@ -63,6 +64,9 @@ export function renderDotAnimatedAnswer(
   const productPoses = new Map(scene.plan.objects.map(obj =>
     [obj.id, sampleDotProductPose(scene.plan, obj.id, frame.elapsedMs)],
   ));
+  const mechanicalPoses = new Map(scene.plan.objects.map(obj =>
+    [obj.id, dotAnswerObjectPose(scene.plan, obj.id, frame.elapsedMs)],
+  ));
 
   // Fish-style layered lighting over an organic, planted DOT skeleton.
   // The DOT engine owns all object targets, and the animation applies only
@@ -88,6 +92,17 @@ export function renderDotAnimatedAnswer(
         x * formation) + pose.shift.x;
       y = ((object.anchor.y + Math.sin(a) * cloud) * (1 - formation) +
         y * formation) + pose.shift.y;
+    }
+    // In mechanical answers the *entire authored DOT object* translates
+    // or rotates coherently; this is not a decorative particle flow.
+    const mechanical = mechanicalPoses.get(point.objectId);
+    if (mechanical) {
+      const px = x - object.anchor.x;
+      const py = y - object.anchor.y;
+      const cos = Math.cos(mechanical.rotation);
+      const sin = Math.sin(mechanical.rotation);
+      x = object.anchor.x + px * cos - py * sin + mechanical.x;
+      y = object.anchor.y + px * sin + py * cos + mechanical.y;
     }
     const coreAlpha = formation * style.alpha;
     const radius = point.radius * style.radiusScale;
