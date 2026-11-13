@@ -14,8 +14,15 @@ export interface DotAnswerCompiledPoint extends DotAnswerPoint {
   readonly motion: DotAnswerObjectMotion;
   readonly role: "contour" | "structure" | "detail" | "fill";
 }
+export interface DotAnswerSceneBounds {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+}
 export interface DotAnswerCompiledScene {
   readonly plan: DotAnimatedAnswerPlanV1;
+  readonly bounds: DotAnswerSceneBounds;
   readonly points: readonly DotAnswerCompiledPoint[];
   readonly dotCount: number;
   readonly readOnly: true;
@@ -129,8 +136,21 @@ export function compileDotAnimatedAnswer(
   if (points.length < 120) {
     throw new RangeError("Animated DOT scene lacks meaningful particle geometry");
   }
+  // Compute the *actual* visible learning scene, not the entire 480x360
+  // design area. This lets desktop focus on the subject instead of giving
+  // most of the screen to unused padding while preserving every action.
+  const all = [
+    ...points,
+    ...plan.actions.flatMap(action => action.curve),
+  ];
+  const bounds = {
+    minX: Math.max(0, Math.min(...all.map(q => q.x)) - 9),
+    maxX: Math.min(480, Math.max(...all.map(q => q.x)) + 9),
+    minY: Math.max(0, Math.min(...all.map(q => q.y)) - 10),
+    maxY: Math.min(360, Math.max(...all.map(q => q.y)) + 10),
+  };
   return {
-    plan, points, dotCount: points.length,
+    plan, points, bounds, dotCount: points.length,
     readOnly: true, providerRequests: 0,
   };
 }
