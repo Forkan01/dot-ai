@@ -45,6 +45,37 @@ describe("C8A redacted failure classification and model check", () => {
     expect(fake).toHaveBeenCalledTimes(1);
   });
 
+  it("distinguishes safe schema/config HTTP 400 categories without returning raw provider messages", async () => {
+    for (const [message, code] of [
+      [
+        "INVALID_ARGUMENT: responseJsonSchema exceeded complexity: PRIVATE-STRING",
+        "provider-schema-400",
+      ],
+      [
+        "INVALID_ARGUMENT: generationConfig.maxOutputTokens invalid: PRIVATE-STRING",
+        "provider-request-400",
+      ],
+      [
+        "INVALID_ARGUMENT: unspecified PRIVATE-STRING",
+        "provider-400",
+      ],
+    ]) {
+      const fake = fakeGemini({ error: { message } }, 400);
+      try {
+        await generateDotAliveGeminiVisualPlan(data.topic, {
+          ...options, fetchImpl: fake,
+        });
+        throw new Error("Expected the mocked provider to reject");
+      } catch (error) {
+        expect(error).toBeInstanceOf(DotAliveGeminiFailure);
+        expect(error).toMatchObject({ code });
+        expect(String(error)).not.toContain("PRIVATE-STRING");
+        expect(String(error)).not.toContain("testing-key-not-real");
+      }
+      expect(fake).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("classifies a truncated Gemini output without exposing JSON", async () => {
     const fake = fakeGemini({
       candidates: [{
