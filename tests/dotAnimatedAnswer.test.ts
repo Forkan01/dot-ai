@@ -182,7 +182,8 @@ describe("DOT Alive C8B — direct animated answer, offline", () => {
     expect(dotAnswerObjectOpacity(plan, "sugar", 800)).toBe(0);
     expect(dotAnswerObjectOpacity(plan, "oxygen", 800)).toBe(0);
     expect(dotAnswerObjectOpacity(plan, "sugar", 11000)).toBeGreaterThan(0);
-    expect(dotAnswerObjectOpacity(plan, "oxygen", 14500)).toBe(1);
+    expect(dotAnswerObjectOpacity(plan, "oxygen", 14500)).toBeGreaterThan(0);
+    expect(dotAnswerObjectOpacity(plan, "oxygen", 15900)).toBe(1);
     expect(dotAnswerObjectOpacity(plan, "plant", 800)).toBe(1);
   });
 

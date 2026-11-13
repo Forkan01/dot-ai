@@ -117,6 +117,23 @@ const raw: DotAnimatedAnswerPlanV1 = {
         path("vein-right", "structure", cubic(
           p(269, 232), p(292, 216), p(319, 206), p(348, 200), 25,
         )),
+        // Unequal secondary veins and roots make the plant read as a
+        // naturally grown object, not three perfectly flat leaf outlines.
+        path("vein-left-branch", "detail", cubic(
+          p(220, 179), p(211, 162), p(198, 157), p(188, 154), 12,
+        )),
+        path("vein-upper-branch", "detail", cubic(
+          p(303, 139), p(305, 125), p(314, 114), p(324, 112), 12,
+        )),
+        path("vein-right-branch", "detail", cubic(
+          p(315, 209), p(326, 220), p(333, 225), p(341, 220), 12,
+        )),
+        path("root-left-branch", "detail", cubic(
+          p(237, 318), p(229, 313), p(218, 308), p(209, 310), 12,
+        )),
+        path("root-right-branch", "detail", cubic(
+          p(291, 318), p(303, 313), p(312, 312), p(321, 318), 12,
+        )),
         path("root-left", "structure", cubic(
           p(262, 296), p(248, 303), p(224, 328), p(204, 337), 22,
         )),
@@ -183,35 +200,35 @@ const raw: DotAnimatedAnswerPlanV1 = {
   actions: [
     {
       id: "sunlight", kind: "flow", fromId: "sun", toId: "plant",
-      startMs: 1350, durationMs: 3400, particleCount: 21,
+      startMs: 1250, durationMs: 2550, particleCount: 21,
       color: "#ffe18c",
       caption: "Sunlight powers the reactions in the green leaves.",
       curve: [p(119, 85), p(172, 82), p(230, 128), p(287, 149)],
     },
     {
       id: "water-uptake", kind: "flow", fromId: "water", toId: "plant",
-      startMs: 4200, durationMs: 3650, particleCount: 22,
+      startMs: 3900, durationMs: 2850, particleCount: 22,
       color: "#58caff",
       caption: "Roots absorb water and transport it upward to the leaves.",
       curve: [p(182, 300), p(239, 321), p(260, 244), p(263, 166)],
     },
     {
       id: "carbon-intake", kind: "flow", fromId: "carbon-dioxide", toId: "plant",
-      startMs: 7350, durationMs: 3150, particleCount: 20,
+      startMs: 6900, durationMs: 2600, particleCount: 20,
       color: "#c6e4ff",
       caption: "Carbon dioxide from the air enters the leaves.",
       curve: [p(108, 202), p(158, 184), p(218, 158), p(265, 159)],
     },
     {
       id: "sugar-synthesis", kind: "transform", fromId: "plant", toId: "sugar",
-      startMs: 10200, durationMs: 3150, particleCount: 19,
+      startMs: 9700, durationMs: 2950, particleCount: 19,
       color: "#a1ff98",
       caption: "The plant uses light energy to produce sugars from water and CO2.",
       curve: [p(259, 167), p(276, 140), p(320, 145), p(308, 179)],
     },
     {
       id: "oxygen-release", kind: "release", fromId: "plant", toId: "oxygen",
-      startMs: 12900, durationMs: 3300, particleCount: 23,
+      startMs: 12850, durationMs: 3200, particleCount: 23,
       color: "#b8edff",
       caption: "Oxygen from split water molecules is released into the air.",
       curve: [p(330, 126), p(368, 114), p(390, 111), p(420, 103)],
