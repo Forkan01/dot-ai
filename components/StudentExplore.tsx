@@ -47,7 +47,7 @@ import {
 } from "@/lib/exploreCameraTransition";
 import {
   resolveExploreTopicQuery,
-  type ExploreTopicResolution,
+  type ExploreTopicResolution, type ExploreTopicId,
 } from "@/lib/exploreTopicRouting";
 import type { PreviewObjectProperties } from "@/lib/objectProperties";
 import type { VisualObject } from "@/lib/visualObjects";
@@ -71,9 +71,10 @@ type InspectorView = "understand" | "properties";
 interface ExploreSessionProps {
   readonly activeLesson: ExploreLessonV1;
   readonly topicWarning: string | null;
+  readonly embedded?: boolean;
 }
 
-function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionProps): JSX.Element {
+function StudentExploreSession({ activeLesson, topicWarning, embedded = false }: ExploreSessionProps): JSX.Element {
   const [earthMoved, setEarthMoved] = useState(false);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
   const [selectedProperties, setSelectedProperties] =
@@ -731,7 +732,7 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
           }}
         />
       </div>
-      <StudentNavigation active="explore" />
+      {!embedded && <StudentNavigation active="explore" />}
 
       <div className="pointer-events-none absolute inset-x-0 top-24 z-10 flex justify-center px-4">
         <div className="max-w-xl rounded-full border border-blue-300/15 bg-[#0a1729]/85 px-5 py-2.5 text-center text-sm text-slate-200 backdrop-blur-xl">
@@ -1177,11 +1178,14 @@ function StudentExploreSession({ activeLesson, topicWarning }: ExploreSessionPro
  * receipts; the existing single canvas is keyed by the same lesson identity.
  * The server and first hydrated render always use the accepted Sun/Earth scene.
  */
-export default function StudentExplore(): JSX.Element {
+export default function StudentExplore({
+  embeddedTopic, embedded = false,
+}: { readonly embeddedTopic?: ExploreTopicId; readonly embedded?: boolean } = {}): JSX.Element {
   const [topicInfo, setTopicInfo] = useState<ExploreTopicResolution>({
-    topicId: "sun-earth-motion", warning: null,
+    topicId: embeddedTopic ?? "sun-earth-motion", warning: null,
   });
   useEffect(() => {
+    if (embeddedTopic) return;
     const syncTopic = () => {
       setTopicInfo(resolveExploreTopicQuery(window.location.search));
     };
@@ -1192,15 +1196,17 @@ export default function StudentExplore(): JSX.Element {
       window.clearTimeout(timer);
       window.removeEventListener("popstate", syncTopic);
     };
-  }, []);
+  }, [embeddedTopic]);
 
+  const resolvedTopic = embeddedTopic ?? topicInfo.topicId;
   const activeLesson = useMemo(
-    () => getExploreLessonFixture(topicInfo.topicId)
+    () => getExploreLessonFixture(resolvedTopic)
       ?? getExploreLessonFixture("sun-earth-motion")!,
-    [topicInfo.topicId]
+    [resolvedTopic]
   );
   return (
     <StudentExploreSession key={activeLesson.id}
-      activeLesson={activeLesson} topicWarning={topicInfo.warning} />
+      activeLesson={activeLesson} topicWarning={embeddedTopic ? null : topicInfo.warning}
+      embedded={embedded} />
   );
 }
