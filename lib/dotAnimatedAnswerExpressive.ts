@@ -75,6 +75,8 @@ export function sampleDotFluidPoint(
   }
   const u = clamp(t);
   const at = pointOnDotCurve(action.curve, u);
+  // Preserve exact semantic anchors, including floating-point equality.
+  if (u === 0 || u === 1) return at;
   const prev = pointOnDotCurve(action.curve, clamp(u - .002));
   const next = pointOnDotCurve(action.curve, clamp(u + .002));
   const dx = next.x - prev.x;
