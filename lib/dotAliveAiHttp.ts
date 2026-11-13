@@ -1,5 +1,5 @@
 import {
-  generateDotAliveGeminiVisualPlan,
+  generateDotAliveGeminiVisualPlan, DotAliveGeminiFailure,
 } from "@/lib/dotAliveGeminiVisualSearch";
 import {
   parseAmVisualPlanJson,
@@ -193,11 +193,15 @@ export async function handleDotAliveAiHttp(
     // Re-run the strict AM validator even for an injected test provider.
     const validated = parseAmVisualPlanJson(JSON.stringify(untrusted));
     return respond(200, { intent, plan: validated.plan, reviewRequired: true });
-  } catch {
-    // Upstream HTTP, timeout or invalid model geometry may already be billable.
-    // No automatic retry, secret, raw upstream body or detailed error disclosure.
+  } catch (error) {
+    // Redacted finite diagnostic code, not a provider body, arbitrary error,
+    // key, URL or generated prompt. Do NOT automatically retry: a failed
+    // upstream attempt may still have consumed quota.
+    const code = error instanceof DotAliveGeminiFailure
+      ? error.code : "dot-plan-rejected";
     return respond(502, {
-      error: "AI visual generation failed or returned an invalid plan. Do not retry without checking usage.",
+      error: "AI visual generation failed. Check model availability or provider usage before another attempt.",
+      code,
     });
   } finally {
     gate.inFlight = false;
