@@ -83,16 +83,6 @@ export default function DotAlivePreview({
           {menuOpen && (
             <nav id="dot-alive-options" aria-label="DOT Alive options"
               className="absolute right-0 top-14 z-50 w-[min(82vw,280px)] rounded-2xl border border-cyan-300/25 bg-[#071c35]/95 p-3 text-left shadow-2xl shadow-black/50 backdrop-blur-xl">
-              <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.17em] text-cyan-200">Workspaces</p>
-              <Link href="/explore"
-                className="block rounded-lg px-3 py-2.5 text-sm text-slate-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
-                Explore workspace
-              </Link>
-              <Link href="/infographic"
-                className="block rounded-lg px-3 py-2.5 text-sm text-slate-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
-                Infographic workspace
-              </Link>
-              <div className="my-2 border-t border-white/15" />
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.17em] text-cyan-200">Samples</p>
               {samples.map((item) => (
                 <Link key={item.href} href={item.href}
