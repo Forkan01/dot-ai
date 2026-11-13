@@ -215,7 +215,9 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
   });
 
   it("browser readiness is free and generated responses are independently revalidated", async () => {
-    const fetchReady = vi.fn(async () => Response.json({
+    const fetchReady = vi.fn<(
+      input: RequestInfo | URL, init?: RequestInit,
+    ) => Promise<Response>>(async () => Response.json({
       enabled: true, mode: "dot-animated-answer",
     }));
     expect(await dotAliveAnimationAiReady(fetchReady as typeof fetch)).toBe(true);
