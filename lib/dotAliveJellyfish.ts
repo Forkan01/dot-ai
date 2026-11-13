@@ -182,7 +182,7 @@ export function dotAliveJellyPose(
     Math.sin(clock * 1.18 + depth * 5.9 +
       point.strand * 0.76 + plan.id) *
     Math.min(7.5, plan.size * 0.063) * depth * motionEnvelope;
-  const rise = -Math.sin(Math.PI * progress) ** 2 *
+  const rise = -(Math.sin(Math.PI * progress) ** 2) *
     Math.min(7.5, plan.size * 0.061) * energy;
   return {
     x: plan.centerX + localX * expansion + sway +
