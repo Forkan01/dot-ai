@@ -117,6 +117,23 @@ const raw: DotAnimatedAnswerPlanV1 = {
         path("vein-right", "structure", cubic(
           p(269, 232), p(292, 216), p(319, 206), p(348, 200), 25,
         )),
+        // Unequal secondary veins and roots make the plant read as a
+        // naturally grown object, not three perfectly flat leaf outlines.
+        path("vein-left-branch", "detail", cubic(
+          p(220, 179), p(211, 162), p(198, 157), p(188, 154), 12,
+        )),
+        path("vein-upper-branch", "detail", cubic(
+          p(303, 139), p(305, 125), p(314, 114), p(324, 112), 12,
+        )),
+        path("vein-right-branch", "detail", cubic(
+          p(315, 209), p(326, 220), p(333, 225), p(341, 220), 12,
+        )),
+        path("root-left-branch", "detail", cubic(
+          p(237, 318), p(229, 313), p(218, 308), p(209, 310), 12,
+        )),
+        path("root-right-branch", "detail", cubic(
+          p(291, 318), p(303, 313), p(312, 312), p(321, 318), 12,
+        )),
         path("root-left", "structure", cubic(
           p(262, 296), p(248, 303), p(224, 328), p(204, 337), 22,
         )),
