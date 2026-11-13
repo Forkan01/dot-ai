@@ -147,20 +147,26 @@ export function compileDotAnimatedAnswer(
       throw new RangeError("Mechanical action has no compiled DOT points");
     }
     if (action.kind === "move") {
-      // Include the translated *entire shape* along its Bezier movement,
-      // not only its anchor, so framing never crops a moving object.
+      // Translate only four bounding-box corners at each curve sample.
+      // Rigid translation preserves extrema exactly; this avoids copying
+      // thousands of DOT points per action into the global frame bounds.
+      const xs = moving.map(q => q.x);
+      const ys = moving.map(q => q.y);
+      const minX = Math.min(...xs), maxX = Math.max(...xs);
+      const minY = Math.min(...ys), maxY = Math.max(...ys);
       for (const progress of [0, .25, .5, .75, 1]) {
         const at = pointOnDotCurve(action.curve, progress);
         const dx = at.x - action.curve[0].x;
         const dy = at.y - action.curve[0].y;
-        for (const q of moving) {
-          const shifted = { x: q.x + dx, y: q.y + dy };
-          if (shifted.x < 0 || shifted.x > 480 ||
-              shifted.y < 0 || shifted.y > 360) {
-            throw new RangeError("Moving DOT object leaves bounded stage");
-          }
-          objectMotionExtents.push(shifted);
+        const shiftedBounds = [
+          { x: minX + dx, y: minY + dy },
+          { x: maxX + dx, y: maxY + dy },
+        ];
+        if (shiftedBounds.some(q =>
+          q.x < 0 || q.x > 480 || q.y < 0 || q.y > 360)) {
+          throw new RangeError("Moving DOT object leaves bounded stage");
         }
+        objectMotionExtents.push(...shiftedBounds);
       }
     } else {
       const pivot = plan.objects.find(obj => obj.id === action.fromId)!.anchor;
