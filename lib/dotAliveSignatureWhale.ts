@@ -142,18 +142,27 @@ export function createDotAliveSignatureWhale(
 }
 
 /**
- * A slow, independently articulated whale pose. Exactly zero opacity at the
- * beginning/end of SCHOOL; no jump when fish begin transforming into DOT AI.
- * Absolute time preserves scene progress across responsive canvas resizing.
+ * One shared whale motion frame per animation frame. The old per-point
+ * formula remains numerically equivalent, but its clock and sine terms
+ * are calculated once, not hundreds of times.
  */
-export function dotAliveWhalePose(
-  point: DotAliveWhalePoint,
+export interface DotAliveWhaleMotionFrame {
+  readonly opacity: number;
+  readonly motionEnvelope: number;
+  readonly tailClock: number;
+  readonly flipper: number;
+  readonly cruiseX: number;
+  readonly cruiseY: number;
+  readonly maxTail: number;
+  readonly active: boolean;
+}
+export function dotAliveWhaleMotionFrame(
   plan: Pick<DotAliveWhalePlan, "centerX" | "centerY" | "length">,
   schoolElapsedMs: number,
   schoolDurationMs: number,
   motionEnergy = 1,
-): DotAliveWhaleVisual {
-  if (![point.x, point.y, plan.centerX, plan.centerY, plan.length,
+): DotAliveWhaleMotionFrame {
+  if (![plan.centerX, plan.centerY, plan.length,
         schoolElapsedMs, schoolDurationMs, motionEnergy]
       .every(Number.isFinite) ||
       plan.length <= 0 || schoolElapsedMs < 0 ||
@@ -161,28 +170,65 @@ export function dotAliveWhalePose(
     throw new RangeError("Invalid DOT Alive whale animation parameters");
   }
   if (schoolElapsedMs >= schoolDurationMs) {
-    return { x: point.x, y: point.y, opacity: 0 };
+    return {
+      opacity: 0, motionEnvelope: 0, tailClock: 0, flipper: 0,
+      cruiseX: 0, cruiseY: 0, maxTail: 0, active: false,
+    };
   }
   const fraction = schoolElapsedMs / schoolDurationMs;
   const opacity = smooth(schoolElapsedMs / 900) *
     smooth((schoolDurationMs - schoolElapsedMs) / 1000);
-  const motionEnvelope = Math.sin(Math.PI * fraction) ** 2 * motionEnergy;
+  const period = Math.sin(Math.PI * fraction) ** 2;
+  const motionEnvelope = period * motionEnergy;
+  return {
+    opacity,
+    motionEnvelope,
+    tailClock: schoolElapsedMs / 730,
+    flipper: Math.sin(schoolElapsedMs / 580) *
+      Math.min(2.8, plan.length * 0.009) * motionEnvelope,
+    cruiseX: period * Math.min(22, plan.length * 0.048) * motionEnergy,
+    cruiseY: Math.sin(2 * Math.PI * fraction) *
+      Math.min(3.8, plan.length * 0.008) * motionEnvelope,
+    maxTail: Math.min(11, plan.length * 0.024),
+    active: true,
+  };
+}
+
+/** Sample one original DOT position using an already computed whale frame. */
+export function dotAliveWhalePoseFromFrame(
+  point: DotAliveWhalePoint,
+  plan: Pick<DotAliveWhalePlan, "centerX" | "centerY" | "length">,
+  frame: DotAliveWhaleMotionFrame,
+): DotAliveWhaleVisual {
+  if (![point.x, point.y, plan.centerX, plan.centerY, plan.length]
+      .every(Number.isFinite) || plan.length <= 0) {
+    throw new RangeError("Invalid DOT Alive whale point");
+  }
+  if (!frame.active) return { x: point.x, y: point.y, opacity: 0 };
   const rear = clamp((plan.centerX - point.x) / plan.length + 0.1, 0, 1);
   const fluke = point.part === "fluke" ? 1.4 : 1;
   const tailWave = Math.pow(rear, 1.4) * fluke *
-    Math.sin(schoolElapsedMs / 730 + rear * 2.5) *
-    Math.min(11, plan.length * 0.024) * motionEnvelope;
-  const flipper = point.part === "pectoral"
-    ? Math.sin(schoolElapsedMs / 580) * Math.min(2.8, plan.length * 0.009) *
-      motionEnvelope
-    : 0;
-  const cruiseX = Math.sin(Math.PI * fraction) ** 2 *
-    Math.min(22, plan.length * 0.048) * motionEnergy;
-  const cruiseY = Math.sin(2 * Math.PI * fraction) *
-    Math.min(3.8, plan.length * 0.008) * motionEnvelope;
+    Math.sin(frame.tailClock + rear * 2.5) *
+    frame.maxTail * frame.motionEnvelope;
   return {
-    x: point.x + cruiseX,
-    y: point.y + tailWave + flipper + cruiseY,
-    opacity,
+    x: point.x + frame.cruiseX,
+    y: point.y + tailWave +
+      (point.part === "pectoral" ? frame.flipper : 0) + frame.cruiseY,
+    opacity: frame.opacity,
   };
+}
+
+/** Public compatibility API for existing DOT whale geometry and tests. */
+export function dotAliveWhalePose(
+  point: DotAliveWhalePoint,
+  plan: Pick<DotAliveWhalePlan, "centerX" | "centerY" | "length">,
+  schoolElapsedMs: number,
+  schoolDurationMs: number,
+  motionEnergy = 1,
+): DotAliveWhaleVisual {
+  return dotAliveWhalePoseFromFrame(
+    point, plan, dotAliveWhaleMotionFrame(
+      plan, schoolElapsedMs, schoolDurationMs, motionEnergy,
+    ),
+  );
 }
