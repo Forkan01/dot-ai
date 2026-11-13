@@ -69,6 +69,45 @@ DOT_ALIVE_AI_LOCAL_ENABLED, GEMINI_API_KEY, DOT_ALIVE_GEMINI_MODEL.
 Restart the server after modifying .env.local. No model call is made until
 the user submits a previously unsupported topic.
 
+## C8A failed-generation diagnostics (no new generation request)
+
+The first live attempt returned the generic UI error. The previous C8 code
+discarded upstream status and model validation errors, so that failed call's
+exact cause **cannot be reconstructed** from this message. Do not replay the
+generation prompt merely to obtain the error or refresh a status.
+
+This milestone adds one safe, deliberate metadata query to Google's models.get
+endpoint. It asks whether the configured model is available with the
+configured key and supports generateContent. This is **one read-only API GET**,
+not a token-generating request. Run locally in the project root:
+
+    git pull --ff-only
+    npx vitest run tests/dotAliveC8LocalAiSearch.test.ts tests/dotAliveC8Diagnostics.test.ts
+    npx tsc --noEmit
+    npm run lint
+    node scripts/dot-alive-model-check.mjs
+
+Share ONLY the output line starting DOT_ALIVE_MODEL_CHECK; it is designed to
+show no API key, prompt, account data or upstream response body. Possible
+results include:
+- model-ready / generateContentSupported:true — model and key support model
+  metadata access. It does NOT prove complex DOT generation will succeed.
+- provider-rejected-metadata with httpStatus 400/401/403/404/429 — the
+  configured key, permission, model identifier or quotas require review;
+  diagnose the status before trying generation.
+- model-unsupported — metadata was available but generation is unsupported.
+- model-metadata-unreachable — network or timeout, not proof key invalid.
+
+The C8 server now sends only a fixed failure category for subsequent requests
+(provider-400/401/403/404/429/5xx, network-or-timeout,
+response-incomplete/invalid, or dot-plan-rejected). These categories cannot
+retroactively identify the first failed attempt. No error output contains
+provider raw bodies, user prompts, secret prefixes or keys.
+
+**Do not use a real generation POST yet**. The isolated metadata checker
+is enough for the next debugging step. Tests use synthetic upstream responses
+and do not generate content.
+
 ## Safety boundaries
 
 - Node local-development only; exact loopback URL, same-origin POST, host/forwarded header checks, JSON-only and 2 KiB bounded request body.
