@@ -14,8 +14,15 @@ export interface DotAnswerCompiledPoint extends DotAnswerPoint {
   readonly motion: DotAnswerObjectMotion;
   readonly role: "contour" | "structure" | "detail" | "fill";
 }
+export interface DotAnswerSceneBounds {
+  readonly minX: number;
+  readonly maxX: number;
+  readonly minY: number;
+  readonly maxY: number;
+}
 export interface DotAnswerCompiledScene {
   readonly plan: DotAnimatedAnswerPlanV1;
+  readonly bounds: DotAnswerSceneBounds;
   readonly points: readonly DotAnswerCompiledPoint[];
   readonly dotCount: number;
   readonly readOnly: true;
@@ -129,8 +136,21 @@ export function compileDotAnimatedAnswer(
   if (points.length < 120) {
     throw new RangeError("Animated DOT scene lacks meaningful particle geometry");
   }
+  // Compute the *actual* visible learning scene, not the entire 480x360
+  // design area. This lets desktop focus on the subject instead of giving
+  // most of the screen to unused padding while preserving every action.
+  const all = [
+    ...points,
+    ...plan.actions.flatMap(action => action.curve),
+  ];
+  const bounds = {
+    minX: Math.max(0, Math.min(...all.map(q => q.x)) - 9),
+    maxX: Math.min(480, Math.max(...all.map(q => q.x)) + 9),
+    minY: Math.max(0, Math.min(...all.map(q => q.y)) - 10),
+    maxY: Math.min(360, Math.max(...all.map(q => q.y)) + 10),
+  };
   return {
-    plan, points, dotCount: points.length,
+    plan, points, bounds, dotCount: points.length,
     readOnly: true, providerRequests: 0,
   };
 }
@@ -230,8 +250,12 @@ export function dotAnswerProductFormation(
   if (!reveal) return 0;
   // The visible product forms only as the traveling material reaches its
   // destination (late-midway through the action), not at action start.
-  const start = reveal.startMs + reveal.durationMs * .40;
-  const end = reveal.startMs + reveal.durationMs * .78;
+  // A released molecule assembles at the leaf early enough to travel as
+  // one intact DOT object. Sugars instead gather in place inside the leaf.
+  const start = reveal.startMs +
+    reveal.durationMs * (reveal.kind === "release" ? .29 : .40);
+  const end = reveal.startMs +
+    reveal.durationMs * (reveal.kind === "release" ? .72 : .78);
   const t = clamp((timeMs - start) / (end - start), 0, 1);
   // Let products dissolve into the atmosphere at the end of the repeated
   // explanation; jumping immediately from a finished molecule to nothing
