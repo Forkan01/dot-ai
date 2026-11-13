@@ -1,8 +1,10 @@
 import type { Dot } from "@/lib/dotEngine";
 import {
-  dotAnswerProductFormation,
   type DotAnswerCompiledScene, type DotAnswerFrame,
 } from "@/lib/dotAnimatedAnswerCompiler";
+import {
+  sampleDotProductPose, sampleDotFluidPoint,
+} from "@/lib/dotAnimatedAnswerExpressive";
 import {
   layoutDotAnimatedStage, dotAnswerOrganicOffset,
   type DotAnswerParticleStyle,
@@ -34,7 +36,7 @@ export function renderDotAnimatedAnswer(
   }
   // DOT Signature Background: near-black, category tinted and truly
   // edge-to-edge. No soil/sun gradients are clipped to the 480x360 stage.
-  const stage = layoutDotAnimatedStage(width, height);
+  const stage = layoutDotAnimatedStage(width, height, scene.bounds);
   renderDotSignatureBackground(ctx, width, height, stage, mood);
 
   ctx.save();
@@ -58,8 +60,8 @@ export function renderDotAnimatedAnswer(
   ctx.globalAlpha = 1;
 
   const objects = new Map(scene.plan.objects.map(obj => [obj.id, obj]));
-  const productProgress = new Map(scene.plan.objects.map(obj =>
-    [obj.id, dotAnswerProductFormation(scene.plan, obj.id, frame.elapsedMs)],
+  const productPoses = new Map(scene.plan.objects.map(obj =>
+    [obj.id, sampleDotProductPose(scene.plan, obj.id, frame.elapsedMs)],
   ));
 
   // Fish-style layered lighting over an organic, planted DOT skeleton.
@@ -69,21 +71,23 @@ export function renderDotAnimatedAnswer(
     const point = scene.points[i];
     const dot = dots[i];
     const style = styles[i];
-    const formation = productProgress.get(point.objectId) ?? 0;
+    const pose = productPoses.get(point.objectId);
+    const formation = pose?.formation ?? 0;
     if (formation <= .001) continue;
     const object = objects.get(point.objectId);
     if (!object) continue;
     const organic = dotAnswerOrganicOffset(point, motionClockMs, reduced);
     let x = dot.x + organic.x, y = dot.y + organic.y;
-    if (object.kind === "product" && formation < 1) {
-      // Dots coalesce into a semantic product in response to an action,
-      // rather than displaying a static molecule ring from the start.
+    if (object.kind === "product" && pose) {
+      // All dots of a released oxygen molecule share one translated pose:
+      // first they gather beside the leaf, then the bonded pair travels.
+      // Sugars instead converge in place inside the photosynthesizing leaf.
       const a = i * 2.3999632297;
-      const cloud = 15 + (i % 13) * 1.2;
-      x = (object.anchor.x + Math.cos(a) * cloud) * (1 - formation) +
-        x * formation;
-      y = (object.anchor.y + Math.sin(a) * cloud) * (1 - formation) +
-        y * formation;
+      const cloud = 12 + (i % 13) * 0.8;
+      x = ((object.anchor.x + Math.cos(a) * cloud) * (1 - formation) +
+        x * formation) + pose.shift.x;
+      y = ((object.anchor.y + Math.sin(a) * cloud) * (1 - formation) +
+        y * formation) + pose.shift.y;
     }
     const coreAlpha = formation * style.alpha;
     const radius = point.radius * style.radiusScale;
@@ -103,23 +107,78 @@ export function renderDotAnimatedAnswer(
   }
   ctx.globalAlpha = 1;
 
+  // Minimal object names only at the moment of production/release:
+  // short in-scene annotations improve recognizability without cards.
+  for (const obj of scene.plan.objects) {
+    if (obj.kind !== "product") continue;
+    const pose = productPoses.get(obj.id);
+    if (!pose || !pose.label || pose.labelOpacity < .02) continue;
+    ctx.save();
+    ctx.globalAlpha = pose.labelOpacity * .85;
+    ctx.fillStyle = "#e7fff6";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "top";
+    ctx.font = "600 10px system-ui, sans-serif";
+    ctx.fillText(
+      pose.label,
+      obj.anchor.x + pose.shift.x,
+      obj.anchor.y + pose.shift.y + 20,
+      76,
+    );
+    ctx.restore();
+  }
+
+  // A small receiving-leaf pulse shows material absorption at the point
+  // where the flow arrives, rather than a trail with no visible consequence.
+  for (const arrival of frame.arrivals) {
+    if (arrival.strength <= .01) continue;
+    ctx.strokeStyle = arrival.color;
+    ctx.globalAlpha = .25 * arrival.strength;
+    ctx.lineWidth = .8;
+    ctx.beginPath();
+    ctx.arc(
+      arrival.x, arrival.y,
+      5 + 13 * (1 - arrival.strength),
+      0, Math.PI * 2,
+    );
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1;
+
+  const actions = new Map(scene.plan.actions.map(action => [action.id, action]));
   // Particle trains are driven solely by validated directional action
   // curves. Each arrives at a specific semantic destination, never a
   // randomly animated background dot.
   for (const q of frame.particles) {
     if (q.opacity <= 0) continue;
+    // The finite action index is derived from the compiler's own trusted
+    // particle ID; do not interpret model-provided drawing instructions.
+    const lastDash = q.id.lastIndexOf("-");
+    const action = actions.get(q.id.slice(0, lastDash));
+    const ordinal = Number(q.id.slice(lastDash + 1));
+    let x = q.x, y = q.y;
+    if (action && Number.isSafeInteger(ordinal) && ordinal >= 0 &&
+        ordinal < action.particleCount) {
+      const phase = (frame.elapsedMs - action.startMs) /
+        action.durationMs;
+      const t = phase * 1.7 - ordinal /
+        (action.particleCount * .9);
+      const fluid = sampleDotFluidPoint(action, t, phase, ordinal);
+      x = fluid.x;
+      y = fluid.y;
+    }
     ctx.fillStyle = q.color;
-    ctx.globalAlpha = q.opacity * .11;
+    ctx.globalAlpha = q.opacity * .095;
     ctx.beginPath();
-    ctx.arc(q.x, q.y, q.radius * 4.3, 0, Math.PI * 2);
+    ctx.arc(x, y, q.radius * 4.1, 0, Math.PI * 2);
     ctx.fill();
-    ctx.globalAlpha = q.opacity * .28;
+    ctx.globalAlpha = q.opacity * .24;
     ctx.beginPath();
-    ctx.arc(q.x, q.y, q.radius * 2.1, 0, Math.PI * 2);
+    ctx.arc(x, y, q.radius * 2.0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = q.opacity;
     ctx.beginPath();
-    ctx.arc(q.x, q.y, q.radius, 0, Math.PI * 2);
+    ctx.arc(x, y, q.radius, 0, Math.PI * 2);
     ctx.fill();
   }
   ctx.globalAlpha = 1;
