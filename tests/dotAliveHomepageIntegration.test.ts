@@ -74,10 +74,10 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect((preview.match(/<canvas\b/g) ?? [])).toHaveLength(1);
   });
 
-  it("keeps Explore, Infographic, adaptive lessons and Studio directly accessible", () => {
+  it("keeps Explore and Infographic modes, curated lessons and Studio accessible", () => {
     const src = source("components/DotAlivePreview.tsx");
     for (const route of [
-      'href="/explore"', 'href="/infographic"', 'href="/studio"',
+      'href="/studio"',
       "/explore?topic=sun-earth-motion",
       "/explore?topic=circuit-components",
       "/explore?experience=adaptive",
@@ -90,6 +90,41 @@ describe("DOT Alive C6 — reversible homepage integration", () => {
     expect(html).toContain('value="explore"');
     expect(html).toContain('value="infographic"');
     expect(html).toContain('role="status"');
+  });
+
+  it("removes redundant workspace links from Options in both shared homepage modes", () => {
+    const src = source("components/DotAlivePreview.tsx");
+    expect(src).not.toContain("Explore workspace");
+    expect(src).not.toContain("Infographic workspace");
+    expect(src).not.toContain(">Workspaces</p>");
+    expect(src).not.toContain('<Link href="/explore"');
+    expect(src).not.toContain('<Link href="/infographic"');
+    expect(src).toContain(">Samples</p>");
+    expect(src).toContain("samples.map((item)");
+    expect(src).toContain("Engine Lab");
+    expect(src).toContain("<DotLocalAccountMenu />");
+    expect(src).toContain("localAuthEnabled &&");
+    expect(src).toContain('aria-label="DOT Alive options"');
+    const home = render(createElement(DotAlivePreview, { mode: "home" }));
+    const preview = render(createElement(DotAlivePreview));
+    expect(home).toContain('data-dot-alive-mode="home"');
+    expect(preview).toContain('data-dot-alive-mode="preview"');
+    expect(home).toContain('aria-label="Options"');
+    expect(preview).toContain('aria-label="Options"');
+  });
+
+  it("preserves both learning destinations as actual internal pages", () => {
+    const explore = source("app/explore/page.tsx");
+    const infographic = source("app/infographic/page.tsx");
+    const ui = source("components/DotAlivePreview.tsx");
+    expect(explore).toContain("AkExplorePageSelector");
+    expect(explore).toContain("AkClassicExplore");
+    expect(infographic).toContain("AlInfographicPageSelector");
+    expect(infographic).toContain("StudentInfographic");
+    expect(ui).toContain('name="learning-view"');
+    expect(ui).toContain('value="explore"');
+    expect(ui).toContain('value="infographic"');
+    expect(ui).toContain("resolveStudentLearningPrompt(prompt, intent)");
   });
 
   it("preserves production preview isolation and disabled BYOK host setup", () => {
