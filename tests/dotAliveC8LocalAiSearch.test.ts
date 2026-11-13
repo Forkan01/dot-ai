@@ -83,7 +83,7 @@ describe("C8A local Gemini visual search boundary", () => {
   });
 
   it("rejects external or cross-port forwarding despite hostname normalization", async () => {
-    const attempts = [
+    const attempts: readonly Record<string, string>[] = [
       { host: "dot.example:3000" },
       { host: "127.0.0.1:4000" },
       { "x-forwarded-host": "dot.example:3000" },
