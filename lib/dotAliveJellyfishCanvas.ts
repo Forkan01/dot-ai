@@ -1,6 +1,7 @@
 import type { DotAlivePhase } from "./dotAliveBranding";
 import {
-  dotAliveJellyPose, type DotAliveJellyPart, type DotAliveJellyPlan,
+  dotAliveJellyMotionFrame, dotAliveJellyPoseFromFrame,
+  type DotAliveJellyPart, type DotAliveJellyPlan,
 } from "./dotAliveJellyfish";
 
 const COLOR: Record<DotAliveJellyPart, readonly [string,string]> = {
@@ -37,8 +38,11 @@ export function renderDotAliveJellyfish(
   ctx.save();
   for (const plan of jellyfish) {
     if (plan.points.length === 0) continue;
-    const first = dotAliveJellyPose(
-      plan.points[0], plan, schoolTimeMs, schoolDurationMs, motionEnergy,
+    const motionFrame = dotAliveJellyMotionFrame(
+      plan, schoolTimeMs, schoolDurationMs, motionEnergy,
+    );
+    const first = dotAliveJellyPoseFromFrame(
+      plan.points[0], plan, motionFrame,
     );
     if (first.opacity < 0.002) continue;
 
@@ -63,9 +67,7 @@ export function renderDotAliveJellyfish(
 
     for (let i = 0; i < plan.points.length; i++) {
       const point = plan.points[i];
-      const pose = dotAliveJellyPose(
-        point, plan, schoolTimeMs, schoolDurationMs, motionEnergy,
-      );
+      const pose = dotAliveJellyPoseFromFrame(point, plan, motionFrame);
       const color = COLOR[point.part][plan.id % 2];
       const radius = (mobile ? 1.02 : 1.30) * (
         point.part === "outline" ? 1.14 :
