@@ -40,19 +40,43 @@ function respond(status: number, value: Record<string, unknown>): Response {
   });
 }
 
+const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/**
+ * Next.js 16 can normalize a route Request URL to localhost while keeping
+ * the original 127.0.0.1 Host / X-Forwarded-Host. Verify all authorities are
+ * loopback *and on the same port*, instead of comparing hostname strings.
+ * External Host/forwarding aliases, userinfo and differing ports still fail.
+ */
+function loopbackAuthority(value: string | null, port: string): boolean {
+  if (!value || /[\s,/@\\]/.test(value)) return false;
+  try {
+    const parsed = new URL("http://" + value);
+    return LOOPBACK_HOSTS.has(parsed.hostname) &&
+      parsed.host === value &&
+      (parsed.port || "80") === port &&
+      !parsed.username && !parsed.password &&
+      parsed.pathname === "/" && !parsed.search && !parsed.hash;
+  } catch {
+    return false;
+  }
+}
+
 function localRequest(req: Request): boolean {
   let url: URL;
   try { url = new URL(req.url); } catch { return false; }
   if (url.protocol !== "http:" ||
-      !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) ||
+      !LOOPBACK_HOSTS.has(url.hostname) ||
       url.username || url.password ||
-      url.pathname !== "/api/ai/alive" || url.search) return false;
+      url.pathname !== "/api/ai/alive" || url.search || url.hash) return false;
+  const port = url.port || "80";
   const host = req.headers.get("host");
-  if (host !== null && host !== url.host) return false;
+  if (host !== null && !loopbackAuthority(host, port)) return false;
   const site = req.headers.get("sec-fetch-site");
   if (site !== null && site !== "same-origin" && site !== "none") return false;
   const forwardedHost = req.headers.get("x-forwarded-host");
-  if (forwardedHost !== null && forwardedHost !== url.host) return false;
+  if (forwardedHost !== null &&
+      !loopbackAuthority(forwardedHost, port)) return false;
   const forwardedProto = req.headers.get("x-forwarded-proto");
   if (forwardedProto !== null && forwardedProto !== "http") return false;
   return true;
@@ -120,7 +144,10 @@ export async function handleDotAliveAiHttp(
   if (!configured) {
     return respond(403, { error: "Local AI visual search is disabled or unconfigured" });
   }
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  // Compare browser Origin to its actual Host header. Next.js may rewrite
+  // request.url to localhost even when the browser used 127.0.0.1.
+  const actualHost = request.headers.get("host") ?? new URL(request.url).host;
+  if (request.headers.get("origin") !== "http://" + actualHost) {
     return respond(403, { error: "Same-origin request required" });
   }
   const mime = request.headers.get("content-type")
