@@ -55,7 +55,9 @@ function pathD(points:readonly Point[],closed:boolean):string {
  * It shares AG/AH/AI/AJ pure geometry and teaching data. It does not edit
  * existing lessons, inspect a vault, save scenes or dispatch provider calls.
  */
-export default function AkStudentAdaptiveExplore() {
+export default function AkStudentAdaptiveExplore({
+  embedded = false,
+}: { readonly embedded?: boolean } = {}) {
   const [recipeId,setRecipeId]=useState("learning-rocket");
   const [focus,setFocus]=useState(aiInitialFocus);
   const [deviceChoice,setDeviceChoice]=useState<DeviceChoice>("auto");
@@ -103,8 +105,10 @@ export default function AkStudentAdaptiveExplore() {
   return (
     <main aria-label="DOT adaptive Explore learning experience"
       className="ak-explore min-h-[100dvh] bg-[#07101e] text-white">
-      <StudentNavigation active="explore"/>
-      <div className="mx-auto max-w-7xl px-4 pb-10 pt-5 sm:px-6">
+      {!embedded && <StudentNavigation active="explore"/>}
+      <div className={embedded
+        ? "mx-auto max-w-7xl px-4 pb-10 pt-20 sm:px-6"
+        : "mx-auto max-w-7xl px-4 pb-10 pt-5 sm:px-6"}>
         <div className="mb-5 flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[.16em] text-cyan-300">
