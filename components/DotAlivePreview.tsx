@@ -105,9 +105,7 @@ export default function DotAlivePreview({
               {samples.map((item) => (
                 <Link key={item.href} href={item.href}
                   onClick={(event) => {
-                    // Adaptive DOT objects keep their existing opt-in route
-                    // until their own renderer is integrated in a later slice.
-                    if (item.href === "/explore?experience=adaptive") return;
+                    // Every curated menu sample opens inside this experience.
                     event.preventDefault();
                     setMenuOpen(false);
                     setStatus("");
