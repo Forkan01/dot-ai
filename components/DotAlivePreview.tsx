@@ -1,9 +1,14 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type JSX } from "react";
+import { useEffect, useRef, useState, type FormEvent, type JSX } from "react";
 import Link from "next/link";
 import DotAliveCanvas from "@/components/DotAliveCanvas";
 import DotAliveLearningSession from "@/components/DotAliveLearningSession";
+import DotAliveAiReviewSession from "@/components/DotAliveAiReviewSession";
+import {
+  isDotAliveLocalAiReady, requestDotAliveAiVisual,
+} from "@/lib/dotAliveAiSearchClient";
+import type { AmValidatedProposal } from "@/lib/safeVisualPlanning";
 import {
   dotAliveLessonFromRoute, type DotAliveLesson,
 } from "@/lib/dotAliveUnifiedLesson";
@@ -36,6 +41,13 @@ export default function DotAlivePreview({
   const [quiet, setQuiet] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [lesson, setLesson] = useState<DotAliveLesson | null>(null);
+  const [aiReady, setAiReady] = useState(false);
+  const [aiPending, setAiPending] = useState(false);
+  const aiPendingRef = useRef(false);
+  const [aiReview, setAiReview] = useState<{
+    readonly intent: StudentLearningIntent;
+    readonly proposal: AmValidatedProposal;
+  } | null>(null);
   const localAuthEnabled = useDotLocalAuthAvailability();
 
   useEffect(() => {
@@ -46,23 +58,68 @@ export default function DotAlivePreview({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, []);
 
-  const submit = (event: FormEvent<HTMLFormElement>) => {
+  // This lightweight GET checks only local availability, never generates or
+  // spends tokens. C8 POST remains independently protected by the server.
+  useEffect(() => {
+    const controller = new AbortController();
+    void isDotAliveLocalAiReady(controller.signal).then(enabled => {
+      if (!controller.signal.aborted) setAiReady(enabled);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (aiPendingRef.current) return;
     const route = resolveStudentLearningPrompt(prompt, intent);
     if (!route) {
-      setStatus(
-        prompt.trim().length === 0
-          ? "Enter a topic to begin. Try “How does Earth move?”"
-          : "Curated offline demo: Explore supports Sun/Earth and circuits; the guided Infographic supports Sun/Earth. Arbitrary AI generation isn't enabled yet.",
-      );
+      const topic = prompt.trim();
+      if (!topic) {
+        setStatus("Enter a topic to begin. Try “How does Earth move?”");
+        return;
+      }
+      if (!aiReady) {
+        setStatus("Curated offline demo: Explore supports Sun/Earth and circuits; the guided Infographic supports Sun/Earth. Arbitrary AI generation isn't enabled yet.");
+        return;
+      }
+      if (topic.length < 4 || topic.length > 120) {
+        setStatus("Local Gemini visual search accepts topics between 4 and 120 characters.");
+        return;
+      }
+      // A user submission is the only trigger for a potentially billed call.
+      // The server independently enforces loopback, origin and request quota.
+      aiPendingRef.current = true;
+      setAiPending(true);
+      setMenuOpen(false);
+      setStatus("Requesting one AI visual proposal. This may use API quota…");
+      try {
+        const proposal = await requestDotAliveAiVisual(topic, intent);
+        setStatus("");
+        setAiReview({ intent, proposal });
+      } catch (error) {
+        setStatus(error instanceof Error ? error.message : "AI request failed.");
+      } finally {
+        aiPendingRef.current = false;
+        setAiPending(false);
+      }
       return;
     }
-    // The allowlisted offline lesson now opens in the SAME React app view,
-    // not in a second user-facing workspace or a raw-query navigation.
+    // Curated offline lessons always retain their original fast path.
     setMenuOpen(false);
     setStatus("");
     setLesson(dotAliveLessonFromRoute(route));
   };
+
+  if (aiReview) {
+    return <DotAliveAiReviewSession
+      intent={aiReview.intent} proposal={aiReview.proposal}
+      onClose={() => {
+        setAiReview(null);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }} />;
+  }
 
   if (lesson) {
     return <DotAliveLearningSession lesson={lesson}
@@ -144,7 +201,7 @@ export default function DotAlivePreview({
         </p>
       </div>
 
-      <form onSubmit={submit} aria-label="Learn a concept with DOT"
+      <form onSubmit={submit} aria-label="Learn a concept with DOT" aria-busy={aiPending}
         className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 w-[calc(100%-2rem)] max-w-[760px] -translate-x-1/2 rounded-[28px] border border-cyan-200/45 bg-[#0b2443]/85 p-3 text-left shadow-[0_14px_80px_rgba(0,10,31,0.6)] ring-1 ring-cyan-300/10 backdrop-blur-xl sm:bottom-[8%] sm:p-5">
         <label htmlFor="dot-alive-prompt" className="sr-only">
           Ask DOT what you want to understand
@@ -179,11 +236,16 @@ export default function DotAlivePreview({
               ▥ Infographic
             </label>
           </fieldset>
-          <button type="submit" aria-label="Visualize selected learning topic"
+          <button type="submit" disabled={aiPending} aria-label="Visualize selected learning topic"
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-cyan-200/65 bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-xl font-bold text-white shadow-[0_0_20px_rgba(57,161,255,0.42)] transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300 sm:h-14 sm:w-14">
-            <span aria-hidden="true">➤</span>
+            <span aria-hidden="true">{aiPending ? "…" : "➤"}</span>
           </button>
         </div>
+        {aiReady && (
+          <p className="px-3 pt-1 text-[11px] text-cyan-100/80">
+            Local Gemini pilot ready · New topics can produce reviewable DOT visual proposals
+          </p>
+        )}
         <p aria-live="polite" role="status"
           className={"px-3 text-xs leading-5 text-amber-50 sm:text-sm " +
             (status ? "pt-2" : "sr-only")}>
