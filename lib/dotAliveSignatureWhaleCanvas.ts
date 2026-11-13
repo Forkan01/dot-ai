@@ -1,5 +1,5 @@
 import {
-  dotAliveWhalePose,
+  dotAliveWhaleMotionFrame, dotAliveWhalePoseFromFrame,
   type DotAliveWhalePlan,
   type DotAliveWhalePart,
 } from "./dotAliveSignatureWhale";
@@ -44,8 +44,11 @@ export function renderDotAliveSignatureWhale(
 ): void {
   if (!plan || reducedMotion || phase !== "school") return;
   if (plan.points.length === 0) return;
-  const first = dotAliveWhalePose(
-    plan.points[0], plan, elapsedMs, schoolDurationMs, motionEnergy,
+  const motionFrame = dotAliveWhaleMotionFrame(
+    plan, elapsedMs, schoolDurationMs, motionEnergy,
+  );
+  const first = dotAliveWhalePoseFromFrame(
+    plan.points[0], plan, motionFrame,
   );
   if (first.opacity <= 0.001) return;
   const mobile = viewportWidth < 640;
@@ -71,9 +74,7 @@ export function renderDotAliveSignatureWhale(
 
   for (let i = 0; i < plan.points.length; i++) {
     const point = plan.points[i];
-    const pose = dotAliveWhalePose(
-      point, plan, elapsedMs, schoolDurationMs, motionEnergy,
-    );
+    const pose = dotAliveWhalePoseFromFrame(point, plan, motionFrame);
     const part = point.part;
     const radius = mobile ? 0.89 : 1.21;
     const size = radius * (
