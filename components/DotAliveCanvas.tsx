@@ -8,7 +8,7 @@ import {
   DOT_ALIVE_TIMELINE, type AlivePoint, type AliveFish,
 } from "@/lib/dotAliveScene";
 import { dotAliveSwimOffset, dotAliveSwimEnvelope } from "@/lib/dotAliveFishMotion";
-import { dotAliveFishLightStyle, dotAliveFishAura } from "@/lib/dotAliveFishLighting";
+import { dotAliveFishLightStyle, dotAliveFishAura, type DotAliveFishLightStyle } from "@/lib/dotAliveFishLighting";
 import { dotAliveCruiseOffset } from "@/lib/dotAliveCruisePaths";
 import { createDotAliveWakePoints } from "@/lib/dotAliveFishWakes";
 import {
@@ -213,6 +213,7 @@ function drawParticleSchool(
   ctx: CanvasRenderingContext2D,
   dots: readonly Dot[], school: readonly AlivePoint[],
   fishes: readonly AliveFish[],
+  fishLighting: readonly DotAliveFishLightStyle[],
   width: number, height: number,
   brandTargets: readonly BrandPoint[] | null,
   elapsed: number, phase: DotAlivePhase, swimEnergy: number,
@@ -307,7 +308,7 @@ function drawParticleSchool(
     }
 
     const tagline = brandTargets?.[i]?.role === "tagline";
-    const style = dotAliveFishLightStyle(fish, fishes[fish.fish], i);
+    const style = fishLighting[i];
     const brandRadius = tagline ? (width < 640 ? 1.14 : 1.42)
       : (width < 640 ? 1.56 : 1.73);
     const fishRadius = dot.radius * style.radiusScale;
@@ -368,6 +369,7 @@ export default function DotAliveCanvas({
     let dots: Dot[] = [];
     let school: AlivePoint[] = [];
     let fishes: readonly AliveFish[] = [];
+    let fishLighting: readonly DotAliveFishLightStyle[] = [];
     let ambientDots: Dot[] = [];
     let ambientTargets: DotAliveAmbientPoint[] = [];
     let signatureWhale: DotAliveWhalePlan | null = null;
@@ -403,7 +405,7 @@ export default function DotAliveCanvas({
         ctx, ambientDots, ambientTargets, elapsed, phase, reduced,
       );
       drawParticleSchool(
-        ctx, dots, school, fishes, width, height, logo, elapsed, phase,
+        ctx, dots, school, fishes, fishLighting, width, height, logo, elapsed, phase,
         swimEnergy, lastPaintedSchoolPose,
       );
     };
@@ -465,6 +467,11 @@ export default function DotAliveCanvas({
 
       school = createDotAliveSchoolTargets(
         dotAliveParticleBudget(width, height), width, height,
+      );
+      // Fish position and anatomy lighting are immutable until reflow.
+      // Cache them once rather than recomputing for every DOT, every frame.
+      fishLighting = school.map((fish, i) =>
+        dotAliveFishLightStyle(fish, fishes[fish.fish], i),
       );
       lastPaintedSchoolPose = new Float64Array(school.length * 2);
       logo = createBrandTargets(width, height, school);
