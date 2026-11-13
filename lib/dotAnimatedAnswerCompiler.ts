@@ -139,9 +139,50 @@ export function compileDotAnimatedAnswer(
   // Compute the *actual* visible learning scene, not the entire 480x360
   // design area. This lets desktop focus on the subject instead of giving
   // most of the screen to unused padding while preserving every action.
+  const objectMotionExtents: DotAnswerPoint[] = [];
+  for (const action of plan.actions) {
+    if (action.kind !== "move" && action.kind !== "rotate") continue;
+    const moving = points.filter(point => point.objectId === action.fromId);
+    if (moving.length === 0) {
+      throw new RangeError("Mechanical action has no compiled DOT points");
+    }
+    if (action.kind === "move") {
+      // Include the translated *entire shape* along its Bezier movement,
+      // not only its anchor, so framing never crops a moving object.
+      for (const progress of [0, .25, .5, .75, 1]) {
+        const at = pointOnDotCurve(action.curve, progress);
+        const dx = at.x - action.curve[0].x;
+        const dy = at.y - action.curve[0].y;
+        for (const q of moving) {
+          const shifted = { x: q.x + dx, y: q.y + dy };
+          if (shifted.x < 0 || shifted.x > 480 ||
+              shifted.y < 0 || shifted.y > 360) {
+            throw new RangeError("Moving DOT object leaves bounded stage");
+          }
+          objectMotionExtents.push(shifted);
+        }
+      }
+    } else {
+      const pivot = plan.objects.find(obj => obj.id === action.fromId)!.anchor;
+      const radius = Math.max(...moving.map(q =>
+        Math.hypot(q.x - pivot.x, q.y - pivot.y)));
+      const extrema = [
+        { x: pivot.x - radius, y: pivot.y },
+        { x: pivot.x + radius, y: pivot.y },
+        { x: pivot.x, y: pivot.y - radius },
+        { x: pivot.x, y: pivot.y + radius },
+      ];
+      if (extrema.some(q => q.x < 0 || q.x > 480 ||
+          q.y < 0 || q.y > 360)) {
+        throw new RangeError("Rotating DOT object leaves bounded stage");
+      }
+      objectMotionExtents.push(...extrema);
+    }
+  }
   const all = [
     ...points,
     ...plan.actions.flatMap(action => action.curve),
+    ...objectMotionExtents,
   ];
   const bounds = {
     minX: Math.max(0, Math.min(...all.map(q => q.x)) - 9),
@@ -193,6 +234,9 @@ export function sampleDotAnimatedAnswerFrame(
   const arrivals: DotAnswerArrival[] = [];
   for (const action of active) {
     const elapsed = (elapsedMs - action.startMs) / action.durationMs;
+    // Mechanical actions move the actual DOT object, not a decorative
+    // train of unrelated particles. They still own a narration caption.
+    if (action.kind === "rotate") continue;
     // Arrival illumination makes the destination respond to a causal flow.
     // No particle teleportation or source-independent decorative flash.
     if (elapsed > .45) {
@@ -204,6 +248,7 @@ export function sampleDotAnimatedAnswerFrame(
         actionId: action.id,
       });
     }
+    if (action.kind === "move") continue;
     for (let i = 0; i < action.particleCount; i++) {
       // Short staggered train of directional dots, never random jitter.
       const t = elapsed * 1.7 - i / (action.particleCount * 0.9);
