@@ -10,6 +10,7 @@ import {
 } from "@/lib/dotAnimatedAnswerCompiler";
 import { dotAnswerParticleStyle } from "@/lib/dotAnimatedAnswerVisuals";
 import { renderDotAnimatedAnswer } from "@/lib/dotAnimatedAnswerPainter";
+import { resolveDotSignatureMood } from "@/lib/dotSignatureBackground";
 import type { DotAnimatedAnswerPlanV1 } from "@/lib/dotAnimatedAnswerTypes";
 
 export interface DotAnimatedAnswerSessionProps {
@@ -28,6 +29,7 @@ export default function DotAnimatedAnswerSession({
   plan, onClose,
 }: DotAnimatedAnswerSessionProps): JSX.Element {
   const scene = useMemo(() => compileDotAnimatedAnswer(plan), [plan]);
+  const signatureMood = useMemo(() => resolveDotSignatureMood(plan.question), [plan.question]);
   const styles = useMemo(
     () => scene.points.map(dotAnswerParticleStyle),
     [scene],
@@ -104,7 +106,7 @@ export default function DotAnimatedAnswerSession({
       const frame = sampleDotAnimatedAnswerFrame(scene, ms);
       renderDotAnimatedAnswer(
         ctx, scene, dots, styles, frame,
-        width, height, motionClockMs, reduced,
+        width, height, motionClockMs, reduced, signatureMood,
       );
       if (frame.caption !== lastCaption) {
         lastCaption = frame.caption;
@@ -152,19 +154,19 @@ export default function DotAnimatedAnswerSession({
       resizeObserver.disconnect();
       document.removeEventListener("visibilitychange", visibility);
     };
-  }, [scene, styles, replayKey, reducedMotion, stillStep]);
+  }, [scene, styles, signatureMood, replayKey, reducedMotion, stillStep]);
 
   return (
     <main aria-label="DOT animated answer"
       data-dot-animated-answer={plan.id}
-      className="relative h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#031021] text-white">
+      className="relative h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#02050c] text-white">
       <canvas ref={canvasRef}
         aria-label={"DOT particle animation of " + plan.question}
         role="img"
         className="absolute inset-0 block h-full w-full"
       />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#031021]/85 to-transparent"/>
-      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#031021]/85 to-transparent"/>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-[#02050c]/80 to-transparent"/>
+      <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#02050c]/80 to-transparent"/>
 
       <header className="pointer-events-none absolute inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-10 flex items-start justify-between gap-3 px-4 sm:px-8">
         <button type="button" onClick={onClose}
