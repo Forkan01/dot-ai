@@ -13,7 +13,8 @@ export type DotAnswerObjectKind =
   | "organism" | "source" | "material" | "product" | "environment";
 export type DotAnswerObjectMotion = "still" | "sway" | "glow";
 export type DotAnswerPathRole = "contour" | "structure" | "detail";
-export type DotAnswerActionKind = "flow" | "release" | "pulse" | "transform";
+export type DotAnswerActionKind =
+  | "flow" | "release" | "pulse" | "transform" | "move" | "rotate";
 
 export interface DotAnswerPath {
   readonly id: string;
@@ -66,7 +67,7 @@ const KINDS: readonly DotAnswerObjectKind[] = [
 const MOTIONS: readonly DotAnswerObjectMotion[] = ["still", "sway", "glow"];
 const ROLES: readonly DotAnswerPathRole[] = ["contour", "structure", "detail"];
 const ACTIONS: readonly DotAnswerActionKind[] = [
-  "flow", "release", "pulse", "transform",
+  "flow", "release", "pulse", "transform", "move", "rotate",
 ];
 
 function record(raw: unknown, required: readonly string[]): Record<string, unknown> {
@@ -210,8 +211,11 @@ export function validateDotAnimatedAnswerPlan(
     }
     seenActions.add(actionId);
     const kind = oneOf(a.kind, ACTIONS);
-    if (fromId === toId && kind !== "pulse") {
-      throw new RangeError("DOT flow and release need different semantic objects");
+    if (fromId === toId && kind !== "pulse" && kind !== "rotate") {
+      throw new RangeError("DOT directed action needs different objects");
+    }
+    if (kind === "rotate" && fromId !== toId) {
+      throw new RangeError("DOT rotation must reference the same object");
     }
     const startMs = finite(a.startMs, 0, durationMs);
     const actionMs = finite(a.durationMs, 500, 6000);
