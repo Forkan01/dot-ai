@@ -141,7 +141,7 @@ describe("DOT Alive C8C — organic living scene visual quality", () => {
     expect(canvas).toContain("renderDotAnimatedAnswer(");
     expect(painter).toContain("layoutDotAnimatedStage(");
     expect(painter).toContain("dotAnswerOrganicOffset(");
-    expect(painter).toContain("dotAnswerProductFormation(");
+    expect(painter).toContain("sampleDotProductPose(");
     expect(painter).toContain("frame.arrivals");
     expect(painter).toContain("renderDotSignatureBackground(ctx, width, height, stage, mood)");
     expect(painter).not.toContain("ctx.fillRect(0, 0, 480, 360)");
