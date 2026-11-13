@@ -2,6 +2,7 @@ import {
   buildAmPlannerRequest, parseAmVisualPlanJson,
   type AmVisualPlanV1,
 } from "@/lib/safeVisualPlanning";
+import { DOT_ALIVE_GEMINI_VISUAL_SCHEMA } from "@/lib/dotAliveGeminiVisualSchema";
 
 /**
  * C8A server-only Gemini adapter. Returns a strictly validated, detached DOT
@@ -102,13 +103,22 @@ export async function generateDotAliveGeminiVisualPlan(
   }
 
   const payload = {
-    systemInstruction: { parts: [{ text: request.systemInstruction }] },
+    systemInstruction: { parts: [{
+      text: request.systemInstruction + "\n" +
+        "Keep the proposed scene compact: 2 to 4 distinct parts; 1 to 3 paths " +
+        "per part; exactly one learning step per part. IDs must be unique " +
+        "lowercase kebab-case; colors must be literal six-digit hex RGB. " +
+        "Use the required JSON schema exactly: omit optional fields; " +
+        "never add unsupported properties, and avoid real-world claims " +
+        "that cannot be shown by your schematic paths.",
+    }] },
     contents: [{
       role: "user",
       parts: [{ text: request.userMessage }],
     }],
     generationConfig: {
       responseMimeType: "application/json",
+      responseJsonSchema: DOT_ALIVE_GEMINI_VISUAL_SCHEMA,
       temperature: 0.2,
       maxOutputTokens: 8192,
     },
