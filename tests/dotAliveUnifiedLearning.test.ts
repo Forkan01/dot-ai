@@ -140,6 +140,11 @@ describe("DOT Alive C7 — unified offline learning journey", () => {
     const shell = source("components/DotAliveLearningSession.tsx");
     expect(adaptive).toContain("embedded = false");
     expect(adaptive).toContain('{!embedded && <StudentNavigation active="explore"/>}');
+    // Embedded adaptive lessons must not offer a second, route-based exit.
+    // The shell owns return-to-aquarium navigation; standalone stays intact.
+    expect(adaptive).toMatch(/\{!embedded && \(\s*<Link href="\/explore"/);
+    expect(adaptive).toContain("Use Aquarium to return to the main learning canvas.");
+    expect(adaptive).toContain("Classic Explore lessons");
     expect(adaptive).toContain("AH_SEMANTIC_RECIPE_CATALOG");
     expect(adaptive).toContain("prepareAiFidelityBundle");
     expect(shell).toContain('<AdaptiveLesson embedded />');
