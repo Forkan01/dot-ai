@@ -51,7 +51,8 @@ export async function requestDotAliveAiVisual(
     try {
       const body: unknown = await response.json();
       const allowed = [
-        "provider-400", "provider-401", "provider-403", "provider-404",
+        "provider-400", "provider-schema-400", "provider-request-400",
+        "provider-401", "provider-403", "provider-404",
         "provider-429", "provider-5xx", "provider-other",
         "network-or-timeout", "response-oversize", "response-invalid",
         "response-incomplete", "dot-plan-rejected",
