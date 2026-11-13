@@ -5,7 +5,13 @@ import {
   type DotAnswerPoint,
 } from "@/lib/dotAnimatedAnswerTypes";
 
-const p = (x: number, y: number): DotAnswerPoint => ({ x, y });
+// Preserve curved silhouettes at 0.01 canvas-unit precision while keeping
+// the authored plan well under the 32 KB untrusted JSON wire limit.
+// Fine-grained DOT sampling happens later in the deterministic compiler.
+const p = (x: number, y: number): DotAnswerPoint => ({
+  x: Math.round(x * 100) / 100,
+  y: Math.round(y * 100) / 100,
+});
 
 function cubic(
   a: DotAnswerPoint, b: DotAnswerPoint,
