@@ -8,11 +8,11 @@ import type {
  */
 export interface DotAliveLesson {
   readonly intent: StudentLearningIntent;
-  readonly topic: "sun-earth-motion" | "circuit-components";
+  readonly topic: "sun-earth-motion" | "circuit-components" | "adaptive-dot-objects";
 }
 
 export function dotAliveLessonFromRoute(
-  path: StudentLearningPath,
+  path: StudentLearningPath | "/explore?experience=adaptive",
 ): DotAliveLesson {
   switch (path) {
     case "/explore?topic=sun-earth-motion":
@@ -21,6 +21,8 @@ export function dotAliveLessonFromRoute(
       return { intent: "explore", topic: "circuit-components" };
     case "/infographic?topic=sun-earth-motion":
       return { intent: "infographic", topic: "sun-earth-motion" };
+    case "/explore?experience=adaptive":
+      return { intent: "explore", topic: "adaptive-dot-objects" };
   }
   // Runtime safety when an unchecked caller tries to pass an unknown path.
   throw new RangeError("Unsupported DOT Alive offline lesson");
@@ -40,5 +42,7 @@ export function dotAliveAlternativeLesson(
 export function dotAliveLessonTitle(lesson: DotAliveLesson): string {
   return lesson.topic === "circuit-components"
     ? "Circuit components"
-    : "Sun and Earth motion";
+    : lesson.topic === "adaptive-dot-objects"
+      ? "Adaptive DOT objects"
+      : "Sun and Earth motion";
 }
