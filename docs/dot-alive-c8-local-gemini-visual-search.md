@@ -108,6 +108,47 @@ provider raw bodies, user prompts, secret prefixes or keys.
 is enough for the next debugging step. Tests use synthetic upstream responses
 and do not generate content.
 
+## Compact structured-output upgrade after model access verified
+
+The user verified that the exact configured model and key return
+DOT_ALIVE_MODEL_CHECK status=model-ready with generateContentSupported=true.
+This confirms read-only model metadata access, not that the earlier failed
+generation succeeded. The original C8 request asked Gemini for
+responseMimeType=application/json but had no schema guiding its JSON fields.
+
+This patch adds generationConfig.responseJsonSchema with a compact subset of
+Gemini-supported JSON Schema:
+- exact plan, recipe and teaching-step field names;
+- 2-4 semantic parts with 1-3 safe geometry paths each;
+- polyline/ellipse/bezier geometry, bounded coordinate values, and fixed
+  viewport 480x360;
+- no unknown fields in the provider schema, matching the existing strict AM
+  parser's exact-field policy;
+- smaller request instructions emphasizing matching part IDs and step count.
+
+The schema guides generation but does NOT make a plan trustworthy, ensure
+scientific accuracy, validate physical relationships or auto-render it.
+All AM/AH/AJ structural and point-budget checks remain mandatory; the
+proposal is only rendered after the user explicitly selects temporary preview.
+
+The provider might still return HTTP 400 for some unsupported schema/model
+combinations, produce truncated output, or fail strict AM semantic checks.
+Redacted failure codes introduced earlier are retained for precise next-step
+triage. No real generation has been attempted by this patch, and there
+are no automatic retries.
+
+Verify this patch BEFORE authorizing another paid trial:
+
+    git pull --ff-only
+    npx vitest run tests/dotAliveC8LocalAiSearch.test.ts tests/dotAliveC8Diagnostics.test.ts
+    npx tsc --noEmit
+    npm run lint
+    npm run build
+
+Only after those checks and explicit user decision may the local homepage
+submit a single new topic again. On failure, report the fixed error category
+in parentheses rather than retrying. Never paste the key or raw provider body.
+
 ## Safety boundaries
 
 - Node local-development only; exact loopback URL, same-origin POST, host/forwarded header checks, JSON-only and 2 KiB bounded request body.
