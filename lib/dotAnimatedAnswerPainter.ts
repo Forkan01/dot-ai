@@ -7,6 +7,10 @@ import {
   layoutDotAnimatedStage, dotAnswerOrganicOffset,
   type DotAnswerParticleStyle,
 } from "@/lib/dotAnimatedAnswerVisuals";
+import {
+  renderDotSignatureBackground,
+  type DotSignatureMood,
+} from "@/lib/dotSignatureBackground";
 
 /**
  * C8C: full-bleed organic DOT scene, no rectangular 480x360 backdrop.
@@ -22,71 +26,20 @@ export function renderDotAnimatedAnswer(
   width: number, height: number,
   motionClockMs: number,
   reduced: boolean,
+  mood: DotSignatureMood,
 ): void {
   if (dots.length !== scene.points.length ||
       styles.length !== dots.length) {
     throw new RangeError("DOT renderer requires one style and dot per target");
   }
-  // The full canvas always shares one atmospheric field; letterboxing and
-  // independently painted rectangular stage backgrounds are forbidden.
-  ctx.globalAlpha = 1;
-  const night = ctx.createLinearGradient(0, 0, 0, height);
-  night.addColorStop(0, "#031021");
-  night.addColorStop(.38, "#082337");
-  night.addColorStop(.72, "#06202d");
-  night.addColorStop(1, "#03101e");
-  ctx.fillStyle = night;
-  ctx.fillRect(0, 0, width, height);
-
+  // DOT Signature Background: near-black, category tinted and truly
+  // edge-to-edge. No soil/sun gradients are clipped to the 480x360 stage.
   const stage = layoutDotAnimatedStage(width, height);
-  const centerX = stage.x + 260 * stage.scale;
-  const centerY = stage.y + 177 * stage.scale;
-  const environment = ctx.createRadialGradient(
-    centerX, centerY, 5,
-    centerX, centerY, Math.max(250, 345 * stage.scale),
-  );
-  environment.addColorStop(0, "rgba(15,71,73,.22)");
-  environment.addColorStop(.53, "rgba(12,60,68,.075)");
-  environment.addColorStop(1, "rgba(12,60,68,0)");
-  ctx.fillStyle = environment;
-  ctx.fillRect(0, 0, width, height);
-
-  // Slow, sparse ambient lights have no causally meaningful movement.
-  // They remain far behind the plant and never hide its contours.
-  if (!reduced) {
-    for (let i = 0; i < 27; i++) {
-      const a = (i + 1) * 2.3999632297;
-      const x = width * (.5 + .47 * Math.cos(a));
-      const y = height * (.49 + .37 * Math.sin(a * 1.31));
-      const twinkle = .055 + .045 * Math.sin(motionClockMs / 2600 + i * .73);
-      ctx.globalAlpha = twinkle;
-      ctx.fillStyle = "#8bcfda";
-      ctx.beginPath();
-      ctx.arc(x, y, i % 6 === 0 ? 1.25 : .68, 0, Math.PI * 2);
-      ctx.fill();
-    }
-  }
-  ctx.globalAlpha = 1;
+  renderDotSignatureBackground(ctx, width, height, stage, mood);
 
   ctx.save();
   ctx.translate(stage.x, stage.y);
   ctx.scale(stage.scale, stage.scale);
-
-  const soilHaze = ctx.createRadialGradient(
-    261, 317, 12, 261, 317, 244,
-  );
-  soilHaze.addColorStop(0, "rgba(105,117,70,.17)");
-  soilHaze.addColorStop(.34, "rgba(79,97,68,.06)");
-  soilHaze.addColorStop(1, "rgba(79,97,68,0)");
-  ctx.fillStyle = soilHaze;
-  ctx.fillRect(0, 0, 480, 360);
-
-  const solarAura = ctx.createRadialGradient(89, 77, 6, 89, 77, 115);
-  solarAura.addColorStop(0, "rgba(255,210,121,.24)");
-  solarAura.addColorStop(.35, "rgba(253,175,80,.075)");
-  solarAura.addColorStop(1, "rgba(253,175,80,0)");
-  ctx.fillStyle = solarAura;
-  ctx.fillRect(0, 0, 480, 360);
 
   // Reaction arrival shines at the named destination. This is the visual
   // cause/effect link missing from C8B's traveling particle trains.
