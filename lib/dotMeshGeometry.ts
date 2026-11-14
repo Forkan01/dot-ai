@@ -172,7 +172,7 @@ function annulus(centerInput: DotVec2, outerInput: number, innerInput: number, c
 }
 function rectangle(centerInput: DotVec2, width: number, height: number, angle: number): DotIndexedMesh2D {
   const c = point(centerInput);
-  range(width, "rectangle width", 1, 220);
+  range(width, "rectangle width", 1, 280);
   range(height, "rectangle height", 1, 220);
   range(angle, "rectangle angle", -360, 360);
   const cos = Math.cos(angle * Math.PI / 180);
