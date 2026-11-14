@@ -75,7 +75,7 @@ export default function DotMeshG5Session({onClose}:{
       );
       setDemo({...compiled,recipe,envelope});
       setGenerated(true);
-      setNotice("Gemini proposed this geometry; DOT compiled and validated it. Visual/scientific review is still required.");
+      setNotice("Gemini generated a geometry recipe only. DOT validated the mesh, but Gemini did not create an explanatory animation. See the separate G5.1 offline animation sample.");
       pausedRef.current=false;setPaused(false);setReplayKey(x=>x+1);
     }catch(e){
       setNotice(e instanceof Error?e.message:
