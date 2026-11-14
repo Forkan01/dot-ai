@@ -158,6 +158,9 @@ describe("DOT Engine G1 — genuine geometry mesh and particle duality",()=>{
     const contactRight=dotMeshBrakePose("right-pad",6150);
     expect(initialLeft.dx).toBe(0);
     expect(initialRight.dx).toBe(0);
+    // Strict equality must distinguish a canonical resting +0 from -0.
+    expect(Object.is(initialRight.dx,-0)).toBe(false);
+    expect(dotMeshBrakePose("right-pad",11000).dx).toBe(0);
     expect(contactLeft.dx).toBeCloseTo(15,7);
     expect(contactRight.dx).toBeCloseTo(-15,7);
     // Actual CAD-like contact check: left pad's right edge is ~1 unit
