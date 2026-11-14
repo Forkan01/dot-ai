@@ -188,6 +188,9 @@ describe("DOT Alive C8D1 — recognizability before rendering", () => {
     expect(isBicycleBrakeQuestion("How do bicycle brakes work?")).toBe(true);
     expect(isBicycleBrakeQuestion("How does photosynthesis work?")).toBe(false);
     expect(isBicycleBrakeQuestion("How do disk drives work?")).toBe(false);
+    expect(() => assertGeneratedVisualQuality({
+      ...demo, question: "How do bicycle hydraulic disc brakes work?",
+    })).toThrow("lacks a verified DOT template");
     expect(isBicycleBrakeQuestion("What is the water cycle?")).toBe(false);
     expect(brakePartOf({
       id: "molecule", label: "Water molecule", kind: "material",
