@@ -26,6 +26,8 @@ export type DotMeshPrimitive2D =
   | { readonly type: "rectangle"; readonly center: DotVec2; readonly width: number; readonly height: number; readonly angle?: number }
   | { readonly type: "capsule"; readonly from: DotVec2; readonly to: DotVec2; readonly thickness: number; readonly segments?: number }
   | { readonly type: "bezier-ribbon"; readonly points: readonly [DotVec2,DotVec2,DotVec2,DotVec2]; readonly thickness: number; readonly segments?: number }
+  | { readonly type: "gear-ring"; readonly center: DotVec2; readonly teeth: number; readonly module: number; readonly boreRadius: number; readonly phase?: number }
+  | { readonly type: "arc-ribbon"; readonly center: DotVec2; readonly radius: number; readonly thickness: number; readonly startAngle: number; readonly sweepAngle: number; readonly segments?: number }
   | { readonly type: "polygon"; readonly points: readonly DotVec2[] };
 
 const EPS = 1e-7;
@@ -278,6 +280,91 @@ export function dotBezierRibbonMesh2D(
   return mesh;
 }
 
+/**
+ * G4 parametric schematic spur gear with a genuine center bore and exact
+ * integer tooth count. The six-sample tooth profile is trapezoidal, NOT
+ * an involute, and is not intended for manufacturing gear contact.
+ */
+export function dotGearRingMesh2D(
+  centerInput:DotVec2, teeth:number, module:number,
+  boreRadius:number, phase=0,
+): DotIndexedMesh2D {
+  const center=point(centerInput);
+  if(!Number.isSafeInteger(teeth)||teeth<8||teeth>36){
+    throw new RangeError("DOT gear teeth must be an integer in 8..36");
+  }
+  range(module,"gear module",1,4.5);
+  range(phase,"gear phase",-Math.PI,Math.PI);
+  const pitchRadius=module*teeth/2;
+  const rootRadius=pitchRadius-1.25*module;
+  const tipRadius=pitchRadius+module;
+  range(boreRadius,"gear bore",1,rootRadius-module);
+  if(tipRadius>145)throw new RangeError("DOT gear exceeds radius budget");
+  const outer:DotVec2[]=[];
+  const inner:DotVec2[]=[];
+  // Each tooth: root -> flank -> tip -> tip -> flank -> root.
+  const profile=[rootRadius,pitchRadius,tipRadius,tipRadius,pitchRadius,rootRadius];
+  for(let i=0;i<teeth;i++){
+    for(let k=0;k<profile.length;k++){
+      const theta=phase+2*Math.PI*(i+k/profile.length)/teeth;
+      const r=profile[k];
+      outer.push({x:center.x+r*Math.cos(theta),
+                  y:center.y+r*Math.sin(theta)});
+      inner.push({x:center.x+boreRadius*Math.cos(theta),
+                  y:center.y+boreRadius*Math.sin(theta)});
+    }
+  }
+  const vertices:DotVec2[]=[];
+  for(let i=0;i<outer.length;i++)vertices.push(outer[i],inner[i]);
+  const indices:number[]=[];
+  for(let i=0;i<outer.length;i++){
+    const a=2*i,b=2*((i+1)%outer.length);
+    indices.push(a,b,a+1,a+1,b,b+1);
+  }
+  const mesh={vertices,indices,contours:[outer,inner]};
+  dotValidateMesh2D(mesh);
+  return mesh;
+}
+
+/**
+ * Real indexed annular arc (used for cable around a pulley and curved
+ * structural sectors). An incomplete arc is NOT a filled circular disk.
+ */
+export function dotArcRibbonMesh2D(
+  centerInput:DotVec2, radius:number, thickness:number,
+  startAngle:number, sweepAngle:number, count=32,
+):DotIndexedMesh2D{
+  const center=point(centerInput);
+  range(radius,"arc radius",2,145);
+  range(thickness,"arc thickness",.5,28);
+  if(radius-thickness/2<=.25)throw new RangeError("DOT arc inner radius invalid");
+  range(startAngle,"arc start angle",-Math.PI*2,Math.PI*2);
+  range(sweepAngle,"arc sweep",.02,Math.PI*2-.001);
+  const n=segments(count,32);
+  const inside:DotVec2[]=[],outside:DotVec2[]=[];
+  const vertices:DotVec2[]=[];
+  const indices:number[]=[];
+  for(let i=0;i<=n;i++){
+    const a=startAngle+sweepAngle*i/n;
+    const cosine=Math.cos(a),sine=Math.sin(a);
+    const out={x:center.x+(radius+thickness/2)*cosine,
+               y:center.y+(radius+thickness/2)*sine};
+    const inner={x:center.x+(radius-thickness/2)*cosine,
+                 y:center.y+(radius-thickness/2)*sine};
+    outside.push(out);inside.push(inner);vertices.push(out,inner);
+    if(i<n){
+      const k=i*2;
+      indices.push(k,k+2,k+1,k+1,k+2,k+3);
+    }
+  }
+  const mesh={
+    vertices,indices,
+    contours:[[...outside,...inside.reverse()]],
+  };
+  dotValidateMesh2D(mesh);
+  return mesh;
+}
+
 export function dotCreateMesh2D(shape: DotMeshPrimitive2D): DotIndexedMesh2D {
   switch(shape.type) {
     case "disk": return disk(shape.center, shape.radius, segments(shape.segments, 48));
@@ -285,6 +372,8 @@ export function dotCreateMesh2D(shape: DotMeshPrimitive2D): DotIndexedMesh2D {
     case "rectangle": return rectangle(shape.center, shape.width, shape.height, shape.angle ?? 0);
     case "capsule": return capsule(shape.from, shape.to, shape.thickness, segments(shape.segments, 32));
     case "bezier-ribbon": return dotBezierRibbonMesh2D(shape.points,shape.thickness,segments(shape.segments,48));
+    case "gear-ring": return dotGearRingMesh2D(shape.center,shape.teeth,shape.module,shape.boreRadius,shape.phase??0);
+    case "arc-ribbon": return dotArcRibbonMesh2D(shape.center,shape.radius,shape.thickness,shape.startAngle,shape.sweepAngle,segments(shape.segments,32));
     case "polygon": return dotTriangulatePolygon(shape.points);
   }
 }
