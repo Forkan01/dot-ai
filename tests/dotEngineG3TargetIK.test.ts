@@ -184,6 +184,21 @@ describe("DOT Mesh G3 — target IK and collision-safe admissions",()=>{
     }
   });
 
+  it("rejects unknown mesh collision references before invoking the pose callback",()=>{
+    const {assembly}=fixture();
+    const pose=vi.fn(()=>({dx:0,dy:0,rotation:0}));
+    expect(()=>detectDotMeshCollisions(
+      assembly.scene,pose,0,
+      [{movingId:"unknown-part",obstacleId:"safety-guard"}],
+    )).toThrow("unknown object");
+    expect(pose).not.toHaveBeenCalled();
+    expect(()=>detectDotMeshCollisions(
+      assembly.scene,pose,0,
+      [{movingId:"gripper",obstacleId:"unknown-obstacle"}],
+    )).toThrow("unknown object");
+    expect(pose).not.toHaveBeenCalled();
+  });
+
   it("uses the G2 compiled mesh renderer without adding particle effects",()=>{
     const {assembly,initial}=fixture();
     const fill=vi.fn(),arc=vi.fn();
