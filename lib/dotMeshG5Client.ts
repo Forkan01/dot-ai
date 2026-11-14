@@ -5,19 +5,42 @@ import {
 import type {DotMeshRecipeV1} from "@/lib/dotMeshG4Recipes";
 
 const ENDPOINT="/api/ai/mesh/generate";
-export async function dotMeshG5Ready(
+export interface DotMeshG5Readiness {
+  readonly enabled:boolean;
+  /** Read-only server configuration, NOT verified provider availability. */
+  readonly configuredModel:string|null;
+}
+/** Local GET: zero Gemini requests and no credentials returned. */
+export async function dotMeshG5Readiness(
   fetchImpl:typeof fetch=fetch,
-):Promise<boolean>{
+):Promise<DotMeshG5Readiness>{
+  const unavailable:DotMeshG5Readiness={
+    enabled:false,configuredModel:null,
+  };
   try{
     const response=await fetchImpl(ENDPOINT,{
       method:"GET",credentials:"same-origin",cache:"no-store",
     });
-    if(!response.ok)return false;
+    if(!response.ok)return unavailable;
     const data:unknown=await response.json();
-    return !!data&&typeof data==="object"&&
-      "enabled" in data&&data.enabled===true&&
-      "mode" in data&&data.mode==="dot-mesh-recipe";
-  }catch{return false;}
+    if(!data||typeof data!=="object"||
+       !("mode" in data)||data.mode!=="dot-mesh-recipe"){
+      return unavailable;
+    }
+    const configuredModel="configuredModel" in data&&
+      typeof data.configuredModel==="string"&&
+      /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(data.configuredModel)
+      ?data.configuredModel:null;
+    return {
+      enabled:"enabled" in data&&data.enabled===true,
+      configuredModel,
+    };
+  }catch{return unavailable;}
+}
+export async function dotMeshG5Ready(
+  fetchImpl:typeof fetch=fetch,
+):Promise<boolean>{
+  return (await dotMeshG5Readiness(fetchImpl)).enabled;
 }
 /**
  * This is the only G5 client function that may dispatch a billable request.
