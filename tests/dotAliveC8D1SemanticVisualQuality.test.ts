@@ -23,6 +23,13 @@ const source = (file: string) =>
 
 describe("DOT Alive C8D1 — recognizability before rendering", () => {
   it("compiles a complete, recognizably linked mechanical rim-brake reference", () => {
+    // Contract guard: the previous 7300ms wheel action broke every
+    // homepage import and prerender because actions must be <= 6000ms.
+    for (const action of demo.actions) {
+      expect(action.durationMs).toBeLessThanOrEqual(6000);
+      expect(action.startMs + action.durationMs)
+        .toBeLessThanOrEqual(demo.durationMs);
+    }
     expect(validateDotAnimatedAnswerPlan(demo)).toEqual(demo);
     expect(demo.objects).toHaveLength(6);
     const names = demo.objects.map(o => o.label);
