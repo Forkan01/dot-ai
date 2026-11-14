@@ -193,6 +193,9 @@ export function validateDotHybridPlan(raw: unknown): DotHybridPlanV1 {
             id(t.sourceId) === id(t.targetId)) {
           throw new RangeError("Cable needs distinct semantic endpoints");
         }
+        if (scale !== 1) {
+          throw new RangeError("Connected cable cannot scale away from endpoints");
+        }
       } else if (t.sourceId !== null || t.targetId !== null) {
         throw new RangeError("Only connectors accept named endpoints");
       }
