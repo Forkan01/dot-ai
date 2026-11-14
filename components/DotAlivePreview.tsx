@@ -9,6 +9,8 @@ import DotHybridMeshSession from "@/components/DotHybridMeshSession";
 import { buildDotMeshBrakeScene } from "@/lib/dotMeshBrakeDemo";
 import type { DotHybridMeshScene } from "@/lib/dotHybridMeshScene";
 import DotMeshG2Session from "@/components/DotMeshG2Session";
+import DotMeshG3Session from "@/components/DotMeshG3Session";
+import { buildDotMeshG3RobotDemo, type DotMeshG3Demo } from "@/lib/dotMeshG3TargetDemo";
 import { buildDotMeshG2RobotDemo, type DotMeshG2RobotDemo } from "@/lib/dotMeshG2RobotDemo";
 import {
   resolveOfflineDotAnimatedAnswer,
@@ -56,6 +58,7 @@ export default function DotAlivePreview({
   const [answerOrigin, setAnswerOrigin] = useState<"offline" | "gemini">("offline");
   const [meshDemo, setMeshDemo] = useState<DotHybridMeshScene | null>(null);
   const [meshG2Demo, setMeshG2Demo] = useState<DotMeshG2RobotDemo | null>(null);
+  const [meshG3Demo, setMeshG3Demo] = useState<DotMeshG3Demo | null>(null);
   const [animationAiStatus, setAnimationAiStatus] =
     useState<"checking" | "ready" | "disabled">("checking");
   const [animationPending, setAnimationPending] = useState(false);
@@ -136,6 +139,16 @@ export default function DotAlivePreview({
       setAnimationPending(false);
     }
   };
+
+  if (meshG3Demo) {
+    return <DotMeshG3Session demo={meshG3Demo}
+      onClose={() => {
+        setMeshG3Demo(null);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }} />;
+  }
 
   if (meshG2Demo) {
     return <DotMeshG2Session demo={meshG2Demo}
@@ -254,6 +267,19 @@ export default function DotAlivePreview({
                 }}
                 className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 G2 articulated robot · Offline mesh engine
+              </button>
+              <button type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStatus("");
+                  try {
+                    setMeshG3Demo(buildDotMeshG3RobotDemo());
+                  } catch {
+                    setStatus("G3 target mechanics did not pass offline mesh validation.");
+                  }
+                }}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                G3 target-driven robot · Offline mesh IK
               </button>
               {localAuthEnabled && (
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
