@@ -123,7 +123,10 @@ export function compileDotAnimatedAnswer(
           radius: path.role === "detail" ? 1.0 : 1.6,
         });
       }
-      if (path.role === "contour" && path.closed) {
+      if (path.role === "contour" && path.closed &&
+          path.id !== "tire-outline" && path.id !== "rim-outline") {
+        // A wheel is a hollow rim, NOT a solid disk. Preserve open space
+        // between its spokes while allowing ordinary closed shapes to fill.
         points.push(...fillContour(
           path.points, object.color, object.id, object.motion,
         ));
