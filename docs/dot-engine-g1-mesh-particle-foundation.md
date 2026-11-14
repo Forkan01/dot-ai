@@ -104,6 +104,37 @@ File: tests/dotEngineG1MeshParticle.test.ts
   sharing the same object poses and preserving pause-mode toggles.
 - No GitHub Actions, real provider calls, AI training or billing is needed.
 
+## G1 efficient verification — fast everyday workflow
+
+The first Windows run found 4173 passing tests and exactly ONE G1 test
+failure from JavaScript signed zero: the resting right pad returned -0
+instead of +0. TypeScript, lint and Next.js production build passed.
+This is corrected in the right-pad pose, with a strict regression check.
+
+**Do not rerun all ~267 suites for every small G1 geometry change.**
+Keep every historical test in the repository; we cannot label them
+"unused" just because the current G1 milestone doesn't modify them.
+
+Developer loop for a change affecting only the mesh kernel or demo:
+
+    npm run test:g1
+    npx tsc --noEmit
+
+When changing the shared DOT renderer, scene composition, UI or motion:
+
+    npm run test:dot:regression
+    npx tsc --noEmit
+    npm run lint
+
+For a milestone, before merging/deploying or after broad refactors:
+
+    npm run build
+    npx vitest run
+
+These two npm scripts only SELECT existing tests; they do not remove,
+disable or modify other tests. The full Vitest suite on the provided
+Windows log took around 106 seconds. Targeted G1 took under one second.
+
 ## Windows verification — not run yet
 
 Stop the local server, then:
