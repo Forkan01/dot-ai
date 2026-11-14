@@ -40,6 +40,7 @@ export default function DotHybridMeshSession({
   const [paused,setPaused]=useState(false);
   const [mode,setMode]=useState<DotHybridRenderMode>("hybrid");
   const modeRef=useRef<DotHybridRenderMode>("hybrid");
+  const repaintRef=useRef<()=>void>(()=>undefined);
   const [replayKey,setReplayKey]=useState(0);
   const [reduced,setReduced]=useState(false);
   const [still,setStill]=useState(0);
@@ -48,6 +49,8 @@ export default function DotHybridMeshSession({
 
   useEffect(()=>{
     modeRef.current=mode;
+    // Comparing the two geometry layers must also redraw while paused.
+    repaintRef.current();
   },[mode]);
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -91,6 +94,7 @@ export default function DotHybridMeshSession({
       }
     };
     resize();
+    repaintRef.current=()=>paint(reduced?STILLS[still]:clock);
     const observer=new ResizeObserver(()=>{
       resize();
       paint(reduced?STILLS[still]:clock);
@@ -114,6 +118,7 @@ export default function DotHybridMeshSession({
     const visibility=()=>{last=0};
     document.addEventListener("visibilitychange",visibility);
     return ()=>{
+      repaintRef.current=()=>undefined;
       window.cancelAnimationFrame(raf);
       observer.disconnect();
       document.removeEventListener("visibilitychange",visibility);
