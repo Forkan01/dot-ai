@@ -2,12 +2,12 @@ import {describe,expect,it,vi} from "vitest";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {
-  dotCreateMesh2D,dotGearRingMesh2D,dotArcRibbonMesh2D,
+  dotGearRingMesh2D,dotArcRibbonMesh2D,
   dotMeshArea,dotValidateMesh2D,
   type DotIndexedMesh2D,type DotVec2,
 } from "../lib/dotMeshGeometry";
 import {
-  compileDotMeshRecipe,dotMeshRecipeBounds,dotMeshRecipePose,
+  compileDotMeshRecipe,dotMeshRecipePose,
   dotMeshRecipePoseProvider,type DotMeshRecipeV1,
 } from "../lib/dotMeshG4Recipes";
 import {
