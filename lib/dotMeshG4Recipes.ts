@@ -187,7 +187,7 @@ function compileGeometry(
     })];
     case "box":return [material(part,{
       type:"rectangle",center,
-      width:num(q.width,1,220,"box width"),
+      width:num(q.width,1,280,"box width"),
       height:num(q.height,1,220,"box height"),
       angle:num(q.angle,-180,180,"box angle"),
     })];
