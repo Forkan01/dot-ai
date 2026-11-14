@@ -110,3 +110,34 @@ parametric recipe, not raw mesh triangles or executable model code.
 Validate construction and visual meaning before display. Deep-learning
 models can later use the same geometry contract after datasets,
 licensing and independent recognition benchmarks are ready.
+
+## Visual QA corrections — three screenshots, November 14
+
+User screenshots of gear train, pulley, and branching pipes show the
+general structures are recognizable and the footer layout is clear.
+The static images cannot prove the gear rotation or tooth-count
+regeneration; those still require live manual inspection.
+
+Two constructions exposed *actual* detached attachment geometry despite
+all earlier tests passing:
+
+- Pulley: left-hand cable terminated 22 units above the separate
+  handle grip. The handle now sits at its named cable-end port.
+  The frame's hanger also began below the overhead beam; its
+  frame-side port now enters the beam's filled rectangle.
+- Pipe network: the vertical stand stopped 37 units above the
+  support foot. The support-side port now meets its foot at the
+  top edge. The pipe junction remains a schematic overlapping
+  set of mesh wall surfaces, not Boolean solid geometry.
+
+The versioned recipe now supports the reusable **port-in-box** geometric
+constraint: a named port must lie within a selected box part in that
+box's own local rotated frame, within a small tolerance. Pulley frame
+and handle attachments and the pipe stand use this validation.
+Regression tests recreate each previously dangling attachment and
+require rejection, rather than relying on casual visual proximity.
+
+These are targeted structural corrections, not a claim that all
+possible connections in arbitrary future AI recipes have been proved
+physically correct. General contact checking across curved/triangular
+shapes and complete mechanical validation remains future work.
