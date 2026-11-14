@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { renderDotHybridMeshScene } from "../lib/dotHybridMeshRenderer";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
@@ -190,6 +191,42 @@ describe("DOT Engine G1 — genuine geometry mesh and particle duality",()=>{
     expect(()=>compileDotHybridMeshScene({
       ...spec,parts:[spec.parts[0],spec.parts[0],...spec.parts.slice(1)],
     })).toThrow();
+  });
+
+  it("renders true mesh triangles, DOT particles, or BOTH with identical object poses",()=>{
+    const scene=buildDotMeshBrakeScene();
+    const ctx={
+      save:vi.fn(),restore:vi.fn(),
+      translate:vi.fn(),rotate:vi.fn(),beginPath:vi.fn(),
+      moveTo:vi.fn(),lineTo:vi.fn(),closePath:vi.fn(),
+      fill:vi.fn(),stroke:vi.fn(),arc:vi.fn(),
+      fillStyle:"",strokeStyle:"",globalAlpha:1,lineWidth:1,
+    } as unknown as CanvasRenderingContext2D;
+    const doRender=(mode:"mesh"|"particles"|"hybrid")=>{
+      vi.mocked(ctx.fill).mockClear();
+      vi.mocked(ctx.arc).mockClear();
+      vi.mocked(ctx.rotate).mockClear();
+      renderDotHybridMeshScene(ctx,scene,{
+        mode,elapsedMs:5700,pose:dotMeshBrakePose,
+      });
+      return {
+        fill:vi.mocked(ctx.fill).mock.calls.length,
+        dots:vi.mocked(ctx.arc).mock.calls.length,
+        rotations:vi.mocked(ctx.rotate).mock.calls.length,
+      };
+    };
+    const meshOnly=doRender("mesh");
+    const dotOnly=doRender("particles");
+    const hybrid=doRender("hybrid");
+    expect(meshOnly.fill).toBeGreaterThan(0);
+    expect(meshOnly.dots).toBe(0);
+    expect(dotOnly.fill).toBeGreaterThan(0);
+    expect(dotOnly.dots).toBeGreaterThan(0);
+    expect(hybrid.fill).toBeGreaterThan(meshOnly.fill);
+    expect(hybrid.dots).toBeGreaterThan(0);
+    expect(meshOnly.rotations).toBe(scene.parts.length);
+    expect(dotOnly.rotations).toBe(scene.parts.length);
+    expect(hybrid.rotations).toBe(scene.parts.length);
   });
 
   it("keeps the separate 2D mesh and particle layers optional and API-independent",()=>{
