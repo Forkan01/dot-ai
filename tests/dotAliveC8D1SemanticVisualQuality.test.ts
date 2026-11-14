@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   assertGeneratedVisualQuality, brakePartOf,
-  dotWheelPaths, improveSemanticDotAnimation,
+  dotBrakeLabelPlacement, dotWheelPaths, improveSemanticDotAnimation,
   isBicycleBrakeQuestion,
 } from "../lib/dotAnimatedAnswerSemanticQuality";
 import { BICYCLE_RIM_BRAKES_OFFLINE_DEMO } from "../lib/dotBicycleBrakesOfflineDemo";
@@ -47,6 +47,54 @@ describe("DOT Alive C8D1 — recognizability before rendering", () => {
     expect(scene.bounds.minX).toBeGreaterThanOrEqual(0);
     expect(scene.bounds.maxX).toBeLessThanOrEqual(480);
     expect(assertGeneratedVisualQuality(demo).format).toBe("dot-animated-answer");
+  });
+
+  it("positions the wheel label above the tire rather than on the footer", () => {
+    const wheel = demo.objects.find(o => o.id === "wheel");
+    expect(wheel).toBeDefined();
+    if (!wheel) throw new Error("Missing wheel");
+    const label = dotBrakeLabelPlacement(wheel, "wheel");
+    const rim = wheel.paths.find(q => q.id === "tire-outline");
+    expect(rim).toBeDefined();
+    if (!rim) throw new Error("Missing tire");
+    const radius = Math.max(...rim.points.map(q =>
+      Math.hypot(q.x - wheel.anchor.x, q.y - wheel.anchor.y)));
+    expect(label.y).toBeLessThan(wheel.anchor.y - radius);
+    expect(label.x).toBeGreaterThan(wheel.anchor.x + radius);
+    expect(label.x).toBeLessThanOrEqual(440);
+    expect(label.y).toBeGreaterThanOrEqual(22);
+    expect(source("lib/dotAnimatedAnswerPainter.ts"))
+      .toContain("dotBrakeLabelPlacement(obj, part)");
+  });
+
+  it("connects the brake cable to a split caliper and stops rotation as pads touch", () => {
+    const cable = demo.objects.find(o => o.id === "brake-cable");
+    const caliper = demo.objects.find(o => o.id === "brake-caliper");
+    expect(cable).toBeDefined();
+    expect(caliper).toBeDefined();
+    if (!cable || !caliper) throw new Error("Missing brake mechanism");
+    const cableEnd = cable.paths.find(q => q.id === "tension-cable")?.points.at(-1);
+    expect(cableEnd).toBeDefined();
+    if (!cableEnd) throw new Error("Missing cable end");
+    expect(Math.hypot(
+      cableEnd.x - caliper.anchor.x,
+      cableEnd.y - caliper.anchor.y,
+    )).toBeLessThan(24);
+    expect(caliper.paths.some(q => q.id === "caliper-left-arm")).toBe(true);
+    expect(caliper.paths.some(q => q.id === "caliper-right-arm")).toBe(true);
+    const spin = demo.actions.find(q => q.id === "wheel-spins");
+    const pads = demo.actions.filter(q => q.id.endsWith("pad-contacts-rim"));
+    expect(spin).toBeDefined();
+    expect(pads).toHaveLength(2);
+    if (!spin) throw new Error("Missing rotation");
+    const wheelStops = spin.startMs + spin.durationMs;
+    const padContactsEnd = Math.max(
+      ...pads.map(q => q.startMs + q.durationMs),
+    );
+    expect(Math.abs(wheelStops - padContactsEnd)).toBeLessThanOrEqual(100);
+    const stopped = dotAnswerObjectPose(demo, "wheel", wheelStops);
+    const after = dotAnswerObjectPose(demo, "wheel", wheelStops + 250);
+    expect(after.rotation).toBeCloseTo(stopped.rotation, 7);
   });
 
   it("makes a hollow wheel, recognizable hub and real spokes, not a filled disk", () => {
