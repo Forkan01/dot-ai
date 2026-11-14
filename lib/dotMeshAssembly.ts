@@ -78,6 +78,10 @@ function worldShape(
     case "bezier-ribbon":return {...shape,
       points:shape.points.map(place) as unknown as
         readonly [DotVec2,DotVec2,DotVec2,DotVec2]};
+    case "gear-ring":return {...shape,
+      center:place(shape.center),phase:(shape.phase??0)+angle};
+    case "arc-ribbon":return {...shape,
+      center:place(shape.center),startAngle:shape.startAngle+angle};
     case "polygon":return {...shape,points:shape.points.map(place)};
   }
 }
