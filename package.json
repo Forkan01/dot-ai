@@ -12,7 +12,9 @@
     "smoke:v1": "node scripts/v1-local-smoke.mjs",
     "test:byok:redis": "vitest run --config vitest.r4b5.live.config.ts",
     "test:g1": "vitest run tests/dotEngineG1MeshParticle.test.ts",
-    "test:dot:regression": "vitest run tests/dotEngineG1MeshParticle.test.ts tests/dotAliveC8D1SemanticVisualQuality.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts tests/dotAlivePreview.test.ts"
+    "test:dot:regression": "vitest run tests/dotEngineG1MeshParticle.test.ts tests/dotAliveC8D1SemanticVisualQuality.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts tests/dotAlivePreview.test.ts",
+    "test:g2": "vitest run tests/dotEngineG2MeshAssembly.test.ts",
+    "test:mesh:regression": "vitest run tests/dotEngineG2MeshAssembly.test.ts tests/dotEngineG1MeshParticle.test.ts tests/dotAlivePreview.test.ts"
   },
   "dependencies": {
     "better-auth": "1.7.14",
