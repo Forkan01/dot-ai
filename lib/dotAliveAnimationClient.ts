@@ -9,7 +9,7 @@ const KNOWN_CODES = new Set([
   "provider-400", "provider-401", "provider-403", "provider-404",
   "provider-429", "provider-5xx", "provider-other",
   "network-or-timeout", "response-oversize", "response-invalid",
-  "response-incomplete", "dot-plan-rejected",
+  "response-incomplete", "dot-plan-rejected", "dot-visual-quality-rejected",
 ]);
 
 /** Non-billable readiness request; only returns an opt-in boolean. */
