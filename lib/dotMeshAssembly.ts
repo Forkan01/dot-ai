@@ -78,6 +78,16 @@ function worldShape(
     case "bezier-ribbon":return {...shape,
       points:shape.points.map(place) as unknown as
         readonly [DotVec2,DotVec2,DotVec2,DotVec2]};
+    case "gear-ring":{
+      const theta=(shape.phase??0)+angle;
+      return {...shape,center:place(shape.center),
+        phase:Math.atan2(Math.sin(theta),Math.cos(theta))};
+    }
+    case "arc-ribbon":{
+      const theta=shape.startAngle+angle;
+      return {...shape,center:place(shape.center),
+        startAngle:Math.atan2(Math.sin(theta),Math.cos(theta))};
+    }
     case "polygon":return {...shape,points:shape.points.map(place)};
   }
 }
