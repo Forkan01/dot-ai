@@ -74,7 +74,7 @@ describe("DOT G5 — controlled Gemini mesh plan admission",()=>{
     const badMarkup={...DOT_MESH_G4_GEARBOX,title:"<img src=x onerror=alert(1)>"};
     expect(()=>parseDotMeshG5Proposal(badMarkup,"gearbox")).toThrow("unsafe");
     const badShape=structuredClone(DOT_MESH_G4_GEARBOX) as unknown as
-      {parts:Array<{shape:{kind:string}}>} & DotMeshRecipeV1;
+      {parts:Array<{shape:{kind:string}}>};
     badShape.parts[2].shape.kind="script";
     expect(()=>parseDotMeshG5Proposal(badShape,"gearbox")).toThrow("unknown mesh");
     const badPart={...DOT_MESH_G4_GEARBOX,
@@ -247,7 +247,8 @@ describe("DOT G5 — controlled Gemini mesh plan admission",()=>{
   });
 
   it("client readiness and billable click use separate GET/POST boundaries",async()=>{
-    const localFetch=vi.fn(async(_url:RequestInfo|URL,init?:RequestInit)=>{
+    const localFetch=vi.fn(async(url:RequestInfo|URL,init?:RequestInit)=>{
+      expect(String(url)).toBe("/api/ai/mesh/generate");
       if(init?.method==="GET"){
         return Response.json({enabled:true,mode:"dot-mesh-recipe"});
       }
