@@ -10,6 +10,7 @@ import {
 } from "@/lib/dotAnimatedAnswerFixtures";
 import type { DotAnimatedAnswerPlanV1 } from "@/lib/dotAnimatedAnswerTypes";
 import { BICYCLE_RIM_BRAKES_OFFLINE_DEMO } from "@/lib/dotBicycleBrakesOfflineDemo";
+import { buildDotHybridPulleyDemo } from "@/lib/dotHybridPulleyDemo";
 import {
   dotAliveAnimationAiReady, requestDotAliveAnimatedAnswer,
 } from "@/lib/dotAliveAnimationClient";
@@ -201,6 +202,23 @@ export default function DotAlivePreview({
                 }}
                 className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 Bicycle rim brakes · Offline DOT reference
+              </button>
+              <button type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStatus("");
+                  try {
+                    // Offline hybrid assembly occurs only on the user's
+                    // Samples click. No model API calls and no import-time
+                    // scene compilation during Next.js prerendering.
+                    setAnimatedAnswer(buildDotHybridPulleyDemo());
+                    setAnswerOrigin("offline");
+                  } catch {
+                    setStatus("DOT Hybrid sample did not pass local validation.");
+                  }
+                }}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Hybrid pulley · Offline engine test
               </button>
               {localAuthEnabled && (
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
