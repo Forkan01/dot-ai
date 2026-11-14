@@ -11,7 +11,7 @@ import {
   dotMeshRecipePoseProvider,type DotMeshRecipeV1,
 } from "../lib/dotMeshG4Recipes";
 import {
-  buildDotMeshG4Demo,dotMeshG4Caption,
+  buildDotMeshG4Demo,dotMeshG4Caption,dotMeshG4GearboxVariant,
   DOT_MESH_G4_DURATION_MS,DOT_MESH_G4_GEARBOX,
   DOT_MESH_G4_PULLEY,DOT_MESH_G4_PIPE,DOT_MESH_G4_SAMPLES,
 } from "../lib/dotMeshG4Examples";
@@ -130,6 +130,23 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
     expect(assembled.scene.providerRequests).toBe(0);
   });
 
+  it("regenerates multiple tooth-count variants from ONE parametric source",()=>{
+    for(const count of [16,18,20] as const){
+      const recipe=dotMeshG4GearboxVariant(count);
+      const result=buildDotMeshG4Demo("gearbox",count);
+      expect(result.scene).toEqual(compileDotMeshRecipe(recipe).scene);
+      const drive=result.scene.objects.find(o=>o.id==="drive")!;
+      expect(drive.pivot.x).toBe(218-(count+24)*2);
+      expect(result.scene.parts.find(p=>p.id==="drive-gear")
+        ?.mesh.vertices.length).toBe(count*6*2);
+      const angular=dotMeshRecipePose(recipe,"drive",2500,10000).rotation;
+      const other=dotMeshRecipePose(recipe,"idler",2500,10000).rotation;
+      expect(angular*count+other*24).toBeCloseTo(0,7);
+      expect(result.envelope.minX).toBeGreaterThanOrEqual(0);
+    }
+    expect(()=>dotMeshG4GearboxVariant(30 as 16)).toThrow();
+  });
+
   it("rejects incorrect gear spacing and mismatched angular speeds",()=>{
     const spaced:DotMeshRecipeV1={
       ...DOT_MESH_G4_GEARBOX,
@@ -191,10 +208,11 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
   });
 
   it("rejects arbitrary operations, invalid shapes, and out-of-bounds geometry",()=>{
-    const unknown=structuredClone(DOT_MESH_G4_PULLEY) as
-      unknown as {parts:{shape:{kind:string}}[]}&DotMeshRecipeV1;
+    const unknown=JSON.parse(JSON.stringify(DOT_MESH_G4_PULLEY)) as
+      {parts:{shape:{kind:string}}[]};
     unknown.parts[0].shape.kind="execute-code";
-    expect(()=>compileDotMeshRecipe(unknown)).toThrow("unknown parametric");
+    expect(()=>compileDotMeshRecipe(unknown as unknown as DotMeshRecipeV1))
+      .toThrow("unknown parametric");
     const noOwner:DotMeshRecipeV1={
       ...DOT_MESH_G4_PULLEY,
       parts:DOT_MESH_G4_PULLEY.parts.map(p=>
