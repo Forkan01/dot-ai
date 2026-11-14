@@ -134,7 +134,6 @@ const sameKeys=(v:unknown,fields:readonly string[])=>{
   }
 };
 const finite=(n:unknown)=>typeof n==="number"&&Number.isFinite(n);
-const point=(p:DotVec2):DotVec2=>({x:p.x,y:p.y});
 const add=(p:DotVec2,x=0,y=0):DotVec2=>({x:p.x+x,y:p.y+y});
 const len=(a:DotVec2,b:DotVec2)=>Math.hypot(b.x-a.x,b.y-a.y);
 const mix=(a:DotVec2,b:DotVec2,t:number):DotVec2=>({
