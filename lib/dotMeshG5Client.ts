@@ -47,7 +47,7 @@ export async function requestDotMeshG5(
       const raw:unknown=await response.json();
       if(raw&&typeof raw==="object"&&
          "code" in raw&&typeof raw.code==="string"&&
-         /^(provider-(?:400|401|403|404|429|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected)$/.test(raw.code)){
+         /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected)$/.test(raw.code)){
         code=raw.code;
       }
     }catch{/* Do not show provider error bodies. */}
