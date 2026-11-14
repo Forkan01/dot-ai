@@ -63,8 +63,8 @@ function loopbackAuthority(value: string | null, port: string): boolean {
 }
 
 /**
- * Shared local-only host boundary for the legacy C8A and new C8D
- * animation route. Reject every path except the two explicitly owned
+ * Shared local-only host boundary for C8A, C8D and the new G5
+ * mesh pilot. Reject every path except the three explicitly owned
  * endpoints. The full origin check for POST is applied by each handler.
  */
 export function dotAliveLocalOnlyRequest(
