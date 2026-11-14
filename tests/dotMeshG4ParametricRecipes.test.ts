@@ -2,7 +2,7 @@ import {describe,expect,it,vi} from "vitest";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {
-  dotGearRingMesh2D,dotArcRibbonMesh2D,
+  dotCreateMesh2D,dotGearRingMesh2D,dotArcRibbonMesh2D,
   dotMeshArea,dotValidateMesh2D,
   type DotIndexedMesh2D,type DotVec2,
 } from "../lib/dotMeshGeometry";
@@ -56,6 +56,22 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
     expect(()=>dotGearRingMesh2D(center,7,4,8)).toThrow();
     expect(()=>dotGearRingMesh2D(center,16,4,30)).toThrow();
     expect(()=>dotGearRingMesh2D({x:475,y:170},16,4,8)).toThrow();
+  });
+
+  it("accepts a full-width gear housing while enforcing rectangle and stage limits",()=>{
+    const shape={
+      type:"rectangle" as const,
+      center:{x:218,y:190},
+      width:257,height:145,
+    };
+    const mesh=dotCreateMesh2D(shape);
+    dotValidateMesh2D(mesh);
+    expect(dotMeshArea(mesh)).toBeCloseTo(257*145,7);
+    expect(()=>dotCreateMesh2D({...shape,width:281}))
+      .toThrow("rectangle width");
+    expect(()=>dotValidateMesh2D(dotCreateMesh2D({
+      ...shape,center:{x:465,y:190},
+    }))).toThrow("leave the design space");
   });
 
   it("constructs a real annular cable arc with dimensioned radial thickness",()=>{
@@ -204,7 +220,19 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
         p.id==="lower-walls"&&p.shape.kind==="tube-walls"
           ?{...p,shape:{...p.shape,wall:14}}:p),
     };
-    expect(()=>compileDotMeshRecipe(closed)).toThrow("visible inner channel");
+    // Out-of-budget wall thickness must reject by the absolute limit.
+    expect(()=>compileDotMeshRecipe(closed))
+      .toThrow("pipe wall thickness outside finite bounds");
+    // An IN-RANGE wall can still violate the more specific channel
+    // requirement. Both failure modes remain explicitly covered.
+    const channelBlocked:DotMeshRecipeV1={
+      ...DOT_MESH_G4_PIPE,
+      parts:DOT_MESH_G4_PIPE.parts.map(p=>
+        p.id==="lower-walls"&&p.shape.kind==="tube-walls"
+          ?{...p,shape:{...p.shape,diameter:12,wall:6}}:p),
+    };
+    expect(()=>compileDotMeshRecipe(channelBlocked))
+      .toThrow("visible inner channel");
   });
 
   it("rejects arbitrary operations, invalid shapes, and out-of-bounds geometry",()=>{
