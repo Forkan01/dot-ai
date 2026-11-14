@@ -2,7 +2,7 @@
 
 import {useEffect,useMemo,useRef,useState,type JSX} from "react";
 import {DOT_MESH_G5_TASKS,type DotMeshG5Topic} from "@/lib/dotMeshG5PlanValidation";
-import {dotMeshG5Ready,requestDotMeshG5} from "@/lib/dotMeshG5Client";
+import {dotMeshG5Readiness,requestDotMeshG5} from "@/lib/dotMeshG5Client";
 import {buildDotMeshG4Demo,type DotMeshG4Demo} from "@/lib/dotMeshG4Examples";
 import {
   compileDotMeshRecipe,dotMeshRecipeBounds,
@@ -30,6 +30,7 @@ export default function DotMeshG5Session({onClose}:{
   const [demo,setDemo]=useState<DotMeshG4Demo>(()=>buildDotMeshG4Demo("gearbox"));
   const [generated,setGenerated]=useState(false);
   const [enabled,setEnabled]=useState(false);
+  const [configuredModel,setConfiguredModel]=useState<string|null>(null);
   const [acknowledged,setAcknowledged]=useState(false);
   const [pending,setPending]=useState(false);
   const [notice,setNotice]=useState(
@@ -41,8 +42,11 @@ export default function DotMeshG5Session({onClose}:{
   const mood=useMemo(()=>resolveDotSignatureMood("robotics electronics"),[]);
   useEffect(()=>{
     let mounted=true;
-    void dotMeshG5Ready().then(ready=>{
-      if(mounted)setEnabled(ready);
+    void dotMeshG5Readiness().then(status=>{
+      if(mounted){
+        setEnabled(status.enabled);
+        setConfiguredModel(status.configuredModel);
+      }
     });
     return ()=>{mounted=false;};
   },[]);
@@ -190,6 +194,9 @@ export default function DotMeshG5Session({onClose}:{
               {pending?"Validating…":"Generate with Gemini (1 request)"}
             </button>
           </div>
+          <p className="mt-1 text-[11px] text-cyan-100/60">
+            Configured model: {configuredModel??"not set"} · provider availability not verified
+          </p>
           {!enabled&&<p className="mt-1 text-xs text-amber-100/65">
             Live calls disabled. Enable the private G5 local flag and server key for an optional trial.
           </p>}
