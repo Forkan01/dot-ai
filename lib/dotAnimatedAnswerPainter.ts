@@ -165,9 +165,23 @@ export function renderDotAnimatedAnswer(
       const name = part === "wheel" ? "Wheel / rim" :
         part === "pad" ? "Brake pad" :
         part === "lever" ? "Lever" : "Cable";
-      const offset = part === "wheel" ? 77 : part === "lever" ? 26 :
-        part === "pad" ? 24 : 16;
-      ctx.fillText(name, x, y + offset, 78);
+      // The wheel's lower label used to collide with the fixed bottom
+      // question. Place it beyond the tire near its upper shoulder instead.
+      // Keep generated wheels near the opposite screen edge readable too.
+      const rim = part === "wheel"
+        ? obj.paths.find(q => q.id === "tire-outline") : undefined;
+      const radius = rim
+        ? Math.max(...rim.points.map(q =>
+            Math.hypot(q.x - obj.anchor.x, q.y - obj.anchor.y)))
+        : 57;
+      const wheelSide = x + radius + 24 <= 440
+        ? x + radius + 24 : x - radius - 24;
+      const labelX = part === "wheel"
+        ? Math.max(40, Math.min(440, wheelSide)) : x;
+      const labelY = part === "wheel"
+        ? Math.max(22, y - radius - 16)
+        : y + (part === "lever" ? 26 : part === "pad" ? 24 : 16);
+      ctx.fillText(name, labelX, labelY, 78);
       ctx.restore();
     }
   }
