@@ -108,6 +108,32 @@ export function dotBrakeCablePaths(
 
 export type BrakePart = "wheel" | "lever" | "cable" | "pad";
 
+/**
+ * Stable in-scene labels must never extend the tire below its own lowest
+ * point: that space belongs to the fixed question/narration overlay.
+ * The wheel label sits beside its *upper shoulder*; the other labels
+ * remain adjacent to their semantic parts.
+ */
+export function dotBrakeLabelPlacement(
+  obj: DotAnswerObject,
+  part: BrakePart,
+): DotAnswerPoint {
+  const { x, y } = obj.anchor;
+  if (part === "wheel") {
+    const rim = obj.paths.find(q => q.id === "tire-outline");
+    const radius = rim
+      ? Math.max(...rim.points.map(q =>
+          Math.hypot(q.x - x, q.y - y))) : 57;
+    const side = x + radius + 24 <= 440
+      ? x + radius + 24 : x - radius - 24;
+    return p(
+      Math.max(40, Math.min(440, side)),
+      Math.max(22, y - radius - 16),
+    );
+  }
+  return p(x, y + (part === "lever" ? 26 : part === "pad" ? 24 : 16));
+}
+
 export function brakePartOf(obj: DotAnswerObject): BrakePart | null {
   const name = (obj.id + " " + obj.label).toLowerCase();
   if (/\b(wheel|rim|tire|tyre)\b/.test(name)) return "wheel";
