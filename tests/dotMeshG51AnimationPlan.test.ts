@@ -18,7 +18,7 @@ describe("DOT Mesh G5.1 — offline animation planning & kinematics",()=>{
     for(const topic of topics){
       const demo=buildDotMeshG51Demo(topic);
       expect(demo.plan.topic).toBe(topic);
-      expect(demo.plan.durationMs).toBe(10_000);
+      expect(demo.plan.durationMs).toBe(DOT_MESH_G51_DURATION_MS);
       expect(demo.plan.beats.map(b=>b.id))
         .toEqual(["identify","actuate","explain","review"]);
       expect(demo.checkedFrames).toBeGreaterThan(55);
