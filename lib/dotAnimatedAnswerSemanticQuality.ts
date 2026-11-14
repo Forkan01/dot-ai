@@ -184,22 +184,26 @@ export function improveSemanticDotAnimation(
   const wheelPaths = dotWheelPaths(wheel.anchor, radius);
   const objects = input.objects.map(object => {
     if (object.id === wheel.id) {
-      return { ...object, color: "#B8E2FA", paths: wheelPaths };
+      return { ...object, kind: "source" as const, motion: "still" as const,
+        color: "#B8E2FA", paths: wheelPaths };
     }
     if (object.id === lever.id) {
       return {
-        ...object, color: "#D1E5F2", paths: dotBrakeLeverPaths(lever.anchor),
+        ...object, kind: "source" as const, motion: "still" as const,
+        color: "#D1E5F2", paths: dotBrakeLeverPaths(lever.anchor),
       };
     }
     if (object.id === cable.id) {
       return {
-        ...object, color: "#A0C7D9",
+        ...object, kind: "material" as const, motion: "still" as const,
+        color: "#A0C7D9",
         paths: dotBrakeCablePaths(lever.anchor, pad.anchor),
       };
     }
     if (object.id === pad.id) {
       return {
-        ...object, color: "#F06A66", paths: dotBrakePadPaths(pad.anchor),
+        ...object, kind: "material" as const, motion: "still" as const,
+        color: "#F06A66", paths: dotBrakePadPaths(pad.anchor),
       };
     }
     return object;
