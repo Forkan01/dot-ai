@@ -8,6 +8,8 @@ import DotAnimatedAnswerSession from "@/components/DotAnimatedAnswerSession";
 import DotHybridMeshSession from "@/components/DotHybridMeshSession";
 import { buildDotMeshBrakeScene } from "@/lib/dotMeshBrakeDemo";
 import type { DotHybridMeshScene } from "@/lib/dotHybridMeshScene";
+import DotMeshG2Session from "@/components/DotMeshG2Session";
+import { buildDotMeshG2RobotDemo, type DotMeshG2RobotDemo } from "@/lib/dotMeshG2RobotDemo";
 import {
   resolveOfflineDotAnimatedAnswer,
 } from "@/lib/dotAnimatedAnswerFixtures";
@@ -53,6 +55,7 @@ export default function DotAlivePreview({
     useState<DotAnimatedAnswerPlanV1 | null>(null);
   const [answerOrigin, setAnswerOrigin] = useState<"offline" | "gemini">("offline");
   const [meshDemo, setMeshDemo] = useState<DotHybridMeshScene | null>(null);
+  const [meshG2Demo, setMeshG2Demo] = useState<DotMeshG2RobotDemo | null>(null);
   const [animationAiStatus, setAnimationAiStatus] =
     useState<"checking" | "ready" | "disabled">("checking");
   const [animationPending, setAnimationPending] = useState(false);
@@ -133,6 +136,16 @@ export default function DotAlivePreview({
       setAnimationPending(false);
     }
   };
+
+  if (meshG2Demo) {
+    return <DotMeshG2Session demo={meshG2Demo}
+      onClose={() => {
+        setMeshG2Demo(null);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }} />;
+  }
 
   if (meshDemo) {
     return <DotHybridMeshSession scene={meshDemo}
@@ -228,6 +241,19 @@ export default function DotAlivePreview({
                 }}
                 className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 Real mesh + DOT particles · Offline engine demo
+              </button>
+              <button type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStatus("");
+                  try {
+                    setMeshG2Demo(buildDotMeshG2RobotDemo());
+                  } catch {
+                    setStatus("G2 mesh assembly did not pass local validation.");
+                  }
+                }}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                G2 articulated robot · Offline mesh engine
               </button>
               {localAuthEnabled && (
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">

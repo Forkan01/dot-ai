@@ -25,6 +25,7 @@ export type DotMeshPrimitive2D =
   | { readonly type: "annulus"; readonly center: DotVec2; readonly outerRadius: number; readonly innerRadius: number; readonly segments?: number }
   | { readonly type: "rectangle"; readonly center: DotVec2; readonly width: number; readonly height: number; readonly angle?: number }
   | { readonly type: "capsule"; readonly from: DotVec2; readonly to: DotVec2; readonly thickness: number; readonly segments?: number }
+  | { readonly type: "bezier-ribbon"; readonly points: readonly [DotVec2,DotVec2,DotVec2,DotVec2]; readonly thickness: number; readonly segments?: number }
   | { readonly type: "polygon"; readonly points: readonly DotVec2[] };
 
 const EPS = 1e-7;
@@ -202,12 +203,88 @@ function capsule(fromInput: DotVec2, toInput: DotVec2, thickness: number, count:
   }
   return dotTriangulatePolygon(contour);
 }
+/**
+ * G2 — smooth cubic Bezier thick curve, compiled into genuine indexed mesh
+ * triangles. No canvas stroke or arbitrary model-supplied vertices.
+ * Centerline / tangent are analytic; the mesh remains independently
+ * renderable and its actual bounding contour is carried with the surface.
+ */
+export function dotBezierRibbonMesh2D(
+  controls: readonly [DotVec2,DotVec2,DotVec2,DotVec2],
+  thickness: number,
+  count = 48,
+): DotIndexedMesh2D {
+  if (!Array.isArray(controls) || controls.length !== 4) {
+    throw new RangeError("DOT Bezier ribbon requires exactly four control points");
+  }
+  const [a,b,c,d] = controls.map(point);
+  range(thickness,"ribbon thickness",.5,28);
+  const n=segments(count,48);
+  if (Math.hypot(d.x-a.x,d.y-a.y) < 1) {
+    throw new RangeError("DOT ribbon endpoints must be separated");
+  }
+  const center = (t:number):DotVec2 => {
+    const u=1-t;
+    return {
+      x:u*u*u*a.x+3*u*u*t*b.x+3*u*t*t*c.x+t*t*t*d.x,
+      y:u*u*u*a.y+3*u*u*t*b.y+3*u*t*t*c.y+t*t*t*d.y,
+    };
+  };
+  const tangent = (t:number):DotVec2 => {
+    const u=1-t;
+    return {
+      x:3*u*u*(b.x-a.x)+6*u*t*(c.x-b.x)+3*t*t*(d.x-c.x),
+      y:3*u*u*(b.y-a.y)+6*u*t*(c.y-b.y)+3*t*t*(d.y-c.y),
+    };
+  };
+  const vertices:DotVec2[]=[];
+  const left:DotVec2[]=[];
+  const right:DotVec2[]=[];
+  for(let i=0;i<=n;i++) {
+    const t=i/n, at=center(t);
+    let dir=tangent(t);
+    let length=Math.hypot(dir.x,dir.y);
+    if(length<1e-7) {
+      // End tangents may be zero for coincident controls; use a local
+      // centered finite difference but never a synthetic arbitrary normal.
+      const before=center(Math.max(0,t-1/n/2));
+      const after=center(Math.min(1,t+1/n/2));
+      dir={x:after.x-before.x,y:after.y-before.y};
+      length=Math.hypot(dir.x,dir.y);
+    }
+    if(length<1e-7)throw new RangeError("DOT ribbon has degenerate tangent");
+    const nx=-dir.y/length*thickness/2;
+    const ny=dir.x/length*thickness/2;
+    const l={x:at.x+nx,y:at.y+ny};
+    const r={x:at.x-nx,y:at.y-ny};
+    left.push(l);right.push(r);
+    vertices.push(l,r);
+  }
+  const indices:number[]=[];
+  for(let i=0;i<n;i++) {
+    const v=i*2,w=(i+1)*2;
+    indices.push(v,v+1,w,v+1,w+1,w);
+    const area1=Math.abs(cross(vertices[v],vertices[v+1],vertices[w]))/2;
+    const area2=Math.abs(cross(vertices[v+1],vertices[w+1],vertices[w]))/2;
+    if(area1<1e-8 || area2<1e-8) {
+      throw new RangeError("DOT ribbon has collapsed or folded triangles");
+    }
+  }
+  const mesh={
+    vertices,indices,
+    contours:[[...left,...right.reverse()]],
+  };
+  dotValidateMesh2D(mesh);
+  return mesh;
+}
+
 export function dotCreateMesh2D(shape: DotMeshPrimitive2D): DotIndexedMesh2D {
   switch(shape.type) {
     case "disk": return disk(shape.center, shape.radius, segments(shape.segments, 48));
     case "annulus": return annulus(shape.center, shape.outerRadius, shape.innerRadius, segments(shape.segments, 64));
     case "rectangle": return rectangle(shape.center, shape.width, shape.height, shape.angle ?? 0);
     case "capsule": return capsule(shape.from, shape.to, shape.thickness, segments(shape.segments, 32));
+    case "bezier-ribbon": return dotBezierRibbonMesh2D(shape.points,shape.thickness,segments(shape.segments,48));
     case "polygon": return dotTriangulatePolygon(shape.points);
   }
 }
