@@ -80,7 +80,7 @@ const DEMO: DotAnimatedAnswerPlanV1 = {
   actions: [
     {
       id: "wheel-spins", kind: "rotate", fromId: "wheel", toId: "wheel",
-      startMs: 0, durationMs: 7300, particleCount: 6,
+      startMs: 1400, durationMs: 6000, particleCount: 6,
       color: "#B8E2FA",
       caption: "The wheel spins freely before the rider applies the brake.",
       curve: curve(wheel, wheel, wheel, wheel),
