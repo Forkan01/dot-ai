@@ -120,8 +120,12 @@ export function dotMeshBrakePose(objectId:string,time:number):DotHybridObjectPos
   const engage=smooth((t-4300)/1700);
   const release=smooth((t-9200)/1600);
   const contact=engage*(1-release);
-  if(objectId==="left-pad")return {dx:15*contact,dy:0,rotation:0};
-  if(objectId==="right-pad")return {dx:-15*contact,dy:0,rotation:0};
+  const padDisplacement=15*contact;
+  if(objectId==="left-pad")return {dx:padDisplacement,dy:0,rotation:0};
+  // Preserve canonical +0 at rest: -0 fails strict Object.is equality.
+  if(objectId==="right-pad")return {
+    dx:padDisplacement===0?0:-padDisplacement,dy:0,rotation:0,
+  };
   if(objectId==="lever")return {dx:0,dy:0,rotation:-.19*smooth((t-2200)/950)*(1-release)};
   if(objectId==="wheel"){
     let rotation:number;
