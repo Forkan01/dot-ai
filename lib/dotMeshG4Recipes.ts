@@ -339,8 +339,9 @@ export function dotMeshRecipePose(
 }
 export function dotMeshRecipePoseProvider(
   recipe:DotMeshRecipeV1,durationMs:number,
-):DotHybridPoseProvider =>
-  (id,time)=>dotMeshRecipePose(recipe,id,time,durationMs);
+):DotHybridPoseProvider {
+  return (id,time)=>dotMeshRecipePose(recipe,id,time,durationMs);
+}
 
 /** Sample moving mesh vertices, including rotating gears, for safe layout. */
 export function dotMeshRecipeBounds(
