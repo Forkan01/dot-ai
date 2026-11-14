@@ -10,7 +10,9 @@
     "test": "vitest",
     "report:t22": "node scripts/export-t22-report.mjs",
     "smoke:v1": "node scripts/v1-local-smoke.mjs",
-    "test:byok:redis": "vitest run --config vitest.r4b5.live.config.ts"
+    "test:byok:redis": "vitest run --config vitest.r4b5.live.config.ts",
+    "test:g1": "vitest run tests/dotEngineG1MeshParticle.test.ts",
+    "test:dot:regression": "vitest run tests/dotEngineG1MeshParticle.test.ts tests/dotAliveC8D1SemanticVisualQuality.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts tests/dotAlivePreview.test.ts"
   },
   "dependencies": {
     "better-auth": "1.7.14",
