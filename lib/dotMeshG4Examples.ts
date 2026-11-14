@@ -92,14 +92,14 @@ export const DOT_MESH_G4_PULLEY:DotMeshRecipeV1={
     obj("wheel","Grooved pulley wheel",241,151),
     obj("cable","Wrapped cable",241,151),
     obj("load","Hanging weight",294,272),
-    obj("handle","Free cable end",188,272),
+    obj("handle","Free cable end",188,250),
   ],
   ports:[
-    port("frame-pin","frame",0,20),
+    port("frame-pin","frame",0,5),
     port("wheel-center","wheel",0,0),
     port("wheel-left","wheel",-38,0),
     port("wheel-right","wheel",38,0),
-    port("handle-top","handle",0,-22),
+    port("handle-top","handle",0,0),
     port("weight-top","load",0,-22),
   ],
   parts:[
@@ -117,9 +117,13 @@ export const DOT_MESH_G4_PULLEY:DotMeshRecipeV1={
   ],
   constraints:[
     {kind:"port-distance",firstPort:"frame-pin",
-      secondPort:"wheel-center",distance:48,tolerance:.01},
+      secondPort:"wheel-center",distance:63,tolerance:.01},
     {kind:"port-distance",firstPort:"wheel-right",
       secondPort:"weight-top",distance:Math.hypot(15,99),tolerance:.01},
+    {kind:"port-in-box",portId:"frame-pin",
+      boxPartId:"overhead-beam",tolerance:.01},
+    {kind:"port-in-box",portId:"handle-top",
+      boxPartId:"pull-grip",tolerance:.01},
   ],
   rotations:[],
 };
@@ -140,7 +144,7 @@ export const DOT_MESH_G4_PIPE:DotMeshRecipeV1={
     port("junction-center","junction",0,0),
     port("upper-outlet","upper",0,0),
     port("lower-outlet","lower",0,0),
-    port("support-top","bracket",0,-43),
+    port("support-top","bracket",0,-6),
   ],
   parts:[
     part("inlet-walls","source",tube("inlet","junction-center",26,4),"#7dbbca",6),
@@ -160,6 +164,8 @@ export const DOT_MESH_G4_PIPE:DotMeshRecipeV1={
       secondPort:"upper-outlet",distance:Math.hypot(143,84),tolerance:.01},
     {kind:"port-distance",firstPort:"junction-center",
       secondPort:"lower-outlet",distance:Math.hypot(143,80),tolerance:.01},
+    {kind:"port-in-box",portId:"support-top",
+      boxPartId:"support-foot",tolerance:.01},
   ],
   rotations:[],
 };
