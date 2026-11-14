@@ -255,8 +255,9 @@ describe("DOT Mesh G3 — target IK and collision-safe admissions",()=>{
       target:{x:330,y:175},
       forbidden:[{movingId:"does-not-exist",obstacleId:"safety-guard"}],
     })).toThrow("unknown object");
-    expect(detectDotMeshCollisions(assembly.scene,
+    expect(()=>detectDotMeshCollisions(assembly.scene,
       ()=>({dx:0,dy:0,rotation:0}),0,
-      [{movingId:"gripper",obstacleId:"gripper"}])).toThrow();
+      [{movingId:"gripper",obstacleId:"gripper"}]))
+      .toThrow("two distinct objects");
   });
 });
