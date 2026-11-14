@@ -18,7 +18,7 @@ import {
   generateDotMeshG5Recipe,dotMeshG5SystemInstruction,
 } from "../lib/dotMeshG5Gemini";
 import {handleDotMeshG5Http} from "../lib/dotMeshG5Http";
-import {dotMeshG5Ready,requestDotMeshG5} from "../lib/dotMeshG5Client";
+import {dotMeshG5Ready,dotMeshG5Readiness,requestDotMeshG5} from "../lib/dotMeshG5Client";
 import {createDotAliveAiGate} from "../lib/dotAliveAiHttp";
 import {DotAliveGeminiFailure} from "../lib/dotAliveGeminiVisualSearch";
 
@@ -137,6 +137,7 @@ describe("DOT G5 — controlled Gemini mesh plan admission",()=>{
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({
       enabled:false,mode:"dot-mesh-recipe",locallyRestricted:true,
+      configuredModel:"gemini-test",modelVerified:false,
     });
     expect(generate).not.toHaveBeenCalled();
   });
@@ -233,11 +234,16 @@ describe("DOT G5 — controlled Gemini mesh plan admission",()=>{
   });
 
   it("never retries on provider failures or truncated/malformed responses",async()=>{
-    for(const status of [400,403,429,500]){
+    const cases=[
+      [400,"provider-400"],[403,"provider-403"],[429,"provider-429"],
+      [500,"provider-500"],[502,"provider-502"],[503,"provider-503"],
+      [504,"provider-504"],[599,"provider-5xx"],
+    ] as const;
+    for(const [status,expected] of cases){
       const fetchMock=vi.fn(async()=>new Response("secret provider body",{status}));
       await expect(generateDotMeshG5Recipe("gearbox",{
         apiKey:"test-key",model:"gemini-test",fetchImpl:fetchMock as typeof fetch,
-      })).rejects.toBeInstanceOf(DotAliveGeminiFailure);
+      })).rejects.toMatchObject({code:expected});
       expect(fetchMock).toHaveBeenCalledTimes(1);
     }
     const fetchMock=vi.fn(async()=>new Response(JSON.stringify({
@@ -269,6 +275,24 @@ describe("DOT G5 — controlled Gemini mesh plan admission",()=>{
     expect(await requestDotMeshG5("pulley",localFetch as typeof fetch))
       .toEqual(DOT_MESH_G4_PULLEY);
     expect(localFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows configured model without querying Gemini and exposes sanitized 503 errors",async()=>{
+    const readinessFetch=vi.fn(async()=>Response.json({
+      enabled:true,mode:"dot-mesh-recipe",
+      configuredModel:"gemini-test",modelVerified:false,
+    }));
+    expect(await dotMeshG5Readiness(readinessFetch as typeof fetch)).toEqual({
+      enabled:true,configuredModel:"gemini-test",
+    });
+    expect(readinessFetch).toHaveBeenCalledTimes(1);
+    const failedFetch=vi.fn(async()=>Response.json(
+      {error:"Provider failed",code:"provider-503"},{status:502},
+    ));
+    await expect(requestDotMeshG5(
+      "gearbox",failedFetch as typeof fetch,
+    )).rejects.toThrow("provider-503");
+    expect(failedFetch).toHaveBeenCalledTimes(1);
   });
 
   it("preserves homepage, G1–G4, BYOK and disabled-by-default feature flags",()=>{
