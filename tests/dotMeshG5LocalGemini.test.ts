@@ -226,7 +226,10 @@ describe("DOT G5 — controlled Gemini mesh plan admission",()=>{
     });
     expect(generated).toEqual(DOT_MESH_G4_GEARBOX);
     expect(fetchMock).toHaveBeenCalledTimes(1);
-    expect(generated.parts.every(p=>p.shape.kind!=="script")).toBe(true);
+    const permittedKinds=new Set<string>([
+      "gear","ring","disk","box","bar","tube-walls","arc","curve",
+    ]);
+    expect(generated.parts.every(p=>permittedKinds.has(p.shape.kind))).toBe(true);
   });
 
   it("never retries on provider failures or truncated/malformed responses",async()=>{
