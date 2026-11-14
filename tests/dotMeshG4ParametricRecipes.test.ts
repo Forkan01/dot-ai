@@ -187,7 +187,9 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
 
   it("assembles pulley using named endpoints, real hollow rim and cable arc",()=>{
     const assembly=compileDotMeshRecipe(DOT_MESH_G4_PULLEY);
-    expect(assembly.constraintCount).toBe(2);
+    expect(assembly.constraintCount).toBe(4);
+    expect(assembly.ports["frame-pin"]).toEqual({x:241,y:88});
+    expect(assembly.ports["handle-top"]).toEqual({x:188,y:250});
     expect(assembly.ports["wheel-center"]).toEqual({x:241,y:151});
     expect(assembly.ports["weight-top"]).toEqual({x:294,y:250});
     expect(assembly.ports["wheel-right"]).toEqual({x:279,y:151});
@@ -202,7 +204,8 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
 
   it("builds separated pipe walls and rejects disconnected or invalid ports",()=>{
     const assembled=compileDotMeshRecipe(DOT_MESH_G4_PIPE);
-    expect(assembled.constraintCount).toBe(3);
+    expect(assembled.constraintCount).toBe(4);
+    expect(assembled.ports["support-top"]).toEqual({x:229,y:293});
     expect(assembled.scene.parts.filter(p=>p.id.endsWith("-outer"))).toHaveLength(3);
     expect(assembled.scene.parts.filter(p=>p.id.endsWith("-inner"))).toHaveLength(3);
     expect(assembled.scene.parts.find(p=>p.id==="junction-collar")
@@ -233,6 +236,41 @@ describe("DOT Mesh G4 — general parametric construction recipes",()=>{
     };
     expect(()=>compileDotMeshRecipe(channelBlocked))
       .toThrow("visible inner channel");
+  });
+
+  it("rejects disconnected visual attachments rather than trusting nearby parts",()=>{
+    const looseGrip:DotMeshRecipeV1={
+      ...DOT_MESH_G4_PULLEY,
+      ports:DOT_MESH_G4_PULLEY.ports.map(p=>
+        p.id==="handle-top"?{...p,local:{x:0,y:-22}}:p),
+    };
+    expect(()=>compileDotMeshRecipe(looseGrip))
+      .toThrow("connector does not meet box mesh");
+    const hangerGap:DotMeshRecipeV1={
+      ...DOT_MESH_G4_PULLEY,
+      ports:DOT_MESH_G4_PULLEY.ports.map(p=>
+        p.id==="frame-pin"?{...p,local:{x:0,y:20}}:p),
+      constraints:DOT_MESH_G4_PULLEY.constraints.map(c=>
+        c.kind==="port-distance"&&c.firstPort==="frame-pin"
+          ?{...c,distance:48}:c),
+    };
+    expect(()=>compileDotMeshRecipe(hangerGap))
+      .toThrow("connector does not meet box mesh");
+    const floatingSupport:DotMeshRecipeV1={
+      ...DOT_MESH_G4_PIPE,
+      ports:DOT_MESH_G4_PIPE.ports.map(p=>
+        p.id==="support-top"?{...p,local:{x:0,y:-43}}:p),
+    };
+    expect(()=>compileDotMeshRecipe(floatingSupport))
+      .toThrow("connector does not meet box mesh");
+    const missingBox:DotMeshRecipeV1={
+      ...DOT_MESH_G4_PIPE,
+      constraints:DOT_MESH_G4_PIPE.constraints.map(c=>
+        c.kind==="port-in-box"
+          ?{...c,boxPartId:"not-a-real-part"}:c),
+    };
+    expect(()=>compileDotMeshRecipe(missingBox))
+      .toThrow("contact needs an existing box part");
   });
 
   it("rejects arbitrary operations, invalid shapes, and out-of-bounds geometry",()=>{
