@@ -15,7 +15,7 @@ import {
 const p = (x: number, y: number): DotAnswerPoint => ({ x, y });
 const wheel = p(327, 191), lever = p(83, 90);
 const leftPad = p(233, 194), rightPad = p(422, 194);
-const caliper = p(326, 125), cable = p(171, 130);
+const caliper = p(326, 106), cable = p(194, 90);
 const curve = (
   a: DotAnswerPoint, b: DotAnswerPoint,
   c: DotAnswerPoint, d: DotAnswerPoint,
@@ -44,24 +44,31 @@ const DEMO: DotAnimatedAnswerPlanV1 = {
     {
       id: "brake-cable", label: "Brake cable", kind: "material",
       motion: "still", color: "#A0C7D9", anchor: cable,
-      paths: dotBrakeCablePaths(lever, leftPad),
+      paths: dotBrakeCablePaths(lever, caliper),
     },
     {
       id: "brake-caliper", label: "Brake caliper", kind: "environment",
       motion: "still", color: "#87B6C8", anchor: caliper,
       paths: [
         {
-          id: "caliper-arms", role: "structure", closed: false,
+          id: "caliper-left-arm", role: "structure", closed: false,
           points: [
-            p(244, 178), p(258, 146), p(283, 133), p(327, 118),
-            p(368, 133), p(399, 153), p(417, 177),
+            p(326, 107), p(293, 115), p(260, 139),
+            p(242, 168), p(232, 186),
+          ],
+        },
+        {
+          id: "caliper-right-arm", role: "structure", closed: false,
+          points: [
+            p(326, 107), p(361, 116), p(395, 141),
+            p(414, 170), p(423, 186),
           ],
         },
         {
           id: "caliper-pivot", role: "contour", closed: true,
           points: [
-            p(321, 119), p(324, 114), p(330, 114),
-            p(334, 119), p(331, 124), p(325, 124),
+            p(321, 105), p(324, 100), p(330, 100),
+            p(334, 105), p(331, 111), p(325, 111),
           ],
         },
       ],
@@ -80,7 +87,7 @@ const DEMO: DotAnimatedAnswerPlanV1 = {
   actions: [
     {
       id: "wheel-spins", kind: "rotate", fromId: "wheel", toId: "wheel",
-      startMs: 1400, durationMs: 6000, particleCount: 6,
+      startMs: 1000, durationMs: 5400, particleCount: 6,
       color: "#B8E2FA",
       caption: "The wheel spins freely before the rider applies the brake.",
       curve: curve(wheel, wheel, wheel, wheel),
@@ -100,7 +107,7 @@ const DEMO: DotAnimatedAnswerPlanV1 = {
       color: "#B8EEFF",
       caption: "The cable transmits the pull to the brake caliper.",
       curve: curve(
-        p(102, 92), p(161, 110), p(231, 151), p(326, 125),
+        p(95, 95), p(161, 89), p(245, 91), p(326, 106),
       ),
     },
     {
