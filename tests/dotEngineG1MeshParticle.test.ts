@@ -195,24 +195,25 @@ describe("DOT Engine G1 — genuine geometry mesh and particle duality",()=>{
 
   it("renders true mesh triangles, DOT particles, or BOTH with identical object poses",()=>{
     const scene=buildDotMeshBrakeScene();
+    const fill=vi.fn(),arc=vi.fn(),rotate=vi.fn();
     const ctx={
       save:vi.fn(),restore:vi.fn(),
-      translate:vi.fn(),rotate:vi.fn(),beginPath:vi.fn(),
+      translate:vi.fn(),rotate,beginPath:vi.fn(),
       moveTo:vi.fn(),lineTo:vi.fn(),closePath:vi.fn(),
-      fill:vi.fn(),stroke:vi.fn(),arc:vi.fn(),
+      fill,stroke:vi.fn(),arc,
       fillStyle:"",strokeStyle:"",globalAlpha:1,lineWidth:1,
     } as unknown as CanvasRenderingContext2D;
     const doRender=(mode:"mesh"|"particles"|"hybrid")=>{
-      vi.mocked(ctx.fill).mockClear();
-      vi.mocked(ctx.arc).mockClear();
-      vi.mocked(ctx.rotate).mockClear();
+      fill.mockClear();
+      arc.mockClear();
+      rotate.mockClear();
       renderDotHybridMeshScene(ctx,scene,{
         mode,elapsedMs:5700,pose:dotMeshBrakePose,
       });
       return {
-        fill:vi.mocked(ctx.fill).mock.calls.length,
-        dots:vi.mocked(ctx.arc).mock.calls.length,
-        rotations:vi.mocked(ctx.rotate).mock.calls.length,
+        fill:fill.mock.calls.length,
+        dots:arc.mock.calls.length,
+        rotations:rotate.mock.calls.length,
       };
     };
     const meshOnly=doRender("mesh");
