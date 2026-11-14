@@ -1,6 +1,6 @@
 import {
-  compileDotMeshRecipe,type DotMeshRecipeV1,
-  type DotRecipeShape,
+  compileDotMeshRecipe,dotMeshRecipeBounds,dotMeshRecipePoseProvider,
+  type DotMeshRecipeV1,type DotRecipeShape,
 } from "@/lib/dotMeshG4Recipes";
 import type {DotMeshG4SampleId} from "@/lib/dotMeshG4Examples";
 
@@ -221,6 +221,11 @@ export function parseDotMeshG5Proposal(
      result.scene.triangleCount>4500){
     throw new RangeError("DOT G5 mesh output exceeds safe scene budget");
   }
+  // Static compilation is insufficient: all animated frames must also fit
+  // inside the trusted 480x360 stage, as learned in G3/G4 visual QA.
+  dotMeshRecipeBounds(
+    result.scene,dotMeshRecipePoseProvider(recipe,10_000),10_000,
+  );
   return recipe;
 }
 
