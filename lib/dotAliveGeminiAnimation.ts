@@ -10,6 +10,7 @@ import {
   extractDotAliveGeminiJson,
 } from "@/lib/dotAliveGeminiVisualSearch";
 import { DOT_GEMINI_ANIMATION_SCHEMA } from "@/lib/dotAliveGeminiAnimationSchema";
+import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQuality";
 import type { DotAliveGeminiOptions } from "@/lib/dotAliveGeminiVisualSearch";
 
 /**
@@ -42,7 +43,10 @@ export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
   "For move, fromId is the MOVING object and toId is a DIFFERENT target object. The four-point curve starts near the moving object anchor and ends near the target anchor. Keep the full moved object inside the viewport.",
   "For rotate, fromId and toId are the SAME object and the authored object anchor is its rotation center; include four identical anchor points as the curve. A rotation is one smooth full turn.",
   "Do not use moving dot trails as a substitute when the educational event is a wheel turning, pads squeezing, a piston sliding or an orbit.",
-  "For bicycle brakes, animate a moving brake pad to the wheel and the wheel rotating; a cable may also transmit a flow signal.",
+  "For BICYCLE RIM BRAKES, provide at least four distinct named objects: a large WHEEL with visible tire/rim/hub/spokes, a BRAKE PAD positioned beside the rim, a BRAKE LEVER and a connecting CABLE. Omit none.",
+  "A bicycle brake must show the wheel turning (rotate the wheel), lever pulling the cable, and a pad MOVING into the rim so friction stops the wheel. A brake without a recognizable wheel is invalid.",
+  "Place the wheel center around x=305,y=185 with radius about 55-68 and at least 10 points in the outer wheel contour. Place the brake pad at the wheel edge, and connect lever to pad through a cable.",
+  "For other mechanical questions, name the principal physical object, use a recognizable silhouette and spatially connect related parts.",
   "Object identities and geometry remain stable while they move, rotate or pulse. Every event must communicate cause and effect.",
   "Objects marked product must have a transform or release action targeting that exact product ID.",
   "Place the relevant objects, curves and products in a coherent, readable spatial layout.",
@@ -193,11 +197,19 @@ export async function generateDotAliveGeminiAnimation(
     if (plan.question !== topic) {
       throw new RangeError("Generated answer did not preserve the question");
     }
-    // Structural validity alone is insufficient: ensure every generated
-    // contour compiles to bounded actual DOT points before reaching browser.
-    compileDotAnimatedAnswer(plan);
-    return plan;
-  } catch {
+    // Structural validity is not visual recognizability. Known mechanical
+    // concepts require essential named parts, meaningful motion, and
+    // deterministic reusable DOT geometry for familiar physical objects.
+    let improved: DotAnimatedAnswerPlanV1;
+    try {
+      improved = assertGeneratedVisualQuality(plan);
+      compileDotAnimatedAnswer(improved);
+    } catch {
+      throw new DotAliveGeminiFailure("dot-visual-quality-rejected");
+    }
+    return improved;
+  } catch (error) {
+    if (error instanceof DotAliveGeminiFailure) throw error;
     throw new DotAliveGeminiFailure("dot-plan-rejected");
   }
 }
