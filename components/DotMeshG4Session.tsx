@@ -3,6 +3,7 @@ import {useEffect,useMemo,useRef,useState,type JSX} from "react";
 import {
   buildDotMeshG4Demo,dotMeshG4Caption,DOT_MESH_G4_DURATION_MS,
   DOT_MESH_G4_SAMPLES,type DotMeshG4Demo,type DotMeshG4SampleId,
+  type DotMeshG4InputTeeth,
 } from "@/lib/dotMeshG4Examples";
 import {dotMeshRecipePoseProvider} from "@/lib/dotMeshG4Recipes";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
@@ -17,6 +18,7 @@ export default function DotMeshG4Session({initialDemo,onClose}:DotMeshG4SessionP
   const footerRef=useRef<HTMLElement|null>(null);
   const pausedRef=useRef(false);
   const [demo,setDemo]=useState<DotMeshG4Demo>(initialDemo);
+  const [inputTeeth,setInputTeeth]=useState<DotMeshG4InputTeeth>(16);
   const [notice,setNotice]=useState("Geometry and dimensional constraints verified.");
   const [paused,setPaused]=useState(false);
   const [replayKey,setReplayKey]=useState(0);
@@ -31,13 +33,25 @@ export default function DotMeshG4Session({initialDemo,onClose}:DotMeshG4SessionP
   };
   const select=(id:DotMeshG4SampleId)=>{
     try{
-      const next=buildDotMeshG4Demo(id);
+      const next=buildDotMeshG4Demo(id,inputTeeth);
       setDemo(next);
       setNotice("Built from dimensions; "+next.constraintCount+" constraints verified.");
       pausedRef.current=false;setPaused(false);setStill(0);
       setReplayKey(k=>k+1);
     }catch{
       setNotice("Mesh validation rejected that recipe; the previous scene was preserved.");
+    }
+  };
+  const setGearTeeth=(teeth:DotMeshG4InputTeeth)=>{
+    try{
+      const next=buildDotMeshG4Demo("gearbox",teeth);
+      setInputTeeth(teeth);
+      setDemo(next);
+      setNotice(teeth+" input teeth · pitch spacing and tooth-count speed ratios recalculated.");
+      pausedRef.current=false;setPaused(false);setStill(0);
+      setReplayKey(k=>k+1);
+    }catch{
+      setNotice("Gear dimensions did not pass mesh constraints; previous geometry retained.");
     }
   };
   useEffect(()=>{
@@ -143,11 +157,32 @@ export default function DotMeshG4Session({initialDemo,onClose}:DotMeshG4SessionP
               </button>
             ))}
           </div>
+          {selected==="gearbox"&&(
+            <div role="group" aria-label="Input gear tooth count"
+              className="mt-2 flex items-center justify-center gap-2">
+              <span className="text-[11px] text-cyan-100/75">Input teeth</span>
+              {([16,18,20] as const).map(teeth=>(
+                <button key={teeth} type="button"
+                  aria-pressed={inputTeeth===teeth}
+                  onClick={()=>setGearTeeth(teeth)}
+                  className={"rounded-full border px-2.5 py-1 text-xs "+
+                    (inputTeeth===teeth
+                      ?"border-amber-300/60 bg-amber-300/20 text-amber-100"
+                      :"border-white/20 text-cyan-100/70 hover:bg-white/10")}>
+                  {teeth}
+                </button>
+              ))}
+            </div>
+          )}
           <p role="status" aria-live="polite" className="mt-2 text-[10px] text-amber-100/85">
             {notice}
           </p>
           <div className="mt-2 flex items-center justify-center gap-2">
-            {reduced?(
+            {demo.recipe.rotations.length===0?(
+              <span className="text-xs text-cyan-100/60">
+                Static mesh construction · no motion simulation
+              </span>
+            ):reduced?(
               <>
                 <button type="button" disabled={still===0}
                   onClick={()=>setStill(v=>Math.max(0,v-1))}
