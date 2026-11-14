@@ -3,6 +3,7 @@ import {
   type DotAnimatedAnswerPlanV1,
 } from "@/lib/dotAnimatedAnswerTypes";
 import { compileDotAnimatedAnswer } from "@/lib/dotAnimatedAnswerCompiler";
+import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQuality";
 
 const ENDPOINT = "/api/ai/alive/animate";
 const KNOWN_CODES = new Set([
@@ -71,6 +72,12 @@ export async function requestDotAliveAnimatedAnswer(
         // Never forward arbitrary server text or upstream data.
       }
     }
+    if (code === "dot-visual-quality-rejected") {
+      throw new Error(
+        "DOT rejected this AI plan because essential visual parts or " +
+        "their motion were not recognizable. No automatic retry was made.",
+      );
+    }
     throw new Error(
       "AI DOT animation failed (" + code +
       "). No automatic retry. Check API usage before resubmitting.",
@@ -95,8 +102,9 @@ export async function requestDotAliveAnimatedAnswer(
     // This never executes model-supplied markup or JavaScript.
     const plan = parseDotAnimatedAnswerJson(JSON.stringify(data.plan));
     if (plan.question !== topic) throw new RangeError("Question mismatch");
-    compileDotAnimatedAnswer(plan);
-    return plan;
+    const visuallyChecked = assertGeneratedVisualQuality(plan);
+    compileDotAnimatedAnswer(visuallyChecked);
+    return visuallyChecked;
   } catch {
     throw new Error(
       "AI DOT animation was rejected by the independent safety validator. " +
