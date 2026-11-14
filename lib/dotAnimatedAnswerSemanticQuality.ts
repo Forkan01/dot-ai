@@ -156,12 +156,30 @@ export function improveSemanticDotAnimation(
   if (radial < radius - 24 || radial > radius + 58) {
     throw new RangeError("Brake pad must be next to the wheel rim");
   }
-  const movesPad = input.actions.some(a =>
+  const padMove = input.actions.find(a =>
     a.kind === "move" && a.fromId === pad.id && a.toId === wheel.id);
   const turnsWheel = input.actions.some(a =>
     a.kind === "rotate" && a.fromId === wheel.id);
-  if (!movesPad || !turnsWheel) {
-    throw new RangeError("Brake explanation needs pad contact and wheel motion");
+  const leverOperates = input.actions.some(a =>
+    a.fromId === lever.id &&
+    (a.kind === "move" || a.kind === "pulse" || a.kind === "flow"));
+  const cableTransmits = input.actions.some(a =>
+    a.fromId === cable.id || a.toId === cable.id);
+  if (!padMove || !turnsWheel || !leverOperates || !cableTransmits) {
+    throw new RangeError("Brake explanation needs lever, cable, pad contact and rotating wheel");
+  }
+  // Check physical direction: the pad must actually close the gap to the
+  // rim. A model can label a move correctly while animating it away.
+  const padDelta = {
+    x: padMove.curve[3].x - padMove.curve[0].x,
+    y: padMove.curve[3].y - padMove.curve[0].y,
+  };
+  const atContact = Math.hypot(
+    pad.anchor.x + padDelta.x - wheel.anchor.x,
+    pad.anchor.y + padDelta.y - wheel.anchor.y,
+  );
+  if (atContact > radial - 4 || Math.abs(atContact - radius) > 37) {
+    throw new RangeError("Brake pad must visibly move toward the wheel rim");
   }
   const wheelPaths = dotWheelPaths(wheel.anchor, radius);
   const objects = input.objects.map(object => {
