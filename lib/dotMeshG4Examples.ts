@@ -164,6 +164,29 @@ export const DOT_MESH_G4_PIPE:DotMeshRecipeV1={
   rotations:[],
 };
 
+/**
+ * Parameter variation proves this is a compiler, not a screenshot recipe.
+ * Changing a gear's tooth count automatically updates its pitch center
+ * and speed ratio while leaving the two other gears unchanged.
+ */
+export type DotMeshG4InputTeeth=16|18|20;
+export function dotMeshG4GearboxVariant(teeth:DotMeshG4InputTeeth):DotMeshRecipeV1{
+  if(teeth!==16&&teeth!==18&&teeth!==20){
+    throw new RangeError("Unsupported G4 demonstration tooth count");
+  }
+  const x=218-(teeth+24)*4/2;
+  return {
+    ...DOT_MESH_G4_GEARBOX,
+    objects:DOT_MESH_G4_GEARBOX.objects.map(o=>
+      o.id==="drive"?{...o,pivot:q(x,190)}:o),
+    parts:DOT_MESH_G4_GEARBOX.parts.map(p=>
+      p.id==="drive-gear"&&p.shape.kind==="gear"
+        ?{...p,shape:{...p.shape,teeth}}:p),
+    rotations:DOT_MESH_G4_GEARBOX.rotations.map(r=>
+      r.objectId==="drive"?{...r,turnsPerCycle:24/teeth}:r),
+  };
+}
+
 export const DOT_MESH_G4_SAMPLES=[
   {id:"gearbox",label:"Gear train"},
   {id:"pulley",label:"Pulley"},
@@ -184,8 +207,11 @@ export interface DotMeshG4Demo extends DotMeshRecipeResult{
   readonly envelope:{readonly minX:number;readonly maxX:number;
     readonly minY:number;readonly maxY:number};
 }
-export function buildDotMeshG4Demo(id:DotMeshG4SampleId):DotMeshG4Demo{
-  const recipe=dotMeshG4Recipe(id);
+export function buildDotMeshG4Demo(
+  id:DotMeshG4SampleId,inputTeeth:DotMeshG4InputTeeth=16,
+):DotMeshG4Demo{
+  const recipe=id==="gearbox"?
+    dotMeshG4GearboxVariant(inputTeeth):dotMeshG4Recipe(id);
   const result=compileDotMeshRecipe(recipe);
   const envelope=dotMeshRecipeBounds(
     result.scene,
