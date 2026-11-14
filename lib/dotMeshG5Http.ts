@@ -47,10 +47,16 @@ export async function handleDotMeshG5Http(
     return respond(403,{error:"Local loopback mesh access only"});
   }
   if(request.method==="GET"){
+    // The model ID is non-secret local configuration. Expose it only
+    // for diagnostics; this does NOT verify provider availability.
+    const configuredModel=typeof deps.model==="string"&&
+      /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(deps.model)
+      ?deps.model:null;
     return respond(200,{
       enabled:enabled(deps),mode:"dot-mesh-recipe",
       topics:Object.keys(DOT_MESH_G5_TASKS),
-      locallyRestricted:true,
+      locallyRestricted:true,configuredModel,
+      modelVerified:false,
     });
   }
   if(request.method!=="POST"){
