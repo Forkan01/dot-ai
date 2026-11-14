@@ -149,3 +149,35 @@ Do not merge/deploy this pilot based only on local tests. Inspect at
 least one actual model result with the user, measure acceptance and
 failure classes, and then decide whether richer geometry and tighter
 validation are needed before expanding beyond three topic classes.
+
+## First live attempt: upstream 5xx diagnostics
+
+The user explicitly approved one G5 Gemini attempt on November 14, 2026.
+The UI returned \`provider-5xx\`; no valid response reached the recipe
+validator and no automatic retry occurred. The original HTTP code is
+NOT recoverable from the old sanitized category alone, and a failed
+request may still incur provider usage.
+
+Diagnostic follow-up on this draft branch:
+- Preserve exact safe HTTP categories \`provider-500\`,
+  \`provider-502\`, \`provider-503\` and \`provider-504\`
+  (other 5xx remains \`provider-5xx\`), without reading or exposing
+  raw error messages, keys, model responses or prompts.
+- Free local GET readiness includes the **configured model ID**, clearly
+  labeled not independently verified. The viewer shows it with no
+  upstream Gemini call.
+- Mock tests cover exact statuses, nonbillable readiness and one-call
+  failure behavior. No auto-retry added.
+- A 500 may mean Google's internal failure, 503 temporary unavailable
+  or overloaded service, 504 timeout. Only a repeat attempt with
+  explicit approval can produce new provider evidence; Google AI Studio
+  usage/status pages should be checked first.
+- If model selection is wrong, correct the server-only environment
+  variable \`DOT_MESH_G5_GEMINI_MODEL\` after checking models available
+  on the user's own Google API project. Do not assume the fallback
+  model exists for the API key and project.
+- Do not expose \`.env.local\` or \`GEMINI_API_KEY\`; restart Next.js
+  after changing environment variables.
+
+We did NOT change the Gemini generation payload, run another real
+provider call, add retries, merge or deploy this draft.
