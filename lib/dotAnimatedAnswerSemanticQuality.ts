@@ -134,6 +134,12 @@ export function improveSemanticDotAnimation(
   input: DotAnimatedAnswerPlanV1,
 ): DotAnimatedAnswerPlanV1 {
   if (!isBicycleBrakeQuestion(input.question)) return input;
+  // The current template is specifically a cable-actuated RIM brake.
+  // A disc/hydraulic request needs a different visual mechanism; never
+  // quietly substitute this rim template while claiming to explain it.
+  if (/\b(disc|disk|hydraulic)\b/i.test(input.question)) {
+    throw new RangeError("Requested brake mechanism lacks a verified DOT template");
+  }
   const entries = input.objects.map(object => ({
     object, part: brakePartOf(object),
   }));
