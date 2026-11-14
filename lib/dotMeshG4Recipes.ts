@@ -55,7 +55,9 @@ export type DotRecipeConstraint =
       readonly secondId:string;readonly tolerance:number}
   | {readonly kind:"port-distance";readonly firstPort:string;
       readonly secondPort:string;readonly distance:number;
-      readonly tolerance:number};
+      readonly tolerance:number}
+  | {readonly kind:"port-in-box";readonly portId:string;
+      readonly boxPartId:string;readonly tolerance:number};
 export interface DotMeshRecipeV1 {
   readonly format:"dot-mesh-recipe";
   readonly version:1;
@@ -296,6 +298,28 @@ export function compileDotMeshRecipe(recipe:DotMeshRecipeV1):DotMeshRecipeResult
       const a=findPort(c.firstPort),b=findPort(c.secondPort);
       if(Math.abs(Math.hypot(a.x-b.x,a.y-b.y)-c.distance)>c.tolerance){
         throw new RangeError("DOT G4 port dimensions violate constraint");
+      }
+    }else if(c.kind==="port-in-box"){
+      // Construction constraint: a named connector must physically meet
+      // the specified rectangular mesh part, even when they are owned
+      // by different semantic objects. This prevents the dangling
+      // cable, mounting hanger, and support foot seen in G4 visual QA.
+      num(c.tolerance,0,3,"box contact tolerance");
+      const box=recipe.parts.find(p=>p.id===c.boxPartId);
+      if(!box||box.shape.kind!=="box"){
+        throw new RangeError("DOT G4 contact needs an existing box part");
+      }
+      const anchor=findPort(c.portId);
+      const owner=objects.get(box.ownerId)!;
+      const center=attach(owner.pivot,vec(box.shape.center));
+      const radians=box.shape.angle*Math.PI/180;
+      const cosine=Math.cos(radians),sine=Math.sin(radians);
+      const dx=anchor.x-center.x,dy=anchor.y-center.y;
+      const localX=dx*cosine+dy*sine;
+      const localY=-dx*sine+dy*cosine;
+      if(Math.abs(localX)>box.shape.width/2+c.tolerance||
+         Math.abs(localY)>box.shape.height/2+c.tolerance){
+        throw new RangeError("DOT G4 connector does not meet box mesh");
       }
     }else throw new RangeError("DOT G4 unsupported geometric constraint");
   }
