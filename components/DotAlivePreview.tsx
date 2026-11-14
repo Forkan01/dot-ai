@@ -9,6 +9,7 @@ import {
   resolveOfflineDotAnimatedAnswer,
 } from "@/lib/dotAnimatedAnswerFixtures";
 import type { DotAnimatedAnswerPlanV1 } from "@/lib/dotAnimatedAnswerTypes";
+import { BICYCLE_RIM_BRAKES_OFFLINE_DEMO } from "@/lib/dotBicycleBrakesOfflineDemo";
 import {
   dotAliveAnimationAiReady, requestDotAliveAnimatedAnswer,
 } from "@/lib/dotAliveAnimationClient";
@@ -191,6 +192,16 @@ export default function DotAlivePreview({
                   {item.label}
                 </Link>
               ))}
+              <button type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStatus("");
+                  setAnswerOrigin("offline");
+                  setAnimatedAnswer(BICYCLE_RIM_BRAKES_OFFLINE_DEMO);
+                }}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Bicycle rim brakes · Offline DOT reference
+              </button>
               {localAuthEnabled && (
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
                   <DotLocalAccountMenu />

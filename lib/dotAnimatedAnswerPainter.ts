@@ -6,6 +6,7 @@ import {
   sampleDotProductPose, sampleDotFluidPoint,
 } from "@/lib/dotAnimatedAnswerExpressive";
 import { dotAnswerObjectPose } from "@/lib/dotAnimatedAnswerObjectMotion";
+import { brakePartOf, dotBrakeLabelPlacement, isBicycleBrakeQuestion } from "@/lib/dotAnimatedAnswerSemanticQuality";
 import {
   layoutDotAnimatedStage, dotAnswerOrganicOffset,
   type DotAnswerParticleStyle,
@@ -141,6 +142,34 @@ export function renderDotAnimatedAnswer(
       76,
     );
     ctx.restore();
+  }
+
+  // One small, fixed set of labels helps students recognize unfamiliar
+  // mechanical parts without converting the answer into infographic cards.
+  // Labels stay anchored to semantic DOT objects (including their motion).
+  if (isBicycleBrakeQuestion(scene.plan.question)) {
+    const seen = new Set<string>();
+    for (const obj of scene.plan.objects) {
+      const part = brakePartOf(obj);
+      if (!part || seen.has(part)) continue;
+      seen.add(part);
+      const position = mechanicalPoses.get(obj.id);
+      ctx.save();
+      ctx.globalAlpha = .85;
+      ctx.fillStyle = "#d2edf3";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      ctx.font = "600 9px system-ui, sans-serif";
+      const name = part === "wheel" ? "Wheel / rim" :
+        part === "pad" ? "Brake pad" :
+        part === "lever" ? "Lever" : "Cable";
+      const placement = dotBrakeLabelPlacement(obj, part);
+      ctx.fillText(
+        name, placement.x + (position?.x ?? 0),
+        placement.y + (position?.y ?? 0), 78,
+      );
+      ctx.restore();
+    }
   }
 
   // A small receiving-leaf pulse shows material absorption at the point

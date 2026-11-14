@@ -27,7 +27,8 @@ export type DotAliveGeminiFailureCode =
   | "provider-401" | "provider-403"
   | "provider-404" | "provider-429" | "provider-5xx"
   | "provider-other" | "network-or-timeout" | "response-oversize"
-  | "response-invalid" | "response-incomplete" | "dot-plan-rejected";
+  | "response-invalid" | "response-incomplete" | "dot-plan-rejected"
+  | "dot-visual-quality-rejected";
 
 export class DotAliveGeminiFailure extends Error {
   readonly code: DotAliveGeminiFailureCode;
