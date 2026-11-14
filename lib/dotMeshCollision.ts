@@ -140,6 +140,13 @@ export function detectDotMeshCollisions(
        pair.movingId===pair.obstacleId){
       throw new RangeError("DOT mesh collision needs two distinct objects");
     }
+    // Check semantic references BEFORE querying the pose provider.
+    // Otherwise the FK adapter throws "unknown pose ID" first, masking
+    // an invalid collision request and making the error depend on callback.
+    if(!scene.objects.some(o=>o.id===pair.movingId)||
+       !scene.objects.some(o=>o.id===pair.obstacleId)){
+      throw new RangeError("DOT mesh collision unknown object");
+    }
     const key=pair.movingId+"::"+pair.obstacleId;
     if(seen.has(key))throw new RangeError("DOT mesh collision duplicate pair");
     seen.add(key);
