@@ -2,7 +2,6 @@ import {
   compileDotMeshRecipe,dotMeshRecipeBounds,dotMeshRecipePoseProvider,
   type DotMeshRecipeV1,type DotRecipeShape,
 } from "@/lib/dotMeshG4Recipes";
-import type {DotMeshG4SampleId} from "@/lib/dotMeshG4Examples";
 
 /**
  * G5 provider boundary. JSON input is UNTRUSTED even if Gemini reports
@@ -205,13 +204,15 @@ export function parseDotMeshG5Proposal(
   }else if(topic==="pulley"){
     if(!kinds.includes("ring")||!kinds.includes("arc")||
        kinds.filter(k=>k==="bar").length<2||rotations.length!==0||
-       !constraints.some(c=>c.kind==="port-in-box")){
+       constraints.filter(c=>c.kind==="port-in-box").length<2||
+       constraints.filter(c=>c.kind==="port-distance").length<1){
       throw new RangeError("DOT G5 pulley scene lacks connected cable geometry");
     }
   }else if(topic==="pipe-network"){
     if(kinds.filter(k=>k==="tube-walls").length<3||
        !kinds.includes("ring")||rotations.length!==0||
-       !constraints.some(c=>c.kind==="port-in-box")){
+       !constraints.some(c=>c.kind==="port-in-box")||
+       constraints.filter(c=>c.kind==="port-distance").length<3){
       throw new RangeError("DOT G5 pipe scene lacks connected hollow branches");
     }
   }
