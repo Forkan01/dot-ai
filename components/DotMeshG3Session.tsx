@@ -51,7 +51,7 @@ export default function DotMeshG3Session({
         ?"This point is outside the arm's reach."
         :result.status==="joint-limited"
         ?"The arm cannot reach this point within its joint limits."
-        :result.reason==="collision"
+        :result.status==="blocked"&&result.reason==="collision"
         ?"The proposed movement intersects a forbidden mesh object."
         :"This movement would leave the mesh stage.";
       setNotice(message+" The current safe animation was preserved.");
