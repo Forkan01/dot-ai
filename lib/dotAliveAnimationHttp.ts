@@ -11,6 +11,7 @@ import {
   type DotAnimatedAnswerPlanV1,
 } from "@/lib/dotAnimatedAnswerTypes";
 import { compileDotAnimatedAnswer } from "@/lib/dotAnimatedAnswerCompiler";
+import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQuality";
 
 export interface DotAliveAnimationHttpDeps {
   readonly enabled: boolean;
@@ -105,9 +106,18 @@ export async function handleDotAliveAnimationHttp(
     });
     // Validate a second time at the HTTP boundary, even when the injected
     // mock generator claims the plan is ready. No model-supplied code runs.
-    const plan = parseDotAnimatedAnswerJson(JSON.stringify(generated));
-    if (plan.question !== topic) throw new RangeError("Question mismatch");
-    compileDotAnimatedAnswer(plan);
+    const received = parseDotAnimatedAnswerJson(JSON.stringify(generated));
+    if (received.question !== topic) throw new RangeError("Question mismatch");
+    // Reapply visual-completeness and reusable shape templates even when
+    // a test provider bypasses the real Gemini adapter. Never trust a
+    // merely well-formed but unrecognizable AI animation.
+    let plan: DotAnimatedAnswerPlanV1;
+    try {
+      plan = assertGeneratedVisualQuality(received);
+      compileDotAnimatedAnswer(plan);
+    } catch {
+      throw new DotAliveGeminiFailure("dot-visual-quality-rejected");
+    }
     return reply(200, {
       plan,
       mode: "dot-animated-answer",
