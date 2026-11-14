@@ -25,7 +25,8 @@ const DEFAULT_TIMEOUT_MS = 30000;
 export type DotAliveGeminiFailureCode =
   | "provider-400" | "provider-schema-400" | "provider-request-400"
   | "provider-401" | "provider-403"
-  | "provider-404" | "provider-429" | "provider-5xx"
+  | "provider-404" | "provider-429" | "provider-500" | "provider-502"
+  | "provider-503" | "provider-504" | "provider-5xx"
   | "provider-other" | "network-or-timeout" | "response-oversize"
   | "response-invalid" | "response-incomplete" | "dot-plan-rejected"
   | "dot-visual-quality-rejected";
