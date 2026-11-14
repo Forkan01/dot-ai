@@ -249,6 +249,9 @@ export function compileDotMeshRecipe(recipe:DotMeshRecipeV1):DotMeshRecipeResult
       throw new RangeError("DOT G4 unknown owner or duplicate part");
     }
     ids.add(part.id);
+    if(!part.shape||typeof part.shape!=="object"){
+      throw new RangeError("DOT G4 part has no parametric geometry");
+    }
     if(part.shape.kind==="gear"){
       if(gear.has(owner.id))throw new RangeError("DOT G4 multiple driving gears per object");
       const q=part.shape;
@@ -274,6 +277,18 @@ export function compileDotMeshRecipe(recipe:DotMeshRecipeV1):DotMeshRecipeResult
       const actual=Math.hypot(a.center.x-b.center.x,a.center.y-b.center.y);
       if(Math.abs(actual-expected)>c.tolerance){
         throw new RangeError("DOT G4 gear pitch centers do not match");
+      }
+      // Mesh engagement imposes an angular-velocity tooth-count ratio:
+      // gear A rotation * teeth A + gear B rotation * teeth B = 0.
+      // This checks the kinematic instruction, not an involute contact
+      // simulation or an actual force transmission calculation.
+      const spinA=recipe.rotations.find(r=>r.objectId===c.firstId);
+      const spinB=recipe.rotations.find(r=>r.objectId===c.secondId);
+      if(Boolean(spinA)!==Boolean(spinB)||
+          (spinA&&spinB&&Math.abs(
+            spinA.turnsPerCycle*a.teeth+spinB.turnsPerCycle*b.teeth
+          )>1e-5)){
+        throw new RangeError("DOT G4 meshing gear speed ratios do not match tooth counts");
       }
     }else if(c.kind==="port-distance"){
       num(c.distance,0,350,"port distance");
