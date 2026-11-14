@@ -5,6 +5,9 @@ import Link from "next/link";
 import DotAliveCanvas from "@/components/DotAliveCanvas";
 import DotAliveLearningSession from "@/components/DotAliveLearningSession";
 import DotAnimatedAnswerSession from "@/components/DotAnimatedAnswerSession";
+import DotHybridMeshSession from "@/components/DotHybridMeshSession";
+import { buildDotMeshBrakeScene } from "@/lib/dotMeshBrakeDemo";
+import type { DotHybridMeshScene } from "@/lib/dotHybridMeshScene";
 import {
   resolveOfflineDotAnimatedAnswer,
 } from "@/lib/dotAnimatedAnswerFixtures";
@@ -49,6 +52,7 @@ export default function DotAlivePreview({
   const [animatedAnswer, setAnimatedAnswer] =
     useState<DotAnimatedAnswerPlanV1 | null>(null);
   const [answerOrigin, setAnswerOrigin] = useState<"offline" | "gemini">("offline");
+  const [meshDemo, setMeshDemo] = useState<DotHybridMeshScene | null>(null);
   const [animationAiStatus, setAnimationAiStatus] =
     useState<"checking" | "ready" | "disabled">("checking");
   const [animationPending, setAnimationPending] = useState(false);
@@ -130,6 +134,16 @@ export default function DotAlivePreview({
     }
   };
 
+  if (meshDemo) {
+    return <DotHybridMeshSession scene={meshDemo}
+      onClose={() => {
+        setMeshDemo(null);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }} />;
+  }
+
   if (animatedAnswer) {
     return <DotAnimatedAnswerSession plan={animatedAnswer}
       source={answerOrigin}
@@ -201,6 +215,19 @@ export default function DotAlivePreview({
                 }}
                 className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 Bicycle rim brakes · Offline DOT reference
+              </button>
+              <button type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStatus("");
+                  try {
+                    setMeshDemo(buildDotMeshBrakeScene());
+                  } catch {
+                    setStatus("DOT mesh engine demo did not pass local validation.");
+                  }
+                }}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                Real mesh + DOT particles · Offline engine demo
               </button>
               {localAuthEnabled && (
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
