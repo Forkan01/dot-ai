@@ -117,6 +117,10 @@ function statusCode(status: number): ConstructorParameters<typeof DotAliveGemini
   if (status === 403) return "provider-403";
   if (status === 404) return "provider-404";
   if (status === 429) return "provider-429";
+  if (status === 500) return "provider-500";
+  if (status === 502) return "provider-502";
+  if (status === 503) return "provider-503";
+  if (status === 504) return "provider-504";
   if (status >= 500 && status < 600) return "provider-5xx";
   return "provider-other";
 }
