@@ -33,6 +33,11 @@ export type DotAliveGeminiFailureCode =
   | "dot-plan-text-rejected" | "dot-plan-bounds-rejected"
   | "dot-plan-references-rejected" | "dot-plan-timing-rejected"
   | "dot-plan-budget-rejected" | "dot-plan-question-mismatch"
+  | "dot-mesh-json-rejected" | "dot-mesh-schema-rejected"
+  | "dot-mesh-text-rejected" | "dot-mesh-geometry-rejected"
+  | "dot-mesh-links-rejected" | "dot-mesh-motion-rejected"
+  | "dot-mesh-bounds-rejected" | "dot-mesh-budget-rejected"
+  | "dot-mesh-quality-rejected"
   | "dot-visual-quality-rejected";
 
 export class DotAliveGeminiFailure extends Error {
