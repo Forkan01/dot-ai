@@ -182,7 +182,7 @@ export default function DotMeshGeneralSession({
             aria-controls="dot-g57-general-options"
             onClick={()=>setOptionsOpen(v=>!v)}
             className="rounded-full border border-cyan-200/35 bg-[#0d3144]/85 px-3 py-2 text-xs font-semibold text-cyan-100 shadow-lg backdrop-blur-md transition hover:bg-[#184962] focus-visible:outline-2 focus-visible:outline-cyan-200">
-            {scene?"Generate":"Generate"}
+            Generate
           </button>
         }/>
       <DotMeshCompactFooter title={question}
