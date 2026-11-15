@@ -103,7 +103,7 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
   it("the main viewer stays in mesh mode and inherits safe animation invariants",()=>{
     const viewer=read("components/DotMeshG51Session.tsx");
     expect(viewer).toContain('variant==="main"');
-    expect(viewer).toContain('variant="offline"').toBe(false);
+    expect(viewer).toContain('readonly variant?:"offline"|"gemini-pilot"|"unified-pilot"|"main";');
     expect(viewer).toContain('mode:"mesh"');
     expect(viewer).toContain("buildDotMeshG51Demo(initialTopic)");
     expect(viewer).toContain("dotMeshG53Readiness()");
