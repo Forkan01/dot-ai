@@ -33,9 +33,12 @@ components are not mounted), preserving the sun-earth and circuit
 deep-link questions. This is a shared structured 4-stage visual
 explanation UI, not yet a finished bespoke infographic layout.
 
-The DOT Alive aquarium and old particle code remain solely as private
-historical/rollback modules; no user-facing default main, Explore or
-Infographic path uses them. We have not deleted the old technology.
+The approved DOT Alive aquarium visual identity is rebuilt with
+real indexed fish, tails, fins, reefs and bubbles in
+lib/dotMeshAliveScene.ts. These objects swim using mesh transforms
+with zero DOT particles; the old particle-morph aquarium and
+historical code remain private/rollback-only. No user-facing
+default main, Explore or Infographic path mounts old particles.
 
 ## Reusable general-purpose contract
 
@@ -113,8 +116,9 @@ Open http://127.0.0.1:3000/
 
 ### Manual visual QA
 
-1. Main page: idle gear animation, real mesh triangles, no DOT
-   particle-fish aquarium or old animation message.
+1. Main page: DOT Alive swimming mesh fish, whale, coral
+   and bubbles. Every shape is indexed triangle geometry;
+   there is no old DOT particle-fish morph loop.
 2. Ask each mechanical topic (gears, pulley, branching pipes);
    confirm the same validated mesh and real animations.
 3. Ask “How does photosynthesis work?” A green leaf/input/output
