@@ -48,6 +48,7 @@ export async function handleDotMeshGeneralHttp(
     return reply(200,{
       enabled:ready(deps),mode:"dot-mesh-general-experience",
       modelVerified:false,locallyRestricted:true,
+      diagnosticsVersion:"mesh-schema-v2",
       configuredModel:typeof deps.model==="string"&&
         /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(deps.model)
         ?deps.model:null,
