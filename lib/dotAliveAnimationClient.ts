@@ -8,7 +8,8 @@ import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQua
 const ENDPOINT = "/api/ai/alive/animate";
 const KNOWN_CODES = new Set([
   "provider-400", "provider-401", "provider-403", "provider-404",
-  "provider-429", "provider-5xx", "provider-other",
+  "provider-429", "provider-500", "provider-502", "provider-503",
+  "provider-504", "provider-5xx", "provider-other",
   "network-or-timeout", "response-oversize", "response-invalid",
   "response-incomplete", "dot-plan-rejected", "dot-visual-quality-rejected",
 ]);
@@ -71,6 +72,19 @@ export async function requestDotAliveAnimatedAnswer(
       } catch {
         // Never forward arbitrary server text or upstream data.
       }
+    }
+    const upstreamMessages: Record<string, string> = {
+      "provider-500": "Gemini returned HTTP 500 (internal provider error).",
+      "provider-502": "Gemini returned HTTP 502 (upstream gateway error).",
+      "provider-503": "Gemini returned HTTP 503 (service unavailable or overloaded).",
+      "provider-504": "Gemini returned HTTP 504 (provider deadline exceeded).",
+      "provider-5xx": "Gemini returned a server error (5xx).",
+    };
+    if (code in upstreamMessages) {
+      throw new Error(
+        upstreamMessages[code] +
+        " No automatic retry. Check API usage and the configured particle model before approving another request.",
+      );
     }
     if (code === "dot-visual-quality-rejected") {
       throw new Error(
