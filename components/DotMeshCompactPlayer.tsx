@@ -100,7 +100,7 @@ export function DotMeshCompactStages({
 }
 
 export function DotMeshCompactPlayback({
-  paused,reduced,still,stillCount,onPrevious,onNext,onToggle,onReplay,
+  paused,reduced,still,stillCount,onPrevious,onNext,onToggle,onReplay,stages,
 }:{
   readonly paused:boolean;
   readonly reduced:boolean;
@@ -110,6 +110,7 @@ export function DotMeshCompactPlayback({
   readonly onNext:()=>void;
   readonly onToggle:()=>void;
   readonly onReplay:()=>void;
+  readonly stages?:ReactNode;
 }):JSX.Element{
   return (
     <div aria-label="Animation playback" className="mt-2 flex flex-wrap items-center justify-center gap-2">
@@ -143,6 +144,7 @@ export function DotMeshCompactPlayback({
           </button>
         </>
       )}
+      {!reduced&&stages}
     </div>
   );
 }
