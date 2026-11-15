@@ -175,10 +175,10 @@ export function compileDotMeshSemanticPlan(
   input.concepts.forEach((c,i)=>{
     const color=PALETTE[c.role];
     parts.push({
-      id:"body-"+c.id,ownerId:c.id,color,layer:3,
+      id:"body-"+i,ownerId:c.id,color,layer:3,
       shape:{kind:"disk",center:{x:0,y:0},radius:19},
     },{
-      id:"rim-"+c.id,ownerId:c.id,color:BG,layer:4,
+      id:"rim-"+i,ownerId:c.id,color:BG,layer:4,
       shape:{kind:"ring",center:{x:0,y:0},
         outerRadius:27,innerRadius:25},
     });
