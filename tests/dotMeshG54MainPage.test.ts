@@ -8,7 +8,7 @@ import DotMeshHome from "../components/DotMeshHome";
 import {
   DOT_MESH_HOME_EXAMPLES,resolveDotMeshHomeTopic,
 } from "../lib/dotMeshHomeRouting";
-import {buildDotMeshG4Demo} from "../lib/dotMeshG4Examples";
+import {buildDotMeshAliveScene} from "../lib/dotMeshAliveScene";
 import {sampleDotMeshG51Frame,buildDotMeshG51Demo} from "../lib/dotMeshG51Animation";
 
 const read=(p:string)=>readFileSync(resolve(process.cwd(),p),"utf8");
@@ -89,15 +89,15 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
   });
   it("the idle homepage uses true indexed mesh animation with zero DOT particles",()=>{
     const backdrop=read("components/DotMeshHomeBackdrop.tsx");
-    expect(backdrop).toContain("buildDotMeshG4Demo");
+    expect(backdrop).toContain("buildDotMeshAliveScene");
     expect(backdrop).toContain('mode:"mesh"');
-    expect(backdrop).toContain("dotMeshRecipePoseProvider");
+    expect(backdrop).toContain("const pose=mesh.pose");
     expect(backdrop).toContain('data-dot-home-mesh-only="true"');
     expect(backdrop).not.toContain("dotEngine");
     expect(backdrop).not.toContain("DotAliveCanvas");
     expect(backdrop).not.toContain("Math.random(");
     expect(backdrop).not.toContain("fetch(");
-    const demo=buildDotMeshG4Demo("gearbox");
+    const demo=buildDotMeshAliveScene();
     expect(demo.scene.particleCount).toBe(0);
     expect(demo.scene.providerRequests).toBe(0);
     expect(demo.scene.triangleCount).toBeGreaterThan(100);
