@@ -1,5 +1,5 @@
 import type {
-  DotMeshRecipeV1,DotRecipePart,DotRecipeObject,
+  DotMeshRecipeV1,DotRecipePart,DotRecipeObject,DotRecipePort,
 } from "@/lib/dotMeshG4Recipes";
 import {
   DOT_GENERAL_SCENE_ID,
@@ -45,9 +45,10 @@ const beats=(captions:readonly [string,string,string,string]):DotMeshGeneralBeat
 };
 const recipe=(title:string,description:string,
   objects:readonly DotRecipeObject[],parts:readonly DotRecipePart[],
+  ports:readonly DotRecipePort[]=[],
 ):DotMeshRecipeV1=>({
   format:"dot-mesh-recipe",version:1,id:DOT_GENERAL_SCENE_ID,
-  title,description,objects,ports:[],parts,constraints:[],rotations:[],
+  title,description,objects,ports,parts,constraints:[],rotations:[],
 });
 function offline(
   question:string,scene:DotMeshRecipeV1,
@@ -145,20 +146,38 @@ export function buildDotMeshGeneralOffline(
       "Schematic electrical circuit with a battery, switching element, lamp and moving charge indicator.",
       [
         obj("battery","Battery",103,201),obj("switch","Switch",225,104),
-        obj("bulb","Lamp",356,201),obj("charge","Charge cue",222,249),
+        obj("bulb","Lamp",356,201),
+        obj("wire","Conductor",225,176),
+        obj("charge","Charge cue",228,231),
       ],
       [
         box("battery-case","battery",43,71,"#6689a8"),
         box("switch-case","switch",45,12,"#d7a876"),
         ring("lamp-rim","bulb",26,22,"#e7c36f"),
         disk("lamp-core","bulb",15,"#e7c36f",4),
-        disk("charge-cue","charge",8,"#6ba9d5",5),
+        disk("charge-cue","charge",6,"#6ba9d5",5),
+        {id:"wire-a",ownerId:"wire",color:"#6689a8",layer:1,
+          shape:{kind:"bar",fromPort:"battery-top",
+            toPort:"switch-left",thickness:3}},
+        {id:"wire-b",ownerId:"wire",color:"#6689a8",layer:1,
+          shape:{kind:"bar",fromPort:"switch-right",
+            toPort:"lamp-top",thickness:3}},
+        {id:"wire-c",ownerId:"wire",color:"#6689a8",layer:1,
+          shape:{kind:"bar",fromPort:"lamp-bottom",
+            toPort:"battery-bottom",thickness:3}},
+      ],[
+        {id:"battery-top",ownerId:"battery",local:{x:0,y:-35}},
+        {id:"battery-bottom",ownerId:"battery",local:{x:0,y:35}},
+        {id:"switch-left",ownerId:"switch",local:{x:-22,y:0}},
+        {id:"switch-right",ownerId:"switch",local:{x:22,y:0}},
+        {id:"lamp-top",ownerId:"bulb",local:{x:0,y:-25}},
+        {id:"lamp-bottom",ownerId:"bulb",local:{x:0,y:25}},
       ]),
       [
-        "A battery provides a voltage difference, and a switch controls the circuit.",
-        "Closing a complete conductive path allows current through the lamp.",
-        "The moving marker is a conceptual charge cue, not an electron-speed simulation.",
-        "This diagram omits the wiring; it does not represent a complete circuit schematic.",
+        "This schematic shows a battery, a closed switch, a lamp, and connecting conductors.",
+        "A closed conducting path can allow electric current through the lamp.",
+        "The moving marker is a teaching cue, not an actual electron-speed simulation.",
+        "Circuit behavior depends on voltage, resistance and components not modeled here.",
       ],[
         move("charge",23,0),
       ]);
