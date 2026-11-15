@@ -27,7 +27,10 @@ describe("DOT G5.7 — mesh player matches the compact particle-player experienc
     expect(original).toContain("bg-[#092438]/80");
     expect(original).toContain("rounded-2xl border border-cyan-200/20");
     expect(original).toContain("inset-x-3 bottom-[max(.8rem,env(safe-area-inset-bottom))]");
-    expect(compact).toContain("min-h-10 text-sm leading-5");
+    expect(source("components/DotMeshG51Session.tsx"))
+      .toContain("min-h-10 text-sm leading-5");
+    expect(source("components/DotMeshGeneralSession.tsx"))
+      .toContain("min-h-10 text-sm leading-5");
     expect(compact).toContain("hover:bg-white/10");
   });
   it("renders an accessible, full-bleed lightweight header and caption footer",()=>{
