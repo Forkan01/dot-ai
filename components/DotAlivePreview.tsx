@@ -67,6 +67,7 @@ export default function DotAlivePreview({
   const [meshG5Open, setMeshG5Open] = useState(false);
   const [meshG51Open, setMeshG51Open] = useState(false);
   const [meshG52Open, setMeshG52Open] = useState(false);
+  const [meshG53Open, setMeshG53Open] = useState(false);
   const [animationAiStatus, setAnimationAiStatus] =
     useState<"checking" | "ready" | "disabled">("checking");
   const [animationPending, setAnimationPending] = useState(false);
@@ -147,6 +148,16 @@ export default function DotAlivePreview({
       setAnimationPending(false);
     }
   };
+
+  if (meshG53Open) {
+    return <DotMeshG51Session variant="unified-pilot"
+      onClose={() => {
+        setMeshG53Open(false);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }} />;
+  }
 
   if (meshG52Open) {
     return <DotMeshG51Session variant="gemini-pilot"
@@ -351,6 +362,17 @@ export default function DotAlivePreview({
                 className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 G5.1 animated mechanisms · Offline mesh planner
               </button>
+              {process.env.NODE_ENV === "development" && (
+                <button type="button"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setStatus("");
+                    setMeshG53Open(true);
+                  }}
+                  className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-amber-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                  G5.3 unified AI visuals · Opt-in local testing
+                </button>
+              )}
               {process.env.NODE_ENV === "development" && (
                 <button type="button"
                   onClick={() => {
