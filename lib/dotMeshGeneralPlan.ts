@@ -204,12 +204,13 @@ export function parseDotMeshGeneralPlan(
        (m.kind!=="translate"&&m.kind!=="rotate"&&m.kind!=="orbit")||
        !sane(m.startMs,0,9000)||!sane(m.endMs,1000,10000)||
        m.endMs-m.startMs<700||
-       !sane(m.dx,-32,32)||!sane(m.dy,-32,32)||
+       !sane(m.dx,-75,75)||!sane(m.dy,-75,75)||
        !sane(m.turns,-1,1)){
       throw new RangeError("DOT general motion outside bounded format");
     }
     if(m.kind==="rotate"&&(m.dx!==0||m.dy!==0)||
-       m.kind==="translate"&&m.turns!==0||
+       m.kind==="translate"&&(m.turns!==0||
+         Math.abs(m.dx)>32||Math.abs(m.dy)>32)||
        m.kind==="orbit"&&(m.dx<10||m.dx>75||
          m.dy!==m.dx||Math.abs(m.turns)!==1)){
       throw new RangeError("DOT general motion cannot mix transform kinds");
