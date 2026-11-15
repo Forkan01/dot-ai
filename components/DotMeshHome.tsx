@@ -23,10 +23,16 @@ import {useDotLocalAuthAvailability} from "@/components/DotLocalAuthAvailability
  * Live G5.3 remains an explicitly consented local-development pilot
  * from within the validated mesh viewer, NOT an automatic submit call.
  */
-export default function DotMeshHome():JSX.Element{
+export default function DotMeshHome({
+  initialQuestion,
+}:{
+  readonly initialQuestion?:string;
+}={}):JSX.Element{
   const [prompt,setPrompt]=useState("");
   const [topic,setTopic]=useState<DotMeshG5Topic|null>(null);
-  const [generalQuestion,setGeneralQuestion]=useState<string|null>(null);
+  const [generalQuestion,setGeneralQuestion]=useState<string|null>(
+    ()=>initialQuestion??null,
+  );
   const [status,setStatus]=useState("");
   const [menuOpen,setMenuOpen]=useState(false);
   const localAuthEnabled=useDotLocalAuthAvailability();
