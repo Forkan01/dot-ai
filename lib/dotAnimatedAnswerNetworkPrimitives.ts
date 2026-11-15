@@ -37,8 +37,10 @@ export function dotGraphNodePaths(
         Math.round((center.y+radius*Math.sin(angle))*100)/100,
       );
     });
-    return {id:"node-"+i,role:"contour",closed:true,points}
-      satisfies DotAnswerPath;
+    const node:DotAnswerPath={
+      id:"node-"+i,role:"contour",closed:true,points,
+    };
+    return node;
   });
 }
 
