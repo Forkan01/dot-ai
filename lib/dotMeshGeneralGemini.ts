@@ -7,6 +7,8 @@ import {
   type DotMeshGeneralPlan,
 } from "@/lib/dotMeshGeneralPlan";
 import {buildDotMeshGeneralOffline} from "@/lib/dotMeshGeneralOffline";
+import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
+import {classifyDotMeshGeneralFailure} from "@/lib/dotMeshGeneralFailure";
 
 const BASE="https://generativelanguage.googleapis.com/v1beta/models/";
 const MAX_BYTES=65000;
@@ -61,6 +63,18 @@ export function dotMeshGeneralSystemInstruction():string{
   return [
     "You are DOT Engine's conservative 2D mesh-visual learning planner.",
     "Output a single JSON object matching dot-mesh-general-experience V1 schema. No prose outside JSON.",
+    "FIRST-REQUEST VISUAL PLANNING: Before writing the final JSON, identify the user's essential physical or conceptual objects, meaningful connections, which shapes best represent them, and ONE clear cause-and-effect motion. Verify the proposed diagram is understandable without relying on its caption.",
+    "SELF-CHECK BEFORE RETURNING: Are all named objects actually visible as mesh parts? Are shapes recognizable rather than repeated anonymous boxes? Are essential connected parts linked by valid ports? Does the animation show the asserted mechanism, remain inside 480x360 and avoid disconnecting mechanical links? Are captions scientifically cautious and faithful to what is rendered? Revise internally before returning ONLY final JSON.",
+    "Do not output the planning, critique, chain of thought, or two versions. Return exactly ONE final JSON object in ONE Gemini request.",
+    "For reliable first-pass plans, prefer 2-6 meaningful objects, 3-12 simple parts, 0-12 ports, 0-6 necessary constraints and 1-3 independent motions. Do not add decorative objects or needless constraints.",
+    "Top-level keys exactly: format, version, question, recipe, durationMs, beats, motions. Set format dot-mesh-general-experience, version 1, durationMs 10000.",
+    "Recipe keys exactly: format, version, id, title, description, objects, ports, parts, constraints, rotations. Set recipe format dot-mesh-recipe, version 1, id general-explanation.",
+    "Four beats EXACTLY: identify [0,1500], actuate [1500,5200], explain [5200,7700], review [7700,10000]. Each beat has only id,startMs,endMs,caption in that order.",
+    "Each object must own at least one visible mesh part. Each part's ownerId must match an existing object ID. Every connected bar/tube port must exist and refer to an existing object.",
+    "For generic educational diagrams, prefer disk, ring, box or arc shapes with small local centers and valid dimensions. Use bar/tube-walls only for genuine connections with correctly defined ports. Use gears/constraints only when mechanics demand them.",
+    "An unconnected object may translate slightly; a rotating object needs a stable disk/ring/box/gear/arc and must not also have a G4 rotation rule. Never independently move a constraint-bound or bar/tube-connected object.",
+    "Motions are temporary educational excursions; use one motion per object. For translate, turns=0 and |dx|,|dy| <=32 with at least 4 units total. For rotate, dx=dy=0, turns magnitude >=0.08. For orbit, dx=dy=radius 10-75, turns must equal 1 or -1.",
+    "Keep geometry in 480x360 for the entire motion. Give at least two visibly distinct, spatially separated objects with correct labels and a meaningful animated event.",
     "You must illustrate the USER'S ACTUAL TOPIC, not copy the example subject.",
     "Use the exact given question as the question field. Recipe id MUST be general-explanation.",
     "All objects have absolute 480x360 pivots, while disk/ring/box/gear/arc centers are local to the owning object.",
@@ -128,6 +142,11 @@ export async function generateDotMeshGeneralPlan(
   let text:string;
   try{text=extractDotAliveGeminiJson(envelope);}
   catch{throw new DotAliveGeminiFailure("response-invalid");}
-  try{return parseDotMeshGeneralJson(text,question).plan;}
-  catch{throw new DotAliveGeminiFailure("dot-plan-rejected");}
+  try{
+    return assertDotMeshGeneralVisualQuality(
+      parseDotMeshGeneralJson(text,question),
+    ).plan;
+  }catch(error){
+    throw new DotAliveGeminiFailure(classifyDotMeshGeneralFailure(error));
+  }
 }
