@@ -11,9 +11,9 @@ import DotLocalAccountMenu from "@/components/DotLocalAccountMenu";
 import {useDotLocalAuthAvailability} from "@/components/DotLocalAuthAvailability";
 
 /**
- * Mesh-first MAIN generation canvas. No imports from DotEngine,
- * DotAnimatedAnswerSession, DotAliveLearningSession or legacy model
- * animation clients. Unknown topics NEVER fall back to particle art
+ * Mesh-first MAIN generation canvas. No legacy particle-answer,
+ * visual-lesson or old model-animation client is imported.
+ * Unknown topics NEVER fall back to particle art
  * or silently call Gemini.
  *
  * Three real supported mesh mechanism families are available today.
