@@ -75,7 +75,7 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
     expect(source.indexOf("<DotMeshHome/>"))
       .toBeLessThan(source.indexOf("<DotAlivePreview mode="));
   });
-  it("routes typed questions to mesh-only G5.3 viewer, never to old answer sessions",()=>{
+  it("retains the mesh-only G5.3 viewer for mesh mode without mixing particle clients",()=>{
     const home=read("components/DotMeshHome.tsx");
     expect(home).toContain("resolveDotGenerationRoute(input,generationMode)");
     expect(home).toContain('<DotMeshG51Session variant="main" initialTopic={topic}');
