@@ -22,7 +22,8 @@
     "test:g52": "vitest run tests/dotMeshG52GeminiAnimationPlan.test.ts",
     "test:g53": "vitest run tests/dotMeshG53UnifiedExperience.test.ts",
     "test:g54": "vitest run tests/dotMeshG54MainPage.test.ts",
-    "test:g55": "vitest run tests/dotMeshG55General.test.ts"
+    "test:g55": "vitest run tests/dotMeshG55General.test.ts",
+    "verify:mesh:g55": "node scripts/verify-mesh-g55.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.14",
