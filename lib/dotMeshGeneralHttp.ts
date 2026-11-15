@@ -87,7 +87,14 @@ export async function handleDotMeshGeneralHttp(
   const gate=deps.gate??sharedGate;
   const now=(deps.now??Date.now)();
   if(gate.inFlight||now<gate.nextAllowedAt){
-    return reply(429,{error:"General mesh planner busy or cooling down"});
+    // Cooldown rejects occur before Gemini is contacted or billed.
+    const seconds=gate.inFlight?null:
+      Math.max(1,Math.ceil((gate.nextAllowedAt-now)/1000));
+    return reply(429,{
+      error:"General mesh planner busy or cooling down",
+      code:gate.inFlight?"request-in-progress":"cooldown",
+      ...(seconds===null?{}:{retryAfterSeconds:seconds}),
+    });
   }
   gate.inFlight=true;
   gate.nextAllowedAt=now+COOLDOWN_MS;
