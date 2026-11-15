@@ -42,23 +42,92 @@ const subset=(value:JsonObject,keys:readonly string[])=>
   Object.keys(value).every(k=>keys.includes(k));
 
 /** Source JSON must already be bounded before calling this helper. */
+const OBJECT_ALIAS_KEYS=["id","label","pivot","name","position"] as const;
+const SAFE_ID=/^[a-z][a-z0-9-]{0,47}$/;
+function canonicalObjectId(id:unknown):string|null{
+  if(typeof id!=="string"||id.length<1||id.length>96)return null;
+  const result=id.trim().toLowerCase().replace(/[\\s_]+/g,"-");
+  return SAFE_ID.test(result)?result:null;
+}
+function mapObjectReference(value:unknown,ids:ReadonlyMap<string,string>):unknown{
+  return typeof value==="string"?(ids.get(value)??value):value;
+}
+
+/**
+ * Repairs only verifiable representational differences in provider output:
+ * omitted EMPTY recipe collections; exact name->label, position->pivot
+ * aliases; and collision-free object ID casing/underscores/spaces.
+ *
+ * Every semantic reference to a transformed object ID is updated together.
+ * No objects, geometry, motion, links or educational claims are synthesized.
+ * Any unrecognized fields, conflicts or unsafe values go to the original
+ * strict parser; none are stripped or silently accepted.
+ */
 export function normalizeDotMeshProviderShape(raw:unknown):unknown{
-  if(!object(raw)||!subset(raw,ROOT)||!object(raw.recipe)||
-    !subset(raw.recipe,RECIPE))return raw;
+  if(!exact(raw,ROOT)||!object(raw.recipe)||
+     !subset(raw.recipe,RECIPE))return raw;
   const recipe=raw.recipe;
-  // Only three zero-or-more collections can be inferred safely when absent.
-  // Never replace null, a malformed field, unknown field, or a nonempty array.
   if(!["format","version","id","title","description","objects","parts"]
     .every(k=>Object.hasOwn(recipe,k)))return raw;
   const missing=["ports","constraints","rotations"]
     .filter(k=>!Object.hasOwn(recipe,k));
-  if(missing.length===0)return raw;
+  const preparedRecipe:JsonObject=missing.length===0?recipe:{
+    ...recipe,...Object.fromEntries(missing.map(k=>[k,[]])),
+  };
+  const prepared=missing.length===0?raw:{
+    ...raw,recipe:preparedRecipe,
+  };
+  if(!Array.isArray(preparedRecipe.objects)||
+     !Array.isArray(preparedRecipe.parts)||
+     !Array.isArray(preparedRecipe.ports)||
+     !Array.isArray(preparedRecipe.constraints)||
+     !Array.isArray(preparedRecipe.rotations)||
+     !Array.isArray(raw.motions))return prepared;
+
+  const ids=new Map<string,string>();
+  const normalizedIds=new Set<string>();
+  const objects:JsonObject[]=[];
+  let changed=false;
+  for(const entry of preparedRecipe.objects){
+    if(!object(entry)||!subset(entry,OBJECT_ALIAS_KEYS)||
+       typeof entry.id!=="string"||ids.has(entry.id))return prepared;
+    const hasLabel=Object.hasOwn(entry,"label");
+    const hasName=Object.hasOwn(entry,"name");
+    const hasPivot=Object.hasOwn(entry,"pivot");
+    const hasPosition=Object.hasOwn(entry,"position");
+    // A conflicting or incomplete object is not repairable by guessing.
+    if(hasLabel===hasName||hasPivot===hasPosition)return prepared;
+    const label=hasLabel?entry.label:entry.name;
+    const pivot=hasPivot?entry.pivot:entry.position;
+    const id=canonicalObjectId(entry.id);
+    if(id===null||normalizedIds.has(id)||!exact(pivot,["x","y"]))
+      return prepared;
+    ids.set(entry.id,id);
+    normalizedIds.add(id);
+    changed ||= id!==entry.id||hasName||hasPosition;
+    objects.push({id,label,pivot});
+  }
+  if(!changed)return prepared;
+  const mapId=(id:unknown)=>mapObjectReference(id,ids);
+  const replaceOwner=(entry:unknown):unknown=>object(entry)
+    ?{...entry,ownerId:mapId(entry.ownerId)}:entry;
+  const replaceRotation=(entry:unknown):unknown=>object(entry)
+    ?{...entry,objectId:mapId(entry.objectId)}:entry;
+  const replaceConstraint=(entry:unknown):unknown=>{
+    if(!object(entry)||entry.kind!=="gear-pitch")return entry;
+    return {...entry,firstId:mapId(entry.firstId),
+      secondId:mapId(entry.secondId)};
+  };
   return {
     ...raw,
     recipe:{
-      ...recipe,
-      ...Object.fromEntries(missing.map(k=>[k,[]])),
+      ...preparedRecipe,objects,
+      parts:preparedRecipe.parts.map(replaceOwner),
+      ports:preparedRecipe.ports.map(replaceOwner),
+      rotations:preparedRecipe.rotations.map(replaceRotation),
+      constraints:preparedRecipe.constraints.map(replaceConstraint),
     },
+    motions:raw.motions.map(replaceRotation),
   };
 }
 
