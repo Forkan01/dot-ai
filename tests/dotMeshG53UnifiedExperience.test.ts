@@ -3,7 +3,8 @@ import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {
   dotMeshG53Reference,parseDotMeshG53Proposal,
-  parseDotMeshG53Json,type DotMeshG53Proposal,
+  parseDotMeshG53Json,dotMeshG53OfflineVariation,
+  type DotMeshG53Proposal,
 } from "../lib/dotMeshG53UnifiedPlan";
 import {dotMeshG4GearboxVariant} from "../lib/dotMeshG4Examples";
 import {
@@ -72,6 +73,20 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
       expect(admitted.compiled.envelope.maxX).toBeLessThanOrEqual(480);
       expect(admitted.compiled.envelope.maxY).toBeLessThanOrEqual(360);
     }
+  });
+  it("renders free, non-AI unified variations through the same geometry-motion gate",()=>{
+    for(const topic of topics){
+      const variant=dotMeshG53OfflineVariation(topic);
+      expect(variant.geometryChanged).toBe(true);
+      expect(variant.compiled.geometry.scene.providerRequests).toBe(0);
+      expect(variant.compiled.geometry.scene.particleCount).toBe(0);
+      expect(variant.compiled.checkedFrames).toBeGreaterThan(50);
+      const frame=sampleDotMeshG51Frame(variant.compiled,6200);
+      expect(frame.scene.triangleCount).toBeGreaterThan(100);
+    }
+    expect(dotMeshG53OfflineVariation("gearbox").motionChanged).toBe(true);
+    expect(dotMeshG53OfflineVariation("pulley").motionChanged).toBe(true);
+    expect(dotMeshG53OfflineVariation("pipe-network").motionChanged).toBe(false);
   });
   it("recompiles a genuinely changed 18-tooth gear geometry with compatible motion",()=>{
     const changed:DotMeshG53Proposal={
@@ -363,6 +378,8 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
     expect(viewer).toContain("Motion ");
     expect(viewer).toContain("Explanation ");
     expect(viewer).toContain("I approve one potentially billable Gemini");
+    expect(viewer).toContain("Preview a local variation · Free / No API");
+    expect(viewer).toContain("Offline local variation · NOT Gemini");
     expect(route).toContain('DOT_MESH_G53_LOCAL_ENABLED==="true"');
     expect(route).toContain('NODE_ENV==="development"');
     expect(http).toContain("raw.confirmCost!==true");
