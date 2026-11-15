@@ -24,7 +24,7 @@
     "test:g54": "vitest run tests/dotMeshG54MainPage.test.ts",
     "test:g55": "vitest run tests/dotMeshSemanticV1.test.ts tests/dotMeshGeneralVisualQuality.test.ts tests/dotMeshG55General.test.ts",
     "verify:mesh:g55": "node scripts/verify-mesh-g55.mjs",
-    "verify:mesh:semantic": "npm run test:g55 && npx tsc --noEmit && npm run build",
+    "verify:mesh:semantic": "npm run test:g55 && npm run test:g56 && npm run test:g57 && npx tsc --noEmit && npm run build",
     "test:g56": "vitest run tests/dotGenerationG56Modes.test.ts",
     "test:dual:regression": "vitest run tests/dotMeshSemanticV1.test.ts tests/dotMeshGeneralVisualQuality.test.ts tests/dotMeshG57CompactPlayer.test.ts tests/dotGenerationG56Modes.test.ts tests/dotMeshG55General.test.ts tests/dotMeshG54MainPage.test.ts tests/dotMeshG53UnifiedExperience.test.ts tests/dotMeshG52GeminiAnimationPlan.test.ts tests/dotMeshG51AnimationPlan.test.ts tests/dotMeshG5LocalGemini.test.ts tests/dotMeshG4ParametricRecipes.test.ts tests/dotEngineG3TargetIK.test.ts tests/dotEngineG2MeshAssembly.test.ts tests/dotEngineG1MeshParticle.test.ts tests/dotAlivePreview.test.ts tests/dotAliveC8D1SemanticVisualQuality.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts",
     "verify:dot:g56": "node scripts/verify-dot-g56.mjs",
