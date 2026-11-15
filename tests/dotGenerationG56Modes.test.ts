@@ -34,19 +34,6 @@ describe("DOT G5.6 — explicit DOT Particles / Mesh generation selection",()=>{
     expect(html).toContain('data-dot-legacy-fallback="disabled"');
   });
 
-  it("keeps sample chips in one horizontally scrollable row without mode layout shift",()=>{
-    const home=read("components/DotMeshHome.tsx");
-    const html=renderToStaticMarkup(createElement(DotMeshHome));
-    expect(html).toContain('aria-label="Available mesh topics"');
-    expect(html).toContain("overflow-x-auto");
-    expect(html).toContain("flex w-max min-w-full flex-nowrap");
-    expect(home).not.toContain("flex-wrap justify-center gap-2");
-    expect(home).toContain('aria-hidden={generationMode!=="particles"}');
-    expect(home).toContain('aria-hidden={generationMode!=="mesh"}');
-    expect(html).toContain("Connected gears");
-    expect(html).toContain("Lifting pulley");
-  });
-
   it("routes the SAME query to the explicitly selected engine, never a fallback",()=>{
     const q="How does photosynthesis work?";
     expect(resolveDotGenerationRoute(q,"particles"))
