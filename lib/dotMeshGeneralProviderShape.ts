@@ -64,7 +64,7 @@ function mapObjectReference(value:unknown,ids:ReadonlyMap<string,string>):unknow
  * strict parser; none are stripped or silently accepted.
  */
 export function normalizeDotMeshProviderShape(raw:unknown):unknown{
-  if(!exact(raw,ROOT)||!object(raw.recipe)||
+  if(!object(raw)||!exact(raw,ROOT)||!object(raw.recipe)||
      !subset(raw.recipe,RECIPE))return raw;
   const recipe=raw.recipe;
   if(!["format","version","id","title","description","objects","parts"]
