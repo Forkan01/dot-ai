@@ -50,12 +50,19 @@ export async function requestDotMeshGeneral(
   }
   if(!response.ok){
     let code=response.status===429?"cooldown":"request-rejected";
+    let schemaSection="unknown";
     try{
       const data:unknown=await response.json();
       if(data&&typeof data==="object"&&"code" in data&&
          typeof data.code==="string"&&
          /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected|dot-mesh-(?:json|schema|text|geometry|links|motion|bounds|budget|quality)-rejected)$/.test(data.code)){
         code=data.code;
+        if(code==="dot-mesh-schema-rejected"&&
+          "schemaSection" in data&&typeof data.schemaSection==="string"&&
+          /^(top-level|recipe|object|port|part|shape|constraint|rotation|beat|motion)$/
+            .test(data.schemaSection)){
+          schemaSection=data.schemaSection;
+        }
       }
     }catch{/* Discard untrusted server/provider diagnostic body. */}
     const reasons:Readonly<Record<string,string>>={
@@ -71,8 +78,10 @@ export async function requestDotMeshGeneral(
     };
     const reason=Object.hasOwn(reasons,code)?reasons[code]:
       "Gemini general mesh planning failed ("+code+")";
-    throw new Error(reason+
-      ". No automatic retry. Review API usage before approving another request.");
+    const section=code==="dot-mesh-schema-rejected"&&schemaSection!=="unknown"
+      ?" Problem section: "+schemaSection+".":"";
+    throw new Error(reason+"."+section+
+      " No automatic retry. Review API usage before approving another request.");
   }
   let data:unknown;
   try{data=await response.json();}
