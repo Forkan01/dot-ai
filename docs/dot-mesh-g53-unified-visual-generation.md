@@ -86,8 +86,10 @@ scientifically wrong. Human visual review is required.
 - components/DotMeshG51Session.tsx
   Reuses offline animation playback in a third, separate
   "unified-pilot" mode. On a valid response, replaces the whole
-  experience and labels whether the geometry and animation changed
-  compared with the predefined reference.
+  experience and independently reports whether geometric shapes/
+  positions, appearance (colors/layers), motion rules or educational
+  captions differ from the predefined reference. Changed text alone
+  is NOT counted as new geometry or new mechanical movement.
 - components/DotAlivePreview.tsx
   Adds a development-only Samples entry:
   **G5.3 unified AI visuals · Opt-in local testing**.
