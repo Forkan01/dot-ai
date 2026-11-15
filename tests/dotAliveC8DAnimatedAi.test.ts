@@ -5,8 +5,10 @@ import {
   handleDotAliveAnimationHttp,
 } from "../lib/dotAliveAnimationHttp";
 import {
-  generateDotAliveGeminiAnimation,
+  generateDotAliveGeminiAnimation, DOT_ANIMATION_FORMAT_EXAMPLE,
 } from "../lib/dotAliveGeminiAnimation";
+import {validateDotAnimatedAnswerPlan} from "../lib/dotAnimatedAnswerTypes";
+import {assertGeneratedVisualQuality} from "../lib/dotAnimatedAnswerSemanticQuality";
 import {
   dotAliveAnimationAiReady,
   requestDotAliveAnimatedAnswer,
@@ -71,6 +73,47 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     expect(JSON.stringify(minimal).length).toBeLessThan(24000);
     expect(minimal.actions).toHaveLength(2);
     expect(minimal.objects).toHaveLength(4);
+  });
+
+  it("keeps the JSON-mode format example valid under DOT's strict guards", () => {
+    const plan = validateDotAnimatedAnswerPlan(DOT_ANIMATION_FORMAT_EXAMPLE);
+    expect(assertGeneratedVisualQuality(plan)).toEqual(plan);
+    expect(compileDotAnimatedAnswer(plan).dotCount).toBeGreaterThan(120);
+    expect(plan.objects).toHaveLength(3);
+    expect(plan.actions).toHaveLength(2);
+  });
+
+  it("categorizes malformed Gemini responses without leaking content or making another call", async () => {
+    const examples: ReadonlyArray<[string, unknown]> = [
+      ["dot-plan-json-rejected", "{ this is not JSON"],
+      ["dot-plan-fields-rejected", {...minimal, objects: [
+        {...minimal.objects[0], extraField: "do not expose"},
+        ...minimal.objects.slice(1),
+      ]}],
+      ["dot-plan-text-rejected", {...minimal, answer: "no"}],
+      ["dot-plan-bounds-rejected", {...minimal, viewport: {width: 512, height: 360}}],
+      ["dot-plan-references-rejected", {...minimal, actions: [
+        {...minimal.actions[0], toId: "missing-object"},
+        ...minimal.actions.slice(1),
+      ]}],
+      ["dot-plan-timing-rejected", {...minimal, actions: [
+        {...minimal.actions[0], startMs: 9500, durationMs: 3000},
+        ...minimal.actions.slice(1),
+      ]}],
+      ["dot-plan-budget-rejected", {...minimal, objects: [
+        ...minimal.objects, ...minimal.objects, ...minimal.objects,
+      ]}],
+      ["dot-plan-question-mismatch", {...minimal, question: "How does the Sun shine?"}],
+    ];
+    for (const [expected, bad] of examples) {
+      const raw = typeof bad === "string" ? bad : JSON.stringify(bad);
+      const upstream = vi.fn(async () => candidate(raw));
+      await expect(generateDotAliveGeminiAnimation(topic, {
+        apiKey: "test-key-secret", model: "test-gemini",
+        fetchImpl: upstream as typeof fetch,
+      })).rejects.toMatchObject({code: expected});
+      expect(upstream).toHaveBeenCalledTimes(1);
+    }
   });
 
   it("readiness GET performs no paid generation and needs explicit opt-in", async () => {
