@@ -178,9 +178,8 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
   });
   it("has a genuinely combined prompt with one reference schema and no raw code",()=>{
     const prompt=dotMeshG53SystemInstruction("pulley");
-    expect(prompt).toContain("geometry AND animation");
+    expect(prompt).toContain("geometry (G4 parametric mesh recipe) AND animation");
     expect(prompt).toContain('"format":"dot-mesh-experience"');
-    expect(prompt).toContain("geometry AND animation");
     expect(prompt).toContain("Never return raw mesh vertices");
   });
   it("GET reports availability without contacting Gemini",async()=>{
