@@ -294,8 +294,9 @@ export default function DotMeshG51Session({
                     onChange={e=>setAcknowledged(e.target.checked)}
                     disabled={!enabled||requesting}
                     className="accent-cyan-300"/>
-                  I approve one potentially billable Gemini {variant==="unified-pilot"
-                    ?"combined geometry + animation":"animation-plan"} request
+                  {variant==="unified-pilot"
+                    ?"I approve one potentially billable Gemini combined geometry + animation request"
+                    :"I approve one potentially billable Gemini animation-plan request"}
                 </label>
                 <button type="button" onClick={()=>{void requestPlan();}}
                   disabled={!enabled||!acknowledged||requesting}
