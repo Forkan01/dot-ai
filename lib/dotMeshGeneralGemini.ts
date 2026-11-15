@@ -151,9 +151,10 @@ export async function generateDotMeshGeneralPlan(
   let text:string;
   try{text=extractDotAliveGeminiJson(envelope);}
   catch{throw new DotAliveGeminiFailure("response-invalid");}
+  const normalizedText=normalizeDotMeshProviderText(text);
   try{
     return assertDotMeshGeneralVisualQuality(
-      parseDotMeshGeneralJson(normalizeDotMeshProviderText(text),question),
+      parseDotMeshGeneralJson(normalizedText,question),
     ).plan;
   }catch(error){
     const code=classifyDotMeshGeneralFailure(error);
@@ -161,7 +162,8 @@ export async function generateDotMeshGeneralPlan(
       let section:ReturnType<typeof locateDotMeshProviderSchemaIssue>="unknown";
       let issue:ReturnType<typeof locateDotMeshProviderObjectIssue>="unknown";
       try{
-        const raw:unknown=JSON.parse(text);
+        // Diagnose the SAME normalized input that strict validation saw.
+        const raw:unknown=JSON.parse(normalizedText);
         section=locateDotMeshProviderSchemaIssue(raw,question);
         if(section==="object")issue=locateDotMeshProviderObjectIssue(raw);
       }catch{/* Never expose model data or parsing details. */}
