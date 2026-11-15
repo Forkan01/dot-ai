@@ -37,7 +37,8 @@ export function dotGraphNodePaths(
         Math.round((center.y+radius*Math.sin(angle))*100)/100,
       );
     });
-    return {id:"node-"+i,role:"contour",closed:true,points};
+    return {id:"node-"+i,role:"contour",closed:true,points}
+      satisfies DotAnswerPath;
   });
 }
 
@@ -147,11 +148,11 @@ export function improveDotNeuralNetwork(
     }
     const start=objects.find(o=>o.id===action.fromId)!.anchor;
     const end=objects.find(o=>o.id===action.toId)!.anchor;
-    const curve=from===to
+    const curve:typeof action.curve=from===to
       ?[start,pt(start.x+11,start.y-6),pt(start.x-11,start.y+6),start]
       :[start,pt(start.x+(end.x-start.x)/3,start.y),
         pt(start.x+2*(end.x-start.x)/3,end.y),end];
-    return {...action,curve:curve as typeof action.curve};
+    return {...action,curve};
   });
   // The same exact-field + numeric + timing guard validates the replacement.
   return validateDotAnimatedAnswerPlan({...input,objects,actions});
