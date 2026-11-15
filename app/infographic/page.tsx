@@ -6,8 +6,8 @@ import {
 import "./al-infographic.css";
 
 /**
- * Stage-based mesh visual explanations become the default Infographic
- * entry in G5.5, sharing exactly the same indexed geometry engine
+ * G5.6 shares the explicit DOT Particles / DOT Mesh selector across
+ * the homepage and Infographic entry, while retaining the indexed engine
  * and verified topic handling as main Explore. The legacy infographic
  * remains solely as an explicit rollback/test fixture.
  */
