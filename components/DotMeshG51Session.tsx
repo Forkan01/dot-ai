@@ -282,9 +282,9 @@ export default function DotMeshG51Session({
             pausedRef.current=false;setPaused(false);
             setStill(0);setBeatIndex(0);setStartMs(0);
             setRestart(x=>x+1);
-          }}/>
-        <DotMeshCompactStages beats={demo.plan.beats}
-          activeIndex={beatIndex} onChoose={chooseBeat}/>
+          }}
+          stages={<DotMeshCompactStages beats={demo.plan.beats}
+            activeIndex={beatIndex} onChoose={chooseBeat}/>}/>
       </DotMeshCompactFooter>
       <div id="dot-g57-mechanism-options">
         <DotMeshCompactOptions open={optionsOpen}
