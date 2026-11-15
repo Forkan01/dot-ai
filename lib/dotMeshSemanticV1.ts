@@ -8,6 +8,7 @@ import {
 } from "@/lib/dotMeshGeneralPlan";
 import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import {compileDotMeshSemanticNeural} from "@/lib/dotMeshSemanticNeural";
+import {compileDotMeshSemanticWater} from "@/lib/dotMeshSemanticWater";
 import type {
   DotMeshRecipeV1,DotRecipeObject,DotRecipePart,DotRecipePort,
 } from "@/lib/dotMeshG4Recipes";
@@ -166,7 +167,8 @@ export function compileDotMeshSemanticPlan(
   semantic:DotMeshSemanticPlanV1,
 ):DotMeshGeneralCompiled{
   const input=parseDotMeshSemanticPlan(semantic,semantic.question);
-  const specialized=compileDotMeshSemanticNeural(input);
+  const specialized=compileDotMeshSemanticNeural(input) ??
+    compileDotMeshSemanticWater(input);
   if(specialized!==null)return specialized;
   const xy=positions(input.concepts.length);
   const byId=new Map(input.concepts.map((c,i)=>[c.id,xy[i]]));
