@@ -84,14 +84,39 @@ function typedCollection(
 }
 export function locateDotMeshProviderSchemaIssue(
   raw:unknown,
+  expectedQuestion?:string,
 ):DotMeshSchemaSection{
   if(!exact(raw,ROOT))return "top-level";
-  const recipe=(raw as JsonObject).recipe;
+  const top=raw as JsonObject;
+  if(top.format!=="dot-mesh-general-experience"||
+    top.version!==1||top.durationMs!==10000||
+    typeof top.question!=="string"||
+    (expectedQuestion!==undefined&&top.question!==expectedQuestion)){
+    return "top-level";
+  }
+  const recipe=top.recipe;
   if(!exact(recipe,RECIPE))return "recipe";
   const r=recipe as JsonObject;
-  if(mismatchInArray(r.objects,OBJECT))return "object";
-  if(mismatchInArray(r.ports,PORT))return "port";
-  if(mismatchInArray(r.parts,PART))return "part";
+  if(r.format!=="dot-mesh-recipe"||r.version!==1||
+     r.id!=="general-explanation")return "recipe";
+  const id=/^[a-z][a-z0-9-]{0,47}$/;
+  if(mismatchInArray(r.objects,OBJECT)||
+     (r.objects as unknown[]).some(obj=>
+       !object(obj)||typeof obj.id!=="string"||!id.test(obj.id))){
+    return "object";
+  }
+  if(mismatchInArray(r.ports,PORT)||
+     (r.ports as unknown[]).some(port=>
+       !object(port)||typeof port.id!=="string"||!id.test(port.id)||
+       typeof port.ownerId!=="string"||!id.test(port.ownerId))){
+    return "port";
+  }
+  if(mismatchInArray(r.parts,PART)||
+     (r.parts as unknown[]).some(part=>
+       !object(part)||typeof part.id!=="string"||!id.test(part.id)||
+       typeof part.ownerId!=="string"||!id.test(part.ownerId))){
+    return "part";
+  }
   if((r.parts as unknown[]).some(p=>
     !object(p)||!object(p.shape)||
     typeof p.shape.kind!=="string"||
@@ -101,7 +126,6 @@ export function locateDotMeshProviderSchemaIssue(
   }
   if(typedCollection(r.constraints,CONSTRAINTS))return "constraint";
   if(mismatchInArray(r.rotations,ROTATION))return "rotation";
-  const top=raw as JsonObject;
   if(mismatchInArray(top.beats,BEAT))return "beat";
   if(mismatchInArray(top.motions,MOTION))return "motion";
   return "unknown";
