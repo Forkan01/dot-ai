@@ -157,7 +157,7 @@ export async function generateDotMeshGeneralPlan(
     const code=classifyDotMeshGeneralFailure(error);
     if(code==="dot-mesh-schema-rejected"){
       let section:ReturnType<typeof locateDotMeshProviderSchemaIssue>="unknown";
-      try{section=locateDotMeshProviderSchemaIssue(JSON.parse(text) as unknown);}
+      try{section=locateDotMeshProviderSchemaIssue(JSON.parse(text) as unknown,question);}
       catch{/* Never expose model data or parsing details. */}
       throw new DotMeshGeneralSchemaFailure(section);
     }
