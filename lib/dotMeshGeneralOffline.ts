@@ -124,11 +124,11 @@ export function buildDotMeshGeneralOffline(
       "A schematic circular orbit showing an Earth-like planet moving around a stationary Sun.",
       [
         obj("sun","Sun",238,172),obj("orbit-guide","Orbit path",238,172),
-        obj("earth","Earth",324,172),
+        obj("earth","Earth",308,172),
       ],
       [
         disk("sun-core","sun",28,"#e7c36f",4),
-        ring("orbital-track","orbit-guide",87,85,"#6689a8",1),
+        ring("orbital-track","orbit-guide",71,69,"#6689a8",1),
         disk("earth-disk","earth",15,"#6ba9d5",5),
         disk("earth-marker","earth",5,"#72c9b1",6),
       ]),
@@ -138,7 +138,7 @@ export function buildDotMeshGeneralOffline(
         "One complete orbit is shown; its speed and shape are schematic, not to scale.",
         "Real planetary orbits are elliptical, and the objects and distances are not to scale.",
       ],[
-        orbit("earth",86),
+        orbit("earth",70),
       ]);
     case "circuit":return offline(question,recipe(
       "Battery, switch and lamp: a simple circuit",
