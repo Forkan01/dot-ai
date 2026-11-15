@@ -85,7 +85,7 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
 
   it("categorizes malformed Gemini responses without leaking content or making another call", async () => {
     const examples: ReadonlyArray<[string, unknown]> = [
-      ["dot-plan-json-rejected", "{ this is not JSON"],
+      ["dot-plan-json-rejected", "{ \"format\": \"dot-animated-answer\", \"version\": 1, invalid-unquoted-field: true }"],
       ["dot-plan-fields-rejected", {...minimal, objects: [
         {...minimal.objects[0], extraField: "do not expose"},
         ...minimal.objects.slice(1),
