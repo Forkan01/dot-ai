@@ -24,6 +24,51 @@ const MAX_RESPONSE_BYTES = 96_000;
 const MAX_TOPIC_LENGTH = 120;
 const MAX_OUTPUT_TOKENS = 8192;
 
+/** A complete, compact unrelated formatting reference, NOT an answer to reuse.
+ * It is offline data only; the provider still produces and DOT validates its
+ * own plan from scratch. */
+export const DOT_ANIMATION_FORMAT_EXAMPLE: DotAnimatedAnswerPlanV1 = {
+  format: "dot-animated-answer", version: 1, id: "sunlight-warmer-water",
+  question: "How does sunlight warm water?",
+  answer: "Sunlight transfers energy to water, which can increase its temperature.",
+  viewport: {width: 480, height: 360}, durationMs: 10000,
+  objects: [
+    {id: "sun", label: "Sunlight", kind: "source", motion: "glow",
+      color: "#FFD27A", anchor: {x: 80, y: 85}, paths: [
+        {id: "sun-body", role: "contour", closed: true, points: [
+          {x: 56, y: 85}, {x: 80, y: 60},
+          {x: 104, y: 85}, {x: 80, y: 110},
+        ]},
+      ]},
+    {id: "water", label: "Water", kind: "material", motion: "sway",
+      color: "#55AAEE", anchor: {x: 240, y: 220}, paths: [
+        {id: "water-body", role: "contour", closed: true, points: [
+          {x: 178, y: 198}, {x: 302, y: 198},
+          {x: 302, y: 250}, {x: 178, y: 250},
+        ]},
+      ]},
+    {id: "container", label: "Container", kind: "environment", motion: "still",
+      color: "#A6C8DA", anchor: {x: 240, y: 270}, paths: [
+        {id: "container-body", role: "contour", closed: true, points: [
+          {x: 160, y: 255}, {x: 320, y: 255},
+          {x: 308, y: 299}, {x: 172, y: 299},
+        ]},
+      ]},
+  ],
+  actions: [
+    {id: "solar-energy-flow", kind: "flow", fromId: "sun", toId: "water",
+      startMs: 1000, durationMs: 3000, particleCount: 12,
+      color: "#FFDD88", caption: "Sunlight transfers energy to the surface of the water.",
+      curve: [{x: 80, y: 110}, {x: 120, y: 140},
+        {x: 180, y: 190}, {x: 230, y: 208}]},
+    {id: "water-heats", kind: "pulse", fromId: "water", toId: "water",
+      startMs: 4300, durationMs: 3000, particleCount: 12,
+      color: "#71C8FF", caption: "Absorbed energy increases the temperature of the water.",
+      curve: [{x: 240, y: 220}, {x: 248, y: 218},
+        {x: 232, y: 222}, {x: 240, y: 220}]},
+  ],
+};
+
 export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
   "You are a visual animation planner for DOT AI, not a slideshow, infographic or essay generator.",
   "Return exactly one JSON object in the dot-animated-answer V1 format. Follow the field contract below exactly.",
@@ -60,6 +105,8 @@ export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
   "Do not invent physical mechanisms, imply impossible transformations, or present speculation as certainty.",
   "If a question is not naturally dynamic, animate a truthful cause-and-effect or conceptual sequence, not arbitrary decoration.",
   "Make the JSON short. Avoid unnecessary paths or long prose. Do not narrate the generation process.",
+  "The following is a complete JSON format example for an UNRELATED topic. Follow its field structure and types, but DO NOT copy its objects, captions or subject. Answer the user question instead.",
+  JSON.stringify(DOT_ANIMATION_FORMAT_EXAMPLE),
 ].join("\n");
 
 export interface DotAliveGeminiAnimationOptions extends DotAliveGeminiOptions {
