@@ -12,6 +12,7 @@ import DotMeshG2Session from "@/components/DotMeshG2Session";
 import DotMeshG3Session from "@/components/DotMeshG3Session";
 import DotMeshG4Session from "@/components/DotMeshG4Session";
 import DotMeshG5Session from "@/components/DotMeshG5Session";
+import DotMeshG51Session from "@/components/DotMeshG51Session";
 import { buildDotMeshG4Demo,type DotMeshG4Demo } from "@/lib/dotMeshG4Examples";
 import { buildDotMeshG3RobotDemo, type DotMeshG3Demo } from "@/lib/dotMeshG3TargetDemo";
 import { buildDotMeshG2RobotDemo, type DotMeshG2RobotDemo } from "@/lib/dotMeshG2RobotDemo";
@@ -64,6 +65,7 @@ export default function DotAlivePreview({
   const [meshG3Demo, setMeshG3Demo] = useState<DotMeshG3Demo | null>(null);
   const [meshG4Demo, setMeshG4Demo] = useState<DotMeshG4Demo | null>(null);
   const [meshG5Open, setMeshG5Open] = useState(false);
+  const [meshG51Open, setMeshG51Open] = useState(false);
   const [animationAiStatus, setAnimationAiStatus] =
     useState<"checking" | "ready" | "disabled">("checking");
   const [animationPending, setAnimationPending] = useState(false);
@@ -144,6 +146,16 @@ export default function DotAlivePreview({
       setAnimationPending(false);
     }
   };
+
+  if (meshG51Open) {
+    return <DotMeshG51Session
+      onClose={() => {
+        setMeshG51Open(false);
+        setPrompt("");
+        setStatus("");
+        setMenuOpen(false);
+      }} />;
+  }
 
   if (meshG5Open) {
     return <DotMeshG5Session
@@ -318,6 +330,15 @@ export default function DotAlivePreview({
                 }}
                 className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
                 G4 parametric construction · Offline mesh engine
+              </button>
+              <button type="button"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setStatus("");
+                  setMeshG51Open(true);
+                }}
+                className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-cyan-100 transition hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-cyan-300">
+                G5.1 animated mechanisms · Offline mesh planner
               </button>
               {process.env.NODE_ENV === "development" && (
                 <button type="button"
