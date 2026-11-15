@@ -1,0 +1,89 @@
+# DOT Mesh — First-Request Visual Quality V1
+
+Status: implementation committed to
+`feature/dot-engine-g57-compact-mesh-player`.
+**Run offline tests and build locally before live Gemini review.**
+
+## Purpose
+
+Improve the first approved, potentially billable Gemini general-topic mesh
+generation request without creating any extra provider calls or weakening
+the strict G4/G5.5 geometry and animation trust contract.
+
+The local readiness GET is free; only a separately approved POST can call
+Gemini. This milestone never performs automatic retries or AI revisions.
+
+## Pipeline
+
+1. Ask Gemini to identify the subject's real semantic components, choose
+   appropriate parametric mesh shapes, plan one or more meaningful
+   independent motions, self-check the proposal internally, and return
+   **only one final JSON object**.
+2. Preserve the exact `dot-mesh-general-experience` format:
+   `format,version,question,recipe,durationMs,beats,motions`.
+   The nested `dot-mesh-recipe` format retains the existing G4/G5.5 grammar.
+3. Strictly validate the typed recipe, ports, constraints, parts, motions,
+   canonical four educational beats, compiled triangles, all sampled
+   animated bounds and zero DOT-particle execution.
+4. Score the compiled scene locally, using semantic object coverage,
+   number and variety of mesh parts, visible motion, scene size, object
+   separation and actual geometry. Reject only obvious low-information
+   scenes rather than claiming to verify scientific accuracy.
+5. Revalidate quality on the HTTP boundary (including injected provider
+   adapters) and independently in the browser.
+6. On failure, send only a **finite diagnostic code**, never raw Gemini
+   responses, exceptions, account data, prompts or credentials.
+
+## Visual quality
+
+`scoreDotMeshGeneralVisualQuality` produces a 0–100 structural score
+and a small list of local issues. It rejects plans with unrepresented
+semantic objects, critically tiny scenes, trivially repetitive primitive
+diagrams, no visible motion, or very low quality scores.
+
+The tool intentionally allows legitimate concentric object centers
+(for example, a planet-orbit guide and its Sun), and does not require
+bar/tube-walls when a visual needs no physical links.
+
+The deterministic quality gate is an **educational visual heuristic**,
+not a scientific verifier or a guarantee of beauty, comprehensibility,
+topic coverage, or physical correctness. Human visual/scientific review
+remains required for AI-generated output.
+
+## Safe failure categories
+
+`dot-mesh-json-rejected`,
+`dot-mesh-schema-rejected`,
+`dot-mesh-text-rejected`,
+`dot-mesh-geometry-rejected`,
+`dot-mesh-links-rejected`,
+`dot-mesh-motion-rejected`,
+`dot-mesh-bounds-rejected`,
+`dot-mesh-budget-rejected`, and
+`dot-mesh-quality-rejected`.
+
+Unrecognized errors stay `dot-plan-rejected`. The underlying parse
+exception and model data never cross the browser trust boundary.
+
+## Scope
+
+- General-topic mesh planner: `/api/ai/mesh/general`.
+- The dedicated pulley/gearbox/pipe-network mesh routes retain their
+  existing separate validators and prompt contracts.
+- No automatic second Gemini request, fallback to Particle, new provider
+  or remote production flag.
+- No deployment or merge required for offline validation.
+
+## Offline verification (Windows PowerShell)
+
+```powershell
+git pull --ff-only
+npx vitest run tests/dotMeshGeneralVisualQuality.test.ts tests/dotMeshG55General.test.ts tests/dotGenerationG56Modes.test.ts
+npx tsc --noEmit
+npm run build
+```
+
+Only after these checks pass should a user optionally approve **one**
+billable live Mesh request to assess whether the first result has improved.
+If rejection persists, use the specific safe error category to target a
+local correction before authorizing any further provider request.
