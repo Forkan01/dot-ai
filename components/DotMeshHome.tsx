@@ -202,8 +202,7 @@ export default function DotMeshHome({
         <div role="group"
           aria-label="Sample questions — uses the selected generation engine"
           data-dot-samples-rail="single-row"
-          className="mx-auto mt-3 h-12 w-full max-w-[760px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
-          tabIndex={0}>
+          className="mx-auto mt-3 h-12 w-full max-w-[760px] overflow-x-auto overflow-y-hidden overscroll-x-contain">
           <div className="flex h-full w-max min-w-full flex-nowrap items-center gap-2 pb-1">
             {DOT_HOME_SAMPLE_QUESTIONS.map(item=>(
               <button type="button" key={item.question}
