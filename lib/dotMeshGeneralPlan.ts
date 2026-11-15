@@ -180,6 +180,12 @@ export function parseDotMeshGeneralPlan(
     throw new RangeError("DOT general scene identity or duration mismatch");
   }
   const recipe=parseDotMeshGeneralRecipe(top.recipe,DOT_GENERAL_SCENE_ID);
+  // Do not accept a syntactically valid but obviously placeholder scene
+  // as an educational result for any arbitrary question.
+  if(recipe.objects.some(o=>
+     /^(?:object|thing|shape|placeholder|generic|unnamed)(?:\s*[-#]?\s*\d+)?$/i.test(o.label.trim()))){
+    throw new RangeError("DOT general scene contains placeholder objects");
+  }
   if(!Array.isArray(top.beats)||top.beats.length!==4){
     throw new RangeError("DOT general plan requires four timed educational stages");
   }
@@ -208,9 +214,11 @@ export function parseDotMeshGeneralPlan(
        !sane(m.turns,-1,1)){
       throw new RangeError("DOT general motion outside bounded format");
     }
-    if(m.kind==="rotate"&&(m.dx!==0||m.dy!==0)||
+    if(m.kind==="rotate"&&(m.dx!==0||m.dy!==0||
+         Math.abs(m.turns)<0.08)||
        m.kind==="translate"&&(m.turns!==0||
-         Math.abs(m.dx)>32||Math.abs(m.dy)>32)||
+         Math.abs(m.dx)>32||Math.abs(m.dy)>32||
+         Math.abs(m.dx)+Math.abs(m.dy)<4)||
        m.kind==="orbit"&&(m.dx<10||m.dx>75||
          m.dy!==m.dx||Math.abs(m.turns)!==1)){
       throw new RangeError("DOT general motion cannot mix transform kinds");
