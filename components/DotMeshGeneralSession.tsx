@@ -13,6 +13,7 @@ import {
   DotMeshCompactOptions,
 } from "@/components/DotMeshCompactPlayer";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
+import {layoutDotMeshGeneralLabels} from "@/lib/dotMeshGeneralLabels";
 import {renderDotHybridMeshScene} from "@/lib/dotHybridMeshRenderer";
 import {
   renderDotSignatureBackground,resolveDotSignatureMood,
@@ -70,6 +71,14 @@ export default function DotMeshGeneralSession({
     const ctx=surface.getContext("2d",{alpha:false});
     if(!ctx)return;
     let width=1,height=1,last=0,clock=startMs,raf=0,lastStage=-1;
+    const bottomById=new Map<string,number>();
+    if(scene){
+      for(const part of scene.mesh.scene.parts){
+        let bottom=bottomById.get(part.objectId)??-Infinity;
+        for(const v of part.mesh.vertices)bottom=Math.max(bottom,v.y);
+        bottomById.set(part.objectId,bottom);
+      }
+    }
     const resize=()=>{
       const rect=surface.getBoundingClientRect();
       if(rect.width<160||rect.height<320)return;
@@ -106,10 +115,22 @@ export default function DotMeshGeneralSession({
       ctx.font="600 10px sans-serif";
       ctx.textAlign="center";
       ctx.fillStyle="#d2f0ff";
-      for(const object of scene.mesh.scene.objects){
-        const p=scene.pose(object.id,time);
-        ctx.fillText(object.label,object.pivot.x+p.dx,
-          object.pivot.y+p.dy+42,92);
+      const labels=layoutDotMeshGeneralLabels(
+        scene.mesh.scene.objects.map(object=>{
+          const p=scene.pose(object.id,time);
+          return {
+            id:object.id,label:object.label,
+            x:object.pivot.x+p.dx,y:object.pivot.y+p.dy,
+            bottom:(bottomById.get(object.id)??object.pivot.y)+p.dy,
+          };
+        }),
+        value=>ctx.measureText(value).width,
+      );
+      for(const label of labels){
+        label.lines.forEach((line,i)=>{
+          ctx.fillText(line,label.x,label.baselineY+i*12,
+            label.maxWidth);
+        });
       }
       ctx.restore();
       const i=scene.plan.beats.findIndex(b=>b.id===
@@ -148,7 +169,7 @@ export default function DotMeshGeneralSession({
       setScene(result);setFromGemini(true);setOptionsOpen(false);
       setStage(0);setStartMs(0);setRestart(x=>x+1);
       pausedRef.current=false;setPaused(false);
-      setNotice("Gemini proposed the geometry and animation. DOT validated and rendered the meshes. Visual/scientific review is required.");
+      setNotice("Gemini planned the concepts and relationships. DOT Engine constructed and validated the mesh. Visual/scientific review is required.");
     }catch(error){
       setOptionsOpen(true);
       setNotice(error instanceof Error?error.message:
@@ -241,13 +262,13 @@ export default function DotMeshGeneralSession({
               onChange={e=>setConsented(e.target.checked)}
               disabled={!readiness.enabled||requesting}
               className="mt-1 accent-cyan-300"/>
-            I approve one potentially billable Gemini mesh + animation request
+            I approve one potentially billable Gemini semantic planning request
           </label>
           <button type="button" onClick={()=>{void generate();}}
             disabled={!readiness.enabled||!consented||requesting}
             className="mt-3 rounded-full border border-amber-200/40 bg-amber-200/15 px-4 py-2 text-xs font-semibold text-amber-50 disabled:cursor-not-allowed disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-amber-200">
             {requesting?"Validating mesh plan…":
-              "Generate mesh explanation with Gemini (1 request)"}
+              "Generate visual explanation (1 Gemini request)"}
           </button>
           {!readiness.enabled&&(
             <p className="mt-2 text-[11px] text-amber-100/75">
