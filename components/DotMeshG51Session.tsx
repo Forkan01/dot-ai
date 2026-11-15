@@ -100,8 +100,12 @@ export default function DotMeshG51Session({
       if(variant==="unified-pilot"){
         const result=await requestDotMeshG53Experience(demo.plan.topic);
         accepted=result.compiled;
-        const summary="Geometry: "+(result.geometryChanged?"changed":"reference-equivalent")+
-          " · Animation: "+(result.animationChanged?"changed":"reference-equivalent");
+        const summary=[
+          "Geometry "+(result.geometryChanged?"changed":"same"),
+          "Appearance "+(result.appearanceChanged?"changed":"same"),
+          "Motion "+(result.motionChanged?"changed":"same"),
+          "Explanation "+(result.explanationChanged?"changed":"same"),
+        ].join(" · ");
         setVariation(summary);
         successMessage="Gemini proposed both geometry and animation. DOT validated them together and executed the result. "+
           summary+". Visual and scientific review required.";
@@ -308,7 +312,7 @@ export default function DotMeshG51Session({
           )}
           {variant==="unified-pilot"&&variation&&(
             <p className="mt-1 text-[11px] font-semibold text-amber-100">
-              {variation} · Generated changes are not proof of accuracy
+              {variation} · Reference comparison only; not proof of accuracy
             </p>
           )}
           <p className="text-[11px] text-cyan-100/70">{notice}</p>
