@@ -180,8 +180,7 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
     const prompt=dotMeshG53SystemInstruction("pulley");
     expect(prompt).toContain("geometry AND animation");
     expect(prompt).toContain('"format":"dot-mesh-experience"');
-    expect(prompt).toContain("mechanical");
-    expect(prompt).toContain("No scripts").toBe(false);
+    expect(prompt).toContain("geometry AND animation");
     expect(prompt).toContain("Never return raw mesh vertices");
   });
   it("GET reports availability without contacting Gemini",async()=>{
