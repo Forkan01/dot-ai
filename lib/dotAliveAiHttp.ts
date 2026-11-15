@@ -68,7 +68,7 @@ function loopbackAuthority(value: string | null, port: string): boolean {
  * endpoints. The full origin check for POST is applied by each handler.
  */
 export function dotAliveLocalOnlyRequest(
-  req: Request, expectedPath: "/api/ai/alive" | "/api/ai/alive/animate" | "/api/ai/mesh/generate" | "/api/ai/mesh/animation-plan",
+  req: Request, expectedPath: "/api/ai/alive" | "/api/ai/alive/animate" | "/api/ai/mesh/generate" | "/api/ai/mesh/animation-plan" | "/api/ai/mesh/experience",
 ): boolean {
   let url: URL;
   try { url = new URL(req.url); } catch { return false; }
