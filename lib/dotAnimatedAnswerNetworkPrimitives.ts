@@ -130,7 +130,7 @@ export function improveDotNeuralNetwork(
     const role=assigned.get(object.id);
     if(!role)return object;
     return {
-      ...object,kind:role==="output"?"product" as const:"source" as const,
+      ...object,kind:role==="input"?"source" as const:"material" as const,
       motion:"still" as const,anchor:pt(
         role==="input"?104:role==="hidden"?240:378,
         180,
