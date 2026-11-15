@@ -65,7 +65,7 @@ export function composeDotSemanticObject(
         ]}};
       case "capsule":return {...base,
         shape:{kind:"capsule",from:{x:-17,y:0},
-          to:{x:17,y:0},thickness:34}};
+          to:{x:17,y:0},thickness:28}};
       case "ring":return {...base,
         shape:{kind:"ring",center:CENTER,
           outerRadius:28,innerRadius:20}};
