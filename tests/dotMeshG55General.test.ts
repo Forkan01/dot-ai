@@ -228,7 +228,7 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
       ...deps(),generate:generator,
     });
     expect(rejected.status).toBe(502);
-    expect(await rejected.json()).toMatchObject({code:"dot-plan-rejected"});
+    expect(await rejected.json()).toMatchObject({code:"dot-mesh-schema-rejected"});
     const throwSecret=await handleDotMeshGeneralHttp(req(),{
       ...deps(),generate:async()=>{throw new Error("SECRET_KEY_DATA");},
     });
