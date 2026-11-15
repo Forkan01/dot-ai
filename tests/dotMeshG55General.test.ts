@@ -17,7 +17,6 @@ import {generateDotMeshGeneralPlan,dotMeshGeneralSystemInstruction} from "../lib
 import {handleDotMeshGeneralHttp} from "../lib/dotMeshGeneralHttp";
 import {dotMeshGeneralReadiness,requestDotMeshGeneral} from "../lib/dotMeshGeneralClient";
 import {createDotAliveAiGate} from "../lib/dotAliveAiHttp";
-import {DotAliveGeminiFailure} from "../lib/dotAliveGeminiVisualSearch";
 import DotMeshHome from "../components/DotMeshHome";
 import {buildDotMeshAliveScene} from "../lib/dotMeshAliveScene";
 const read=(p:string)=>readFileSync(resolve(process.cwd(),p),"utf8");
