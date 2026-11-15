@@ -6,8 +6,7 @@ import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuali
 import type {
   DotMeshRecipeV1,DotRecipeObject,DotRecipePart,DotRecipePort,
 } from "@/lib/dotMeshG4Recipes";
-import type {DotMeshSemanticPlanV1,DotMeshSemanticConcept} from
-  "@/lib/dotMeshSemanticV1";
+import type {DotMeshSemanticPlanV1} from "@/lib/dotMeshSemanticV1";
 
 /**
  * V1 specialized *balanced schematic* for the chemical formation of water:
@@ -40,13 +39,9 @@ export function compileDotMeshSemanticWater(
   });
   const ports:DotRecipePort[]=[];
   const parts:DotRecipePart[]=[];
-  const atoms:{readonly id:string;readonly owner:string;
-    readonly local:{readonly x:number;readonly y:number};
-    readonly element:"H"|"O"}[]=[];
   function atom(owner:string,id:string,x:number,y:number,element:"H"|"O"){
     const local={x,y};
     ports.push({id,ownerId:owner,local});
-    atoms.push({id,owner,local,element});
     parts.push({
       id:"atom-"+id,ownerId:owner,
       color:element==="H"?"#72c9b1":"#6ba9d5",layer:4,
