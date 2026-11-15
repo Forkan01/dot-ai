@@ -19,6 +19,7 @@ import {dotMeshGeneralReadiness,requestDotMeshGeneral} from "../lib/dotMeshGener
 import {createDotAliveAiGate} from "../lib/dotAliveAiHttp";
 import {DotAliveGeminiFailure} from "../lib/dotAliveGeminiVisualSearch";
 import DotMeshHome from "../components/DotMeshHome";
+import {buildDotMeshAliveScene} from "../lib/dotMeshAliveScene";
 const read=(p:string)=>readFileSync(resolve(process.cwd(),p),"utf8");
 const QUESTION="How does photosynthesis work?";
 const PATH="/api/ai/mesh/general";
@@ -50,6 +51,29 @@ function req(config?:{
   });
 }
 describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
+  it("preserves DOT Alive aquarium identity with genuine mesh fish, fins and reefs",()=>{
+    const demo=buildDotMeshAliveScene();
+    expect(demo.scene.particleCount).toBe(0);
+    expect(demo.scene.providerRequests).toBe(0);
+    expect(demo.scene.triangleCount).toBeGreaterThan(100);
+    for(const id of ["whale","fish-one","fish-two","fish-three"]){
+      expect(demo.scene.objects.some(o=>o.id===id)).toBe(true);
+      expect(demo.scene.parts.some(p=>p.id===id+"-body")).toBe(true);
+      expect(demo.scene.parts.some(p=>p.id===id+"-tail")).toBe(true);
+    }
+    expect(demo.scene.parts.some(p=>p.id==="reef-center")).toBe(true);
+    expect(demo.scene.parts.some(p=>p.id==="bubble-one-outline")).toBe(true);
+    expect(demo.pose("fish-one",2500)).not.toEqual(demo.pose("fish-one",0));
+    expect(demo.pose("reef",2600)).toEqual({dx:0,dy:0,rotation:0});
+    expect(demo.envelope.minX).toBeGreaterThanOrEqual(0);
+    expect(demo.envelope.maxX).toBeLessThanOrEqual(480);
+    expect(demo.envelope.minY).toBeGreaterThanOrEqual(0);
+    expect(demo.envelope.maxY).toBeLessThanOrEqual(360);
+    const painter=read("components/DotMeshHomeBackdrop.tsx");
+    expect(painter).toContain("buildDotMeshAliveScene");
+    expect(painter).toContain('mode:"mesh"');
+    expect(painter).not.toContain('from "@/lib/dotEngine"');
+  });
   it("compiles seven supported offline families, all without particles or provider requests",()=>{
     expect(DOT_GENERAL_OFFLINE_FAMILIES).toHaveLength(4);
     const families=new Set<string>();
