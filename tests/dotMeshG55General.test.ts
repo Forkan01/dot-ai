@@ -293,6 +293,7 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
     const root=read("app/page.tsx");
     const explore=read("app/explore/page.tsx");
     const infographic=read("app/infographic/page.tsx");
+    const preview=read("app/alive-preview/page.tsx");
     expect(home).toContain("openGeneral(input)");
     expect(home).toContain("DotMeshGeneralSession");
     expect(home).not.toContain("requestDotAliveAnimatedAnswer");
@@ -304,6 +305,9 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
     expect(root).toContain("<DotMeshHome/>");
     expect(explore).toContain("<DotMeshHome");
     expect(infographic).toContain("<DotMeshHome");
+    expect(preview).toContain("DOT_LEGACY_PARTICLE_PREVIEW_ENABLED");
+    expect(preview).toContain("<DotMeshHome/>");
+    expect(read("scripts/verify-mesh-g55.mjs")).toContain("test:mesh:regression");
     expect(read("app/api/ai/mesh/general/route.ts"))
       .toContain('DOT_MESH_GENERAL_LOCAL_ENABLED==="true"');
   });
