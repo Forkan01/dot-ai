@@ -18,7 +18,8 @@ export const dynamic = "force-dynamic";
 
 function config() {
   return {
-    enabled: process.env.DOT_ALIVE_AI_LOCAL_ENABLED === "true" &&
+    enabled: process.env.DOT_LEGACY_PARTICLE_API_ENABLED === "true" &&
+      process.env.DOT_ALIVE_AI_LOCAL_ENABLED === "true" &&
       process.env.DOT_ALIVE_ANIMATION_AI_LOCAL_ENABLED === "true",
     isDevelopment: process.env.NODE_ENV === "development",
     apiKey: process.env.GEMINI_API_KEY,
