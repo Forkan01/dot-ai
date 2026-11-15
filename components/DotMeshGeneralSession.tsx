@@ -6,6 +6,7 @@ import {
   type DotMeshGeneralCompiled,
 } from "@/lib/dotMeshGeneralPlan";
 import {buildDotMeshGeneralOffline} from "@/lib/dotMeshGeneralOffline";
+import {buildDotMeshSemanticPreview} from "@/lib/dotMeshSemanticPreviews";
 import {dotMeshGeneralReadiness,requestDotMeshGeneral} from "@/lib/dotMeshGeneralClient";
 import {
   DotMeshCompactHeader,DotMeshCompactFooter,
@@ -20,6 +21,8 @@ import {
 } from "@/lib/dotSignatureBackground";
 
 const STILLS=[500,2900,6300,8550] as const;
+const freePreview=(question:string)=>
+  buildDotMeshGeneralOffline(question)??buildDotMeshSemanticPreview(question);
 
 /** Mesh-only educational canvas, with no legacy particle fallback. */
 export default function DotMeshGeneralSession({
@@ -33,12 +36,12 @@ export default function DotMeshGeneralSession({
   const inFlight=useRef(false);
   const pausedRef=useRef(false);
   const [scene,setScene]=useState<DotMeshGeneralCompiled|null>(
-    ()=>buildDotMeshGeneralOffline(question),
+    ()=>freePreview(question),
   );
   const [readiness,setReadiness]=useState({
     enabled:false,model:null as string|null,
   });
-  const [optionsOpen,setOptionsOpen]=useState(()=>buildDotMeshGeneralOffline(question)===null);
+  const [optionsOpen,setOptionsOpen]=useState(()=>freePreview(question)===null);
   const [consented,setConsented]=useState(false);
   const [requesting,setRequesting]=useState(false);
   const [fromGemini,setFromGemini]=useState(false);
