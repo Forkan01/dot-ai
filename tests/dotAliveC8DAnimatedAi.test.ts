@@ -178,14 +178,16 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
       expect(String(_input)).not.toContain("test-key-secret");
       const payload = JSON.parse(init?.body as string);
       expect(payload.generationConfig.responseMimeType).toBe("application/json");
-      expect(payload.generationConfig.responseJsonSchema.properties.actions.type)
-        .toBe("array");
-      expect(payload.generationConfig.responseJsonSchema.properties.objects.type)
-        .toBe("array");
-      expect(payload.generationConfig.responseJsonSchema.properties.actions.maxItems)
-        .toBeUndefined();
-      expect(payload.generationConfig.responseJsonSchema.properties.objects.items
-        .properties.paths.items.properties.points.maxItems).toBeUndefined();
+      // JSON-only mode matches the working mesh planner and avoids
+      // deeply nested provider-side schemas; DOT still fully validates output.
+      expect(payload.generationConfig).not.toHaveProperty("responseJsonSchema");
+      expect(payload.generationConfig).not.toHaveProperty("responseSchema");
+      expect(payload.systemInstruction.parts[0].text)
+        .toContain("Top-level keys: format,version,id,question,answer,viewport,durationMs,objects,actions");
+      expect(payload.systemInstruction.parts[0].text)
+        .toContain("Each action has keys id,kind,fromId,toId,startMs,durationMs,particleCount,color,caption,curve");
+      expect(payload.contents[0].parts[0].text)
+        .toContain("top-level question property must exactly match");
       expect(init?.method).toBe("POST");
       return candidate(JSON.stringify(minimal));
     });
