@@ -46,7 +46,7 @@ const OBJECT_ALIAS_KEYS=["id","label","pivot","name","position"] as const;
 const SAFE_ID=/^[a-z][a-z0-9-]{0,47}$/;
 function canonicalObjectId(id:unknown):string|null{
   if(typeof id!=="string"||id.length<1||id.length>96)return null;
-  const result=id.trim().toLowerCase().replace(/[\\s_]+/g,"-");
+  const result=id.trim().toLowerCase().replace(/[\s_]+/g,"-");
   return SAFE_ID.test(result)?result:null;
 }
 function mapObjectReference(value:unknown,ids:ReadonlyMap<string,string>):unknown{
