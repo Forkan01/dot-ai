@@ -316,7 +316,7 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
     try{
       const html=renderToStaticMarkup(createElement(DotMeshHome));
       expect(html).toContain("Photosynthesis");
-      expect(html).toContain("Sun & Earth orbit");
+      expect(html).toContain("Sun &amp; Earth orbit");
       expect(html).toContain("Electric circuit");
       expect(html).toContain("Water cycle");
       expect(html).toContain("Connected gears");
