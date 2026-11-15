@@ -4,6 +4,8 @@ import {
 } from "@/lib/dotAliveAiHttp";
 import {DotAliveGeminiFailure} from "@/lib/dotAliveGeminiVisualSearch";
 import {generateDotMeshGeneralPlan} from "@/lib/dotMeshGeneralGemini";
+import {classifyDotMeshGeneralFailure} from "@/lib/dotMeshGeneralFailure";
+import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import {
   parseDotMeshGeneralPlan,validateDotGeneralQuestion,
 } from "@/lib/dotMeshGeneralPlan";
@@ -90,7 +92,10 @@ export async function handleDotMeshGeneralHttp(
     const proposed=await (deps.generate??generateDotMeshGeneralPlan)(
       question,{apiKey:deps.apiKey!,model:deps.model!},
     );
-    const result=parseDotMeshGeneralPlan(proposed,question);
+    // Recheck injected and real provider results at the HTTP trust boundary.
+    const result=assertDotMeshGeneralVisualQuality(
+      parseDotMeshGeneralPlan(proposed,question),
+    );
     return reply(200,{
       source:"gemini",mode:"dot-mesh-general-experience",
       plan:result.plan,
@@ -100,7 +105,7 @@ export async function handleDotMeshGeneralHttp(
     });
   }catch(error){
     const code=error instanceof DotAliveGeminiFailure
-      ?error.code:"dot-plan-rejected";
+      ?error.code:classifyDotMeshGeneralFailure(error);
     return reply(502,{
       error:"General mesh plan rejected or provider failed. No retry occurred.",
       code,
