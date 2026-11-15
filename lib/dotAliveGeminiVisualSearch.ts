@@ -37,7 +37,7 @@ export type DotAliveGeminiFailureCode =
   | "dot-mesh-text-rejected" | "dot-mesh-geometry-rejected"
   | "dot-mesh-links-rejected" | "dot-mesh-motion-rejected"
   | "dot-mesh-bounds-rejected" | "dot-mesh-budget-rejected"
-  | "dot-mesh-quality-rejected"
+  | "dot-mesh-quality-rejected" | "dot-mesh-semantic-rejected"
   | "dot-visual-quality-rejected";
 
 export class DotAliveGeminiFailure extends Error {
