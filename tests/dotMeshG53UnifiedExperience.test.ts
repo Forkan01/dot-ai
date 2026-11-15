@@ -58,6 +58,9 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
       const admitted=parseDotMeshG53Proposal(sample,topic);
       expect(admitted.proposal).toEqual(sample);
       expect(admitted.geometryChanged).toBe(false);
+      expect(admitted.appearanceChanged).toBe(false);
+      expect(admitted.motionChanged).toBe(false);
+      expect(admitted.explanationChanged).toBe(false);
       expect(admitted.animationChanged).toBe(false);
       expect(parseDotMeshG53Json(JSON.stringify(sample),topic).proposal)
         .toEqual(sample);
@@ -77,7 +80,10 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
     };
     const accepted=parseDotMeshG53Proposal(changed,"gearbox");
     expect(accepted.geometryChanged).toBe(true);
-    expect(accepted.animationChanged).toBe(false);
+    expect(accepted.appearanceChanged).toBe(false);
+    expect(accepted.motionChanged).toBe(true);
+    expect(accepted.explanationChanged).toBe(false);
+    expect(accepted.animationChanged).toBe(true);
     const drive=accepted.compiled.geometry.scene.parts
       .find(p=>p.id==="drive-gear");
     expect(drive?.mesh.vertices.length).toBeGreaterThan(50);
@@ -105,7 +111,10 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
     const result=parseDotMeshG53Proposal({
       ...baseline,geometry,animation,
     },"pulley");
-    expect(result.geometryChanged).toBe(true);
+    expect(result.geometryChanged).toBe(false);
+    expect(result.appearanceChanged).toBe(true);
+    expect(result.motionChanged).toBe(true);
+    expect(result.explanationChanged).toBe(true);
     expect(result.animationChanged).toBe(true);
     const moved=sampleDotMeshG51Frame(result.compiled,6200);
     expect(moved.metrics.handleDy).toBeCloseTo(30,8);
@@ -235,7 +244,9 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
       topic:"gearbox",modelProposedGeometry:true,
       modelProposedAnimation:true,engineValidated:true,
       visualReviewRequired:true,geometryChanged:false,
-      animationChanged:false,persisted:false,
+      appearanceChanged:false,motionChanged:false,
+      explanationChanged:false,animationChanged:false,
+      persisted:false,
     });
     expect(data.experience).toEqual(dotMeshG53Reference("gearbox"));
     expect(generate).toHaveBeenCalledTimes(1);
@@ -347,7 +358,10 @@ describe("DOT Mesh G5.3 — one validated geometry + animation experience",()=>{
     expect(home).toContain("G5.1 animated mechanisms · Offline mesh planner");
     expect(home).toContain("G5 Gemini mesh pilot · Opt-in local testing");
     expect(home).toContain('variant="unified-pilot"');
-    expect(viewer).toContain("Geometry: ");
+    expect(viewer).toContain("Geometry ");
+    expect(viewer).toContain("Appearance ");
+    expect(viewer).toContain("Motion ");
+    expect(viewer).toContain("Explanation ");
     expect(viewer).toContain("I approve one potentially billable Gemini");
     expect(route).toContain('DOT_MESH_G53_LOCAL_ENABLED==="true"');
     expect(route).toContain('NODE_ENV==="development"');
