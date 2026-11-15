@@ -132,7 +132,7 @@ function assertIndependentMotion(
     );
   }
   if(motion.kind==="rotate"&&!recipe.parts.some(p=>
-    p.ownerId===motion.objectId&&["ring","disk","box","gear","arc"].includes(p.shape.kind))){
+    p.ownerId===motion.objectId&&["ring","disk","box","gear","arc","ellipse","polygon","capsule"].includes(p.shape.kind))){
     throw new RangeError("DOT general rotation requires a stable surface");
   }
 }
