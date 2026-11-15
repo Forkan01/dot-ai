@@ -31,11 +31,13 @@ const TOPIC_TITLES:Record<DotMeshG5Topic,string>={
 
 /** One OFFLINE animation-plan preview, not Gemini-generated behavior. */
 export default function DotMeshG51Session({
-  onClose,variant="offline",
+  onClose,variant="offline",initialTopic="gearbox",
 }:{
   readonly onClose:()=>void;
-  readonly variant?:"offline"|"gemini-pilot"|"unified-pilot";
+  readonly variant?:"offline"|"gemini-pilot"|"unified-pilot"|"main";
+  readonly initialTopic?:DotMeshG5Topic;
 }):JSX.Element{
+  const unified=variant==="unified-pilot"||variant==="main";
   const canvasRef=useRef<HTMLCanvasElement|null>(null);
   const footerRef=useRef<HTMLElement|null>(null);
   const pausedRef=useRef(false);
@@ -47,7 +49,7 @@ export default function DotMeshG51Session({
   const [modelPlanned,setModelPlanned]=useState(false);
   const [variation,setVariation]=useState<string|null>(null);
   const [demo,setDemo]=useState<DotMeshG51Compiled>(
-    ()=>buildDotMeshG51Demo("gearbox"),
+    ()=>buildDotMeshG51Demo(initialTopic),
   );
   const [paused,setPaused]=useState(false);
   const [reduced,setReduced]=useState(false);
@@ -75,10 +77,11 @@ export default function DotMeshG51Session({
     }
   };
   useEffect(()=>{
-    if(variant==="offline")return;
+    if(variant==="offline"||
+       (variant==="main"&&process.env.NODE_ENV!=="development"))return;
     let mounted=true;
-    const probe=variant==="unified-pilot"
-      ?dotMeshG53Readiness():dotMeshG52Readiness();
+    const probe=variant==="gemini-pilot"
+      ?dotMeshG52Readiness():dotMeshG53Readiness();
     void probe.then(result=>{
       if(mounted){
         setEnabled(result.enabled);
@@ -92,13 +95,13 @@ export default function DotMeshG51Session({
        !enabled||!acknowledged)return;
     requestRef.current=true;
     setRequesting(true);setAcknowledged(false);
-    setNotice(variant==="unified-pilot"
+    setNotice(unified
       ?"Requesting ONE combined geometry-plus-animation proposal. No fallback."
       :"Requesting ONE animation plan. DOT will validate it before playback.");
     try{
       let accepted:DotMeshG51Compiled;
       let successMessage:string;
-      if(variant==="unified-pilot"){
+      if(unified){
         const result=await requestDotMeshG53Experience(demo.plan.topic);
         accepted=result.compiled;
         const summary=[
@@ -242,12 +245,13 @@ export default function DotMeshG51Session({
         <button type="button" onClick={onClose}
           aria-label="Return to DOT Alive aquarium"
           className="rounded-full border border-cyan-200/35 bg-[#0d3144]/85 px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300">
-          ← Aquarium
+          {variant==="main"?"← Home":"← Aquarium"}
         </button>
         <div className="text-right">
           <p className="text-xs font-bold tracking-[.13em] text-cyan-100">
             {variant==="offline"?"DOT MESH ENGINE G5.1":
               variant==="gemini-pilot"?"DOT MESH ENGINE G5.2":
+              variant==="main"?"DOT AI · MESH ENGINE":
               "DOT MESH ENGINE G5.3"}
           </p>
           <p className="text-[10px] text-cyan-100/65">
@@ -255,7 +259,9 @@ export default function DotMeshG51Session({
               ?"Timed explanations · Dynamic meshes · Offline"
               :variant==="gemini-pilot"
                 ?"Gemini-planned stages · DOT-executed motion · Local pilot"
-                :"One Gemini proposal · Geometry + animation · Local pilot"}
+                :variant==="main"
+                  ?"Mesh-only Explore · No legacy particle answers"
+                  :"One Gemini proposal · Geometry + animation · Local pilot"}
           </p>
         </div>
       </header>
@@ -298,14 +304,14 @@ export default function DotMeshG51Session({
             className="mx-auto mt-2 min-h-10 max-w-[680px] text-sm text-slate-100">
             {current.caption}
           </p>
-          {variant!=="offline"&&(
+          {variant!=="offline"&&(variant!=="main"||enabled)&&(
             <div className="mt-2 space-y-2">
               <p className="text-[11px] text-amber-100/75">
                 {modelPlanned
-                  ?variant==="unified-pilot"
+                  ?unified
                     ?"Unified Gemini visual accepted for review"
                     :"Gemini animation plan accepted for review"
-                  :variation&&variant==="unified-pilot"
+                  :variation&&unified
                     ?"Offline local variation · NOT Gemini"
                     :"Offline reference: no Gemini call yet"}
                 {" · "}Configured model: {configuredModel??"not set"}
@@ -324,24 +330,24 @@ export default function DotMeshG51Session({
                     onChange={e=>setAcknowledged(e.target.checked)}
                     disabled={!enabled||requesting}
                     className="accent-cyan-300"/>
-                  {variant==="unified-pilot"
+                  {unified
                     ?"I approve one potentially billable Gemini combined geometry + animation request"
                     :"I approve one potentially billable Gemini animation-plan request"}
                 </label>
                 <button type="button" onClick={()=>{void requestPlan();}}
                   disabled={!enabled||!acknowledged||requesting}
                   className="rounded-full border border-amber-200/40 bg-amber-200/15 px-4 py-2 text-xs font-bold text-amber-50 disabled:cursor-not-allowed disabled:opacity-40">
-                  {requesting?"Validating plan…":variant==="unified-pilot"
+                  {requesting?"Validating plan…":unified
                     ?"Generate unified visual with Gemini (1 request)"
                     :"Generate Gemini animation plan (1 request)"}
                 </button>
               </div>
               {!enabled&&<p className="text-[11px] text-amber-100/65">
-                Live generation disabled until the separate local {variant==="unified-pilot"?"G5.3":"G5.2"} flag and server key are configured.
+                Live generation disabled until the separate local {unified?"G5.3":"G5.2"} flag and server key are configured.
               </p>}
             </div>
           )}
-          {variant==="unified-pilot"&&variation&&(
+          {unified&&variation&&(
             <p className="mt-1 text-[11px] font-semibold text-amber-100">
               {variation} · Reference comparison only; not proof of accuracy
             </p>
@@ -389,8 +395,9 @@ export default function DotMeshG51Session({
           <p className="mt-2 text-[10px] text-cyan-100/50">
             {demo.geometry.scene.triangleCount} base triangles ·
             {" "}{demo.checkedFrames} validated samples ·
-            {variant==="offline"?"Mesh Only · No Gemini calls":
-              "Mesh Only · No automatic Gemini calls or retries"}
+            {variant==="offline"||(variant==="main"&&!enabled)
+              ?"Mesh Only · No Gemini calls"
+              :"Mesh Only · No automatic Gemini calls or retries"}
           </p>
         </div>
       </section>

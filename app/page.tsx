@@ -1,21 +1,26 @@
+import DotMeshHome from "@/components/DotMeshHome";
 import StudentHome from "@/components/StudentHome";
 import DotAlivePreview from "@/components/DotAlivePreview";
-import { dotAliveHomeMode } from "@/lib/dotAliveHomeRelease";
+import {dotAliveHomeMode} from "@/lib/dotAliveHomeRelease";
 
 /**
- * C6 rollout: exercise the verified aquarium as the local homepage, while
- * retaining StudentHome as the default production fallback.
+ * Mesh-first main page. The old DOT particle animation pipeline and
+ * aquarium renderer are NOT mounted on "/" by default.
  *
- * Production launch requires explicit DOT_ALIVE_HOME_ENABLED=true at build.
- * Use DOT_ALIVE_HOME_ENABLED=false to roll back without removing any routes.
- * This is a homepage view switch, not authorization for remote model calls.
+ * Explicit emergency rollback only:
+ *   DOT_MESH_HOME_ENABLED=false
+ * reopens the previously established home release resolver.
+ * Never enables a Gemini API endpoint or bypasses preview policy.
  */
-export default function Home() {
-  const mode = dotAliveHomeMode(
-    process.env.NODE_ENV ?? "",
+export default function Home(){
+  if(process.env.DOT_MESH_HOME_ENABLED!=="false"){
+    return <DotMeshHome/>;
+  }
+  const oldMode=dotAliveHomeMode(
+    process.env.NODE_ENV??"",
     process.env.DOT_ALIVE_HOME_ENABLED,
   );
-  return mode === "alive"
-    ? <DotAlivePreview mode="home" />
-    : <StudentHome />;
+  return oldMode==="alive"
+    ?<DotAlivePreview mode="home"/>
+    :<StudentHome/>;
 }
