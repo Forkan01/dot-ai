@@ -116,6 +116,15 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
     expect(moving.metrics.leftCableLength!+moving.metrics.rightCableLength!)
       .toBeCloseTo(moving.metrics.totalCableLength!,8);
   });
+  it("disables legacy particle-generation API gates even if mesh API is configured",()=>{
+    const staticRoute=read("app/api/ai/alive/route.ts");
+    const animateRoute=read("app/api/ai/alive/animate/route.ts");
+    const meshRoute=read("app/api/ai/mesh/experience/route.ts");
+    expect(staticRoute).toContain('DOT_LEGACY_PARTICLE_API_ENABLED === "true"');
+    expect(animateRoute).toContain('DOT_LEGACY_PARTICLE_API_ENABLED === "true"');
+    expect(meshRoute).toContain('DOT_MESH_G53_LOCAL_ENABLED==="true"');
+    expect(meshRoute).not.toContain("DOT_LEGACY_PARTICLE_API_ENABLED");
+  });
   it("no API request happens while rendering the main page",()=>{
     const spy=vi.spyOn(globalThis,"fetch");
     try{
