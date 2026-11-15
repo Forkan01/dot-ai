@@ -54,6 +54,21 @@ export function buildDotMeshSemanticPreview(
       summary:"Hydrogen and oxygen react to produce water, with atoms conserved.",
       limitation:"This model omits energy changes and reaction conditions.",
     };
+  }else if(normalized==="show dot basic shapes"||
+           normalized==="show dot shape library"){
+    plan={
+      format:DOT_MESH_SEMANTIC_FORMAT,version:1,question,
+      concepts:[
+        {id:"ellipse-shape",label:"Ellipse",role:"source",visual:"ellipse"},
+        {id:"hexagon-shape",label:"Hexagon",role:"process",visual:"hexagon"},
+        {id:"triangle-shape",label:"Triangle",role:"result",visual:"triangle"},
+        {id:"capsule-shape",label:"Capsule",role:"context",visual:"capsule"},
+        {id:"gear-shape",label:"Gear",role:"source",visual:"gear"},
+      ],
+      relations:[],
+      summary:"DOT Engine combines bounded geometric primitives into structured visual objects.",
+      limitation:"These are geometric building blocks, not a finished scientific simulation.",
+    };
   }else return null;
   return compileDotMeshSemanticPlan(plan);
 }
