@@ -6,11 +6,9 @@ import DotMeshG51Session from "@/components/DotMeshG51Session";
 import DotMeshGeneralSession from "@/components/DotMeshGeneralSession";
 import DotParticleGenerationSession from "@/components/DotParticleGenerationSession";
 import {
-  DOT_GENERATION_OPTIONS,DOT_PARTICLE_EXAMPLES,
+  DOT_GENERATION_OPTIONS,DOT_HOME_SAMPLE_QUESTIONS,
   resolveDotGenerationRoute,type DotGenerationMode,
 } from "@/lib/dotGenerationMode";
-import {DOT_GENERAL_OFFLINE_FAMILIES} from "@/lib/dotMeshGeneralOffline";
-import {DOT_MESH_HOME_EXAMPLES} from "@/lib/dotMeshHomeRouting";
 import type {DotMeshG5Topic} from "@/lib/dotMeshG5PlanValidation";
 import DotLocalAccountMenu from "@/components/DotLocalAccountMenu";
 import {useDotLocalAuthAvailability} from "@/components/DotLocalAuthAvailability";
@@ -49,14 +47,15 @@ export default function DotMeshHome({
     setTopic(null);setParticleQuestion(null);setGeneralQuestion(question);
     setMenuOpen(false);setStatus("");
   };
-  const submit=(event:FormEvent<HTMLFormElement>)=>{
-    event.preventDefault();
-    const input=prompt.trim();
+  const launchQuestion=(raw:string)=>{
+    const input=raw.trim();
     if(!input){
       setStatus("Enter a learning topic to visualize.");
       return;
     }
     try{
+      // Sample chips and submitted questions use exactly the same
+      // mode-aware route, so an example never silently switches engines.
       const route=resolveDotGenerationRoute(input,generationMode);
       if(route.kind==="particles"){
         openParticle(route.question);
@@ -68,6 +67,10 @@ export default function DotMeshHome({
     }catch{
       setStatus("Please enter a safe 4–120 character plain-text question.");
     }
+  };
+  const submit=(event:FormEvent<HTMLFormElement>)=>{
+    event.preventDefault();
+    launchQuestion(prompt);
   };
   if(topic){
     return <DotMeshG51Session variant="main" initialTopic={topic}
@@ -115,36 +118,17 @@ export default function DotMeshHome({
           {menuOpen&&(
             <nav id="dot-mesh-home-options"
               aria-label="DOT generation examples"
-              className="absolute right-0 top-12 z-50 w-[min(85vw,280px)] rounded-2xl border border-cyan-300/25 bg-[#06182c]/95 p-3 shadow-2xl backdrop-blur-xl">
+              className="absolute right-0 top-12 z-50 max-h-[min(70vh,450px)] w-[min(85vw,280px)] overflow-y-auto rounded-2xl border border-cyan-300/25 bg-[#06182c]/95 p-3 shadow-2xl backdrop-blur-xl">
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-cyan-200">
-                {generationMode==="particles"?"DOT particle samples":"Mesh learning samples"}
+                Sample questions · {generationMode==="particles"?"DOT Particles":"DOT Mesh"}
               </p>
-              {generationMode==="particles"
-                ?DOT_PARTICLE_EXAMPLES.map(item=>(
-                  <button type="button" key={item.question}
-                    onClick={()=>openParticle(item.question)}
-                    className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-white/10">
-                    {item.label} · Offline particles
-                  </button>
-                ))
-                :(
-                  <>
-                    {DOT_MESH_HOME_EXAMPLES.map(item=>(
-                      <button type="button" key={item.topic}
-                        onClick={()=>open(item.topic)}
-                        className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-white/10">
-                        {item.label}
-                      </button>
-                    ))}
-                    {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
-                      <button type="button" key={item.family}
-                        onClick={()=>openGeneral(item.prompt)}
-                        className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-white/10">
-                        {item.label} · Offline mesh
-                      </button>
-                    ))}
-                  </>
-                )}
+              {DOT_HOME_SAMPLE_QUESTIONS.map(item=>(
+                <button type="button" key={item.question}
+                  onClick={()=>launchQuestion(item.question)}
+                  className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-white/10">
+                  {item.label}
+                </button>
+              ))}
               {localAuthEnabled&&(
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
                   <DotLocalAccountMenu/>
@@ -201,9 +185,7 @@ export default function DotMeshHome({
           </fieldset>
           <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1">
             <p className="max-w-[500px] text-xs leading-5 text-cyan-100/80">
-              {generationMode==="particles"
-                ?"DOT point-animation engine · Original particle answers · Explicit consent for live Gemini"
-                :"Solid DOT Mesh Engine · Seven authored topics · Open-topic mesh planner"}
+              Sample questions use the selected engine · Gemini only runs with your approval
             </p>
             <button type="submit"
               aria-label="Visualize selected learning topic"
@@ -217,35 +199,20 @@ export default function DotMeshHome({
             {status}
           </p>
         </form>
-        <div role="group" aria-label={generationMode==="particles"
-          ?"Available DOT particle samples":"Available mesh topics"}
-          className="mx-auto mt-3 flex max-w-[760px] flex-wrap justify-center gap-2">
-          {generationMode==="particles"
-            ?DOT_PARTICLE_EXAMPLES.map(item=>(
+        <div role="group"
+          aria-label="Sample questions — uses the selected generation engine"
+          data-dot-samples-rail="single-row"
+          className="mx-auto mt-3 h-12 w-full max-w-[760px] overflow-x-auto overflow-y-hidden overscroll-x-contain"
+          tabIndex={0}>
+          <div className="flex h-full w-max min-w-full flex-nowrap items-center gap-2 pb-1">
+            {DOT_HOME_SAMPLE_QUESTIONS.map(item=>(
               <button type="button" key={item.question}
-                onClick={()=>openParticle(item.question)}
-                className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
+                onClick={()=>launchQuestion(item.question)}
+                className="shrink-0 whitespace-nowrap rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
                 {item.label}
               </button>
-            ))
-            :(
-              <>
-                {DOT_MESH_HOME_EXAMPLES.map(item=>(
-                  <button type="button" key={item.topic}
-                    onClick={()=>open(item.topic)}
-                    className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
-                    {item.label}
-                  </button>
-                ))}
-                {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
-                  <button type="button" key={item.family}
-                    onClick={()=>openGeneral(item.prompt)}
-                    className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
-                    {item.label}
-                  </button>
-                ))}
-              </>
-            )}
+            ))}
+          </div>
         </div>
       </div>
     </main>
