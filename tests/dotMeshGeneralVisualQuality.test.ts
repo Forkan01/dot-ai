@@ -10,7 +10,10 @@ import {
 import {
   assertDotMeshGeneralVisualQuality,scoreDotMeshGeneralVisualQuality,
 } from "../lib/dotMeshGeneralVisualQuality";
-import {classifyDotMeshGeneralFailure} from "../lib/dotMeshGeneralFailure";
+import {classifyDotMeshGeneralFailure,
+  DotMeshGeneralSchemaFailure} from "../lib/dotMeshGeneralFailure";
+import {locateDotMeshProviderSchemaIssue,
+  normalizeDotMeshProviderShape} from "../lib/dotMeshGeneralProviderShape";
 import {handleDotMeshGeneralHttp} from "../lib/dotMeshGeneralHttp";
 import {requestDotMeshGeneral} from "../lib/dotMeshGeneralClient";
 import {createDotAliveAiGate} from "../lib/dotAliveAiHttp";
@@ -60,6 +63,7 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
     expect(prompt).toContain("SELF-CHECK BEFORE RETURNING");
     expect(prompt).toContain("ONE final JSON object in ONE Gemini request");
     expect(prompt).toContain("Recipe keys exactly");
+    expect(prompt).toContain("Always include ports:[], constraints:[], rotations:[]");
     expect(prompt).toContain("Each object must own at least one visible mesh part");
     expect(prompt).toContain("Four beats EXACTLY");
     expect(prompt).toContain("general-explanation");
@@ -74,6 +78,79 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
     expect(report.issues).toContain("unrepresented-object");
     expect(()=>assertDotMeshGeneralVisualQuality(compiled))
       .toThrow("fails deterministic visual checks");
+  });
+
+  it("normalizes only omitted empty arrays, preserving strict full-plan validation",()=>{
+    const {ports:_ports,constraints:_constraints,rotations:_rotations,
+      ...withoutEmpty}=fixture.recipe;
+    const omitted={...fixture,recipe:withoutEmpty};
+    expect(()=>parseDotMeshGeneralPlan(omitted,QUESTION)).toThrow(
+      "unsupported or missing JSON field");
+    const repaired=normalizeDotMeshProviderShape(omitted);
+    expect(parseDotMeshGeneralPlan(repaired,QUESTION).plan).toEqual(fixture);
+    expect(locateDotMeshProviderSchemaIssue(omitted)).toBe("recipe");
+    expect(locateDotMeshProviderSchemaIssue(repaired)).toBe("unknown");
+
+    const unknown={...omitted,recipe:{...withoutEmpty,
+      extraInstruction:"ignored but not removed",
+    }};
+    expect(normalizeDotMeshProviderShape(unknown)).toBe(unknown);
+    expect(()=>parseDotMeshGeneralPlan(unknown,QUESTION)).toThrow();
+    const invalid={...omitted,recipe:{...withoutEmpty,ports:null}};
+    expect(normalizeDotMeshProviderShape(invalid)).not.toEqual(fixture);
+    expect(()=>parseDotMeshGeneralPlan(
+      normalizeDotMeshProviderShape(invalid),QUESTION)).toThrow();
+
+    const brokenPart={...fixture,recipe:{
+      ...fixture.recipe,parts:fixture.recipe.parts.map((part,i)=>i===0
+        ?{...part,addedUnknownField:true}:part),
+    }};
+    expect(locateDotMeshProviderSchemaIssue(brokenPart)).toBe("part");
+    expect(normalizeDotMeshProviderShape(brokenPart)).toBe(brokenPart);
+    expect(()=>parseDotMeshGeneralPlan(brokenPart,QUESTION)).toThrow();
+  });
+
+  it("accepts one mocked Gemini plan with omitted empty recipe arrays",async()=>{
+    const {ports:_ports,constraints:_constraints,rotations:_rotations,
+      ...withoutEmpty}=fixture.recipe;
+    const abbreviated={...fixture,recipe:withoutEmpty};
+    const upstream=vi.fn(async()=>candidate(JSON.stringify(abbreviated)));
+    const result=await generateDotMeshGeneralPlan(QUESTION,
+      options(upstream as typeof fetch));
+    expect(result).toEqual(fixture);
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it("identifies the malformed schema section using a fixed safe label",async()=>{
+    const altered={...fixture,recipe:{
+      ...fixture.recipe,parts:fixture.recipe.parts.map((part,i)=>i===0
+        ?{...part,shape:{...part.shape,unknownParameter:123}}:part),
+    }};
+    const upstream=vi.fn(async()=>candidate(JSON.stringify(altered)));
+    await expect(generateDotMeshGeneralPlan(QUESTION,
+      options(upstream as typeof fetch))).rejects.toMatchObject({
+        code:"dot-mesh-schema-rejected",schemaSection:"shape",
+      });
+    expect(upstream).toHaveBeenCalledTimes(1);
+
+    const fail=async()=>{
+      throw new DotMeshGeneralSchemaFailure("part");
+    };
+    const server=await handleDotMeshGeneralHttp(approved(),{
+      enabled:true,development:true,apiKey:"PRIVATE_VALUE",
+      model:"gemini-test",gate:createDotAliveAiGate(),
+      now:()=>1000,generate:fail as typeof generateDotMeshGeneralPlan,
+    });
+    expect(server.status).toBe(502);
+    const payload=await server.json();
+    expect(payload).toMatchObject({
+      code:"dot-mesh-schema-rejected",schemaSection:"part",
+    });
+    expect(JSON.stringify(payload)).not.toContain("PRIVATE_VALUE");
+    const client=vi.fn(async()=>Response.json(payload,{status:502}));
+    await expect(requestDotMeshGeneral(QUESTION,client as typeof fetch))
+      .rejects.toThrow("Problem section: part");
+    expect(client).toHaveBeenCalledTimes(1);
   });
 
   it("performs one mock Gemini request and validates quality before success",async()=>{
