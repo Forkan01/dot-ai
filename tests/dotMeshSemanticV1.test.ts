@@ -28,6 +28,21 @@ const compact:DotMeshSemanticPlanV1={
   summary:"Signals pass through connected neurons where intermediate layers transform information.",
   limitation:"This diagram simplifies weights, learning, activation functions and network scale.",
 };
+const generic:DotMeshSemanticPlanV1={
+  ...compact,
+  question:"How does a simple processing pipeline work?",
+  concepts:[
+    {id:"source",label:"Input source",role:"source"},
+    {id:"processor",label:"Processing stage",role:"process"},
+    {id:"result",label:"Final output",role:"result"},
+  ],
+  relations:[
+    {from:"source",to:"processor",kind:"flow"},
+    {from:"processor",to:"result",kind:"flow"},
+  ],
+  summary:"A process transforms source information into a useful output.",
+  limitation:"This is a conceptual diagram and omits implementation specifics.",
+};
 const candidate=(value:string)=>Response.json({
   candidates:[{finishReason:"STOP",content:{parts:[{text:value}]}}],
 });
@@ -49,9 +64,9 @@ describe("DOT Mesh hybrid semantic V1 — local compiler and one provider call",
   });
 
   it("builds real linked mesh geometry, local cue motion and existing validated output",()=>{
-    const compiled=compileDotMeshSemanticPlan(compact);
+    const compiled=compileDotMeshSemanticPlan(generic);
     expect(compiled.plan.format).toBe("dot-mesh-general-experience");
-    expect(compiled.plan.question).toBe(QUESTION);
+    expect(compiled.plan.question).toBe(generic.question);
     expect(compiled.plan.recipe.objects).toHaveLength(4);
     expect(compiled.plan.recipe.parts.filter(p=>p.shape.kind==="bar"))
       .toHaveLength(2);
@@ -69,20 +84,41 @@ describe("DOT Mesh hybrid semantic V1 — local compiler and one provider call",
     expect(compiled.pose("dot-signal",3200))
       .not.toEqual(compiled.pose("dot-signal",0));
     expect(scoreDotMeshGeneralVisualQuality(compiled).accepted).toBe(true);
-    expect(parseDotMeshGeneralPlan(compiled.plan,QUESTION).plan)
+    expect(parseDotMeshGeneralPlan(compiled.plan,generic.question).plan)
       .toEqual(compiled.plan);
   });
 
   it("constructs a useful bounded layout even with no requested relations",()=>{
-    const disconnected={...compact,relations:[]};
+    const disconnected={...generic,relations:[]};
     const compiled=compileDotMeshSemanticPlan(disconnected);
     expect(compiled.plan.recipe.ports).toHaveLength(0);
     expect(compiled.plan.recipe.parts.some(p=>p.shape.kind==="bar"))
       .toBe(false);
-    expect(compiled.plan.motions[0].objectId).toBe("input-layer");
-    expect(compiled.pose("input-layer",3200))
-      .not.toEqual(compiled.pose("input-layer",0));
+    expect(compiled.plan.motions[0].objectId).toBe("source");
+    expect(compiled.pose("source",3200))
+      .not.toEqual(compiled.pose("source",0));
     expect(scoreDotMeshGeneralVisualQuality(compiled).accepted).toBe(true);
+  });
+
+  it("builds a recognizable 3-3-2 neuron diagram without a new provider request",()=>{
+    const scene=compileDotMeshSemanticPlan(compact);
+    expect(scene.plan.recipe.objects).toHaveLength(4);
+    expect(scene.plan.recipe.parts.filter(p=>p.shape.kind==="disk"))
+      .toHaveLength(9);
+    expect(scene.plan.recipe.parts.filter(p=>p.shape.kind==="bar"))
+      .toHaveLength(15);
+    expect(scene.plan.recipe.parts).toHaveLength(24);
+    expect(scene.plan.recipe.ports).toHaveLength(8);
+    expect(scene.plan.recipe.parts.some(p=>p.id==="signal-marker"))
+      .toBe(true);
+    expect(scene.plan.beats[0].caption).toContain("simplified neural network");
+    expect(scene.mesh.scene.particleCount).toBe(0);
+    expect(scene.mesh.scene.providerRequests).toBe(0);
+    expect(scoreDotMeshGeneralVisualQuality(scene).accepted).toBe(true);
+    expect(scene.envelope.minX).toBeGreaterThanOrEqual(0);
+    expect(scene.envelope.maxX).toBeLessThanOrEqual(480);
+    expect(scene.envelope.minY).toBeGreaterThanOrEqual(0);
+    expect(scene.envelope.maxY).toBeLessThanOrEqual(360);
   });
 
   it("handles the maximum five concepts and six relationships within all budgets",()=>{
