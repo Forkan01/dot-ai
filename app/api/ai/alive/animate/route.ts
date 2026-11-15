@@ -8,6 +8,7 @@ import { handleDotAliveAnimationHttp } from "@/lib/dotAliveAnimationHttp";
  * This is deliberately disabled in production and on non-loopback origins.
  *
  * Local .env.local:
+ * DOT_LEGACY_PARTICLE_API_ENABLED=true (disabled by default in G5.4)
  * DOT_ALIVE_AI_LOCAL_ENABLED=true
  * DOT_ALIVE_ANIMATION_AI_LOCAL_ENABLED=true
  * GEMINI_API_KEY=<private key>
