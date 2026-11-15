@@ -29,6 +29,10 @@ export type DotAliveGeminiFailureCode =
   | "provider-503" | "provider-504" | "provider-5xx"
   | "provider-other" | "network-or-timeout" | "response-oversize"
   | "response-invalid" | "response-incomplete" | "dot-plan-rejected"
+  | "dot-plan-json-rejected" | "dot-plan-fields-rejected"
+  | "dot-plan-text-rejected" | "dot-plan-bounds-rejected"
+  | "dot-plan-references-rejected" | "dot-plan-timing-rejected"
+  | "dot-plan-budget-rejected" | "dot-plan-question-mismatch"
   | "dot-visual-quality-rejected";
 
 export class DotAliveGeminiFailure extends Error {
