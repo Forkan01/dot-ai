@@ -151,6 +151,33 @@ function typedCollection(
     return !keys||!exact(item,keys);
   });
 }
+/** Additional fixed, non-sensitive diagnostics for the object section. */
+export type DotMeshObjectSchemaIssue=
+  "collection"|"fields"|"id"|"pivot"|"duplicate-id"|"unknown";
+
+export function locateDotMeshProviderObjectIssue(
+  raw:unknown,
+):DotMeshObjectSchemaIssue{
+  if(!object(raw)||!object(raw.recipe)||
+     !Array.isArray(raw.recipe.objects))return "collection";
+  const ids=new Set<string>();
+  for(const entry of raw.recipe.objects){
+    if(!exact(entry,OBJECT))return "fields";
+    const obj=entry as JsonObject;
+    if(typeof obj.id!=="string"||!SAFE_ID.test(obj.id))return "id";
+    if(ids.has(obj.id))return "duplicate-id";
+    ids.add(obj.id);
+    if(!exact(obj.pivot,["x","y"])||
+       !(typeof (obj.pivot as JsonObject).x==="number"&&
+         Number.isFinite((obj.pivot as JsonObject).x))||
+       !(typeof (obj.pivot as JsonObject).y==="number"&&
+         Number.isFinite((obj.pivot as JsonObject).y))){
+      return "pivot";
+    }
+  }
+  return "unknown";
+}
+
 export function locateDotMeshProviderSchemaIssue(
   raw:unknown,
   expectedQuestion?:string,
@@ -171,7 +198,8 @@ export function locateDotMeshProviderSchemaIssue(
   const id=/^[a-z][a-z0-9-]{0,47}$/;
   if(mismatchInArray(r.objects,OBJECT)||
      (r.objects as unknown[]).some(obj=>
-       !object(obj)||typeof obj.id!=="string"||!id.test(obj.id))){
+       !object(obj)||typeof obj.id!=="string"||!id.test(obj.id)||
+       !exact(obj.pivot,["x","y"]))){
     return "object";
   }
   if(mismatchInArray(r.ports,PORT)||
