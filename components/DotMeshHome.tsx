@@ -234,7 +234,7 @@ export default function DotMeshHome({
             ?DOT_PARTICLE_EXAMPLES.map(item=>(
               <button type="button" key={item.question}
                 onClick={()=>openParticle(item.question)}
-                className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
+                className="shrink-0 whitespace-nowrap rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
                 {item.label}
               </button>
             ))
@@ -243,14 +243,14 @@ export default function DotMeshHome({
                 {DOT_MESH_HOME_EXAMPLES.map(item=>(
                   <button type="button" key={item.topic}
                     onClick={()=>open(item.topic)}
-                    className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
+                    className="shrink-0 whitespace-nowrap rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
                     {item.label}
                   </button>
                 ))}
                 {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
                   <button type="button" key={item.family}
                     onClick={()=>openGeneral(item.prompt)}
-                    className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
+                    className="shrink-0 whitespace-nowrap rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
                     {item.label}
                   </button>
                 ))}
