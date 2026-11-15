@@ -51,7 +51,7 @@ export function DotMeshCompactFooter({
 }:{
   readonly title:string;
   readonly footerRef?:Ref<HTMLElement>;
-  readonly children:ReactNode;
+  readonly children?:ReactNode;
   readonly label?:string;
 }):JSX.Element{
   return (
@@ -159,7 +159,7 @@ export function DotMeshCompactOptions({
 }:{
   readonly open:boolean;
   readonly onClose:()=>void;
-  readonly children:ReactNode;
+  readonly children?:ReactNode;
   readonly title:string;
 }):JSX.Element|null{
   if(!open)return null;
