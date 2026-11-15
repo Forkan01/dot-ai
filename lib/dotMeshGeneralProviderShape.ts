@@ -18,6 +18,9 @@ const BEAT=["id","startMs","endMs","caption"] as const;
 const ROTATION=["objectId","turnsPerCycle"] as const;
 const SHAPES:Readonly<Record<string,readonly string[]>>={
   disk:["kind","center","radius"],
+  ellipse:["kind","center","radiusX","radiusY"],
+  polygon:["kind","points"],
+  capsule:["kind","from","to","thickness"],
   ring:["kind","center","outerRadius","innerRadius"],
   box:["kind","center","width","height","angle"],
   gear:["kind","center","teeth","module","boreRadius","phase"],
