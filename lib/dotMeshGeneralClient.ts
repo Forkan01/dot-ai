@@ -2,6 +2,7 @@ import {
   parseDotMeshGeneralPlan,validateDotGeneralQuestion,
   type DotMeshGeneralCompiled,
 } from "@/lib/dotMeshGeneralPlan";
+import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 const ENDPOINT="/api/ai/mesh/general";
 export interface DotMeshGeneralReadiness {
   readonly enabled:boolean;
@@ -53,12 +54,25 @@ export async function requestDotMeshGeneral(
       const data:unknown=await response.json();
       if(data&&typeof data==="object"&&"code" in data&&
          typeof data.code==="string"&&
-         /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected)$/.test(data.code)){
+         /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected|dot-mesh-(?:json|schema|text|geometry|links|motion|bounds|budget|quality)-rejected)$/.test(data.code)){
         code=data.code;
       }
     }catch{/* Discard untrusted server/provider diagnostic body. */}
-    throw new Error("Gemini general mesh planning failed ("+code+
-      "). No retry. Review provider usage.");
+    const reasons:Readonly<Record<string,string>>={
+      "dot-mesh-json-rejected":"Gemini returned malformed or oversized mesh JSON",
+      "dot-mesh-schema-rejected":"Mesh plan has missing, extra or incorrectly structured fields",
+      "dot-mesh-text-rejected":"Mesh plan contains invalid labels or captions",
+      "dot-mesh-geometry-rejected":"Mesh plan uses unsupported or unbuildable geometry",
+      "dot-mesh-links-rejected":"Mesh parts, ports or constraints do not connect correctly",
+      "dot-mesh-motion-rejected":"Mesh animation timing, targets or motion kinds are invalid",
+      "dot-mesh-bounds-rejected":"Mesh geometry or animation is outside the safe canvas",
+      "dot-mesh-budget-rejected":"Mesh plan exceeds its size or geometry budget",
+      "dot-mesh-quality-rejected":"Mesh plan failed DOT's local visual-quality checks",
+    };
+    const reason=Object.hasOwn(reasons,code)?reasons[code]:
+      "Gemini general mesh planning failed ("+code+")";
+    throw new Error(reason+
+      ". No automatic retry. Review API usage before approving another request.");
   }
   let data:unknown;
   try{data=await response.json();}
@@ -72,5 +86,7 @@ export async function requestDotMeshGeneral(
     throw new Error("General mesh response failed to match DOT's trust contract.");
   }
   // Recompile untrusted JSON on the client, independently of the server.
-  return parseDotMeshGeneralPlan(data.plan,question);
+  return assertDotMeshGeneralVisualQuality(
+    parseDotMeshGeneralPlan(data.plan,question),
+  );
 }
