@@ -240,6 +240,7 @@ export default function DotMeshG51Session({
     pausedRef.current=true;setPaused(true);
     setRestart(x=>x+1);
   };
+  // Explanation stages remain clickable and accessible as compact progress dots.
   const current=demo.plan.beats[beatIndex];
   return (
     <main data-dot-mesh-g51={variant==="offline"?"offline-animation-plan":"controlled-gemini-animation-plan"}
@@ -310,7 +311,7 @@ export default function DotMeshG51Session({
                 {modelPlanned
                   ?"AI-generated mesh · scientific review required"
                   :variation
-                    ?"Offline reference variation · not Gemini"
+                    ?"Offline local variation · NOT Gemini"
                     :"Offline reference · no Gemini calls"}
                 {" · "}Configured model: {configuredModel??"not set"}
               </p>
@@ -348,6 +349,11 @@ export default function DotMeshG51Session({
           {variation&&(
             <p className="mt-2 text-[11px] text-amber-100/80">
               {variation} · Comparison only, not proof of accuracy
+            </p>
+          )}
+          {variant==="offline"&&(
+            <p className="text-[11px] text-cyan-100/60">
+              No Gemini calls · Offline mesh demonstration
             </p>
           )}
           <p role="status" aria-live="polite"
