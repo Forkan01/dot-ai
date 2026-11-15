@@ -51,6 +51,7 @@ export async function requestDotMeshGeneral(
   if(!response.ok){
     let code=response.status===429?"cooldown":"request-rejected";
     let schemaSection="unknown";
+    let objectIssue="unknown";
     try{
       const data:unknown=await response.json();
       if(data&&typeof data==="object"&&"code" in data&&
@@ -62,6 +63,12 @@ export async function requestDotMeshGeneral(
           /^(top-level|recipe|object|port|part|shape|constraint|rotation|beat|motion)$/
             .test(data.schemaSection)){
           schemaSection=data.schemaSection;
+        }
+        if(schemaSection==="object"&&
+          "objectIssue" in data&&typeof data.objectIssue==="string"&&
+          /^(collection|fields|id|pivot|duplicate-id)$/
+            .test(data.objectIssue)){
+          objectIssue=data.objectIssue;
         }
       }
     }catch{/* Discard untrusted server/provider diagnostic body. */}
@@ -80,7 +87,16 @@ export async function requestDotMeshGeneral(
       "Gemini general mesh planning failed ("+code+")";
     const section=code==="dot-mesh-schema-rejected"&&schemaSection!=="unknown"
       ?" Problem section: "+schemaSection+".":"";
-    throw new Error(reason+"."+section+
+    const objectReasons:Readonly<Record<string,string>>={
+      "collection":"object list is malformed",
+      "fields":"an object has missing or extra fields",
+      "id":"an object ID does not follow lowercase hyphenated format",
+      "pivot":"an object has a malformed coordinate pivot",
+      "duplicate-id":"object identifiers are duplicated",
+    };
+    const detail=objectIssue!=="unknown"&&Object.hasOwn(objectReasons,objectIssue)
+      ?" Object detail: "+objectReasons[objectIssue]+".":"";
+    throw new Error(reason+"."+section+detail+
       " No automatic retry. Review API usage before approving another request.");
   }
   let data:unknown;
