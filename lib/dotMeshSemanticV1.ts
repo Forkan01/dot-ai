@@ -4,6 +4,7 @@ import {
   type DotMeshGeneralCompiled,
   type DotMeshGeneralPlan,
   type DotMeshGeneralBeat,
+  type DotMeshGeneralMotion,
 } from "@/lib/dotMeshGeneralPlan";
 import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import type {
@@ -202,7 +203,7 @@ export function compileDotMeshSemanticPlan(
       shape:{kind:"bar",fromPort:pa,toPort:pb,thickness:3},
     });
   });
-  const motions:DotMeshGeneralPlan["motions"]=[];
+  const motions:DotMeshGeneralMotion[]=[];
   if(input.relations.length>0){
     const edge=input.relations[0];
     const from=byId.get(edge.from)!,to=byId.get(edge.to)!;
