@@ -286,14 +286,14 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
     expect(compiled.mesh.scene.particleCount).toBe(0);
     expect(mock).toHaveBeenCalledTimes(2);
   });
-  it("routes ALL safe main questions into mesh sessions and no legacy particle renderers",()=>{
+  it("retains valid mesh sessions and independent mesh planning after dual-mode selection",()=>{
     const home=read("components/DotMeshHome.tsx");
     const viewer=read("components/DotMeshGeneralSession.tsx");
     const root=read("app/page.tsx");
     const explore=read("app/explore/page.tsx");
     const infographic=read("app/infographic/page.tsx");
     const preview=read("app/alive-preview/page.tsx");
-    expect(home).toContain("openGeneral(input)");
+    expect(home).toContain("openGeneral(route.question)");
     expect(home).toContain("DotMeshGeneralSession");
     expect(home).not.toContain("requestDotAliveAnimatedAnswer");
     expect(home).not.toContain('from "@/lib/dotEngine"');
@@ -321,7 +321,7 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
       expect(html).toContain("Connected gears");
       expect(html).toContain("Lifting pulley");
       expect(html).toContain("Branching pipes");
-      expect(html).toContain('data-legacy-particle-answers="disabled"');
+      expect(html).toContain('data-dot-legacy-fallback="disabled"');
       expect(spy).not.toHaveBeenCalled();
     }finally{spy.mockRestore();}
   });
