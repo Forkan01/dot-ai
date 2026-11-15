@@ -8,7 +8,10 @@ import {
 } from "@/lib/dotMeshGeneralPlan";
 import {buildDotMeshGeneralOffline} from "@/lib/dotMeshGeneralOffline";
 import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
-import {classifyDotMeshGeneralFailure} from "@/lib/dotMeshGeneralFailure";
+import {classifyDotMeshGeneralFailure,
+  DotMeshGeneralSchemaFailure} from "@/lib/dotMeshGeneralFailure";
+import {locateDotMeshProviderSchemaIssue,
+  normalizeDotMeshProviderText} from "@/lib/dotMeshGeneralProviderShape";
 
 const BASE="https://generativelanguage.googleapis.com/v1beta/models/";
 const MAX_BYTES=65000;
@@ -69,6 +72,10 @@ export function dotMeshGeneralSystemInstruction():string{
     "For reliable first-pass plans, prefer 2-6 meaningful objects, 3-12 simple parts, 0-12 ports, 0-6 necessary constraints and 1-3 independent motions. Do not add decorative objects or needless constraints.",
     "Top-level keys exactly: format, version, question, recipe, durationMs, beats, motions. Set format dot-mesh-general-experience, version 1, durationMs 10000.",
     "Recipe keys exactly: format, version, id, title, description, objects, ports, parts, constraints, rotations. Set recipe format dot-mesh-recipe, version 1, id general-explanation.",
+    "CRITICAL EXACT FIELDS: Always include ports:[], constraints:[], rotations:[] when unused. Do NOT omit these keys, and do NOT use null in place of an empty array. Include beats and motions with all required fields.",
+    "Each object EXACTLY has id,label,pivot; each pivot is an object with numeric x,y. Each part EXACTLY has id,ownerId,color,layer,shape. Every shape has a kind, and ONLY the fields for that kind. A disk shape has kind,center,radius. A box has kind,center,width,height,angle. A ring has kind,center,outerRadius,innerRadius. A bar has kind,fromPort,toPort,thickness.",
+    "Each motion EXACTLY has objectId,kind,startMs,endMs,dx,dy,turns, including zeros. Each beat EXACTLY has id,startMs,endMs,caption. Never add any explanatory keys such as type, animation, keyframes, label to a part, or position instead of pivot.",
+
     "Four beats EXACTLY: identify [0,1500], actuate [1500,5200], explain [5200,7700], review [7700,10000]. Each beat has only id,startMs,endMs,caption in that order.",
     "Each object must own at least one visible mesh part. Each part's ownerId must match an existing object ID. Every connected bar/tube port must exist and refer to an existing object.",
     "For generic educational diagrams, prefer disk, ring, box or arc shapes with small local centers and valid dimensions. Use bar/tube-walls only for genuine connections with correctly defined ports. Use gears/constraints only when mechanics demand them.",
@@ -144,9 +151,16 @@ export async function generateDotMeshGeneralPlan(
   catch{throw new DotAliveGeminiFailure("response-invalid");}
   try{
     return assertDotMeshGeneralVisualQuality(
-      parseDotMeshGeneralJson(text,question),
+      parseDotMeshGeneralJson(normalizeDotMeshProviderText(text),question),
     ).plan;
   }catch(error){
-    throw new DotAliveGeminiFailure(classifyDotMeshGeneralFailure(error));
+    const code=classifyDotMeshGeneralFailure(error);
+    if(code==="dot-mesh-schema-rejected"){
+      let section:ReturnType<typeof locateDotMeshProviderSchemaIssue>="unknown";
+      try{section=locateDotMeshProviderSchemaIssue(JSON.parse(text) as unknown);}
+      catch{/* Never expose model data or parsing details. */}
+      throw new DotMeshGeneralSchemaFailure(section);
+    }
+    throw new DotAliveGeminiFailure(code);
   }
 }
