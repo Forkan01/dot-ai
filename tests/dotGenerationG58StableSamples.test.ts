@@ -5,12 +5,11 @@ import {resolve} from "node:path";
 import {describe,it,expect,vi} from "vitest";
 import DotMeshHome from "../components/DotMeshHome";
 import {
-  DOT_HOME_SAMPLE_QUESTIONS,resolveDotGenerationRoute,
-  type DotGenerationMode,
+  DOT_HOME_SAMPLE_QUESTIONS,DOT_PARTICLE_EXAMPLES,
+  resolveDotGenerationRoute,type DotGenerationMode,
 } from "../lib/dotGenerationMode";
 import {DOT_MESH_HOME_EXAMPLES} from "../lib/dotMeshHomeRouting";
 import {DOT_GENERAL_OFFLINE_FAMILIES} from "../lib/dotMeshGeneralOffline";
-import {DOT_PARTICLE_EXAMPLES} from "../lib/dotGenerationMode";
 
 const source=(file:string)=>
   readFileSync(resolve(process.cwd(),file),"utf8");
