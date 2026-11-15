@@ -83,7 +83,9 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
     expect(home).not.toContain("requestDotAliveAnimatedAnswer");
     expect(home).not.toContain("dotEngine");
     expect(home).not.toContain("fetch(");
-    expect(home).toContain("The old DOT particle answer engine is off");
+    expect(home).toContain("openGeneral(input)");
+    expect(home).toContain("DotMeshGeneralSession");
+    expect(home).not.toContain("requestDotAliveAnimatedAnswer");
   });
   it("the idle homepage uses true indexed mesh animation with zero DOT particles",()=>{
     const backdrop=read("components/DotMeshHomeBackdrop.tsx");
