@@ -132,6 +132,8 @@ export function improveDotNeuralNetwork(
     if(!role)return object;
     return {
       ...object,kind:role==="input"?"source" as const:"material" as const,
+      // Canonical labels match the actual trusted diagram's three layers.
+      label:role==="input"?"Input layer":role==="hidden"?"Hidden layer":"Output layer",
       motion:"still" as const,anchor:pt(
         role==="input"?104:role==="hidden"?240:378,
         180,
