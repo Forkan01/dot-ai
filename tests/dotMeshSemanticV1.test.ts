@@ -8,6 +8,7 @@ import {
   type DotMeshSemanticPlanV1,
 } from "../lib/dotMeshSemanticV1";
 import {parseDotMeshGeneralPlan} from "../lib/dotMeshGeneralPlan";
+import {buildDotMeshSemanticPreview} from "../lib/dotMeshSemanticPreviews";
 import {scoreDotMeshGeneralVisualQuality} from "../lib/dotMeshGeneralVisualQuality";
 import {generateDotMeshGeneralPlan} from "../lib/dotMeshGeneralGemini";
 import {handleDotMeshGeneralHttp} from "../lib/dotMeshGeneralHttp";
@@ -119,6 +120,56 @@ describe("DOT Mesh hybrid semantic V1 — local compiler and one provider call",
     expect(scene.envelope.maxX).toBeLessThanOrEqual(480);
     expect(scene.envelope.minY).toBeGreaterThanOrEqual(0);
     expect(scene.envelope.maxY).toBeLessThanOrEqual(360);
+  });
+
+  it("constructs balanced water-formation molecules instead of generic concept circles",()=>{
+    const topic="How water is formed?";
+    const scene=compileDotMeshSemanticPlan({
+      format:DOT_MESH_SEMANTIC_FORMAT,version:1,question:topic,
+      concepts:[
+        {id:"hydrogen",label:"Hydrogen gas",role:"source"},
+        {id:"oxygen",label:"Oxygen gas",role:"source"},
+        {id:"reaction",label:"Chemical reaction",role:"process"},
+        {id:"water",label:"Water molecules",role:"result"},
+      ],
+      relations:[
+        {from:"hydrogen",to:"reaction",kind:"flow"},
+        {from:"oxygen",to:"reaction",kind:"flow"},
+        {from:"reaction",to:"water",kind:"flow"},
+      ],
+      summary:"Hydrogen combines with oxygen to produce water.",
+      limitation:"This teaching model omits reaction conditions and energy.",
+    });
+    expect(scene.plan.recipe.objects).toHaveLength(5);
+    expect(scene.plan.recipe.parts).toHaveLength(22);
+    expect(scene.plan.recipe.ports).toHaveLength(12);
+    expect(scene.plan.recipe.parts.filter(p=>p.shape.kind==="bar"))
+      .toHaveLength(7);
+    expect(scene.plan.recipe.parts.filter(p=>p.shape.kind==="disk"))
+      .toHaveLength(14);
+    expect(scene.plan.beats[2].caption).toContain("2 H₂ + O₂ → 2 H₂O");
+    expect(scene.mesh.scene.particleCount).toBe(0);
+    expect(scene.mesh.scene.providerRequests).toBe(0);
+    expect(scoreDotMeshGeneralVisualQuality(scene).accepted).toBe(true);
+    expect(scene.envelope.minX).toBeGreaterThanOrEqual(0);
+    expect(scene.envelope.maxX).toBeLessThanOrEqual(480);
+    expect(scene.envelope.minY).toBeGreaterThanOrEqual(0);
+    expect(scene.envelope.maxY).toBeLessThanOrEqual(360);
+  });
+
+  it("offers both screenshot topics as authored, no-provider-call previews",()=>{
+    const neural=buildDotMeshSemanticPreview("How do neural networks work?");
+    const water=buildDotMeshSemanticPreview("How water is formed?");
+    expect(neural).not.toBeNull();
+    expect(water).not.toBeNull();
+    expect(neural!.plan.recipe.parts.filter(p=>p.shape.kind==="bar"))
+      .toHaveLength(15);
+    expect(water!.plan.recipe.parts.filter(p=>p.id.startsWith("atom-")))
+      .toHaveLength(12);
+    expect(neural!.mesh.scene.providerRequests).toBe(0);
+    expect(water!.mesh.scene.providerRequests).toBe(0);
+    expect(buildDotMeshSemanticPreview("How does the heart work?"))
+      .toBeNull();
   });
 
   it("handles the maximum five concepts and six relationships within all budgets",()=>{
