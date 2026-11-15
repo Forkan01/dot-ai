@@ -286,7 +286,7 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
     expect(compiled.mesh.scene.particleCount).toBe(0);
     expect(mock).toHaveBeenCalledTimes(2);
   });
-  it("routes ALL safe main questions into mesh sessions and no legacy particle renderers",()=>{
+  it("retains valid mesh sessions and independent mesh planning after dual-mode selection",()=>{
     const home=read("components/DotMeshHome.tsx");
     const viewer=read("components/DotMeshGeneralSession.tsx");
     const root=read("app/page.tsx");
