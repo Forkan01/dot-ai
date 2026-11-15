@@ -1,6 +1,7 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {
   DOT_ANIMATION_FORMAT_EXAMPLE,DOT_ANIMATION_SYSTEM_INSTRUCTION,
+  generateDotAliveGeminiAnimation,
 } from "../lib/dotAliveGeminiAnimation";
 import {validateDotAnimatedAnswerPlan} from "../lib/dotAnimatedAnswerTypes";
 import {
@@ -95,6 +96,23 @@ describe("DOT Particle first-request visual fidelity — offline only",()=>{
     expect(compiled.dotCount).toBeLessThanOrEqual(3600);
   });
 
+  it("turns ONE mocked Gemini JSON response into locally validated neural geometry",async()=>{
+    const upstream=vi.fn(async()=>Response.json({
+      candidates:[{
+        finishReason:"STOP",
+        content:{parts:[{text:JSON.stringify(fixture())}]},
+      }],
+    }));
+    const result=await generateDotAliveGeminiAnimation(question,{
+      apiKey:"mock-only",model:"mock-model",
+      fetchImpl:upstream as unknown as typeof fetch,
+    });
+    expect(upstream).toHaveBeenCalledTimes(1);
+    expect(result.objects.flatMap(o=>o.paths)
+      .filter(p=>p.id.startsWith("link-"))).toHaveLength(20);
+    expect(scoreDotAnimationVisualQuality(result).accepted).toBe(true);
+  });
+
   it("rejects a missing hidden layer or absent causal signal link",()=>{
     const original=fixture();
     const missing={
@@ -136,5 +154,7 @@ describe("DOT Particle first-request visual fidelity — offline only",()=>{
     expect(result.accepted).toBe(false);
     expect(result.issues).toContain("crowded-objects");
     expect(result.issues).toContain("compressed-layout");
+    expect(()=>assertGeneratedVisualQuality(crowded))
+      .toThrow("deterministic visual quality checks");
   });
 });
