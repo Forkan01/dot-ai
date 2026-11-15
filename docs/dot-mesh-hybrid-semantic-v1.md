@@ -56,6 +56,41 @@ requests only the new compact semantic format.
 - The dedicated gearbox, pulley and pipe-network planners are untouched.
 - Particle mode, landing page and older full-plan validation remain intact.
 
+## Screenshot-led visual iteration: label clarity and subject templates
+
+Two verified live semantic generations (neural networks and water formation)
+demonstrated that the new provider path succeeds, but the initial generic
+circles did not sufficiently visualize the actual processes. Long labels and
+the animated auxiliary cue's label also competed for screen space.
+
+The following zero-provider-call improvements are included:
+
+- `lib/dotMeshGeneralLabels.ts` wraps scene labels to a bounded 1–3 lines
+  with measured canvas text widths and per-row horizontal spacing; the
+  auxiliary `dot-signal` marker remains visible but its label is hidden.
+- `lib/dotMeshSemanticNeural.ts` constructs a toy feed-forward 3–3–2
+  neural network with eight distinct neuron meshes, fifteen physical mesh
+  connections, and one local animated cue. The diagram is expressly
+  illustrative, not an assertion about arbitrary real network sizes.
+- `lib/dotMeshSemanticWater.ts` constructs an atom-conserving visual model
+  of `2 H₂ + O₂ → 2 H₂O`. It shows twelve individual atom meshes,
+  seven molecular bond meshes and a separate independent cue. It does not
+  simulate reaction conditions or physical kinetics.
+- The semantic compiler only selects these specializations for a compatible
+  topic and matching concepts; everything else retains the generic graph
+  fallback. No second Gemini call or uncontrolled model-specified geometry.
+- `lib/dotMeshSemanticPreviews.ts` provides authored, zero-charge previews
+  for the two observed test questions, without requiring another Gemini
+  request. These appear in the normal session as offline previews and remain
+  clearly distinguished from AI-generated content.
+- The 120-second Mesh cooldown is unchanged. On a blocked POST, the server
+  now supplies a bounded `retryAfterSeconds` value and the browser explains
+  that **no Gemini request was made**. Cooldown is not a provider failure.
+
+These are visual-fidelity improvements, not a claim of general topic-specific
+3D assets, scientific verification or dynamic physics simulation. More
+specialized diagrams will require further user-visible visual QA.
+
 ## Reliability and privacy boundaries
 
 - Same local-only gated POST; same separate user cost approval per request;
