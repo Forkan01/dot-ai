@@ -70,7 +70,7 @@ export function dotGraphConnectionPaths(
 }
 
 export function isNeuralNetworkQuestion(question:string):boolean {
-  return /\b(?:neural[- ]networks?|artificial[- ]neural[- ]networks?|perceptrons?)\b/i
+  return /\b(?:neural[- ]networks?|artificial[- ]neural[- ]networks?)\b/i
     .test(question);
 }
 
