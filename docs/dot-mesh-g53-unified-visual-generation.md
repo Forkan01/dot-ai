@@ -127,16 +127,22 @@ Verify:
 2. Selecting gears/pulley/pipe immediately switches to offline G5.1
    animation. No POST. The explicit Gemini button remains disabled
    with the G5.3 feature flag unset.
-3. Gears move in coupled ratios, the pulley handle goes down while
+3. Click **Preview a local variation · Free / No API** for each
+   topic. Verify the scene changes without any provider POST:
+   an 18-tooth gear train, a resized pulley load with longer travel,
+   and a shifted pipe branch with updated connection distance.
+   The preview must explicitly say **Offline local variation · NOT Gemini**.
+4. Gears move in coupled ratios, the pulley handle goes down while
    the load goes up without cable separation, and directional mesh
    arrows travel through both pipe branches.
-4. Playback, stages and reduced-motion stills work. Animation stays
+5. Playback, stages and reduced-motion stills work. Animation stays
    clear of the footer/header on desktop and mobile.
-5. Older G5 geometry-only and G5.2 animation-only previews work
+6. Older G5 geometry-only and G5.2 animation-only previews work
    independently, and the homepage/Explore behavior is unchanged.
-6. A reference-equivalent Gemini response (in a test/mock) is labeled
-   *reference-equivalent* rather than falsely described as new geometry.
-7. A rejected provider proposal leaves the last validated experience
+7. Test/mock responses distinguish **actual geometry**, appearance,
+   motion and caption changes. Merely rewriting captions is not
+   labeled new geometry or new movement.
+8. A rejected provider proposal leaves the last validated experience
    visible, with a sanitized reason and no automatic retry.
 
 ## Optional one-call experiment — only after offline QA is accepted
