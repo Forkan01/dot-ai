@@ -7,6 +7,12 @@ import {
   type DotMeshGeneralPlan,
 } from "@/lib/dotMeshGeneralPlan";
 import {buildDotMeshGeneralOffline} from "@/lib/dotMeshGeneralOffline";
+import {
+  DOT_MESH_SEMANTIC_FORMAT,
+  dotMeshSemanticSystemInstruction,
+  parseDotMeshSemanticJson,
+  compileDotMeshSemanticPlan,
+} from "@/lib/dotMeshSemanticV1";
 import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import {classifyDotMeshGeneralFailure,
   DotMeshGeneralSchemaFailure} from "@/lib/dotMeshGeneralFailure";
@@ -16,7 +22,7 @@ import {locateDotMeshProviderSchemaIssue,
 
 const BASE="https://generativelanguage.googleapis.com/v1beta/models/";
 const MAX_BYTES=65000;
-const OUTPUT_TOKENS=6800;
+const OUTPUT_TOKENS=2400;
 const responseCode=(status:number):DotAliveGeminiFailureCode=>{
   if(status===400)return "provider-400";
   if(status===401)return "provider-401";
@@ -121,9 +127,9 @@ export async function generateDotMeshGeneralPlan(
     throw new RangeError("DOT general Gemini timeout out of bounds");
   }
   const payload={
-    systemInstruction:{parts:[{text:dotMeshGeneralSystemInstruction()}]},
+    systemInstruction:{parts:[{text:dotMeshSemanticSystemInstruction()}]},
     contents:[{role:"user",parts:[{text:
-      "Create one semantic mesh-based educational diagram with meaningful animated objects, answering exactly: "+question,
+      "Return the compact dot-mesh-semantic-v1 concept and relationship plan for this exact question: "+question,
     }]}],
     generationConfig:{
       responseMimeType:"application/json",
@@ -151,8 +157,25 @@ export async function generateDotMeshGeneralPlan(
   let text:string;
   try{text=extractDotAliveGeminiJson(envelope);}
   catch{throw new DotAliveGeminiFailure("response-invalid");}
+  // A compact semantic response is constructed locally into the existing
+  // trusted G5.5 mesh output. Legacy full-plan fixtures remain compatible.
+  let responseFormat:unknown;
+  try{
+    const parsed:unknown=JSON.parse(text);
+    if(parsed&&typeof parsed==="object"&&!Array.isArray(parsed)&&
+       "format" in parsed)responseFormat=parsed.format;
+  }catch{/* The bounded parser below will reject malformed JSON. */}
   const normalizedText=normalizeDotMeshProviderText(text);
   try{
+    if(responseFormat===DOT_MESH_SEMANTIC_FORMAT){
+      return compileDotMeshSemanticPlan(
+        parseDotMeshSemanticJson(text,question),
+      ).plan;
+    }
+    if(responseFormat!=="dot-mesh-general-experience"&&
+       responseFormat!==undefined){
+      throw new RangeError("DOT semantic plan identity or question mismatch");
+    }
     return assertDotMeshGeneralVisualQuality(
       parseDotMeshGeneralJson(normalizedText,question),
     ).plan;
