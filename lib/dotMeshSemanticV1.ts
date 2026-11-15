@@ -281,7 +281,7 @@ export function dotMeshSemanticSystemInstruction():string{
     question:"How does a tap regulate water flow?",
     concepts:[
       {id:"inlet",label:"Water inlet",role:"source"},
-      {id:"valve",label:"Flow valve",role:"process"},
+      {id:"valve",label:"Flow valve",role:"process",visual:"hexagon"},
       {id:"outlet",label:"Water outlet",role:"result"},
     ],
     relations:[
