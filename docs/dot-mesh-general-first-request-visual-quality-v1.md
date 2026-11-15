@@ -72,6 +72,32 @@ section name, never rejected model keys, values or exception text.
 Historical errors cannot be reclassified because raw model output is not
 stored; the next authorized live request is still potentially billable.
 
+## Object schema resilience (G5.5 diagnostics v3)
+
+A subsequent authorized Gemini request returned `schemaSection: object`.
+The raw response is deliberately not stored, so the exact missing field or
+invalid object ID from that request is unknown.
+
+The provider compatibility layer now accepts only **unambiguous formatting
+aliases** when it can preserve the whole semantic graph:
+
+- `name` instead of `label`
+- `position` instead of `pivot`
+- Uppercase, spaces or underscores in object IDs, canonicalized to valid
+  lowercase hyphenated IDs **only when collision-free**
+
+It also remaps corresponding object references in mesh parts, ports,
+rotations, motions and gear-pitch constraints. It does not create objects,
+supply missing geometry, guess at an ID, drop unknown extra fields or accept
+conflicting labels/positions. The unchanged strict parser/compiler and
+visual checks run on every transformed output.
+
+If object validation still fails, the error can report one fixed, safe
+`objectIssue`: `collection`, `fields`, `id`, `pivot`, or
+`duplicate-id`. No raw Gemini output, dynamic field names or API keys
+are returned. Readiness GET now exposes
+`diagnosticsVersion: mesh-schema-v3`, with no provider call.
+
 ## Safe failure categories
 
 `dot-mesh-json-rejected`,
