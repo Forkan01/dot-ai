@@ -9,7 +9,6 @@ import {
   DotAliveGeminiFailure,
   extractDotAliveGeminiJson,
 } from "@/lib/dotAliveGeminiVisualSearch";
-import { DOT_GEMINI_ANIMATION_SCHEMA } from "@/lib/dotAliveGeminiAnimationSchema";
 import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQuality";
 import type { DotAliveGeminiOptions } from "@/lib/dotAliveGeminiVisualSearch";
 
@@ -26,7 +25,13 @@ const MAX_OUTPUT_TOKENS = 8192;
 
 export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
   "You are a visual animation planner for DOT AI, not a slideshow, infographic or essay generator.",
-  "Return exactly one JSON object satisfying the given dot-animated-answer V1 schema.",
+  "Return exactly one JSON object in the dot-animated-answer V1 format. Follow the field contract below exactly.",
+  "Top-level keys: format,version,id,question,answer,viewport,durationMs,objects,actions. No plan wrapper and no other keys.",
+  "viewport has keys width,height. Each object has keys id,label,kind,motion,color,anchor,paths.",
+  "Object kind is organism/source/material/product/environment; motion is still/sway/glow.",
+  "Each path has keys id,role,closed,points. Path role is contour/structure/detail. Each point and anchor has keys x,y.",
+  "Each action has keys id,kind,fromId,toId,startMs,durationMs,particleCount,color,caption,curve.",
+  "Action kind is flow/release/pulse/transform/move/rotate. Include every listed field and no unlisted fields.",
   "Create ONE understandable animated explanation of the user's question.",
   "The entire answer should be largely understandable from the OBJECTS and MOTION without reading paragraphs.",
   "Use exactly 480x360 viewport, version 1, format dot-animated-answer.",
@@ -145,12 +150,14 @@ export async function generateDotAliveGeminiAnimation(
     systemInstruction: { parts: [{ text: DOT_ANIMATION_SYSTEM_INSTRUCTION }] },
     contents: [{ role: "user", parts: [{
       text: "Animate the answer to this question: " + topic +
-        "\nThe plan.question value must exactly match the question. " +
+        "\nThe top-level question property must exactly match the question. " +
         "Use your own safe semantic IDs and paths, and do not request additional tools.",
     }] }],
     generationConfig: {
       responseMimeType: "application/json",
-      responseJsonSchema: DOT_GEMINI_ANIMATION_SCHEMA,
+      // Match the working mesh planner's JSON-only mode. The deeply nested
+      // provider schema can cause upstream schema complexity failures;
+      // DOT still enforces its full untrusted-input schema after generation.
       temperature: 0.25,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
     },
