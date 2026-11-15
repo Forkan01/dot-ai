@@ -93,6 +93,11 @@ function shape(raw:unknown):DotRecipeShape{
       }
       return {kind:"polygon",points:x.points.map(p=>point(p))};
     }
+    case "capsule":{
+      const x=exact(o,["kind","from","to","thickness"]);
+      return {kind:"capsule",from:point(x.from),to:point(x.to),
+        thickness:number(x.thickness,1,28)};
+    }
     case "box":{
       const x=exact(o,["kind","center","width","height","angle"]);
       return {kind:"box",center:point(x.center),
