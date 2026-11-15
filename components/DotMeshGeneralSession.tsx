@@ -204,9 +204,9 @@ export default function DotMeshGeneralSession({
               onReplay={()=>{
                 setStage(0);setStartMs(0);setRestart(x=>x+1);
                 pausedRef.current=false;setPaused(false);
-              }}/>
-            <DotMeshCompactStages beats={scene.plan.beats}
-              activeIndex={stage} onChoose={chooseStage}/>
+              }}
+              stages={<DotMeshCompactStages beats={scene.plan.beats}
+                activeIndex={stage} onChoose={chooseStage}/>}/>
           </>
         ):(
           <>
