@@ -29,9 +29,6 @@ const ring=(id:string,ownerId:string,outerRadius:number,innerRadius:number,color
 const move=(objectId:string,dx:number,dy:number,startMs=1500,endMs=7700):DotMeshGeneralMotion=>({
   objectId,kind:"translate",startMs,endMs,dx,dy,turns:0,
 });
-const spin=(objectId:string,turns:number,startMs=1500,endMs=9700):DotMeshGeneralMotion=>({
-  objectId,kind:"rotate",startMs,endMs,dx:0,dy:0,turns,
-});
 const orbit=(objectId:string,radius:number,startMs=1500,endMs=9700):DotMeshGeneralMotion=>({
   objectId,kind:"orbit",startMs,endMs,dx:radius,dy:radius,turns:1,
 });
