@@ -101,12 +101,12 @@ Stop your dev server first:
     git fetch origin
     git switch --track origin/feature/dot-engine-g55-open-topic-mesh-scenes
 
-    npm run test:g55
-    npm run test:g54
-    npx tsc --noEmit
-    npm run lint
-    npm run test:mesh:regression
-    npm run build
+    npm run verify:mesh:g55
+
+This one offline command sequentially runs G5.5 tests, G5.4 tests,
+TypeScript, ESLint, the full G1-G5.5 mesh regression suite and the
+production build. It stops on the first failure. It does NOT perform
+a Gemini request, deployment, or merge.
 
 Start:
 
@@ -118,7 +118,8 @@ Open http://127.0.0.1:3000/
 
 1. Main page: DOT Alive swimming mesh fish, whale, coral
    and bubbles. Every shape is indexed triangle geometry;
-   there is no old DOT particle-fish morph loop.
+   there is no old DOT particle-fish morph loop. /alive-preview
+   also defaults to mesh unless explicitly opted into rollback.
 2. Ask each mechanical topic (gears, pulley, branching pipes);
    confirm the same validated mesh and real animations.
 3. Ask “How does photosynthesis work?” A green leaf/input/output
@@ -167,8 +168,10 @@ auto-retry, persist unreviewed scenes, or turn on production access.
 - Legacy particle Gemini endpoints still require a SEPARATE
   DOT_LEGACY_PARTICLE_API_ENABLED=true flag in addition to old
   dev-only flags. The root mesh migration does not enable them.
-- Private /alive-preview is a historical development-only view,
-  not a user-facing main generation path.
+- Private /alive-preview also defaults to the new mesh homepage in
+  development; the legacy particle aquarium requires explicit
+  DOT_LEGACY_PARTICLE_PREVIEW_ENABLED=true or a test fixture.
+  Production preview access remains protected by the existing policy.
 - Complex objects, biology, physics, diagrams and infographics
   beyond current mesh primitives require more semantic templates,
   generic object relationships, independent scientific accuracy
