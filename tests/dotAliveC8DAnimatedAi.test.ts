@@ -81,6 +81,7 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     expect(get.status).toBe(200);
     expect(await get.json()).toEqual({
       enabled: true, mode: "dot-animated-answer",
+      configuredModel: "test-gemini", modelVerified: false,
     });
     expect(d.generate).not.toHaveBeenCalled();
     const disabled = await handleDotAliveAnimationHttp(
@@ -195,6 +196,25 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     });
     expect(response).toEqual(minimal);
     expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it("classifies upstream 500/502/503/504 precisely without retries or secrets", async () => {
+    for (const status of [500, 502, 503, 504] as const) {
+      const upstream = vi.fn(async () => new Response(null, { status }));
+      await expect(generateDotAliveGeminiAnimation(topic, {
+        apiKey: "test-key-secret", model: "test-gemini",
+        fetchImpl: upstream as typeof fetch,
+      })).rejects.toMatchObject({code: "provider-" + status});
+      expect(upstream).toHaveBeenCalledTimes(1);
+
+      const client = vi.fn(async () => Response.json({
+        code: "provider-" + status,
+        error: "Redacted upstream error",
+      }, { status: 502 }));
+      await expect(requestDotAliveAnimatedAnswer(topic, client as typeof fetch))
+        .rejects.toThrow("HTTP " + status);
+      expect(client).toHaveBeenCalledTimes(1);
+    }
   });
 
   it("rejects malformed or partial upstream JSON without retry", async () => {
