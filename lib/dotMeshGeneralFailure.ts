@@ -1,4 +1,6 @@
-import type {DotAliveGeminiFailureCode} from "@/lib/dotAliveGeminiVisualSearch";
+import {DotAliveGeminiFailure,
+  type DotAliveGeminiFailureCode} from "@/lib/dotAliveGeminiVisualSearch";
+import type {DotMeshSchemaSection} from "@/lib/dotMeshGeneralProviderShape";
 
 /**
  * Strict allowlist of local validation failure categories. Never send a
@@ -18,6 +20,16 @@ export const DOT_MESH_GENERAL_REJECTION_CODES=[
 ] as const;
 export type DotMeshGeneralRejectionCode=
   typeof DOT_MESH_GENERAL_REJECTION_CODES[number];
+
+/** A finite, non-sensitive section tag for schema rejection only. */
+export class DotMeshGeneralSchemaFailure extends DotAliveGeminiFailure{
+  readonly schemaSection:DotMeshSchemaSection;
+  constructor(section:DotMeshSchemaSection){
+    super("dot-mesh-schema-rejected");
+    this.name="DotMeshGeneralSchemaFailure";
+    this.schemaSection=section;
+  }
+}
 
 const exactMessages:Readonly<Record<string,DotMeshGeneralRejectionCode>>={
   "DOT general plan outside JSON budget":"dot-mesh-json-rejected",
