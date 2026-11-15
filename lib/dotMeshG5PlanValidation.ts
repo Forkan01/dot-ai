@@ -136,6 +136,26 @@ export function parseDotMeshG5Proposal(
   if(!Object.hasOwn(DOT_MESH_G5_TASKS,topic)){
     throw new RangeError("DOT G5 unsupported learning topic");
   }
+  return parseDotMeshRecipeFields(raw,topic,false);
+}
+
+/**
+ * G5.5: reuse the EXACT G5 typed recipe parser and G4 geometry compiler
+ * for other learning subjects, without inventing unsupported primitives.
+ * The topic-independent grammar can have zero physical constraints,
+ * but still validates all IDs, dimensions, parts and swept bounds.
+ */
+export function parseDotMeshGeneralRecipe(
+  raw:unknown,recipeId:string,
+):DotMeshRecipeV1{
+  if(typeof recipeId!=="string"||!ID.test(recipeId)){
+    throw new RangeError("DOT general recipe requires a safe scene ID");
+  }
+  return parseDotMeshRecipeFields(raw,recipeId,true);
+}
+function parseDotMeshRecipeFields(
+  raw:unknown,topic:string,general:boolean,
+):DotMeshRecipeV1{
   const top=exact(raw,[
     "format","version","id","title","description",
     "objects","ports","parts","constraints","rotations",
@@ -153,7 +173,7 @@ export function parseDotMeshG5Proposal(
     return {id:id(o.id),ownerId:id(o.ownerId),local:point(o.local)};
   });
   checkUnique(ports.map(o=>o.id));
-  const parts=arr(top.parts,3,24).map(value=>{
+  const parts=arr(top.parts,general?2:3,24).map(value=>{
     const p=exact(value,["id","ownerId","color","layer","shape"]);
     const color=str(p.color,7);
     if(!HEX.test(color))throw new RangeError("DOT G5 invalid mesh color");
@@ -163,7 +183,7 @@ export function parseDotMeshG5Proposal(
     };
   });
   checkUnique(parts.map(p=>p.id));
-  const constraints=arr(top.constraints,1,14).map(value=>{
+  const constraints=arr(top.constraints,general?0:1,14).map(value=>{
     const o=record(value);
     if(o.kind==="gear-pitch"){
       const c=exact(o,["kind","firstId","secondId","tolerance"]);
@@ -195,20 +215,20 @@ export function parseDotMeshG5Proposal(
   // Reject placeholder output. These are construction semantics, not just
   // geometry that happens to compile into unrelated shapes.
   const kinds=parts.map(p=>p.shape.kind);
-  if(topic==="gearbox"){
+  if(!general&&topic==="gearbox"){
     const gearCount=kinds.filter(kind=>kind==="gear").length;
     if(gearCount!==3||constraints.filter(c=>c.kind==="gear-pitch").length<2||
        rotations.length!==3){
       throw new RangeError("DOT G5 gear scene lacks meshing mechanics");
     }
-  }else if(topic==="pulley"){
+  }else if(!general&&topic==="pulley"){
     if(!kinds.includes("ring")||!kinds.includes("arc")||
        kinds.filter(k=>k==="bar").length<2||rotations.length!==0||
        constraints.filter(c=>c.kind==="port-in-box").length<2||
        constraints.filter(c=>c.kind==="port-distance").length<1){
       throw new RangeError("DOT G5 pulley scene lacks connected cable geometry");
     }
-  }else if(topic==="pipe-network"){
+  }else if(!general&&topic==="pipe-network"){
     if(kinds.filter(k=>k==="tube-walls").length<3||
        !kinds.includes("ring")||rotations.length!==0||
        !constraints.some(c=>c.kind==="port-in-box")||

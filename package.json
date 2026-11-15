@@ -14,14 +14,16 @@
     "test:g1": "vitest run tests/dotEngineG1MeshParticle.test.ts",
     "test:dot:regression": "vitest run tests/dotEngineG1MeshParticle.test.ts tests/dotAliveC8D1SemanticVisualQuality.test.ts tests/dotAnimatedAnswer.test.ts tests/dotAnimatedAnswerExpressive.test.ts tests/dotSignatureBackground.test.ts tests/dotAlivePreview.test.ts",
     "test:g2": "vitest run tests/dotEngineG2MeshAssembly.test.ts",
-    "test:mesh:regression": "vitest run tests/dotMeshG54MainPage.test.ts tests/dotMeshG53UnifiedExperience.test.ts tests/dotMeshG52GeminiAnimationPlan.test.ts tests/dotMeshG51AnimationPlan.test.ts tests/dotMeshG5LocalGemini.test.ts tests/dotMeshG4ParametricRecipes.test.ts tests/dotEngineG3TargetIK.test.ts tests/dotEngineG2MeshAssembly.test.ts tests/dotEngineG1MeshParticle.test.ts tests/dotAlivePreview.test.ts",
+    "test:mesh:regression": "vitest run tests/dotMeshG55General.test.ts tests/dotMeshG54MainPage.test.ts tests/dotMeshG53UnifiedExperience.test.ts tests/dotMeshG52GeminiAnimationPlan.test.ts tests/dotMeshG51AnimationPlan.test.ts tests/dotMeshG5LocalGemini.test.ts tests/dotMeshG4ParametricRecipes.test.ts tests/dotEngineG3TargetIK.test.ts tests/dotEngineG2MeshAssembly.test.ts tests/dotEngineG1MeshParticle.test.ts tests/dotAlivePreview.test.ts",
     "test:g3": "vitest run tests/dotEngineG3TargetIK.test.ts",
     "test:g4": "vitest run tests/dotMeshG4ParametricRecipes.test.ts",
     "test:g5": "vitest run tests/dotMeshG5LocalGemini.test.ts",
     "test:g51": "vitest run tests/dotMeshG51AnimationPlan.test.ts",
     "test:g52": "vitest run tests/dotMeshG52GeminiAnimationPlan.test.ts",
     "test:g53": "vitest run tests/dotMeshG53UnifiedExperience.test.ts",
-    "test:g54": "vitest run tests/dotMeshG54MainPage.test.ts"
+    "test:g54": "vitest run tests/dotMeshG54MainPage.test.ts",
+    "test:g55": "vitest run tests/dotMeshG55General.test.ts",
+    "verify:mesh:g55": "node scripts/verify-mesh-g55.mjs"
   },
   "dependencies": {
     "better-auth": "1.7.14",

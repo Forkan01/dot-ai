@@ -3,6 +3,9 @@
 import {useState,type FormEvent,type JSX} from "react";
 import DotMeshHomeBackdrop from "@/components/DotMeshHomeBackdrop";
 import DotMeshG51Session from "@/components/DotMeshG51Session";
+import DotMeshGeneralSession from "@/components/DotMeshGeneralSession";
+import {DOT_GENERAL_OFFLINE_FAMILIES} from "@/lib/dotMeshGeneralOffline";
+import {validateDotGeneralQuestion} from "@/lib/dotMeshGeneralPlan";
 import {
   DOT_MESH_HOME_EXAMPLES,resolveDotMeshHomeTopic,
 } from "@/lib/dotMeshHomeRouting";
@@ -20,30 +23,57 @@ import {useDotLocalAuthAvailability} from "@/components/DotLocalAuthAvailability
  * Live G5.3 remains an explicitly consented local-development pilot
  * from within the validated mesh viewer, NOT an automatic submit call.
  */
-export default function DotMeshHome():JSX.Element{
+export default function DotMeshHome({
+  initialQuestion,
+}:{
+  readonly initialQuestion?:string;
+}={}):JSX.Element{
   const [prompt,setPrompt]=useState("");
   const [topic,setTopic]=useState<DotMeshG5Topic|null>(null);
+  const [generalQuestion,setGeneralQuestion]=useState<string|null>(
+    ()=>initialQuestion??null,
+  );
   const [status,setStatus]=useState("");
   const [menuOpen,setMenuOpen]=useState(false);
   const localAuthEnabled=useDotLocalAuthAvailability();
   const open=(selected:DotMeshG5Topic)=>{
-    setTopic(selected);setMenuOpen(false);setStatus("");
+    setTopic(selected);setGeneralQuestion(null);
+    setMenuOpen(false);setStatus("");
+  };
+  const openGeneral=(question:string)=>{
+    setTopic(null);setGeneralQuestion(question);
+    setMenuOpen(false);setStatus("");
   };
   const submit=(event:FormEvent<HTMLFormElement>)=>{
     event.preventDefault();
-    const resolved=resolveDotMeshHomeTopic(prompt);
-    if(!resolved){
-      setStatus(prompt.trim()
-        ?"Mesh generation currently supports connected gears, lifting pulleys and branching pipes only. The old DOT particle answer engine is off; no API request was made."
-        :"Enter a question about gears, a pulley or branching pipes.");
+    const input=prompt.trim();
+    if(!input){
+      setStatus("Enter a topic to visualize with DOT Mesh Engine.");
       return;
     }
-    open(resolved);
+    try{validateDotGeneralQuestion(input);}
+    catch{
+      setStatus("Please enter a safe 4–120 character plain-text question.");
+      return;
+    }
+    const selected=resolveDotMeshHomeTopic(input);
+    if(selected){open(selected);return;}
+    // Recognized authored topics open immediately without network;
+    // other questions enter the separately consented general mesh
+    // planner. No legacy particle fallback and no automatic API call.
+    openGeneral(input);
   };
   if(topic){
     return <DotMeshG51Session variant="main" initialTopic={topic}
       onClose={()=>{
         setTopic(null);setPrompt("");setStatus("");setMenuOpen(false);
+      }}/>;
+  }
+  if(generalQuestion){
+    return <DotMeshGeneralSession question={generalQuestion}
+      onClose={()=>{
+        setGeneralQuestion(null);setPrompt("");setStatus("");
+        setMenuOpen(false);
       }}/>;
   }
   return (
@@ -82,6 +112,13 @@ export default function DotMeshHome():JSX.Element{
                   {item.label}
                 </button>
               ))}
+              {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
+                <button type="button" key={item.family}
+                  onClick={()=>openGeneral(item.prompt)}
+                  className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-white/10">
+                  {item.label} · Offline mesh
+                </button>
+              ))}
               {localAuthEnabled&&(
                 <div className="mt-2 border-t border-white/15 px-2 pt-3">
                   <DotLocalAccountMenu/>
@@ -100,7 +137,7 @@ export default function DotMeshHome():JSX.Element{
             What would you like to understand?
           </h1>
           <p className="mt-2 text-sm text-cyan-100/75">
-            Real mesh objects and connected animations — no legacy particle-generated answers.
+            Real mesh objects and animated explanations, with no particle-generated answers.
           </p>
         </div>
         <form onSubmit={submit}
@@ -118,7 +155,7 @@ export default function DotMeshHome():JSX.Element{
             className="block min-h-[60px] w-full resize-none rounded-xl bg-transparent px-3 py-2 text-base leading-7 text-white outline-none placeholder:text-blue-100/65 focus-visible:ring-2 focus-visible:ring-cyan-200/50 sm:text-lg"/>
           <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1">
             <p className="max-w-[500px] text-xs leading-5 text-cyan-100/80">
-              Mesh-native Explore · Three validated mechanisms · No automatic Gemini requests
+              Mesh-native Explore · 7 authored topics and an open-topic mesh planner · No automatic API calls
             </p>
             <button type="submit"
               aria-label="Visualize selected learning topic"
@@ -137,6 +174,13 @@ export default function DotMeshHome():JSX.Element{
           {DOT_MESH_HOME_EXAMPLES.map(item=>(
             <button type="button" key={item.topic}
               onClick={()=>open(item.topic)}
+              className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
+              {item.label}
+            </button>
+          ))}
+          {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
+            <button type="button" key={item.family}
+              onClick={()=>openGeneral(item.prompt)}
               className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">
               {item.label}
             </button>

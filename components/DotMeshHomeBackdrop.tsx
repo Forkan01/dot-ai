@@ -1,26 +1,25 @@
 "use client";
 
 import {useEffect,useMemo,useRef,type JSX} from "react";
-import {buildDotMeshG4Demo} from "@/lib/dotMeshG4Examples";
-import {dotMeshRecipePoseProvider} from "@/lib/dotMeshG4Recipes";
+import {buildDotMeshAliveScene} from "@/lib/dotMeshAliveScene";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
 import {renderDotHybridMeshScene} from "@/lib/dotHybridMeshRenderer";
 
 /**
- * Mesh-native main-page ambient visual. Not a legacy DOT particle
- * animation: real G4 triangle geometry with G4 kinematic rotations.
+ * Mesh-native DOT Alive aquarium. Not a legacy particle animation:
+ * real indexed fish, fin, reef and bubble triangle geometry.
  * All generation and simulation remain inside the validated engine.
  */
 export default function DotMeshHomeBackdrop():JSX.Element{
   const ref=useRef<HTMLCanvasElement|null>(null);
-  const mesh=useMemo(()=>buildDotMeshG4Demo("gearbox"),[]);
+  const mesh=useMemo(()=>buildDotMeshAliveScene(),[]);
   useEffect(()=>{
     const canvas=ref.current;
     if(!canvas)return;
     const ctx=canvas.getContext("2d");
     if(!ctx)return;
     const reduce=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pose=dotMeshRecipePoseProvider(mesh.recipe,10000);
+    const pose=mesh.pose;
     let width=0,height=0,raf=0,last=0,clock=0;
     const resize=()=>{
       const rect=canvas.getBoundingClientRect();
@@ -34,7 +33,7 @@ export default function DotMeshHomeBackdrop():JSX.Element{
     const paint=()=>{
       if(width<160||height<320)return;
       ctx.clearRect(0,0,width,height);
-      // Reserve the bottom area for the prompt and example controls.
+      // Keep every animated fish and reef above the real prompt.
       const stage=layoutDotMeshSafeStage(
         width,height,mesh.envelope,Math.max(210,height*.68),
       );
