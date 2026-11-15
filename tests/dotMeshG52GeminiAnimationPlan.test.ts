@@ -66,9 +66,13 @@ describe("DOT G5.2 — controlled Gemini animation planning",()=>{
   });
   it("permits bounded model variation without granting arbitrary motion access",()=>{
     const reference=DOT_MESH_G51_PLANS.pulley;
+    const pulleyOperation=reference.operation;
+    if(pulleyOperation.kind!=="pulley-lift"){
+      throw new Error("Expected the authored pulley motion operation");
+    }
     const changed:DotMeshG51Plan={
       ...reference,
-      operation:{...reference.operation,kind:"pulley-lift",distance:30},
+      operation:{...pulleyOperation,distance:30},
       beats:reference.beats.map((beat,i)=>({
         ...beat,
         caption:i===1
