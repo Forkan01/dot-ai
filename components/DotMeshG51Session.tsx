@@ -10,6 +10,7 @@ import type {DotMeshG5Topic} from "@/lib/dotMeshG5PlanValidation";
 import {dotMeshG4Recipe} from "@/lib/dotMeshG4Examples";
 import {dotMeshG52Readiness,requestDotMeshG52Animation} from "@/lib/dotMeshG52Client";
 import {dotMeshG53Readiness,requestDotMeshG53Experience} from "@/lib/dotMeshG53Client";
+import {dotMeshG53OfflineVariation} from "@/lib/dotMeshG53UnifiedPlan";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
 import {renderDotHybridMeshScene} from "@/lib/dotHybridMeshRenderer";
 import {
@@ -127,6 +128,26 @@ export default function DotMeshG51Session({
       setNotice(error instanceof Error?error.message:
         "Proposal rejected; previous verified animation preserved.");
     }finally{requestRef.current=false;setRequesting(false);}
+  };
+  const previewVariation=()=>{
+    if(variant!=="unified-pilot"||requestRef.current)return;
+    try{
+      const variantScene=dotMeshG53OfflineVariation(demo.plan.topic);
+      setDemo(variantScene.compiled);
+      setModelPlanned(false);setAcknowledged(false);
+      setVariation([
+        "Geometry "+(variantScene.geometryChanged?"changed":"same"),
+        "Appearance "+(variantScene.appearanceChanged?"changed":"same"),
+        "Motion "+(variantScene.motionChanged?"changed":"same"),
+        "Explanation "+(variantScene.explanationChanged?"changed":"same"),
+      ].join(" · "));
+      setBeatIndex(0);setStill(0);setStartMs(0);
+      pausedRef.current=false;setPaused(false);
+      setRestart(v=>v+1);
+      setNotice("FREE offline variation from DOT's fixture, NOT Gemini-generated. Geometry and animation validated together.");
+    }catch{
+      setNotice("Offline variation rejected; previous validated experience preserved.");
+    }
   };
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -284,10 +305,19 @@ export default function DotMeshG51Session({
                   ?variant==="unified-pilot"
                     ?"Unified Gemini visual accepted for review"
                     :"Gemini animation plan accepted for review"
-                  :"Offline reference: no Gemini call yet"}
+                  :variation&&variant==="unified-pilot"
+                    ?"Offline local variation · NOT Gemini"
+                    :"Offline reference: no Gemini call yet"}
                 {" · "}Configured model: {configuredModel??"not set"}
                 {" · "}Availability not verified
               </p>
+              {variant==="unified-pilot"&&(
+                <button type="button" disabled={requesting}
+                  onClick={previewVariation}
+                  className="rounded-full border border-cyan-200/40 bg-cyan-300/15 px-3 py-1.5 text-xs font-semibold text-cyan-50 disabled:opacity-40">
+                  Preview a local variation · Free / No API
+                </button>
+              )}
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <label className="flex items-center gap-2 text-xs text-slate-200">
                   <input type="checkbox" checked={acknowledged}
