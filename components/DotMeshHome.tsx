@@ -199,12 +199,20 @@ export default function DotMeshHome({
               </label>
             ))}
           </fieldset>
-          <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1">
-            <p className="max-w-[500px] text-xs leading-5 text-cyan-100/80">
-              {generationMode==="particles"
-                ?"DOT point-animation engine · Original particle answers · Explicit consent for live Gemini"
-                :"Solid DOT Mesh Engine · Seven authored topics · Open-topic mesh planner"}
-            </p>
+          <div className="flex items-center justify-between gap-3 px-2 pb-1">
+            {/* Both descriptions reserve their natural height in either mode. */}
+            <div className="grid min-w-0 flex-1">
+              <p aria-hidden={generationMode!=="particles"}
+                className={"col-start-1 row-start-1 max-w-[500px] text-xs leading-5 text-cyan-100/80 "+
+                  (generationMode==="particles"?"visible":"invisible")}>
+                DOT point-animation engine · Original particle answers · Explicit consent for live Gemini
+              </p>
+              <p aria-hidden={generationMode!=="mesh"}
+                className={"col-start-1 row-start-1 max-w-[500px] text-xs leading-5 text-cyan-100/80 "+
+                  (generationMode==="mesh"?"visible":"invisible")}>
+                Solid DOT Mesh Engine · Seven authored topics · Open-topic mesh planner
+              </p>
+            </div>
             <button type="submit"
               aria-label="Visualize selected learning topic"
               className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-cyan-200/60 bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 text-xl font-bold shadow-[0_0_18px_rgba(57,161,255,.36)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-300">
@@ -219,7 +227,9 @@ export default function DotMeshHome({
         </form>
         <div role="group" aria-label={generationMode==="particles"
           ?"Available DOT particle samples":"Available mesh topics"}
-          className="mx-auto mt-3 flex max-w-[760px] flex-wrap justify-center gap-2">
+          className="mx-auto mt-3 w-full max-w-[760px] overflow-x-auto pb-2">
+          {/* Samples stay in one row; only the horizontal scroll changes. */}
+          <div className="flex w-max min-w-full flex-nowrap items-center justify-center gap-2">
           {generationMode==="particles"
             ?DOT_PARTICLE_EXAMPLES.map(item=>(
               <button type="button" key={item.question}
@@ -246,6 +256,7 @@ export default function DotMeshHome({
                 ))}
               </>
             )}
+          </div>
         </div>
       </div>
     </main>
