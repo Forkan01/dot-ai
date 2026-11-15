@@ -35,6 +35,8 @@ export type DotRecipeShape =
   | ({readonly kind:"ellipse";readonly radiusX:number;
       readonly radiusY:number} & Center)
   | {readonly kind:"polygon";readonly points:readonly DotVec2[]}
+  | {readonly kind:"capsule";readonly from:DotVec2;readonly to:DotVec2;
+      readonly thickness:number}
   | ({readonly kind:"box";readonly width:number;readonly height:number;
       readonly angle:number} & Center)
   | {readonly kind:"bar";readonly fromPort:string;readonly toPort:string;
@@ -157,6 +159,13 @@ function compileGeometry(
       material(part,{type:"capsule",
         from:shift(from,-1),to:shift(to,-1),thickness:wall},"-inner"),
     ];
+  }
+  if(q.kind==="capsule"){
+    return [material(part,{
+      type:"capsule",from:attach(owner.pivot,vec(q.from)),
+      to:attach(owner.pivot,vec(q.to)),
+      thickness:num(q.thickness,1,28,"capsule thickness"),
+    })];
   }
   if(q.kind==="polygon"){
     if(!Array.isArray(q.points)||q.points.length<3||q.points.length>12){
