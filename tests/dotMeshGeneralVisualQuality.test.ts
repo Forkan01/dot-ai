@@ -13,6 +13,7 @@ import {
 import {classifyDotMeshGeneralFailure,
   DotMeshGeneralSchemaFailure} from "../lib/dotMeshGeneralFailure";
 import {locateDotMeshProviderSchemaIssue,
+  locateDotMeshProviderObjectIssue,
   normalizeDotMeshProviderShape} from "../lib/dotMeshGeneralProviderShape";
 import {handleDotMeshGeneralHttp} from "../lib/dotMeshGeneralHttp";
 import {requestDotMeshGeneral} from "../lib/dotMeshGeneralClient";
@@ -180,7 +181,7 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
       });
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({
-      diagnosticsVersion:"mesh-schema-v2",
+      diagnosticsVersion:"mesh-schema-v3",
       enabled:true,
       modelVerified:false,
     });
@@ -252,6 +253,60 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
     expect(plan.recipe.objects.some(obj=>obj.id==="leaf-part")).toBe(true);
     expect(plan.recipe.parts.some(part=>part.ownerId==="leaf-part")).toBe(true);
     expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it("pinpoints unknown object fields, invalid IDs and invalid pivots offline",()=>{
+    const cases:ReadonlyArray<readonly [string,unknown]>=[
+      ["fields",{...fixture,recipe:{...fixture.recipe,
+        objects:fixture.recipe.objects.map((obj,i)=>i===0
+          ?{...obj,unapprovedKind:"extra"}:obj),
+      }}],
+      ["id",{...fixture,recipe:{...fixture.recipe,
+        objects:fixture.recipe.objects.map((obj,i)=>i===0
+          ?{...obj,id:"!invalid"}:obj),
+      }}],
+      ["pivot",{...fixture,recipe:{...fixture.recipe,
+        objects:fixture.recipe.objects.map((obj,i)=>i===0
+          ?{...obj,pivot:{...obj.pivot,z:3}}:obj),
+      }}],
+    ];
+    for(const [detail,payload] of cases){
+      expect(locateDotMeshProviderSchemaIssue(payload,QUESTION)).toBe("object");
+      expect(locateDotMeshProviderObjectIssue(payload)).toBe(detail);
+      expect(()=>parseDotMeshGeneralPlan(payload,QUESTION)).toThrow();
+    }
+  });
+
+  it("returns only safe object error subtype after one mocked Gemini call",async()=>{
+    const malformed={...fixture,recipe:{...fixture.recipe,
+      objects:fixture.recipe.objects.map((obj,i)=>i===0
+        ?{...obj,extra:"NO_PRIVATE_DATA"}:obj),
+    }};
+    const upstream=vi.fn(async()=>candidate(JSON.stringify(malformed)));
+    await expect(generateDotMeshGeneralPlan(QUESTION,
+      options(upstream as typeof fetch))).rejects.toMatchObject({
+        code:"dot-mesh-schema-rejected",
+        schemaSection:"object",
+        objectIssue:"fields",
+    });
+    expect(upstream).toHaveBeenCalledTimes(1);
+    const response=await handleDotMeshGeneralHttp(approved(),{
+      enabled:true,development:true,apiKey:"SECRET_PRIVATE_KEY",
+      model:"gemini-test",gate:createDotAliveAiGate(),now:()=>1000,
+      generate:async()=>{
+        throw new DotMeshGeneralSchemaFailure("object","fields");
+      },
+    });
+    const body=await response.json();
+    expect(body).toMatchObject({
+      code:"dot-mesh-schema-rejected",schemaSection:"object",
+      objectIssue:"fields",
+    });
+    expect(JSON.stringify(body)).not.toContain("SECRET_PRIVATE_KEY");
+    const client=vi.fn(async()=>Response.json(body,{status:502}));
+    await expect(requestDotMeshGeneral(QUESTION,client as typeof fetch))
+      .rejects.toThrow("Object detail: an object has missing or extra fields");
+    expect(client).toHaveBeenCalledTimes(1);
   });
 
   it("performs one mock Gemini request and validates quality before success",async()=>{
