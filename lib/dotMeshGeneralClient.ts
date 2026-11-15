@@ -56,7 +56,7 @@ export async function requestDotMeshGeneral(
       const data:unknown=await response.json();
       if(data&&typeof data==="object"&&"code" in data&&
          typeof data.code==="string"&&
-         /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected|dot-mesh-(?:json|schema|text|geometry|links|motion|bounds|budget|quality)-rejected)$/.test(data.code)){
+         /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected|dot-mesh-(?:json|schema|text|geometry|links|motion|bounds|budget|quality|semantic)-rejected)$/.test(data.code)){
         code=data.code;
         if(code==="dot-mesh-schema-rejected"&&
           "schemaSection" in data&&typeof data.schemaSection==="string"&&
@@ -82,6 +82,7 @@ export async function requestDotMeshGeneral(
       "dot-mesh-bounds-rejected":"Mesh geometry or animation is outside the safe canvas",
       "dot-mesh-budget-rejected":"Mesh plan exceeds its size or geometry budget",
       "dot-mesh-quality-rejected":"Mesh plan failed DOT's local visual-quality checks",
+      "dot-mesh-semantic-rejected":"Gemini returned an invalid compact semantic plan",
     };
     const reason=Object.hasOwn(reasons,code)?reasons[code]:
       "Gemini general mesh planning failed ("+code+")";
