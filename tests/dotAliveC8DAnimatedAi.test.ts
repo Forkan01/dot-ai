@@ -100,13 +100,21 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
         {...minimal.actions[0], startMs: 9500, durationMs: 3000},
         ...minimal.actions.slice(1),
       ]}],
-      ["dot-plan-budget-rejected", {...minimal, objects: [
-        ...minimal.objects, ...minimal.objects, ...minimal.objects,
-      ]}],
+      ["dot-plan-budget-rejected", {...minimal, objects:
+        Array.from({length:11},(_,i)=>({
+          ...minimal.objects[0], id:"compact-object-"+i,
+          paths:[{id:"triangle",role:"contour",closed:true,points:[
+            {x:70,y:60},{x:100,y:60},{x:85,y:90},
+          ]}],
+        })),
+      }],
       ["dot-plan-question-mismatch", {...minimal, question: "How does the Sun shine?"}],
     ];
     for (const [expected, bad] of examples) {
       const raw = typeof bad === "string" ? bad : JSON.stringify(bad);
+      // Keep the fixture under the upstream envelope's 24k character cap,
+      // so it tests the plan budget instead of the earlier response limit.
+      expect(raw.length).toBeLessThan(24000);
       const upstream = vi.fn(async () => candidate(raw));
       await expect(generateDotAliveGeminiAnimation(topic, {
         apiKey: "test-key-secret", model: "test-gemini",
