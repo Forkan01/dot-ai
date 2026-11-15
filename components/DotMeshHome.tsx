@@ -114,7 +114,7 @@ export default function DotMeshHome({
           </button>
           {menuOpen&&(
             <nav id="dot-mesh-home-options"
-              aria-label="DOT mesh example options"
+              aria-label="DOT generation examples"
               className="absolute right-0 top-12 z-50 w-[min(85vw,280px)] rounded-2xl border border-cyan-300/25 bg-[#06182c]/95 p-3 shadow-2xl backdrop-blur-xl">
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-cyan-200">
                 {generationMode==="particles"?"DOT particle samples":"Mesh learning samples"}
