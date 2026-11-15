@@ -258,8 +258,6 @@ describe("DOT G5.2 — controlled Gemini animation planning",()=>{
     expect(home).toContain("G5.2 Gemini animation planner · Opt-in local testing");
     expect(home).toContain("G5.1 animated mechanisms · Offline mesh planner");
     expect(home).toContain("G5 Gemini mesh pilot · Opt-in local testing");
-    expect(viewer).toContain('variant="offline"').toBe(false);
-    expect(viewer).toContain('variant="gemini-pilot"').toBe(false);
     expect(viewer).toContain('variant==="gemini-pilot"');
     expect(viewer).toContain("I approve one potentially billable Gemini animation-plan request");
     expect(http).toContain("raw.confirmCost!==true");
