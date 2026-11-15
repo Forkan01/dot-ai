@@ -8,6 +8,7 @@ import {
   compileDotMeshSemanticPlan,type DotMeshSemanticPlanV1,
 } from "../lib/dotMeshSemanticV1";
 import {parseDotMeshGeneralPlan} from "../lib/dotMeshGeneralPlan";
+import {buildDotMeshSemanticPreview} from "../lib/dotMeshSemanticPreviews";
 import {parseDotMeshGeneralRecipe} from "../lib/dotMeshG5PlanValidation";
 import {DOT_GENERAL_SCENE_ID} from "../lib/dotMeshGeneralPlan";
 import {scoreDotMeshGeneralVisualQuality} from "../lib/dotMeshGeneralVisualQuality";
@@ -141,6 +142,20 @@ describe("DOT Mesh reusable shape grammar V1",()=>{
     };
     expect(()=>parseDotMeshGeneralRecipe(
       badCapsule,DOT_GENERAL_SCENE_ID)).toThrow();
+  });
+
+  it("shows five varied primitives in a free local browser preview",()=>{
+    const scene=buildDotMeshSemanticPreview("Show DOT basic shapes");
+    expect(scene).not.toBeNull();
+    expect(scene!.plan.recipe.objects).toHaveLength(5);
+    const kinds=new Set(scene!.plan.recipe.parts.map(p=>p.shape.kind));
+    for(const kind of ["ellipse","polygon","capsule","gear"]){
+      expect(kinds.has(kind),kind).toBe(true);
+    }
+    expect(scene!.plan.recipe.parts.length).toBe(10);
+    expect(scene!.mesh.scene.particleCount).toBe(0);
+    expect(scene!.mesh.scene.providerRequests).toBe(0);
+    expect(scoreDotMeshGeneralVisualQuality(scene!).accepted).toBe(true);
   });
 
   it("preserves zero-charge previews and independent specialist scenes",()=>{
