@@ -48,7 +48,7 @@ export async function handleDotMeshGeneralHttp(
     return reply(200,{
       enabled:ready(deps),mode:"dot-mesh-general-experience",
       modelVerified:false,locallyRestricted:true,
-      diagnosticsVersion:"mesh-schema-v2",
+      diagnosticsVersion:"mesh-schema-v3",
       configuredModel:typeof deps.model==="string"&&
         /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(deps.model)
         ?deps.model:null,
@@ -112,7 +112,10 @@ export async function handleDotMeshGeneralHttp(
       error:"General mesh plan rejected or provider failed. No retry occurred.",
       code,
       ...(error instanceof DotMeshGeneralSchemaFailure
-        ?{schemaSection:error.schemaSection}:{}),
+        ?{schemaSection:error.schemaSection,
+          ...(error.schemaSection==="object"&&error.objectIssue!=="unknown"
+            ?{objectIssue:error.objectIssue}:{})}
+        :{}),
     });
   }finally{gate.inFlight=false;}
 }
