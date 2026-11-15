@@ -32,7 +32,7 @@ export interface DotMeshG53Accepted {
   readonly animationChanged:boolean;
 }
 const ID=/^[a-z][a-z0-9-]{0,47}$/;
-const MAX_JSON=30000;
+const MAX_JSON=24000;
 function exact(value:unknown,fields:readonly string[]):Record<string,unknown>{
   if(!value||typeof value!=="object"||Array.isArray(value)){
     throw new RangeError("DOT G5.3 proposal must be a JSON object");
