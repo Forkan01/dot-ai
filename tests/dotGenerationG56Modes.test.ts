@@ -98,7 +98,7 @@ describe("DOT G5.6 — explicit DOT Particles / Mesh generation selection",()=>{
     ));
     expect(html).toContain('aria-label="DOT particle generation workspace"');
     expect(html).toContain(q);
-    expect(html).toContain("No mesh");
+    expect(html).toContain("This question needs a DOT particle-animation proposal.");
     expect(html).toContain("Generate using DOT Particles");
     expect(html).toContain('disabled=""');
     expect(html).not.toContain('data-dot-animated-answer=');
