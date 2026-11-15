@@ -19,6 +19,7 @@ export const DOT_MESH_GENERAL_REJECTION_CODES=[
   "dot-mesh-bounds-rejected",
   "dot-mesh-budget-rejected",
   "dot-mesh-quality-rejected",
+  "dot-mesh-semantic-rejected",
 ] as const;
 export type DotMeshGeneralRejectionCode=
   typeof DOT_MESH_GENERAL_REJECTION_CODES[number];
@@ -39,6 +40,21 @@ export class DotMeshGeneralSchemaFailure extends DotAliveGeminiFailure{
 }
 
 const exactMessages:Readonly<Record<string,DotMeshGeneralRejectionCode>>={
+  "DOT semantic plan expects a JSON record":"dot-mesh-semantic-rejected",
+  "DOT semantic plan has unexpected or missing fields":"dot-mesh-semantic-rejected",
+  "DOT semantic plan text outside safe bounds":"dot-mesh-semantic-rejected",
+  "DOT semantic plan invalid concept ID":"dot-mesh-semantic-rejected",
+  "DOT semantic plan identity or question mismatch":"dot-mesh-semantic-rejected",
+  "DOT semantic plan exceeds concept/link budget":"dot-mesh-semantic-rejected",
+  "DOT semantic plan unknown concept role":"dot-mesh-semantic-rejected",
+  "DOT semantic plan duplicate/reserved concept ID":"dot-mesh-semantic-rejected",
+  "DOT semantic plan invalid relationship reference":"dot-mesh-semantic-rejected",
+  "DOT semantic plan unknown relationship":"dot-mesh-semantic-rejected",
+  "DOT semantic plan duplicate relationship":"dot-mesh-semantic-rejected",
+  "DOT semantic plan JSON length outside budget":"dot-mesh-semantic-rejected",
+  "DOT semantic plan invalid JSON":"dot-mesh-semantic-rejected",
+  "DOT semantic relationship outside safe layout":"dot-mesh-semantic-rejected",
+  "DOT semantic caption cannot be represented safely":"dot-mesh-semantic-rejected",
   "DOT general plan outside JSON budget":"dot-mesh-json-rejected",
   "DOT general provider returned malformed JSON":"dot-mesh-json-rejected",
   "DOT general plan expects a JSON object":"dot-mesh-schema-rejected",
