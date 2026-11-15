@@ -4,8 +4,9 @@ import DotAlivePreview from "@/components/DotAlivePreview";
 import {dotAliveHomeMode} from "@/lib/dotAliveHomeRelease";
 
 /**
- * Mesh-first main page. The old DOT particle animation pipeline and
- * aquarium renderer are NOT mounted on "/" by default.
+ * G5.6: unified particle-or-mesh generation homepage.
+ * The decorative aquarium uses genuine meshes; the original DOT
+ * particle answer renderer loads ONLY after user mode selection.
  *
  * Explicit emergency rollback only:
  *   DOT_MESH_HOME_ENABLED=false
