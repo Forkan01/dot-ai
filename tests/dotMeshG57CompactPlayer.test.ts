@@ -44,8 +44,7 @@ describe("DOT G5.7 — mesh player matches the compact particle-player experienc
     expect(header).toContain("← Home");
     const footer=renderToStaticMarkup(createElement(DotMeshCompactFooter,{
       title:"How does a pulley work?",
-      children:createElement("p",null,"The load rises."),
-    }));
+    },createElement("p",null,"The load rises.")));
     expect(footer).toContain('data-dot-player-footer="compact"');
     expect(footer).toContain("The load rises.");
     expect(footer).toContain("How does a pulley work?");
@@ -86,11 +85,11 @@ describe("DOT G5.7 — mesh player matches the compact particle-player experienc
   });
   it("keeps optional controls away from footer and hidden unless opened",()=>{
     expect(renderToStaticMarkup(createElement(DotMeshCompactOptions,{
-      open:false,onClose:()=>{},title:"Mesh generation",children:"Consent",
-    }))).toBe("");
+      open:false,onClose:()=>{},title:"Mesh generation",
+    },"Consent"))).toBe("");
     const opened=renderToStaticMarkup(createElement(DotMeshCompactOptions,{
-      open:true,onClose:()=>{},title:"Mesh generation",children:"Consent",
-    }));
+      open:true,onClose:()=>{},title:"Mesh generation",
+    },"Consent"));
     expect(opened).toContain('data-dot-player-options="separate"');
     expect(opened).toContain("Consent");
     expect(opened).toContain("Close Mesh generation");
