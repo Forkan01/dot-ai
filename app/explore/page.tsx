@@ -5,7 +5,7 @@ import {
 } from "@/components/AkExplorePageSelector";
 import "./ak-explore.css";
 
-/** Mesh-only is the default user-facing Explore route in G5.5.
+/** The G5.6 dual-engine homepage is the default Explore entry.
  * NODE_ENV=test preserves the legacy SSR test tree; setting the
  * explicit rollback DOT_MESH_ALL_ROUTES_ENABLED=false restores
  * historical Explore while the migration is evaluated.
