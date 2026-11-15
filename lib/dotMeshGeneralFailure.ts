@@ -1,6 +1,8 @@
 import {DotAliveGeminiFailure,
   type DotAliveGeminiFailureCode} from "@/lib/dotAliveGeminiVisualSearch";
-import type {DotMeshSchemaSection} from "@/lib/dotMeshGeneralProviderShape";
+import type {
+  DotMeshSchemaSection,DotMeshObjectSchemaIssue,
+} from "@/lib/dotMeshGeneralProviderShape";
 
 /**
  * Strict allowlist of local validation failure categories. Never send a
@@ -24,10 +26,15 @@ export type DotMeshGeneralRejectionCode=
 /** A finite, non-sensitive section tag for schema rejection only. */
 export class DotMeshGeneralSchemaFailure extends DotAliveGeminiFailure{
   readonly schemaSection:DotMeshSchemaSection;
-  constructor(section:DotMeshSchemaSection){
+  readonly objectIssue:DotMeshObjectSchemaIssue;
+  constructor(
+    section:DotMeshSchemaSection,
+    objectIssue:DotMeshObjectSchemaIssue="unknown",
+  ){
     super("dot-mesh-schema-rejected");
     this.name="DotMeshGeneralSchemaFailure";
     this.schemaSection=section;
+    this.objectIssue=section==="object"?objectIssue:"unknown";
   }
 }
 
