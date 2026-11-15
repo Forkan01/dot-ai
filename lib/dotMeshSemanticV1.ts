@@ -9,6 +9,10 @@ import {
 import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import {compileDotMeshSemanticNeural} from "@/lib/dotMeshSemanticNeural";
 import {compileDotMeshSemanticWater} from "@/lib/dotMeshSemanticWater";
+import {
+  composeDotSemanticObject,composeDotSemanticArrow,
+  isDotSemanticVisual,type DotSemanticVisual,
+} from "@/lib/dotMeshSemanticVisualGrammar";
 import type {
   DotMeshRecipeV1,DotRecipeObject,DotRecipePart,DotRecipePort,
 } from "@/lib/dotMeshG4Recipes";
@@ -20,6 +24,7 @@ export interface DotMeshSemanticConcept{
   readonly id:string;
   readonly label:string;
   readonly role:Role;
+  readonly visual?:DotSemanticVisual;
 }
 export interface DotMeshSemanticRelation{
   readonly from:string;
@@ -37,9 +42,6 @@ export interface DotMeshSemanticPlanV1{
 }
 const ID=/^[a-z][a-z0-9-]{0,47}$/;
 const UNSAFE=/[<>{}\u0000-\u001f\u007f]/;
-const PALETTE:Readonly<Record<Role,string>>={
-  source:"#72c9b1",process:"#bf95e0",result:"#e7c36f",context:"#6ba9d5",
-};
 const BG="#6689a8";
 const record=(v:unknown):Record<string,unknown>=>{
   if(!v||typeof v!=="object"||Array.isArray(v)){
@@ -86,12 +88,25 @@ export function parseDotMeshSemanticPlan(
     throw new RangeError("DOT semantic plan exceeds concept/link budget");
   }
   const concepts:DotMeshSemanticConcept[]=top.concepts.map(value=>{
-    const c=exact(value,["id","label","role"]);
+    const c=record(value);
+    const keys=Object.keys(c);
+    if(!((keys.length===3||keys.length===4)&&
+      keys.every(k=>["id","label","role","visual"].includes(k))&&
+      ["id","label","role"].every(k=>Object.hasOwn(c,k)))){
+      throw new RangeError("DOT semantic plan has unexpected or missing fields");
+    }
     if(c.role!=="source"&&c.role!=="process"&&
        c.role!=="result"&&c.role!=="context"){
       throw new RangeError("DOT semantic plan unknown concept role");
     }
-    return {id:validId(c.id),label:safeText(c.label,2,64),role:c.role};
+    if(Object.hasOwn(c,"visual")&&!isDotSemanticVisual(c.visual)){
+      throw new RangeError("DOT semantic plan unsupported visual hint");
+    }
+    return {
+      id:validId(c.id),label:safeText(c.label,2,64),role:c.role,
+      ...(Object.hasOwn(c,"visual")?
+        {visual:c.visual as DotSemanticVisual}:{}),
+    };
   });
   const ids=new Set(concepts.map(c=>c.id));
   if(ids.size!==concepts.length||ids.has("dot-signal")){
@@ -178,15 +193,7 @@ export function compileDotMeshSemanticPlan(
   const parts:DotRecipePart[]=[];
   const ports:DotRecipePort[]=[];
   input.concepts.forEach((c,i)=>{
-    const color=PALETTE[c.role];
-    parts.push({
-      id:"body-"+i,ownerId:c.id,color,layer:3,
-      shape:{kind:"disk",center:{x:0,y:0},radius:19},
-    },{
-      id:"rim-"+i,ownerId:c.id,color:BG,layer:4,
-      shape:{kind:"ring",center:{x:0,y:0},
-        outerRadius:27,innerRadius:25},
-    });
+    parts.push(...composeDotSemanticObject(c.id,c.role,i,c.visual));
   });
   input.relations.forEach((edge,i)=>{
     const from=byId.get(edge.from)!,to=byId.get(edge.to)!;
@@ -207,6 +214,8 @@ export function compileDotMeshSemanticPlan(
       color:BG,layer:1,
       shape:{kind:"bar",fromPort:pa,toPort:pb,thickness:3},
     });
+    const arrow=composeDotSemanticArrow(i,edge.to,from,to,edge.kind);
+    if(arrow)parts.push(arrow);
   });
   const motions:DotMeshGeneralMotion[]=[];
   if(input.relations.length>0){
@@ -287,7 +296,8 @@ export function dotMeshSemanticSystemInstruction():string{
     "Return exactly ONE JSON object using dot-mesh-semantic-v1, version 1.",
     "The server constructs all geometry, coordinates, ports, animation, and final dot-mesh-general-experience locally. Do NOT generate mesh parts, recipe, pivots, ports, constraints, keyframes or shader code.",
     "Use EXACT top-level keys: format, version, question, concepts, relations, summary, limitation.",
-    "Set question exactly to the user's question. Use 2-5 concepts with ONLY id,label,role. IDs must be unique lowercase hyphenated words (a-z, 0-9, hyphen) starting with a letter. Labels must be specific and meaningful (2-64 characters).",
+    "Set question exactly to the user's question. Use 2-5 concepts with REQUIRED id,label,role and OPTIONAL visual. IDs must be unique lowercase hyphenated words (a-z, 0-9, hyphen) starting with a letter. Labels must be specific and meaningful (2-64 characters).",
+    "Optional visual hints are restricted to ellipse, hexagon, box, diamond, triangle, capsule, ring, gear. Choose one appropriate shape when useful; otherwise omit visual and DOT will select by semantic role. Visual hints select safe engine templates, never raw geometry.",
     "Role must be one of source, process, result, context. Use 0-6 relations with ONLY from,to,kind; relation IDs must refer to listed concepts, and from!=to.",
     "Relation kind must be one of flow, influence, sequence, link. Do not repeat an ordered pair.",
     "summary and limitation each contain 12-160 characters, plain text without markup or newlines. The summary must faithfully explain the modeled topic; the limitation must mention omitted context or simplification.",
