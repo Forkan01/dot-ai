@@ -361,7 +361,7 @@ export function compileDotMeshRecipe(recipe:DotMeshRecipeV1):DotMeshRecipeResult
     num(rot.turnsPerCycle,-2,2,"rotation budget");
     if(!gear.has(rot.objectId)&&
        !recipe.parts.some(p=>p.ownerId===rot.objectId&&
-         (p.shape.kind==="ring"||p.shape.kind==="disk"))){
+         (["ring","disk","box","arc","ellipse","polygon","capsule"].includes(p.shape.kind)))){
       throw new RangeError("DOT G4 unsupported rotating object geometry");
     }
   }
