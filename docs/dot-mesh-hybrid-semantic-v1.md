@@ -75,9 +75,10 @@ Run on the user's PC at the current feature branch:
 
 ```powershell
 git pull --ff-only
-npx vitest run tests/dotMeshSemanticV1.test.ts tests/dotMeshGeneralVisualQuality.test.ts tests/dotMeshG55General.test.ts tests/dotGenerationG56Modes.test.ts
-npx tsc --noEmit
-npm run build
+npm run verify:mesh:semantic
+
+# Optional broader dual-mode regression coverage:
+npm run test:dual:regression
 ```
 
 Then restart `npm run dev -- --hostname 127.0.0.1` and inspect the FREE
