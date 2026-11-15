@@ -3,12 +3,11 @@
 import {useEffect,useMemo,useRef,useState,type JSX} from "react";
 import {
   buildDotMeshG51Demo,sampleDotMeshG51Frame,
-  DOT_MESH_G51_DURATION_MS,
+  compileDotMeshG51Animation,DOT_MESH_G51_DURATION_MS,
   type DotMeshG51Compiled,
 } from "@/lib/dotMeshG51Animation";
 import type {DotMeshG5Topic} from "@/lib/dotMeshG5PlanValidation";
 import {dotMeshG4Recipe} from "@/lib/dotMeshG4Examples";
-import {compileDotMeshG51Animation} from "@/lib/dotMeshG51Animation";
 import {dotMeshG52Readiness,requestDotMeshG52Animation} from "@/lib/dotMeshG52Client";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
 import {renderDotHybridMeshScene} from "@/lib/dotHybridMeshRenderer";
