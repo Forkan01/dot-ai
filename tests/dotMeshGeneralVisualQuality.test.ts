@@ -187,6 +187,73 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
     expect(generator).not.toHaveBeenCalled();
   });
 
+  it("repairs only unambiguous object aliases and canonicalizes referenced IDs",()=>{
+    const rawId="Water_Source", normalizedId="water-source";
+    const modified={
+      ...fixture,
+      recipe:{
+        ...fixture.recipe,
+        objects:fixture.recipe.objects.map(obj=>obj.id==="water"
+          ?{id:rawId,name:obj.label,position:obj.pivot}:obj),
+        parts:fixture.recipe.parts.map(part=>part.ownerId==="water"
+          ?{...part,ownerId:rawId}:part),
+      },
+      motions:fixture.motions.map(m=>m.objectId==="water"
+        ?{...m,objectId:rawId}:m),
+    };
+    expect(()=>parseDotMeshGeneralPlan(modified,QUESTION)).toThrow();
+    const normalized=normalizeDotMeshProviderShape(modified);
+    const compiled=parseDotMeshGeneralPlan(normalized,QUESTION);
+    expect(compiled.plan.recipe.objects.some(obj=>obj.id===normalizedId))
+      .toBe(true);
+    expect(compiled.plan.recipe.parts.some(part=>part.ownerId===normalizedId))
+      .toBe(true);
+    expect(compiled.plan.motions.some(m=>m.objectId===normalizedId))
+      .toBe(true);
+    expect(compiled.mesh.scene.particleCount).toBe(0);
+    expect(compiled.mesh.scene.providerRequests).toBe(0);
+  });
+
+  it("rejects object metadata, alias conflicts and canonical ID collisions",()=>{
+    const extra={...fixture,recipe:{...fixture.recipe,
+      objects:fixture.recipe.objects.map((obj,i)=>i===0
+        ?{...obj,remoteCode:"never accepted"}:obj),
+    }};
+    expect(normalizeDotMeshProviderShape(extra)).toBe(extra);
+    expect(()=>parseDotMeshGeneralPlan(extra,QUESTION)).toThrow();
+
+    const ambiguous={...fixture,recipe:{...fixture.recipe,
+      objects:fixture.recipe.objects.map((obj,i)=>i===0
+        ?{...obj,name:"conflicting label"}:obj),
+    }};
+    expect(normalizeDotMeshProviderShape(ambiguous)).toBe(ambiguous);
+    expect(()=>parseDotMeshGeneralPlan(ambiguous,QUESTION)).toThrow();
+
+    const collision={...fixture,recipe:{...fixture.recipe,
+      objects:fixture.recipe.objects.map((obj,i)=>
+        i===0?{...obj,id:"Input Layer"}:
+        i===1?{...obj,id:"input_layer"}:obj),
+    }};
+    expect(normalizeDotMeshProviderShape(collision)).toBe(collision);
+    expect(()=>parseDotMeshGeneralPlan(collision,QUESTION)).toThrow();
+  });
+
+  it("normalizes one mocked Gemini object-variant response with no retry",async()=>{
+    const rawId="Leaf_Part";
+    const proposal={...fixture,recipe:{...fixture.recipe,
+      objects:fixture.recipe.objects.map(obj=>obj.id==="leaf"
+        ?{id:rawId,name:obj.label,position:obj.pivot}:obj),
+      parts:fixture.recipe.parts.map(part=>part.ownerId==="leaf"
+        ?{...part,ownerId:rawId}:part),
+    }};
+    const upstream=vi.fn(async()=>candidate(JSON.stringify(proposal)));
+    const plan=await generateDotMeshGeneralPlan(QUESTION,
+      options(upstream as typeof fetch));
+    expect(plan.recipe.objects.some(obj=>obj.id==="leaf-part")).toBe(true);
+    expect(plan.recipe.parts.some(part=>part.ownerId==="leaf-part")).toBe(true);
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
   it("performs one mock Gemini request and validates quality before success",async()=>{
     const upstream=vi.fn(async()=>candidate(JSON.stringify(fixture)));
     const proposed=await generateDotMeshGeneralPlan(QUESTION,
