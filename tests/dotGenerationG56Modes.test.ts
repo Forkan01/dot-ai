@@ -141,7 +141,9 @@ describe("DOT G5.6 — explicit DOT Particles / Mesh generation selection",()=>{
     expect(particle).toContain("onClick={()=>{void generate();}}");
     expect(particle).not.toContain("useEffect(()=>{void generate()");
     const env=read("app/api/ai/alive/animate/route.ts");
+    expect(env).toContain('DOT_PARTICLE_AI_LOCAL_ENABLED === "true"');
     expect(env).toContain('DOT_LEGACY_PARTICLE_API_ENABLED === "true"');
+    expect(env).toContain('DOT_PARTICLE_GEMINI_MODEL');
     expect(env).toContain('DOT_ALIVE_ANIMATION_AI_LOCAL_ENABLED === "true"');
     expect(env).toContain('process.env.NODE_ENV === "development"');
     const meshEnv=read("app/api/ai/mesh/general/route.ts");
