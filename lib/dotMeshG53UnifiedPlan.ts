@@ -28,7 +28,15 @@ export interface DotMeshG53Proposal {
 export interface DotMeshG53Accepted {
   readonly proposal:DotMeshG53Proposal;
   readonly compiled:DotMeshG51Compiled;
+  /** Positions, shapes and geometric port/constraint topology changed. */
   readonly geometryChanged:boolean;
+  /** Colors or layer assignment changed without new geometry. */
+  readonly appearanceChanged:boolean;
+  /** Rotation rules or bounded kinematic operation changed. */
+  readonly motionChanged:boolean;
+  /** Educational stage captions changed independently of motion. */
+  readonly explanationChanged:boolean;
+  /** Compatibility alias: motion or explanatory stage changed. */
   readonly animationChanged:boolean;
 }
 const ID=/^[a-z][a-z0-9-]{0,47}$/;
@@ -174,12 +182,31 @@ export function parseDotMeshG53Proposal(
     geometry,animation:validated.plan,
   };
   const ref=dotMeshG53Reference(topic);
+  const geometryFingerprint=(r:DotMeshRecipeV1)=>JSON.stringify({
+    objects:r.objects.map(o=>({id:o.id,pivot:o.pivot})),
+    ports:r.ports,
+    parts:r.parts.map(p=>({id:p.id,ownerId:p.ownerId,shape:p.shape})),
+    constraints:r.constraints,
+  });
+  const appearanceFingerprint=(r:DotMeshRecipeV1)=>JSON.stringify(
+    r.parts.map(p=>({id:p.id,color:p.color,layer:p.layer})),
+  );
+  const motionChanged=JSON.stringify({
+    rotations:geometry.rotations,operation:validated.plan.operation,
+  })!==JSON.stringify({
+    rotations:ref.geometry.rotations,operation:ref.animation.operation,
+  });
+  const explanationChanged=JSON.stringify(
+    validated.plan.beats.map(b=>b.caption),
+  )!==JSON.stringify(ref.animation.beats.map(b=>b.caption));
   return {
-    proposal,
-    compiled:validated.compiled,
-    geometryChanged:JSON.stringify(geometry)!==JSON.stringify(ref.geometry),
-    animationChanged:JSON.stringify(validated.plan)!==
-      JSON.stringify(ref.animation),
+    proposal,compiled:validated.compiled,
+    geometryChanged:geometryFingerprint(geometry)!==
+      geometryFingerprint(ref.geometry),
+    appearanceChanged:appearanceFingerprint(geometry)!==
+      appearanceFingerprint(ref.geometry),
+    motionChanged,explanationChanged,
+    animationChanged:motionChanged||explanationChanged,
   };
 }
 export function parseDotMeshG53Json(
