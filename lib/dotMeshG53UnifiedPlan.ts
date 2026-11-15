@@ -1,4 +1,4 @@
-import {dotMeshG4Recipe} from "@/lib/dotMeshG4Examples";
+import {dotMeshG4Recipe,dotMeshG4GearboxVariant} from "@/lib/dotMeshG4Examples";
 import type {DotMeshRecipeV1} from "@/lib/dotMeshG4Recipes";
 import {
   DOT_MESH_G5_TASKS,parseDotMeshG5Proposal,
@@ -219,4 +219,49 @@ export function parseDotMeshG53Json(
   try{data=JSON.parse(text) as unknown;}
   catch{throw new RangeError("DOT G5.3 malformed JSON response");}
   return parseDotMeshG53Proposal(data,topic);
+}
+
+/**
+ * FREE deterministic visual QA only. No provider requests and never
+ * labeled as Gemini generation. Proves the unified validator/viewer can
+ * execute a scene that differs from the original G4/G5.1 reference.
+ */
+export function dotMeshG53OfflineVariation(
+  topic:DotMeshG5Topic,
+):DotMeshG53Accepted{
+  const ref=dotMeshG53Reference(topic);
+  if(topic==="gearbox"){
+    return parseDotMeshG53Proposal({
+      ...ref,geometry:dotMeshG4GearboxVariant(18),
+    },topic);
+  }
+  if(topic==="pulley"){
+    const geometry:DotMeshRecipeV1={
+      ...ref.geometry,
+      parts:ref.geometry.parts.map(p=>p.id==="weight"&&
+        p.shape.kind==="box"
+        ?{...p,shape:{...p.shape,width:52}}:p),
+    };
+    const op=ref.animation.operation;
+    if(op.kind!=="pulley-lift"){
+      throw new RangeError("Offline pulley fixture has no lift operation");
+    }
+    const animation:DotMeshG51Plan={
+      ...ref.animation,
+      operation:{...op,distance:30},
+    };
+    return parseDotMeshG53Proposal({
+      ...ref,geometry,animation,
+    },topic);
+  }
+  const geometry:DotMeshRecipeV1={
+    ...ref.geometry,
+    objects:ref.geometry.objects.map(o=>o.id==="upper"
+      ?{...o,pivot:{...o.pivot,y:100}}:o),
+    constraints:ref.geometry.constraints.map(c=>
+      c.kind==="port-distance"&&
+      c.firstPort==="junction-center"&&c.secondPort==="upper-outlet"
+        ?{...c,distance:Math.hypot(143,92)}:c),
+  };
+  return parseDotMeshG53Proposal({...ref,geometry},topic);
 }
