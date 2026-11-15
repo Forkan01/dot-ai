@@ -50,10 +50,22 @@ export async function requestDotMeshGeneral(
   }
   if(!response.ok){
     let code=response.status===429?"cooldown":"request-rejected";
+    let cooldownSeconds:number|null=null;
     let schemaSection="unknown";
     let objectIssue="unknown";
     try{
       const data:unknown=await response.json();
+      if(response.status===429&&data&&typeof data==="object"&&
+        "retryAfterSeconds" in data&&
+        typeof data.retryAfterSeconds==="number"&&
+        Number.isSafeInteger(data.retryAfterSeconds)&&
+        data.retryAfterSeconds>=1&&data.retryAfterSeconds<=120){
+        cooldownSeconds=data.retryAfterSeconds;
+      }
+      if(response.status===429&&data&&typeof data==="object"&&
+        "code" in data&&data.code==="request-in-progress"){
+        code="request-in-progress";
+      }
       if(data&&typeof data==="object"&&"code" in data&&
          typeof data.code==="string"&&
          /^(provider-(?:400|401|403|404|429|500|502|503|504|5xx|other)|response-(?:oversize|invalid|incomplete)|network-or-timeout|dot-plan-rejected|dot-mesh-(?:json|schema|text|geometry|links|motion|bounds|budget|quality|semantic)-rejected)$/.test(data.code)){
@@ -72,6 +84,16 @@ export async function requestDotMeshGeneral(
         }
       }
     }catch{/* Discard untrusted server/provider diagnostic body. */}
+    if(response.status===429){
+      const detail=code==="request-in-progress"
+        ?"Another local Mesh request is currently running."
+        :cooldownSeconds!==null
+          ?"DOT Mesh has a safety cooldown. Try again in about "+
+            cooldownSeconds+" seconds."
+          :"DOT Mesh is temporarily cooling down.";
+      throw new Error(detail+
+        " No Gemini request was made for this attempt.");
+    }
     const reasons:Readonly<Record<string,string>>={
       "dot-mesh-json-rejected":"Gemini returned malformed or oversized mesh JSON",
       "dot-mesh-schema-rejected":"Mesh plan has missing, extra or incorrectly structured fields",
