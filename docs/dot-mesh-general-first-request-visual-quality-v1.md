@@ -50,6 +50,28 @@ not a scientific verifier or a guarantee of beauty, comprehensibility,
 topic coverage, or physical correctness. Human visual/scientific review
 remains required for AI-generated output.
 
+## Strict provider-format compatibility (G5.5 follow-up)
+
+After the first live error reported `dot-mesh-schema-rejected`, the provider
+adapter now supports a tiny, **deterministic** compatibility rule: if the
+top-level plan and recipe contain only known fields, an omitted empty
+`recipe.ports`, `recipe.constraints`, or `recipe.rotations` is filled
+with `[]` before the **unchanged strict** typed parser runs.
+
+This is not automatic semantic repair. Unknown extra keys, malformed values,
+unknown shape kinds, missing essential parts, broken connections, unsafe
+motion, and untrusted geometry remain rejected. No additional Gemini
+request is made. The input and normalized JSON both stay within the
+existing 24k-character plan budget.
+
+When a model plan still fails schema validation, the local response can
+include one of a fixed set of `schemaSection` values: `top-level`,
+`recipe`, `object`, `part`, `shape`, `port`, `constraint`,
+`rotation`, `beat`, or `motion`. The browser shows only that safe
+section name, never rejected model keys, values or exception text.
+Historical errors cannot be reclassified because raw model output is not
+stored; the next authorized live request is still potentially billable.
+
 ## Safe failure categories
 
 `dot-mesh-json-rejected`,
