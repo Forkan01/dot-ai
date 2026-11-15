@@ -20,7 +20,7 @@ export interface DotMeshGeneralBeat {
 }
 export interface DotMeshGeneralMotion {
   readonly objectId:string;
-  readonly kind:"translate"|"rotate";
+  readonly kind:"translate"|"rotate"|"orbit";
   readonly startMs:number;readonly endMs:number;
   readonly dx:number;readonly dy:number;readonly turns:number;
 }
@@ -88,6 +88,15 @@ function motionPose(
     const rule=lookup.get(id);
     if(!rule)return rest;
     const amount=progress(elapsedMs,rule.startMs,rule.endMs);
+    if(rule.kind==="orbit"){
+      const active=elapsedMs>=rule.startMs&&elapsedMs<=rule.endMs;
+      const u=active?ease((elapsedMs-rule.startMs)/
+        (rule.endMs-rule.startMs)):0;
+      const a=u*2*Math.PI*rule.turns;
+      return {dx:rest.dx+rule.dx*(Math.cos(a)-1),
+        dy:rest.dy+rule.dy*Math.sin(a),
+        rotation:rest.rotation};
+    }
     return {
       dx:rest.dx+rule.dx*amount,
       dy:rest.dy+rule.dy*amount,
@@ -182,7 +191,8 @@ export function parseDotMeshGeneralPlan(
     return {id:IDS[i],startMs:START[i],endMs:END[i],
       caption:caption(b.caption)};
   });
-  if(!Array.isArray(top.motions)||top.motions.length>8){
+  if(!Array.isArray(top.motions)||top.motions.length<1||
+     top.motions.length>8){
     throw new RangeError("DOT general motion count outside safe budget");
   }
   const motions:DotMeshGeneralMotion[]=top.motions.map(value=>{
@@ -191,7 +201,7 @@ export function parseDotMeshGeneralPlan(
     ]);
     if(typeof m.objectId!=="string"||
        !/^[a-z][a-z0-9-]{0,47}$/.test(m.objectId)||
-       (m.kind!=="translate"&&m.kind!=="rotate")||
+       (m.kind!=="translate"&&m.kind!=="rotate"&&m.kind!=="orbit")||
        !sane(m.startMs,0,9000)||!sane(m.endMs,1000,10000)||
        m.endMs-m.startMs<700||
        !sane(m.dx,-32,32)||!sane(m.dy,-32,32)||
@@ -199,7 +209,9 @@ export function parseDotMeshGeneralPlan(
       throw new RangeError("DOT general motion outside bounded format");
     }
     if(m.kind==="rotate"&&(m.dx!==0||m.dy!==0)||
-       m.kind==="translate"&&m.turns!==0){
+       m.kind==="translate"&&m.turns!==0||
+       m.kind==="orbit"&&(m.dx<10||m.dx>75||
+         m.dy!==m.dx||Math.abs(m.turns)!==1)){
       throw new RangeError("DOT general motion cannot mix transform kinds");
     }
     return {
