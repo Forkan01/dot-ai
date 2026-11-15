@@ -43,11 +43,11 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
     }
     expect(resolveDotMeshHomeTopic(" pulleys ")).toBe("pulley");
   });
-  it("server-rendered main page has accessible real inputs and only mesh options",()=>{
+  it("server-rendered main page has accessible engine choices and mesh default",()=>{
     const html=renderToStaticMarkup(createElement(DotMeshHome));
-    expect(html).toContain('aria-label="DOT AI mesh-first homepage"');
+    expect(html).toContain('aria-label="DOT AI dual-engine generation homepage"');
     expect(html).toContain('data-dot-mesh-home="enabled"');
-    expect(html).toContain('data-legacy-particle-answers="disabled"');
+    expect(html).toContain('data-dot-legacy-fallback="disabled"');
     expect(html).toContain("What would you like to understand?");
     expect(html).toContain("Connected gears");
     expect(html).toContain("Lifting pulley");
@@ -57,7 +57,10 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
     expect(html).toContain('data-dot-home-mesh-only="true"');
     expect(html).not.toContain("Watch the answer unfold in DOT particles");
     expect(html).not.toContain("Offline photosynthesis demo");
-    expect(html).not.toContain("Dot particles");
+    expect(html).toContain("DOT Particles");
+    expect(html).toContain("DOT Mesh");
+    expect(html).toContain('name="generation-engine"');
+    expect(html).toContain('data-dot-generation-selection="mesh"');
     expect(html).not.toContain('href="/explore');
   });
   it("the default root uses mesh-only home, preserving an explicit emergency fallback",()=>{
@@ -74,7 +77,7 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
   });
   it("routes typed questions to mesh-only G5.3 viewer, never to old answer sessions",()=>{
     const home=read("components/DotMeshHome.tsx");
-    expect(home).toContain("resolveDotMeshHomeTopic(input)");
+    expect(home).toContain("resolveDotGenerationRoute(input,generationMode)");
     expect(home).toContain('<DotMeshG51Session variant="main" initialTopic={topic}');
     expect(home).not.toContain("DotAnimatedAnswerSession");
     expect(home).not.toContain("DotAliveLearningSession");
@@ -83,7 +86,8 @@ describe("DOT G5.4 — main page runs mesh engine, legacy particle answers OFF",
     expect(home).not.toContain("requestDotAliveAnimatedAnswer");
     expect(home).not.toContain("dotEngine");
     expect(home).not.toContain("fetch(");
-    expect(home).toContain("openGeneral(input)");
+    expect(home).toContain("openGeneral(route.question)");
+    expect(home).toContain("openParticle(route.question)");
     expect(home).toContain("DotMeshGeneralSession");
     expect(home).not.toContain("requestDotAliveAnimatedAnswer");
   });
