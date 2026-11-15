@@ -309,6 +309,25 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
     expect(client).toHaveBeenCalledTimes(1);
   });
 
+  it("diagnoses the normalized schema, not an object alias already repaired",async()=>{
+    const rawId="SUN_Object";
+    const payload={...fixture,recipe:{...fixture.recipe,
+      objects:fixture.recipe.objects.map(obj=>obj.id==="sun"
+        ?{id:rawId,name:obj.label,position:obj.pivot}:obj),
+      parts:fixture.recipe.parts.map((part,i)=>({
+        ...part,
+        ownerId:part.ownerId==="sun"?rawId:part.ownerId,
+        ...(i===0?{unrecognizedPartField:"invalid"}:{}),
+      })),
+    }};
+    const upstream=vi.fn(async()=>candidate(JSON.stringify(payload)));
+    await expect(generateDotMeshGeneralPlan(QUESTION,
+      options(upstream as typeof fetch))).rejects.toMatchObject({
+        code:"dot-mesh-schema-rejected",schemaSection:"part",
+    });
+    expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
   it("performs one mock Gemini request and validates quality before success",async()=>{
     const upstream=vi.fn(async()=>candidate(JSON.stringify(fixture)));
     const proposed=await generateDotMeshGeneralPlan(QUESTION,
