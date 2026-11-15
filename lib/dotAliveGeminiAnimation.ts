@@ -8,6 +8,7 @@ import {
 import {
   DotAliveGeminiFailure,
   extractDotAliveGeminiJson,
+  type DotAliveGeminiFailureCode,
 } from "@/lib/dotAliveGeminiVisualSearch";
 import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQuality";
 import type { DotAliveGeminiOptions } from "@/lib/dotAliveGeminiVisualSearch";
@@ -130,6 +131,51 @@ function statusCode(status: number): ConstructorParameters<typeof DotAliveGemini
   return "provider-other";
 }
 
+/** Only fixed validator categories may cross the local HTTP boundary.
+ * Never expose the exception message, raw model JSON, or provider metadata. */
+function classifyDotPlanRejection(error: unknown): DotAliveGeminiFailureCode {
+  if (!(error instanceof RangeError)) return "dot-plan-rejected";
+  const message = error.message;
+  if (message === "DOT animation JSON is malformed" ||
+      message === "DOT animation requires bounded plain JSON") {
+    return "dot-plan-json-rejected";
+  }
+  if (message === "DOT animation has invalid educational text") {
+    return "dot-plan-text-rejected";
+  }
+  if (message === "DOT animation has invalid bounded number" ||
+      message === "DOT animated answer must fit the V1 stage") {
+    return "dot-plan-bounds-rejected";
+  }
+  if (message === "Duplicate DOT object ID" ||
+      message === "Duplicate DOT object path ID" ||
+      message === "DOT action references unknown or repeated identity" ||
+      message === "DOT directed action needs different objects" ||
+      message === "DOT rotation must reference the same object") {
+    return "dot-plan-references-rejected";
+  }
+  if (message === "DOT animation clock must use integer milliseconds" ||
+      message === "DOT animation action exceeds timeline") {
+    return "dot-plan-timing-rejected";
+  }
+  if (message === "DOT animation exceeds collection budget" ||
+      message === "DOT animation contains a sparse collection" ||
+      message === "DOT animated object geometry is too complex" ||
+      message === "DOT animation flow density exceeds budget") {
+    return "dot-plan-budget-rejected";
+  }
+  if (message === "DOT animation requires a plain object" ||
+      message === "DOT animation has unknown or missing fields" ||
+      message === "DOT animation has invalid semantic ID" ||
+      message === "DOT animation needs six-digit hexadecimal colors" ||
+      message === "DOT animation uses unsupported object or action kind" ||
+      message === "Unsupported DOT animated-answer contract" ||
+      message === "DOT path closure must be boolean") {
+    return "dot-plan-fields-rejected";
+  }
+  return "dot-plan-rejected";
+}
+
 export async function generateDotAliveGeminiAnimation(
   topicInput: string,
   options: DotAliveGeminiAnimationOptions,
@@ -206,7 +252,7 @@ export async function generateDotAliveGeminiAnimation(
   try {
     const plan = parseDotAnimatedAnswerJson(json);
     if (plan.question !== topic) {
-      throw new RangeError("Generated answer did not preserve the question");
+      throw new DotAliveGeminiFailure("dot-plan-question-mismatch");
     }
     // Structural validity is not visual recognizability. Known mechanical
     // concepts require essential named parts, meaningful motion, and
@@ -221,6 +267,6 @@ export async function generateDotAliveGeminiAnimation(
     return improved;
   } catch (error) {
     if (error instanceof DotAliveGeminiFailure) throw error;
-    throw new DotAliveGeminiFailure("dot-plan-rejected");
+    throw new DotAliveGeminiFailure(classifyDotPlanRejection(error));
   }
 }
