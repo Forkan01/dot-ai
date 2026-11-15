@@ -9,6 +9,8 @@ import {
 import type {DotMeshG5Topic} from "@/lib/dotMeshG5PlanValidation";
 import {dotMeshG4Recipe} from "@/lib/dotMeshG4Examples";
 import {dotMeshG52Readiness,requestDotMeshG52Animation} from "@/lib/dotMeshG52Client";
+import {dotMeshG53Readiness,requestDotMeshG53Experience} from "@/lib/dotMeshG53Client";
+import {dotMeshG53OfflineVariation} from "@/lib/dotMeshG53UnifiedPlan";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
 import {renderDotHybridMeshScene} from "@/lib/dotHybridMeshRenderer";
 import {
@@ -32,7 +34,7 @@ export default function DotMeshG51Session({
   onClose,variant="offline",
 }:{
   readonly onClose:()=>void;
-  readonly variant?:"offline"|"gemini-pilot";
+  readonly variant?:"offline"|"gemini-pilot"|"unified-pilot";
 }):JSX.Element{
   const canvasRef=useRef<HTMLCanvasElement|null>(null);
   const footerRef=useRef<HTMLElement|null>(null);
@@ -43,6 +45,7 @@ export default function DotMeshG51Session({
   const [acknowledged,setAcknowledged]=useState(false);
   const [requesting,setRequesting]=useState(false);
   const [modelPlanned,setModelPlanned]=useState(false);
+  const [variation,setVariation]=useState<string|null>(null);
   const [demo,setDemo]=useState<DotMeshG51Compiled>(
     ()=>buildDotMeshG51Demo("gearbox"),
   );
@@ -61,7 +64,7 @@ export default function DotMeshG51Session({
     try{
       const next=buildDotMeshG51Demo(topic);
       setDemo(next);
-      setAcknowledged(false);setModelPlanned(false);
+      setAcknowledged(false);setModelPlanned(false);setVariation(null);
       setBeatIndex(0);setStill(0);setStartMs(0);
       pausedRef.current=false;setPaused(false);
       setRestart(v=>v+1);
@@ -72,9 +75,11 @@ export default function DotMeshG51Session({
     }
   };
   useEffect(()=>{
-    if(variant!=="gemini-pilot")return;
+    if(variant==="offline")return;
     let mounted=true;
-    void dotMeshG52Readiness().then(result=>{
+    const probe=variant==="unified-pilot"
+      ?dotMeshG53Readiness():dotMeshG52Readiness();
+    void probe.then(result=>{
       if(mounted){
         setEnabled(result.enabled);
         setConfiguredModel(result.configuredModel);
@@ -83,26 +88,66 @@ export default function DotMeshG51Session({
     return ()=>{mounted=false;};
   },[variant]);
   const requestPlan=async()=>{
-    if(variant!=="gemini-pilot"||requestRef.current||
+    if(variant==="offline"||requestRef.current||
        !enabled||!acknowledged)return;
     requestRef.current=true;
     setRequesting(true);setAcknowledged(false);
-    setNotice("Requesting ONE animation plan. DOT will validate it before playback.");
+    setNotice(variant==="unified-pilot"
+      ?"Requesting ONE combined geometry-plus-animation proposal. No fallback."
+      :"Requesting ONE animation plan. DOT will validate it before playback.");
     try{
-      const plan=await requestDotMeshG52Animation(demo.plan.topic);
-      const accepted=compileDotMeshG51Animation(
-        dotMeshG4Recipe(demo.plan.topic),plan,
-      );
+      let accepted:DotMeshG51Compiled;
+      let successMessage:string;
+      if(variant==="unified-pilot"){
+        const result=await requestDotMeshG53Experience(demo.plan.topic);
+        accepted=result.compiled;
+        const summary=[
+          "Geometry "+(result.geometryChanged?"changed":"same"),
+          "Appearance "+(result.appearanceChanged?"changed":"same"),
+          "Motion "+(result.motionChanged?"changed":"same"),
+          "Explanation "+(result.explanationChanged?"changed":"same"),
+        ].join(" · ");
+        setVariation(summary);
+        successMessage="Gemini proposed both geometry and animation. DOT validated them together and executed the result. "+
+          summary+". Visual and scientific review required.";
+      }else{
+        const plan=await requestDotMeshG52Animation(demo.plan.topic);
+        accepted=compileDotMeshG51Animation(
+          dotMeshG4Recipe(demo.plan.topic),plan,
+        );
+        setVariation(null);
+        successMessage="Gemini proposed timed explanation stages for the existing reference geometry. DOT executes the motion; visual review required.";
+      }
       setDemo(accepted);
       setModelPlanned(true);
       setBeatIndex(0);setStill(0);setStartMs(0);
       pausedRef.current=false;setPaused(false);
       setRestart(v=>v+1);
-      setNotice("Gemini proposed the timed explanation; DOT validates and executes all mesh movement. Visual review is required.");
+      setNotice(successMessage);
     }catch(error){
       setNotice(error instanceof Error?error.message:
-        "Animation proposal rejected; previous verified animation preserved.");
+        "Proposal rejected; previous verified animation preserved.");
     }finally{requestRef.current=false;setRequesting(false);}
+  };
+  const previewVariation=()=>{
+    if(variant!=="unified-pilot"||requestRef.current)return;
+    try{
+      const variantScene=dotMeshG53OfflineVariation(demo.plan.topic);
+      setDemo(variantScene.compiled);
+      setModelPlanned(false);setAcknowledged(false);
+      setVariation([
+        "Geometry "+(variantScene.geometryChanged?"changed":"same"),
+        "Appearance "+(variantScene.appearanceChanged?"changed":"same"),
+        "Motion "+(variantScene.motionChanged?"changed":"same"),
+        "Explanation "+(variantScene.explanationChanged?"changed":"same"),
+      ].join(" · "));
+      setBeatIndex(0);setStill(0);setStartMs(0);
+      pausedRef.current=false;setPaused(false);
+      setRestart(v=>v+1);
+      setNotice("FREE offline variation from DOT's fixture, NOT Gemini-generated. Geometry and animation validated together.");
+    }catch{
+      setNotice("Offline variation rejected; previous validated experience preserved.");
+    }
   };
   useEffect(()=>{
     const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -186,7 +231,7 @@ export default function DotMeshG51Session({
   const current=demo.plan.beats[beatIndex];
   return (
     <main data-dot-mesh-g51={variant==="offline"?"offline-animation-plan":"controlled-gemini-animation-plan"}
-      aria-label="DOT G5.1 offline mesh animation planner"
+      aria-label="DOT mesh animation planner with optional controlled Gemini experiment"
       className="relative h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#02050c] text-white">
       <canvas ref={canvasRef} role="img"
         aria-label="Genuine mesh animation of synchronized gears, a connected moving pulley, or directional pipe flow"
@@ -201,12 +246,16 @@ export default function DotMeshG51Session({
         </button>
         <div className="text-right">
           <p className="text-xs font-bold tracking-[.13em] text-cyan-100">
-            {variant==="offline"?"DOT MESH ENGINE G5.1":"DOT MESH ENGINE G5.2"}
+            {variant==="offline"?"DOT MESH ENGINE G5.1":
+              variant==="gemini-pilot"?"DOT MESH ENGINE G5.2":
+              "DOT MESH ENGINE G5.3"}
           </p>
           <p className="text-[10px] text-cyan-100/65">
             {variant==="offline"
               ?"Timed explanations · Dynamic meshes · Offline"
-              :"Gemini-planned stages · DOT-executed motion · Local pilot"}
+              :variant==="gemini-pilot"
+                ?"Gemini-planned stages · DOT-executed motion · Local pilot"
+                :"One Gemini proposal · Geometry + animation · Local pilot"}
           </p>
         </div>
       </header>
@@ -249,31 +298,53 @@ export default function DotMeshG51Session({
             className="mx-auto mt-2 min-h-10 max-w-[680px] text-sm text-slate-100">
             {current.caption}
           </p>
-          {variant==="gemini-pilot"&&(
+          {variant!=="offline"&&(
             <div className="mt-2 space-y-2">
               <p className="text-[11px] text-amber-100/75">
-                {modelPlanned?"Gemini plan accepted for review":"Offline reference: no Gemini call yet"}
+                {modelPlanned
+                  ?variant==="unified-pilot"
+                    ?"Unified Gemini visual accepted for review"
+                    :"Gemini animation plan accepted for review"
+                  :variation&&variant==="unified-pilot"
+                    ?"Offline local variation · NOT Gemini"
+                    :"Offline reference: no Gemini call yet"}
                 {" · "}Configured model: {configuredModel??"not set"}
                 {" · "}Availability not verified
               </p>
+              {variant==="unified-pilot"&&(
+                <button type="button" disabled={requesting}
+                  onClick={previewVariation}
+                  className="rounded-full border border-cyan-200/40 bg-cyan-300/15 px-3 py-1.5 text-xs font-semibold text-cyan-50 disabled:opacity-40">
+                  Preview a local variation · Free / No API
+                </button>
+              )}
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <label className="flex items-center gap-2 text-xs text-slate-200">
                   <input type="checkbox" checked={acknowledged}
                     onChange={e=>setAcknowledged(e.target.checked)}
                     disabled={!enabled||requesting}
                     className="accent-cyan-300"/>
-                  I approve one potentially billable Gemini animation-plan request
+                  {variant==="unified-pilot"
+                    ?"I approve one potentially billable Gemini combined geometry + animation request"
+                    :"I approve one potentially billable Gemini animation-plan request"}
                 </label>
                 <button type="button" onClick={()=>{void requestPlan();}}
                   disabled={!enabled||!acknowledged||requesting}
                   className="rounded-full border border-amber-200/40 bg-amber-200/15 px-4 py-2 text-xs font-bold text-amber-50 disabled:cursor-not-allowed disabled:opacity-40">
-                  {requesting?"Validating plan…":"Generate Gemini animation plan (1 request)"}
+                  {requesting?"Validating plan…":variant==="unified-pilot"
+                    ?"Generate unified visual with Gemini (1 request)"
+                    :"Generate Gemini animation plan (1 request)"}
                 </button>
               </div>
               {!enabled&&<p className="text-[11px] text-amber-100/65">
-                Live animation planning disabled until the separate local G5.2 flag and server key are configured.
+                Live generation disabled until the separate local {variant==="unified-pilot"?"G5.3":"G5.2"} flag and server key are configured.
               </p>}
             </div>
+          )}
+          {variant==="unified-pilot"&&variation&&(
+            <p className="mt-1 text-[11px] font-semibold text-amber-100">
+              {variation} · Reference comparison only; not proof of accuracy
+            </p>
           )}
           <p className="text-[11px] text-cyan-100/70">{notice}</p>
           <div className="mt-2 flex items-center justify-center gap-2">

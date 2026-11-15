@@ -4,6 +4,7 @@ import {
   type DotMeshG51Plan,type DotMeshG51Compiled,
 } from "@/lib/dotMeshG51Animation";
 import {dotMeshG4Recipe} from "@/lib/dotMeshG4Examples";
+import type {DotMeshRecipeV1} from "@/lib/dotMeshG4Recipes";
 import {
   DOT_MESH_G5_TASKS,type DotMeshG5Topic,
 } from "@/lib/dotMeshG5PlanValidation";
@@ -41,6 +42,7 @@ export interface DotMeshG52Validated{
 }
 export function parseDotMeshG52Proposal(
   raw:unknown,topic:DotMeshG5Topic,
+  recipe:DotMeshRecipeV1=dotMeshG4Recipe(topic),
 ):DotMeshG52Validated{
   if(!Object.hasOwn(DOT_MESH_G5_TASKS,topic)){
     throw new RangeError("DOT G5.2 unknown animated topic");
@@ -98,11 +100,12 @@ export function parseDotMeshG52Proposal(
     format:"dot-mesh-animation",version:1,topic,
     durationMs:10000,operation,beats,
   };
-  const compiled=compileDotMeshG51Animation(dotMeshG4Recipe(topic),plan);
+  const compiled=compileDotMeshG51Animation(recipe,plan);
   return {plan,compiled};
 }
 export function parseDotMeshG52Json(
   text:string,topic:DotMeshG5Topic,
+  recipe:DotMeshRecipeV1=dotMeshG4Recipe(topic),
 ):DotMeshG52Validated{
   if(typeof text!=="string"||text.length<60||
      text.length>MAX_JSON_CHARS){
@@ -111,5 +114,5 @@ export function parseDotMeshG52Json(
   let data:unknown;
   try{data=JSON.parse(text) as unknown;}
   catch{throw new RangeError("DOT G5.2 malformed provider JSON");}
-  return parseDotMeshG52Proposal(data,topic);
+  return parseDotMeshG52Proposal(data,topic,recipe);
 }
