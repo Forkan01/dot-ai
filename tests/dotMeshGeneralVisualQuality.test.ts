@@ -153,6 +153,40 @@ describe("DOT general Mesh first-request visual quality — offline",()=>{
     expect(client).toHaveBeenCalledTimes(1);
   });
 
+  it("localizes schema identity errors without a provider call",()=>{
+    expect(locateDotMeshProviderSchemaIssue({
+      ...fixture,question:"An unrelated question",
+    },QUESTION)).toBe("top-level");
+    expect(locateDotMeshProviderSchemaIssue({
+      ...fixture,recipe:{...fixture.recipe,id:"wrong-recipe-id"},
+    },QUESTION)).toBe("recipe");
+    expect(locateDotMeshProviderSchemaIssue({
+      ...fixture,recipe:{...fixture.recipe,objects:
+        fixture.recipe.objects.map((obj,i)=>i===0
+          ?{...obj,id:"Bad ID"}:obj),
+      },
+    },QUESTION)).toBe("object");
+  });
+
+  it("exposes readiness diagnostic version for no-cost local deployment checks",async()=>{
+    const generator=vi.fn(async()=>fixture);
+    const response=await handleDotMeshGeneralHttp(new Request(
+      "http://127.0.0.1:3000/api/ai/mesh/general",{
+        headers:{host:"127.0.0.1:3000"},
+      }),{
+        enabled:true,development:true,
+        apiKey:"fake-local-test-key",model:"gemini-test",
+        generate:generator,
+      });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      diagnosticsVersion:"mesh-schema-v2",
+      enabled:true,
+      modelVerified:false,
+    });
+    expect(generator).not.toHaveBeenCalled();
+  });
+
   it("performs one mock Gemini request and validates quality before success",async()=>{
     const upstream=vi.fn(async()=>candidate(JSON.stringify(fixture)));
     const proposed=await generateDotMeshGeneralPlan(QUESTION,
