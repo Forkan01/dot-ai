@@ -4,7 +4,8 @@ import {
 } from "@/lib/dotAliveAiHttp";
 import {DotAliveGeminiFailure} from "@/lib/dotAliveGeminiVisualSearch";
 import {generateDotMeshGeneralPlan} from "@/lib/dotMeshGeneralGemini";
-import {classifyDotMeshGeneralFailure} from "@/lib/dotMeshGeneralFailure";
+import {classifyDotMeshGeneralFailure,
+  DotMeshGeneralSchemaFailure} from "@/lib/dotMeshGeneralFailure";
 import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import {
   parseDotMeshGeneralPlan,validateDotGeneralQuestion,
@@ -109,6 +110,8 @@ export async function handleDotMeshGeneralHttp(
     return reply(502,{
       error:"General mesh plan rejected or provider failed. No retry occurred.",
       code,
+      ...(error instanceof DotMeshGeneralSchemaFailure
+        ?{schemaSection:error.schemaSection}:{}),
     });
   }finally{gate.inFlight=false;}
 }
