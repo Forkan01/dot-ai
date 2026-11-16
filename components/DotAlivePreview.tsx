@@ -277,6 +277,10 @@ export default function DotAlivePreview({
           {menuOpen && (
             <nav id="dot-alive-options" aria-label="DOT Alive options"
               className="absolute right-0 top-14 z-50 w-[min(82vw,280px)] rounded-2xl border border-cyan-300/25 bg-[#071c35]/95 p-3 text-left shadow-2xl shadow-black/50 backdrop-blur-xl">
+              <Link href="/scene-studio" onClick={()=>setMenuOpen(false)}
+                className="mb-2 block rounded-lg border border-cyan-300/25 bg-cyan-300/10 px-3 py-3 text-sm font-semibold text-cyan-100 hover:bg-cyan-300/20">
+                ◇ Scene Studio · Animated videos
+              </Link>
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.17em] text-cyan-200">Samples</p>
               {samples.map((item) => (
                 <Link key={item.href} href={item.href}
