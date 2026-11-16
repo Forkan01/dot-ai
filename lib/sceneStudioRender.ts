@@ -1,5 +1,6 @@
 import {
-  locateStudioTime, studioPose, type StudioObject,
+  locateStudioTime, studioPose, studioOutputScale,
+  STUDIO_STAGE_WIDTH, STUDIO_STAGE_HEIGHT, type StudioObject,
   type StudioProject, type StudioScene,
 } from "@/lib/sceneStudioModel";
 
@@ -82,11 +83,11 @@ function paintObject(ctx: CanvasRenderingContext2D, item: StudioObject) {
 function paintScene(ctx:CanvasRenderingContext2D,project:StudioProject,scene:StudioScene,localTime:number,alpha:number){
   ctx.save();
   ctx.globalAlpha=alpha;
-  const gradient=ctx.createLinearGradient(0,0,0,project.height);
+  const gradient=ctx.createLinearGradient(0,0,0,STUDIO_STAGE_HEIGHT);
   gradient.addColorStop(0,scene.background);
   gradient.addColorStop(1,scene.background2);
   ctx.fillStyle=gradient;
-  ctx.fillRect(0,0,project.width,project.height);
+  ctx.fillRect(0,0,STUDIO_STAGE_WIDTH,STUDIO_STAGE_HEIGHT);
   for(const o of scene.objects)paintObject(ctx,studioPose(o,localTime));
   ctx.restore();
 }
@@ -95,7 +96,13 @@ export function renderStudioFrame(
   selectedId?:string,
 ){
   const {scene,index,localTime}=locateStudioTime(project,seconds);
-  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,project.width,project.height);
+  const outputWidth=ctx.canvas.width;
+  const outputHeight=ctx.canvas.height;
+  const scale=studioOutputScale(outputWidth,outputHeight);
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,outputWidth,outputHeight);
+  ctx.scale(scale.x,scale.y);
   if(scene.transition==="fade"&&index>0&&localTime<.5){
     const previous=project.scenes[index-1];
     paintScene(ctx,project,previous,previous.duration,1);
