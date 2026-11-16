@@ -25,6 +25,8 @@ export default function DotMeshHome({
   initialQuestion,
 }:{
   readonly initialQuestion?:string;
+  /** Compatibility with the separate local intelligence-playground experiment. */
+  readonly intelligenceEnabled?:boolean;
 }={}):JSX.Element{
   const [prompt,setPrompt]=useState("");
   const [generationMode,setGenerationMode]=useState<DotGenerationMode>("mesh");
