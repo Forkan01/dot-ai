@@ -1,6 +1,7 @@
 "use client";
 
 import {useState,type FormEvent,type JSX} from "react";
+import Link from "next/link";
 import DotMeshHomeBackdrop from "@/components/DotMeshHomeBackdrop";
 import DotMeshG51Session from "@/components/DotMeshG51Session";
 import DotMeshGeneralSession from "@/components/DotMeshGeneralSession";
@@ -24,6 +25,8 @@ export default function DotMeshHome({
   initialQuestion,
 }:{
   readonly initialQuestion?:string;
+  /** Compatibility with the separate local intelligence-playground experiment. */
+  readonly intelligenceEnabled?:boolean;
 }={}):JSX.Element{
   const [prompt,setPrompt]=useState("");
   const [generationMode,setGenerationMode]=useState<DotGenerationMode>("mesh");
@@ -117,8 +120,12 @@ export default function DotMeshHome({
           </button>
           {menuOpen&&(
             <nav id="dot-mesh-home-options"
-              aria-label="DOT generation examples"
+              aria-label="DOT AI menu"
               className="absolute right-0 top-12 z-50 max-h-[min(70vh,450px)] w-[min(85vw,280px)] overflow-y-auto rounded-2xl border border-cyan-300/25 bg-[#06182c]/95 p-3 shadow-2xl backdrop-blur-xl">
+              <Link href="/scene-studio" onClick={()=>setMenuOpen(false)}
+                className="mb-2 block rounded-lg border border-cyan-300/25 bg-cyan-300/10 px-3 py-3 text-sm font-semibold text-cyan-100 hover:bg-cyan-300/20">
+                ◇ Scene Studio <span className="text-xs font-normal text-slate-300">· Make animated videos</span>
+              </Link>
               <p className="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-cyan-200">
                 Sample questions · {generationMode==="particles"?"DOT Particles":"DOT Mesh"}
               </p>
