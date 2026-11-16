@@ -248,6 +248,7 @@ export default function SceneStudioEditor():JSX.Element{
       }
       recorder.stop();await completed;
       const ext=mime.includes("mp4")?"mp4":"webm";
+      if(chunks.length===0)throw Error("Recorder returned no video data");
       download(new Blob(chunks,{type:mime}),safeName(project.title)+(exportScope==="scene"?"-scene":"")+"."+ext);
       setStatus(`Video downloaded as ${ext.toUpperCase()}. Audio is not included.`);
     }catch(err){
@@ -446,7 +447,7 @@ export default function SceneStudioEditor():JSX.Element{
                 <h3 className="text-xs font-semibold text-cyan-200">Keyframes</h3>
                 <button className={primary} onClick={addKeyframe}>+ At playhead</button>
               </div>
-              <p className="mb-3 text-[11px] text-slate-400">To animate: add a starting keyframe, move the timeline and change the object pose, then add or edit a second keyframe.</p>
+              <p className="mb-3 text-[11px] text-slate-400">To animate: add a keyframe, adjust its values below, then add another at a later time. Canvas dragging shifts the whole motion path.</p>
               {selected.keyframes.map((k,i)=>
                 <div key={i} className="mb-2 rounded-lg border border-white/10 p-2">
                   <div className="flex items-center justify-between">
@@ -458,9 +459,9 @@ export default function SceneStudioEditor():JSX.Element{
                   <div className="mt-2 grid grid-cols-2 gap-2">
                     {(["x","y","rotation","opacity","scale"] as const).map(key=>
                       <NumberControl key={key} label={key} value={k[key]??selected[key]}
-                        min={key==="opacity"?0:key==="scale"?.05:-5000}
+                        min={key==="opacity"?0:key==="scale"?0.05:-5000}
                         max={key==="opacity"?1:key==="scale"?20:5000}
-                        step={key==="opacity"||key==="scale"?.05:1}
+                        step={key==="opacity"||key==="scale"?0.05:1}
                         onChange={v=>updateSelected({keyframes:selected.keyframes.map((f,j)=>
                           j===i?{...f,[key]:v}:f)})}/>
                     )}
