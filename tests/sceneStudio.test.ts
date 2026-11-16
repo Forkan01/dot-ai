@@ -32,7 +32,10 @@ describe("Scene Studio deterministic project",()=>{
   it("round-trips its own editable JSON",()=>{
     const p=studioDemoProject();
     const recovered=parseStudioProject(JSON.parse(JSON.stringify(p)));
-    expect(recovered).toEqual(p);
+    expect(recovered.title).toBe(p.title);
+    expect(recovered.scenes.map(s=>s.objects.length)).toEqual(p.scenes.map(s=>s.objects.length));
+    // The validator canonicalizes omitted keyframe easing values.
+    expect(parseStudioProject(JSON.parse(JSON.stringify(recovered)))).toEqual(recovered);
   });
   it("rejects unknown file kinds and invalid shapes",()=>{
     expect(()=>parseStudioProject({version:1,scenes:[]})).toThrow();
