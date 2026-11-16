@@ -8,6 +8,7 @@ import {
 import {
   createStudioObject, createStudioScene, locateStudioTime, parseStudioProject,
   studioDemoProject, studioDuration, studioId, studioPose, studioSceneStart,
+  STUDIO_EXPORT_PRESETS, STUDIO_STAGE_WIDTH, STUDIO_STAGE_HEIGHT,
   type StudioObject, type StudioProject, type StudioShape, type StudioScene,
   type StudioKeyframe,
 } from "@/lib/sceneStudioModel";
@@ -53,6 +54,9 @@ export default function SceneStudioEditor():JSX.Element{
   const canvasRef=useRef<HTMLCanvasElement|null>(null);
   const dragRef=useRef<DragState|null>(null);
   const total=studioDuration(project);
+  const outputPreset=STUDIO_EXPORT_PRESETS.find(
+    preset=>preset.width===project.width&&preset.height===project.height,
+  );
   const position=locateStudioTime(project,time);
   const scene=position.scene;
   const selected=scene.objects.find(o=>o.id===selectedId)??null;
@@ -145,8 +149,8 @@ export default function SceneStudioEditor():JSX.Element{
   };
   const pointerPoint=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
     const rect=e.currentTarget.getBoundingClientRect();
-    return {x:(e.clientX-rect.left)/rect.width*project.width,
-      y:(e.clientY-rect.top)/rect.height*project.height};
+    return {x:(e.clientX-rect.left)/rect.width*STUDIO_STAGE_WIDTH,
+      y:(e.clientY-rect.top)/rect.height*STUDIO_STAGE_HEIGHT};
   };
   const pointerDown=(e:ReactPointerEvent<HTMLCanvasElement>)=>{
     if(e.button!==0)return;
@@ -198,7 +202,8 @@ export default function SceneStudioEditor():JSX.Element{
     const c=document.createElement("canvas");c.width=project.width;c.height=project.height;
     const ctx=c.getContext("2d");if(!ctx)return;
     renderStudioFrame(ctx,project,time);
-    c.toBlob(blob=>{if(blob)download(blob,safeName(project.title)+"-"+Math.round(time*project.fps)+".png");},"image/png");
+    c.toBlob(blob=>{if(blob)download(blob,safeName(project.title)+
+      "-"+project.width+"x"+project.height+"-frame-"+Math.round(time*project.fps)+".png");},"image/png");
   };
   const importJson=async(e:ChangeEvent<HTMLInputElement>)=>{
     const file=e.target.files?.[0];e.target.value="";if(!file)return;
@@ -228,7 +233,11 @@ export default function SceneStudioEditor():JSX.Element{
       const ctx=c.getContext("2d");if(!ctx)throw Error("Canvas rendering unavailable");
       stream=c.captureStream(project.fps);
       const chunks:Blob[]=[];
-      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:5_000_000});
+      // Encoding target, not a guaranteed final bitrate. Browser encoders vary.
+      const bitrate=project.width>=2560
+        ?(project.fps>=60?20_000_000:12_000_000)
+        :(project.width>=1920?(project.fps>=60?12_000_000:8_000_000):5_000_000);
+      recorder=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:bitrate});
       recorder.ondataavailable=e=>{if(e.data.size>0)chunks.push(e.data);};
       const completed=new Promise<void>((resolve,reject)=>{
         if(!recorder)return reject(Error("Recorder unavailable"));
@@ -249,8 +258,10 @@ export default function SceneStudioEditor():JSX.Element{
       recorder.stop();await completed;
       const ext=mime.includes("mp4")?"mp4":"webm";
       if(chunks.length===0)throw Error("Recorder returned no video data");
-      download(new Blob(chunks,{type:mime}),safeName(project.title)+(exportScope==="scene"?"-scene":"")+"."+ext);
-      setStatus(`Video downloaded as ${ext.toUpperCase()}. Audio is not included.`);
+      download(new Blob(chunks,{type:mime}),safeName(project.title)+
+        (exportScope==="scene"?"-scene":"")+"-"+project.width+"x"+project.height+
+        "-"+project.fps+"fps."+ext);
+      setStatus(`Video downloaded as ${ext.toUpperCase()} (${project.width}×${project.height}; target ${project.fps} fps). Actual encoding frame rate depends on browser performance. No audio.`);
     }catch(err){
       if(recorder&&recorder.state!=="inactive")recorder.stop();
       setStatus(err instanceof Error?err.message:"Video export failed");
@@ -326,10 +337,39 @@ export default function SceneStudioEditor():JSX.Element{
                 maxLength={100} value={project.title}
                 onChange={e=>setProject(p=>({...p,title:e.target.value}))}/>
             </label>
-            <span className="text-xs text-slate-400">{project.width} × {project.height} · {project.fps} fps · {total.toFixed(1)} sec</span>
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center gap-2 text-xs text-slate-300">
+                Export resolution
+                <select className={field+" !w-auto"} aria-label="Export resolution"
+                  value={outputPreset?.id??"custom"}
+                  disabled={exporting}
+                  onChange={event=>{
+                    const preset=STUDIO_EXPORT_PRESETS.find(p=>p.id===event.target.value);
+                    if(preset)setProject(p=>({...p,width:preset.width,height:preset.height}));
+                  }}>
+                  {!outputPreset&&<option value="custom">Custom · imported</option>}
+                  {STUDIO_EXPORT_PRESETS.map(preset=>
+                    <option key={preset.id} value={preset.id}>{preset.label}</option>)}
+                </select>
+              </label>
+              <label className="flex items-center gap-2 text-xs text-slate-300">
+                Frame rate
+                <select className={field+" !w-auto"} aria-label="Export frame rate"
+                  value={project.fps} disabled={exporting}
+                  onChange={event=>setProject(p=>({...p,fps:Number(event.target.value)}))}>
+                  {![30,60].includes(project.fps)&&
+                    <option value={project.fps}>{project.fps} fps · imported</option>}
+                  <option value={30}>30 fps</option>
+                  <option value={60}>60 fps</option>
+                </select>
+              </label>
+              <span className="text-xs text-slate-400" aria-label="Current export settings">
+                {project.width} × {project.height} · {project.fps} fps · {total.toFixed(1)} sec
+              </span>
+            </div>
           </div>
           <div className="rounded-2xl border border-cyan-300/15 bg-[#041021] p-2 shadow-[0_16px_60px_rgba(0,0,0,.3)] sm:p-3">
-            <canvas ref={canvasRef} width={project.width} height={project.height}
+            <canvas ref={canvasRef} width={STUDIO_STAGE_WIDTH} height={STUDIO_STAGE_HEIGHT}
               aria-label="Scene preview. Select and drag objects to reposition them"
               onPointerDown={pointerDown} onPointerMove={pointerMove}
               onPointerUp={pointerUp} onPointerCancel={pointerUp}
@@ -368,6 +408,11 @@ export default function SceneStudioEditor():JSX.Element{
                 onClick={()=>addObject(shape)}>{shape}</button>)}
             </div>
           </div>
+          <p className="text-[11px] leading-5 text-slate-400">
+            The preview stays lightweight at 960 × 540; PNG and video exports render
+            at the selected resolution. Higher resolutions and 60 fps need more
+            processing power; browser recording may drop frames.
+          </p>
           <p role="status" aria-live="polite" className="min-h-5 text-xs text-cyan-100">{status}</p>
         </section>
         <aside aria-label="Scene properties" className="border-t border-white/10 bg-[#09182b] p-4 lg:border-l lg:border-t-0">
