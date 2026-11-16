@@ -52,6 +52,23 @@ export interface StudioProject {
 }
 export type StudioPose = StudioObject;
 
+/**
+ * Scene geometry is authored on a stable 16:9, 960 × 540 logical stage.
+ * Export resolution never changes object coordinates or animation paths.
+ */
+export const STUDIO_STAGE_WIDTH = 960;
+export const STUDIO_STAGE_HEIGHT = 540;
+export const STUDIO_EXPORT_PRESETS = [
+  { id: "540p", label: "540p · Legacy", width: 960, height: 540 },
+  { id: "1080p", label: "1080p · Full HD", width: 1920, height: 1080 },
+  { id: "1440p", label: "1440p · QHD / 2K", width: 2560, height: 1440 },
+] as const;
+export const STUDIO_DEFAULT_OUTPUT = STUDIO_EXPORT_PRESETS[1];
+export const STUDIO_DEFAULT_FPS = 60;
+export function studioOutputScale(width: number, height: number): { x: number; y: number } {
+  return { x: width / STUDIO_STAGE_WIDTH, y: height / STUDIO_STAGE_HEIGHT };
+}
+
 const shapeTypes: readonly StudioShape[] = ["rect","roundRect","circle","ellipse","triangle","star","line","text","fish","seaweed"];
 const hex = /^#[0-9a-fA-F]{6}$/;
 const n = (value: unknown, fallback: number, min: number, max: number) =>
@@ -163,8 +180,9 @@ export function parseStudioProject(value: unknown): StudioProject {
   });
   const project: StudioProject = {
     format:"dot-scene-studio",version:1,title:str(p.title,"Untitled film",100),
-    width:Math.round(n(p.width,960,320,1920)),height:Math.round(n(p.height,540,180,1080)),
-    fps:Math.round(n(p.fps,30,12,60)),scenes,
+    width:Math.round(n(p.width,STUDIO_DEFAULT_OUTPUT.width,320,2560)),
+    height:Math.round(n(p.height,STUDIO_DEFAULT_OUTPUT.height,180,1440)),
+    fps:Math.round(n(p.fps,STUDIO_DEFAULT_FPS,12,60)),scenes,
   };
   if (studioDuration(project) > 1800) throw Error("Project is too long (30 minute maximum)");
   return project;
@@ -220,5 +238,6 @@ export function studioDemoProject(): StudioProject {
       {time:1.5,scale:1,opacity:1}]}
   ];
   return {format:"dot-scene-studio",version:1,title:"The Living Ocean",
-    width:960,height:540,fps:30,scenes:[sea,two,end]};
+    width:STUDIO_DEFAULT_OUTPUT.width,height:STUDIO_DEFAULT_OUTPUT.height,
+    fps:STUDIO_DEFAULT_FPS,scenes:[sea,two,end]};
 }
