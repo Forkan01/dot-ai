@@ -65,7 +65,7 @@ describe("DOT G5.8 — search box does not jump when switching generation modes"
     expect(rail).toContain("flex-nowrap");
     expect(rail).toContain("shrink-0 whitespace-nowrap");
     expect(rail).not.toContain("flex-wrap justify-center");
-    expect((rail.match(/<button /g)||[]).toHaveLength(8);
+    expect((rail.match(/<button /g)||[])).toHaveLength(8);
     for(const item of DOT_HOME_SAMPLE_QUESTIONS){
       expect(rail).toContain(item.label.replace(/&/g,"&amp;"));
     }
