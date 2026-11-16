@@ -2,8 +2,10 @@ import { describe, expect, it } from "vitest";
 import {
   createStudioObject, createStudioScene, locateStudioTime,
   parseStudioProject, studioDemoProject, studioDuration, studioPose,
+  studioOutputScale, STUDIO_DEFAULT_OUTPUT, STUDIO_EXPORT_PRESETS,
+  STUDIO_STAGE_WIDTH, STUDIO_STAGE_HEIGHT,
 } from "@/lib/sceneStudioModel";
-import { studioHitTest } from "@/lib/sceneStudioRender";
+import { renderStudioFrame, studioHitTest } from "@/lib/sceneStudioRender";
 
 describe("Scene Studio deterministic project",()=>{
   it("starts with three authored, API-free ocean scenes",()=>{
@@ -12,6 +14,45 @@ describe("Scene Studio deterministic project",()=>{
     expect(project.scenes).toHaveLength(3);
     expect(studioDuration(project)).toBe(16);
     expect(project.scenes[0].objects.some(o=>o.shape==="fish")).toBe(true);
+  });
+  it("defaults new projects to Full HD 1080p at 60 fps",()=>{
+    const project=studioDemoProject();
+    expect({width:project.width,height:project.height,fps:project.fps}).toEqual({
+      width:1920,height:1080,fps:60,
+    });
+    expect(STUDIO_DEFAULT_OUTPUT.id).toBe("1080p");
+  });
+  it("supports QHD / 2K at 60 fps without changing object geometry",()=>{
+    const original=studioDemoProject();
+    const qhd=STUDIO_EXPORT_PRESETS.find(p=>p.id==="1440p");
+    expect(qhd).toBeDefined();
+    const project=parseStudioProject({...original,width:qhd!.width,height:qhd!.height,fps:60});
+    expect(project.width).toBe(2560);
+    expect(project.height).toBe(1440);
+    expect(project.fps).toBe(60);
+    expect(project.scenes[0].objects).toEqual(parseStudioProject(original).scenes[0].objects);
+    expect(studioOutputScale(1920,1080)).toEqual({x:2,y:2});
+    expect(studioOutputScale(2560,1440)).toEqual({x:8/3,y:8/3});
+    expect(studioOutputScale(STUDIO_STAGE_WIDTH,STUDIO_STAGE_HEIGHT)).toEqual({x:1,y:1});
+  });
+  it("renders high-resolution frames while keeping the scene on a fixed stage",()=>{
+    const canvas={width:2560,height:1440};
+    const calls:{op:string;args:number[]}[]=[];
+    const ctx={
+      canvas,globalAlpha:1,fillStyle:"",
+      save:()=>{},restore:()=>{},
+      setTransform:(...args:number[])=>calls.push({op:"transform",args}),
+      clearRect:(...args:number[])=>calls.push({op:"clear",args}),
+      scale:(...args:number[])=>calls.push({op:"scale",args}),
+      createLinearGradient:()=>({addColorStop:()=>{}}),
+      fillRect:(...args:number[])=>calls.push({op:"fill",args}),
+    } as unknown as CanvasRenderingContext2D;
+    const project={...studioDemoProject(),width:2560,height:1440,
+      scenes:[createStudioScene(0)]};
+    renderStudioFrame(ctx,project,0);
+    expect(calls).toContainEqual({op:"clear",args:[0,0,2560,1440]});
+    expect(calls).toContainEqual({op:"scale",args:[8/3,8/3]});
+    expect(calls).toContainEqual({op:"fill",args:[0,0,960,540]});
   });
   it("locates scene boundaries and a final-frame seek",()=>{
     const p=studioDemoProject();
