@@ -4,6 +4,9 @@ import {
 } from "@/lib/dotAliveAiHttp";
 import {DotAliveGeminiFailure} from "@/lib/dotAliveGeminiVisualSearch";
 import {generateDotMeshGeneralPlan} from "@/lib/dotMeshGeneralGemini";
+import {classifyDotMeshGeneralFailure,
+  DotMeshGeneralSchemaFailure} from "@/lib/dotMeshGeneralFailure";
+import {assertDotMeshGeneralVisualQuality} from "@/lib/dotMeshGeneralVisualQuality";
 import {
   parseDotMeshGeneralPlan,validateDotGeneralQuestion,
 } from "@/lib/dotMeshGeneralPlan";
@@ -45,6 +48,8 @@ export async function handleDotMeshGeneralHttp(
     return reply(200,{
       enabled:ready(deps),mode:"dot-mesh-general-experience",
       modelVerified:false,locallyRestricted:true,
+      diagnosticsVersion:"mesh-schema-v3",
+      plannerMode:"semantic-v1",
       configuredModel:typeof deps.model==="string"&&
         /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}$/.test(deps.model)
         ?deps.model:null,
@@ -82,7 +87,14 @@ export async function handleDotMeshGeneralHttp(
   const gate=deps.gate??sharedGate;
   const now=(deps.now??Date.now)();
   if(gate.inFlight||now<gate.nextAllowedAt){
-    return reply(429,{error:"General mesh planner busy or cooling down"});
+    // Cooldown rejects occur before Gemini is contacted or billed.
+    const seconds=gate.inFlight?null:
+      Math.max(1,Math.ceil((gate.nextAllowedAt-now)/1000));
+    return reply(429,{
+      error:"General mesh planner busy or cooling down",
+      code:gate.inFlight?"request-in-progress":"cooldown",
+      ...(seconds===null?{}:{retryAfterSeconds:seconds}),
+    });
   }
   gate.inFlight=true;
   gate.nextAllowedAt=now+COOLDOWN_MS;
@@ -90,7 +102,10 @@ export async function handleDotMeshGeneralHttp(
     const proposed=await (deps.generate??generateDotMeshGeneralPlan)(
       question,{apiKey:deps.apiKey!,model:deps.model!},
     );
-    const result=parseDotMeshGeneralPlan(proposed,question);
+    // Recheck injected and real provider results at the HTTP trust boundary.
+    const result=assertDotMeshGeneralVisualQuality(
+      parseDotMeshGeneralPlan(proposed,question),
+    );
     return reply(200,{
       source:"gemini",mode:"dot-mesh-general-experience",
       plan:result.plan,
@@ -100,10 +115,15 @@ export async function handleDotMeshGeneralHttp(
     });
   }catch(error){
     const code=error instanceof DotAliveGeminiFailure
-      ?error.code:"dot-plan-rejected";
+      ?error.code:classifyDotMeshGeneralFailure(error);
     return reply(502,{
       error:"General mesh plan rejected or provider failed. No retry occurred.",
       code,
+      ...(error instanceof DotMeshGeneralSchemaFailure
+        ?{schemaSection:error.schemaSection,
+          ...(error.schemaSection==="object"&&error.objectIssue!=="unknown"
+            ?{objectIssue:error.objectIssue}:{})}
+        :{}),
     });
   }finally{gate.inFlight=false;}
 }

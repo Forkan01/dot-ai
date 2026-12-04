@@ -59,7 +59,15 @@ export async function handleDotAliveAnimationHttp(
     typeof deps.model === "string" && deps.model.trim().length > 0;
 
   if (request.method === "GET") {
-    return reply(200, { enabled: configured, mode: "dot-animated-answer" });
+    // A model ID is not a secret. Expose only the sanitized identifier on
+    // free local readiness checks to diagnose Particle/Mesh model mismatch.
+    const model = deps.model;
+    const configuredModel = configured && typeof model === "string" &&
+      /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/.test(model) ? model : null;
+    return reply(200, {
+      enabled: configured, mode: "dot-animated-answer",
+      configuredModel, modelVerified: false,
+    });
   }
   if (request.method !== "POST") {
     return reply(405, { error: "Only POST animation generation is permitted" });

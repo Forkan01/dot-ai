@@ -136,7 +136,7 @@ export default function DotMeshHome({
                         {item.label}
                       </button>
                     ))}
-                    {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
+                    {DOT_GENERAL_OFFLINE_FAMILIES.filter(item=>item.family!=="water-cycle").map(item=>(
                       <button type="button" key={item.family}
                         onClick={()=>openGeneral(item.prompt)}
                         className="block w-full rounded-lg px-3 py-2.5 text-left text-sm text-slate-100 hover:bg-white/10">
@@ -237,7 +237,7 @@ export default function DotMeshHome({
                     {item.label}
                   </button>
                 ))}
-                {DOT_GENERAL_OFFLINE_FAMILIES.map(item=>(
+                {DOT_GENERAL_OFFLINE_FAMILIES.filter(item=>item.family!=="water-cycle").map(item=>(
                   <button type="button" key={item.family}
                     onClick={()=>openGeneral(item.prompt)}
                     className="rounded-full border border-cyan-200/25 bg-[#0a253b]/80 px-4 py-2 text-xs font-medium text-cyan-100 transition hover:bg-cyan-300/15 focus-visible:outline-2 focus-visible:outline-cyan-200">

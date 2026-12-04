@@ -8,9 +8,14 @@ import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQua
 const ENDPOINT = "/api/ai/alive/animate";
 const KNOWN_CODES = new Set([
   "provider-400", "provider-401", "provider-403", "provider-404",
-  "provider-429", "provider-5xx", "provider-other",
+  "provider-429", "provider-500", "provider-502", "provider-503",
+  "provider-504", "provider-5xx", "provider-other",
   "network-or-timeout", "response-oversize", "response-invalid",
   "response-incomplete", "dot-plan-rejected", "dot-visual-quality-rejected",
+  "dot-plan-json-rejected", "dot-plan-fields-rejected",
+  "dot-plan-text-rejected", "dot-plan-bounds-rejected",
+  "dot-plan-references-rejected", "dot-plan-timing-rejected",
+  "dot-plan-budget-rejected", "dot-plan-question-mismatch",
 ]);
 
 /** Non-billable readiness request; only returns an opt-in boolean. */
@@ -71,6 +76,37 @@ export async function requestDotAliveAnimatedAnswer(
       } catch {
         // Never forward arbitrary server text or upstream data.
       }
+    }
+    const upstreamMessages: Record<string, string> = {
+      "provider-500": "Gemini returned HTTP 500 (internal provider error).",
+      "provider-502": "Gemini returned HTTP 502 (upstream gateway error).",
+      "provider-503": "Gemini returned HTTP 503 (service unavailable or overloaded).",
+      "provider-504": "Gemini returned HTTP 504 (provider deadline exceeded).",
+      "provider-5xx": "Gemini returned a server error (5xx).",
+    };
+    if (code in upstreamMessages) {
+      throw new Error(
+        upstreamMessages[code] +
+        " No automatic retry. Check API usage and the configured particle model before approving another request.",
+      );
+    }
+    // Show only fixed, user-actionable categories. Never surface arbitrary
+    // model output, raw parser exceptions, or provider response text.
+    const validationMessages: Record<string, string> = {
+      "dot-plan-json-rejected": "Gemini returned invalid or oversized DOT JSON.",
+      "dot-plan-fields-rejected": "Gemini returned missing, extra, or incorrectly typed DOT fields.",
+      "dot-plan-text-rejected": "Gemini returned invalid DOT question, label, or caption text.",
+      "dot-plan-bounds-rejected": "Gemini returned a coordinate or other number outside DOT's allowed range.",
+      "dot-plan-references-rejected": "Gemini returned duplicate or mismatched DOT object/action references.",
+      "dot-plan-timing-rejected": "Gemini returned invalid animation timing.",
+      "dot-plan-budget-rejected": "Gemini returned too many objects, paths, vertices, or concurrent particles.",
+      "dot-plan-question-mismatch": "Gemini changed the requested question instead of preserving it exactly.",
+    };
+    if (code in validationMessages) {
+      throw new Error(
+        validationMessages[code] +
+        " DOT rejected the plan safely. No automatic retry or additional Gemini request was made.",
+      );
     }
     if (code === "dot-visual-quality-rejected") {
       throw new Error(

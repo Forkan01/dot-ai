@@ -5,8 +5,10 @@ import {
   handleDotAliveAnimationHttp,
 } from "../lib/dotAliveAnimationHttp";
 import {
-  generateDotAliveGeminiAnimation,
+  generateDotAliveGeminiAnimation, DOT_ANIMATION_FORMAT_EXAMPLE,
 } from "../lib/dotAliveGeminiAnimation";
+import {validateDotAnimatedAnswerPlan} from "../lib/dotAnimatedAnswerTypes";
+import {assertGeneratedVisualQuality} from "../lib/dotAnimatedAnswerSemanticQuality";
 import {
   dotAliveAnimationAiReady,
   requestDotAliveAnimatedAnswer,
@@ -73,6 +75,55 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     expect(minimal.objects).toHaveLength(4);
   });
 
+  it("keeps the JSON-mode format example valid under DOT's strict guards", () => {
+    const plan = validateDotAnimatedAnswerPlan(DOT_ANIMATION_FORMAT_EXAMPLE);
+    expect(assertGeneratedVisualQuality(plan)).toEqual(plan);
+    expect(compileDotAnimatedAnswer(plan).dotCount).toBeGreaterThan(120);
+    expect(plan.objects).toHaveLength(3);
+    expect(plan.actions).toHaveLength(2);
+  });
+
+  it("categorizes malformed Gemini responses without leaking content or making another call", async () => {
+    const examples: ReadonlyArray<[string, unknown]> = [
+      ["dot-plan-json-rejected", "{ \"format\": \"dot-animated-answer\", \"version\": 1, invalid-unquoted-field: true }"],
+      ["dot-plan-fields-rejected", {...minimal, objects: [
+        {...minimal.objects[0], extraField: "do not expose"},
+        ...minimal.objects.slice(1),
+      ]}],
+      ["dot-plan-text-rejected", {...minimal, answer: "no"}],
+      ["dot-plan-bounds-rejected", {...minimal, viewport: {width: 512, height: 360}}],
+      ["dot-plan-references-rejected", {...minimal, actions: [
+        {...minimal.actions[0], toId: "missing-object"},
+        ...minimal.actions.slice(1),
+      ]}],
+      ["dot-plan-timing-rejected", {...minimal, actions: [
+        {...minimal.actions[0], startMs: 9500, durationMs: 3000},
+        ...minimal.actions.slice(1),
+      ]}],
+      ["dot-plan-budget-rejected", {...minimal, objects:
+        Array.from({length:11},(_,i)=>({
+          ...minimal.objects[0], id:"compact-object-"+i,
+          paths:[{id:"triangle",role:"contour",closed:true,points:[
+            {x:70,y:60},{x:100,y:60},{x:85,y:90},
+          ]}],
+        })),
+      }],
+      ["dot-plan-question-mismatch", {...minimal, question: "How does the Sun shine?"}],
+    ];
+    for (const [expected, bad] of examples) {
+      const raw = typeof bad === "string" ? bad : JSON.stringify(bad);
+      // Keep the fixture under the upstream envelope's 24k character cap,
+      // so it tests the plan budget instead of the earlier response limit.
+      expect(raw.length).toBeLessThan(24000);
+      const upstream = vi.fn(async () => candidate(raw));
+      await expect(generateDotAliveGeminiAnimation(topic, {
+        apiKey: "test-key-secret", model: "test-gemini",
+        fetchImpl: upstream as typeof fetch,
+      })).rejects.toMatchObject({code: expected});
+      expect(upstream).toHaveBeenCalledTimes(1);
+    }
+  });
+
   it("readiness GET performs no paid generation and needs explicit opt-in", async () => {
     const d = deps();
     const get = await handleDotAliveAnimationHttp(new Request(endpoint, {
@@ -81,6 +132,7 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     expect(get.status).toBe(200);
     expect(await get.json()).toEqual({
       enabled: true, mode: "dot-animated-answer",
+      configuredModel: "test-gemini", modelVerified: false,
     });
     expect(d.generate).not.toHaveBeenCalled();
     const disabled = await handleDotAliveAnimationHttp(
@@ -177,14 +229,16 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
       expect(String(_input)).not.toContain("test-key-secret");
       const payload = JSON.parse(init?.body as string);
       expect(payload.generationConfig.responseMimeType).toBe("application/json");
-      expect(payload.generationConfig.responseJsonSchema.properties.actions.type)
-        .toBe("array");
-      expect(payload.generationConfig.responseJsonSchema.properties.objects.type)
-        .toBe("array");
-      expect(payload.generationConfig.responseJsonSchema.properties.actions.maxItems)
-        .toBeUndefined();
-      expect(payload.generationConfig.responseJsonSchema.properties.objects.items
-        .properties.paths.items.properties.points.maxItems).toBeUndefined();
+      // JSON-only mode matches the working mesh planner and avoids
+      // deeply nested provider-side schemas; DOT still fully validates output.
+      expect(payload.generationConfig).not.toHaveProperty("responseJsonSchema");
+      expect(payload.generationConfig).not.toHaveProperty("responseSchema");
+      expect(payload.systemInstruction.parts[0].text)
+        .toContain("Top-level keys: format,version,id,question,answer,viewport,durationMs,objects,actions");
+      expect(payload.systemInstruction.parts[0].text)
+        .toContain("Each action has keys id,kind,fromId,toId,startMs,durationMs,particleCount,color,caption,curve");
+      expect(payload.contents[0].parts[0].text)
+        .toContain("top-level question property must exactly match");
       expect(init?.method).toBe("POST");
       return candidate(JSON.stringify(minimal));
     });
@@ -195,6 +249,25 @@ describe("C8D — local-only Gemini semantic DOT animations", () => {
     });
     expect(response).toEqual(minimal);
     expect(upstream).toHaveBeenCalledTimes(1);
+  });
+
+  it("classifies upstream 500/502/503/504 precisely without retries or secrets", async () => {
+    for (const status of [500, 502, 503, 504] as const) {
+      const upstream = vi.fn(async () => new Response(null, { status }));
+      await expect(generateDotAliveGeminiAnimation(topic, {
+        apiKey: "test-key-secret", model: "test-gemini",
+        fetchImpl: upstream as typeof fetch,
+      })).rejects.toMatchObject({code: "provider-" + status});
+      expect(upstream).toHaveBeenCalledTimes(1);
+
+      const client = vi.fn(async () => Response.json({
+        code: "provider-" + status,
+        error: "Redacted upstream error",
+      }, { status: 502 }));
+      await expect(requestDotAliveAnimatedAnswer(topic, client as typeof fetch))
+        .rejects.toThrow("HTTP " + status);
+      expect(client).toHaveBeenCalledTimes(1);
+    }
   });
 
   it("rejects malformed or partial upstream JSON without retry", async () => {

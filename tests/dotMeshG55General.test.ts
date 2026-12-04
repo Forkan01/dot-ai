@@ -228,7 +228,7 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
       ...deps(),generate:generator,
     });
     expect(rejected.status).toBe(502);
-    expect(await rejected.json()).toMatchObject({code:"dot-plan-rejected"});
+    expect(await rejected.json()).toMatchObject({code:"dot-mesh-schema-rejected"});
     const throwSecret=await handleDotMeshGeneralHttp(req(),{
       ...deps(),generate:async()=>{throw new Error("SECRET_KEY_DATA");},
     });
@@ -310,14 +310,14 @@ describe("DOT G5.5 — generalized mesh generation and offline learning",()=>{
     expect(read("app/api/ai/mesh/general/route.ts"))
       .toContain('DOT_MESH_GENERAL_LOCAL_ENABLED==="true"');
   });
-  it("renders the seven offline choices on main page without provider call",()=>{
+  it("renders six featured offline choices on main page without provider call",()=>{
     const spy=vi.spyOn(globalThis,"fetch");
     try{
       const html=renderToStaticMarkup(createElement(DotMeshHome));
       expect(html).toContain("Photosynthesis");
       expect(html).toContain("Sun &amp; Earth orbit");
       expect(html).toContain("Electric circuit");
-      expect(html).toContain("Water cycle");
+      expect(html).not.toContain("Water cycle");
       expect(html).toContain("Connected gears");
       expect(html).toContain("Lifting pulley");
       expect(html).toContain("Branching pipes");

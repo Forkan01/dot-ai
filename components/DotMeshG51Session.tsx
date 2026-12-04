@@ -11,6 +11,11 @@ import {dotMeshG4Recipe} from "@/lib/dotMeshG4Examples";
 import {dotMeshG52Readiness,requestDotMeshG52Animation} from "@/lib/dotMeshG52Client";
 import {dotMeshG53Readiness,requestDotMeshG53Experience} from "@/lib/dotMeshG53Client";
 import {dotMeshG53OfflineVariation} from "@/lib/dotMeshG53UnifiedPlan";
+import {
+  DotMeshCompactHeader,DotMeshCompactFooter,
+  DotMeshCompactStages,DotMeshCompactPlayback,
+  DotMeshCompactOptions,
+} from "@/components/DotMeshCompactPlayer";
 import {layoutDotMeshSafeStage} from "@/lib/dotMeshSafeLayout";
 import {renderDotHybridMeshScene} from "@/lib/dotHybridMeshRenderer";
 import {
@@ -42,6 +47,7 @@ export default function DotMeshG51Session({
   const footerRef=useRef<HTMLElement|null>(null);
   const pausedRef=useRef(false);
   const requestRef=useRef(false);
+  const [optionsOpen,setOptionsOpen]=useState(false);
   const [enabled,setEnabled]=useState(false);
   const [configuredModel,setConfiguredModel]=useState<string|null>(null);
   const [acknowledged,setAcknowledged]=useState(false);
@@ -70,6 +76,7 @@ export default function DotMeshG51Session({
       setBeatIndex(0);setStill(0);setStartMs(0);
       pausedRef.current=false;setPaused(false);
       setRestart(v=>v+1);
+      setOptionsOpen(false);
       setNotice("Verified "+next.checkedFrames+
         " sampled animation frames. No Gemini call.");
     }catch{
@@ -126,8 +133,10 @@ export default function DotMeshG51Session({
       setBeatIndex(0);setStill(0);setStartMs(0);
       pausedRef.current=false;setPaused(false);
       setRestart(v=>v+1);
+      setOptionsOpen(false);
       setNotice(successMessage);
     }catch(error){
+      setOptionsOpen(true);
       setNotice(error instanceof Error?error.message:
         "Proposal rejected; previous verified animation preserved.");
     }finally{requestRef.current=false;setRequesting(false);}
@@ -231,49 +240,59 @@ export default function DotMeshG51Session({
     pausedRef.current=true;setPaused(true);
     setRestart(x=>x+1);
   };
+  // Explanation stages remain clickable and accessible as compact progress dots.
   const current=demo.plan.beats[beatIndex];
   return (
     <main data-dot-mesh-g51={variant==="offline"?"offline-animation-plan":"controlled-gemini-animation-plan"}
+      data-dot-mesh-compact-player="true"
       aria-label="DOT mesh animation planner with optional controlled Gemini experiment"
       className="relative h-[100dvh] min-h-[440px] w-full overflow-hidden bg-[#02050c] text-white">
       <canvas ref={canvasRef} role="img"
         aria-label="Genuine mesh animation of synchronized gears, a connected moving pulley, or directional pipe flow"
         className="absolute inset-0 h-full w-full"/>
-      <div aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-[#02050c]/80 to-transparent"/>
-      <header className="absolute inset-x-0 top-[max(1rem,env(safe-area-inset-top))] z-10 flex items-start justify-between gap-3 px-4 sm:px-8">
-        <button type="button" onClick={onClose}
-          aria-label="Return to DOT Alive aquarium"
-          className="rounded-full border border-cyan-200/35 bg-[#0d3144]/85 px-4 py-2.5 text-sm font-semibold focus-visible:outline-2 focus-visible:outline-cyan-300">
-          {variant==="main"?"← Home":"← Aquarium"}
-        </button>
-        <div className="text-right">
-          <p className="text-xs font-bold tracking-[.13em] text-cyan-100">
-            {variant==="offline"?"DOT MESH ENGINE G5.1":
-              variant==="gemini-pilot"?"DOT MESH ENGINE G5.2":
-              variant==="main"?"DOT AI · MESH ENGINE":
-              "DOT MESH ENGINE G5.3"}
-          </p>
-          <p className="text-[10px] text-cyan-100/65">
-            {variant==="offline"
-              ?"Timed explanations · Dynamic meshes · Offline"
-              :variant==="gemini-pilot"
-                ?"Gemini-planned stages · DOT-executed motion · Local pilot"
-                :variant==="main"
-                  ?"Mesh-only Explore · No legacy particle answers"
-                  :"One Gemini proposal · Geometry + animation · Local pilot"}
-          </p>
-        </div>
-      </header>
-      <section ref={footerRef}
-        aria-label="DOT G5.1 mesh animation controls"
-        className="absolute inset-x-3 bottom-[max(.8rem,env(safe-area-inset-bottom))] z-10 mx-auto max-w-[790px] sm:bottom-[3%]">
-        <h1 className="mb-2 text-center text-lg font-bold leading-snug sm:text-2xl">
-          {TOPIC_TITLES[demo.plan.topic]}
-        </h1>
-        <div className="rounded-2xl border border-cyan-200/20 bg-[#081c2b]/90 p-3 text-center shadow-xl backdrop-blur-lg sm:p-4">
-          <div role="group" aria-label="Select offline animation demonstration"
-            className="flex flex-wrap justify-center gap-1.5">
+      <DotMeshCompactHeader onClose={onClose}
+        backLabel={variant==="main"?"← Home":"← Aquarium"}
+        label={variant==="offline"?"DOT · Mesh Animation":
+          variant==="gemini-pilot"?"DOT · Mesh G5.2":
+          variant==="main"?"DOT · Mesh Answer":"DOT · Mesh G5.3"}
+        status={modelPlanned?"AI-generated · Unverified":undefined}
+        action={
+          <button type="button"
+            aria-expanded={optionsOpen}
+            aria-controls="dot-g57-mechanism-options"
+            onClick={()=>setOptionsOpen(v=>!v)}
+            className="rounded-full border border-cyan-200/35 bg-[#0d3144]/85 px-3 py-2 text-xs font-semibold text-cyan-100 shadow-lg backdrop-blur-md transition hover:bg-[#184962] focus-visible:outline-2 focus-visible:outline-cyan-200">
+            Options
+          </button>
+        }/>
+      <DotMeshCompactFooter title={TOPIC_TITLES[demo.plan.topic]}
+        footerRef={footerRef} label="Mesh animation narration">
+        <p aria-live="polite" role="status"
+          className="min-h-10 text-sm leading-5 text-slate-100 sm:min-h-6 sm:text-base">
+          {current.caption}
+        </p>
+        <DotMeshCompactPlayback paused={paused} reduced={reduced}
+          still={still} stillCount={demo.plan.beats.length}
+          onPrevious={()=>chooseBeat(Math.max(0,still-1))}
+          onNext={()=>chooseBeat(Math.min(demo.plan.beats.length-1,still+1))}
+          onToggle={()=>{
+            pausedRef.current=!pausedRef.current;
+            setPaused(pausedRef.current);
+          }}
+          onReplay={()=>{
+            pausedRef.current=false;setPaused(false);
+            setStill(0);setBeatIndex(0);setStartMs(0);
+            setRestart(x=>x+1);
+          }}
+          stages={<DotMeshCompactStages beats={demo.plan.beats}
+            activeIndex={beatIndex} onChoose={chooseBeat}/>}/>
+      </DotMeshCompactFooter>
+      <div id="dot-g57-mechanism-options">
+        <DotMeshCompactOptions open={optionsOpen}
+          onClose={()=>setOptionsOpen(false)}
+          title="Mesh generation and examples">
+          <div role="group" aria-label="Choose mesh example"
+            className="mb-3 flex flex-wrap justify-center gap-1.5">
             {TOPICS.map(item=>(
               <button type="button" key={item.id}
                 aria-pressed={item.id===demo.plan.topic}
@@ -286,121 +305,66 @@ export default function DotMeshG51Session({
               </button>
             ))}
           </div>
-          <div role="group" aria-label="Explanation stages"
-            className="mt-2 flex flex-wrap justify-center gap-1.5">
-            {demo.plan.beats.map((beat,i)=>(
-              <button type="button" key={beat.id}
-                onClick={()=>chooseBeat(i)}
-                aria-pressed={i===beatIndex}
-                className={"rounded-full border px-2.5 py-1 text-[11px] "+
-                  (i===beatIndex
-                    ?"border-amber-200/50 bg-amber-200/15 text-amber-100"
-                    :"border-white/20 text-cyan-100/75 hover:bg-white/10")}>
-                {i+1}. {beat.id}
-              </button>
-            ))}
-          </div>
-          <p aria-live="polite" role="status"
-            className="mx-auto mt-2 min-h-10 max-w-[680px] text-sm text-slate-100">
-            {current.caption}
-          </p>
-          {variant!=="offline"&&(variant!=="main"||enabled)&&(
-            <div className="mt-2 space-y-2">
-              <p className="text-[11px] text-amber-100/75">
+          {variant!=="offline"&&(
+            <>
+              <p className="mb-2 text-[11px] text-amber-100/75">
                 {modelPlanned
-                  ?unified
-                    ?"Unified Gemini visual accepted for review"
-                    :"Gemini animation plan accepted for review"
-                  :variation&&unified
+                  ?"AI-generated mesh · scientific review required"
+                  :variation
                     ?"Offline local variation · NOT Gemini"
-                    :"Offline reference: no Gemini call yet"}
+                    :"Offline reference · no Gemini calls"}
                 {" · "}Configured model: {configuredModel??"not set"}
-                {" · "}Availability not verified
               </p>
               {variant==="unified-pilot"&&(
                 <button type="button" disabled={requesting}
                   onClick={previewVariation}
-                  className="rounded-full border border-cyan-200/40 bg-cyan-300/15 px-3 py-1.5 text-xs font-semibold text-cyan-50 disabled:opacity-40">
+                  className="mb-3 rounded-full border border-cyan-200/40 bg-cyan-300/15 px-3 py-1.5 text-xs font-semibold text-cyan-50 disabled:opacity-40">
                   Preview a local variation · Free / No API
                 </button>
               )}
-              <div className="flex flex-wrap items-center justify-center gap-2">
-                <label className="flex items-center gap-2 text-xs text-slate-200">
-                  <input type="checkbox" checked={acknowledged}
-                    onChange={e=>setAcknowledged(e.target.checked)}
-                    disabled={!enabled||requesting}
-                    className="accent-cyan-300"/>
-                  {unified
-                    ?"I approve one potentially billable Gemini combined geometry + animation request"
-                    :"I approve one potentially billable Gemini animation-plan request"}
-                </label>
-                <button type="button" onClick={()=>{void requestPlan();}}
-                  disabled={!enabled||!acknowledged||requesting}
-                  className="rounded-full border border-amber-200/40 bg-amber-200/15 px-4 py-2 text-xs font-bold text-amber-50 disabled:cursor-not-allowed disabled:opacity-40">
-                  {requesting?"Validating plan…":unified
-                    ?"Generate unified visual with Gemini (1 request)"
-                    :"Generate Gemini animation plan (1 request)"}
-                </button>
-              </div>
-              {!enabled&&<p className="text-[11px] text-amber-100/65">
-                Live generation disabled until the separate local {unified?"G5.3":"G5.2"} flag and server key are configured.
-              </p>}
-            </div>
+              <label className="mx-auto flex max-w-[390px] items-start justify-center gap-2 text-left text-xs leading-5 text-slate-200">
+                <input type="checkbox" checked={acknowledged}
+                  onChange={e=>setAcknowledged(e.target.checked)}
+                  disabled={!enabled||requesting}
+                  className="mt-1 accent-cyan-300"/>
+                {unified
+                  ?"I approve one potentially billable Gemini combined geometry + animation request"
+                  :"I approve one potentially billable Gemini animation-plan request"}
+              </label>
+              <button type="button" onClick={()=>{void requestPlan();}}
+                disabled={!enabled||!acknowledged||requesting}
+                className="mt-3 rounded-full border border-amber-200/40 bg-amber-200/15 px-4 py-2 text-xs font-bold text-amber-50 disabled:cursor-not-allowed disabled:opacity-40">
+                {requesting?"Validating plan…":unified
+                  ?"Generate unified visual with Gemini (1 request)"
+                  :"Generate Gemini animation plan (1 request)"}
+              </button>
+              {!enabled&&(
+                <p className="mt-2 text-[11px] text-amber-100/70">
+                  Gemini generation is disabled until its separate local flag
+                  and private server key are configured.
+                </p>
+              )}
+            </>
           )}
-          {unified&&variation&&(
-            <p className="mt-1 text-[11px] font-semibold text-amber-100">
-              {variation} · Reference comparison only; not proof of accuracy
+          {variation&&(
+            <p className="mt-2 text-[11px] text-amber-100/80">
+              {variation} · Comparison only, not proof of accuracy
             </p>
           )}
-          <p className="text-[11px] text-cyan-100/70">{notice}</p>
-          <div className="mt-2 flex items-center justify-center gap-2">
-            {reduced?(
-              <>
-                <button type="button" disabled={still===0}
-                  onClick={()=>setStill(v=>Math.max(0,v-1))}
-                  className="rounded-full border border-white/20 px-3 py-1.5 text-xs disabled:opacity-35">
-                  Previous
-                </button>
-                <span className="text-xs text-cyan-200">Still {still+1}/4</span>
-                <button type="button" disabled={still===3}
-                  onClick={()=>setStill(v=>Math.min(3,v+1))}
-                  className="rounded-full border border-white/20 px-3 py-1.5 text-xs disabled:opacity-35">
-                  Next
-                </button>
-              </>
-            ):(
-              <>
-                <button type="button"
-                  aria-label={paused?"Play mesh explanation":"Pause mesh explanation"}
-                  onClick={()=>{
-                    pausedRef.current=!pausedRef.current;
-                    setPaused(pausedRef.current);
-                  }}
-                  className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold hover:bg-white/10">
-                  {paused?"▶ Play":"Ⅱ Pause"}
-                </button>
-                <button type="button" aria-label="Replay mesh explanation"
-                  onClick={()=>{
-                    pausedRef.current=false;
-                    setPaused(false);
-                    setStartMs(0);
-                    setRestart(x=>x+1);
-                  }}
-                  className="rounded-full border border-white/20 px-4 py-1.5 text-xs font-semibold hover:bg-white/10">
-                  ↻ Replay
-                </button>
-              </>
-            )}
-          </div>
-          <p className="mt-2 text-[10px] text-cyan-100/50">
-            {demo.geometry.scene.triangleCount} base triangles ·
-            {" "}{demo.checkedFrames} validated samples ·
-            {variant==="offline"||(variant==="main"&&!enabled)
-              ?"Mesh Only · No Gemini calls"
-              :"Mesh Only · No automatic Gemini calls or retries"}
+          {variant==="offline"&&(
+            <p className="text-[11px] text-cyan-100/60">
+              No Gemini calls · Offline mesh demonstration
+            </p>
+          )}
+          <p role="status" aria-live="polite"
+            className="mt-2 text-xs leading-5 text-cyan-100/75">{notice}</p>
+          <p className="mt-2 text-[10px] text-cyan-100/45">
+            {demo.geometry.scene.triangleCount} base mesh triangles ·
+            {" "}{demo.checkedFrames} validated animation samples ·
+            Zero DOT particles
           </p>
-        </div>
-      </section>
+        </DotMeshCompactOptions>
+      </div>
     </main>
   );
 }

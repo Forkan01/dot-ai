@@ -2,6 +2,8 @@ import type {
   DotAnswerObject, DotAnswerPath, DotAnswerPoint, DotAnimatedAnswerPlanV1,
 } from "@/lib/dotAnimatedAnswerTypes";
 import { validateDotAnimatedAnswerPlan } from "@/lib/dotAnimatedAnswerTypes";
+import {improveDotNeuralNetwork} from "@/lib/dotAnimatedAnswerNetworkPrimitives";
+import {scoreDotAnimationVisualQuality} from "@/lib/dotAnimatedAnswerVisualScore";
 
 /**
  * Reusable DOT object geometry. LLMs are good at naming parts and designing
@@ -252,7 +254,9 @@ export function improveSemanticDotAnimation(
 export function assertGeneratedVisualQuality(
   plan: DotAnimatedAnswerPlanV1,
 ): DotAnimatedAnswerPlanV1 {
-  const improved = improveSemanticDotAnimation(plan);
+  // Build vetted reusable semantic components before geometric scoring.
+  // No network request, no new model-supplied fields or unsafe fallback.
+  const improved = improveDotNeuralNetwork(improveSemanticDotAnimation(plan));
   const silhouettes = improved.objects.filter(obj =>
     obj.paths.some(q => {
       if (!q.closed) return false;
@@ -263,6 +267,10 @@ export function assertGeneratedVisualQuality(
   );
   if (silhouettes.length < 2) {
     throw new RangeError("DOT answer lacks two distinguishable objects");
+  }
+  const report = scoreDotAnimationVisualQuality(improved);
+  if (!report.accepted) {
+    throw new RangeError("DOT answer fails deterministic visual quality checks");
   }
   return improved;
 }

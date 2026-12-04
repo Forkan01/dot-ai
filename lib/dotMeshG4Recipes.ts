@@ -32,6 +32,11 @@ export type DotRecipeShape =
   | ({readonly kind:"ring";readonly outerRadius:number;
       readonly innerRadius:number} & Center)
   | ({readonly kind:"disk";readonly radius:number} & Center)
+  | ({readonly kind:"ellipse";readonly radiusX:number;
+      readonly radiusY:number} & Center)
+  | {readonly kind:"polygon";readonly points:readonly DotVec2[]}
+  | {readonly kind:"capsule";readonly from:DotVec2;readonly to:DotVec2;
+      readonly thickness:number}
   | ({readonly kind:"box";readonly width:number;readonly height:number;
       readonly angle:number} & Center)
   | {readonly kind:"bar";readonly fromPort:string;readonly toPort:string;
@@ -155,6 +160,20 @@ function compileGeometry(
         from:shift(from,-1),to:shift(to,-1),thickness:wall},"-inner"),
     ];
   }
+  if(q.kind==="capsule"){
+    return [material(part,{
+      type:"capsule",from:attach(owner.pivot,vec(q.from)),
+      to:attach(owner.pivot,vec(q.to)),
+      thickness:num(q.thickness,1,28,"capsule thickness"),
+    })];
+  }
+  if(q.kind==="polygon"){
+    if(!Array.isArray(q.points)||q.points.length<3||q.points.length>12){
+      throw new RangeError("DOT G4 polygon requires 3..12 local points");
+    }
+    const points=q.points.map(p=>attach(owner.pivot,vec(p)));
+    return [material(part,{type:"polygon",points})];
+  }
   if(q.kind==="curve"){
     const controls=q.controls;
     if(!Array.isArray(controls)||controls.length!==4){
@@ -183,6 +202,16 @@ function compileGeometry(
       innerRadius:num(q.innerRadius,.5,143,"ring inner radius"),
       segments:96,
     })];
+    case "ellipse":{
+      const radiusX=num(q.radiusX,1,130,"ellipse radiusX");
+      const radiusY=num(q.radiusY,1,100,"ellipse radiusY");
+      const points=Array.from({length:32},(_,i)=>{
+        const angle=2*Math.PI*i/32;
+        return {x:center.x+radiusX*Math.cos(angle),
+          y:center.y+radiusY*Math.sin(angle)};
+      });
+      return [material(part,{type:"polygon",points})];
+    }
     case "disk":return [material(part,{
       type:"disk",center,radius:num(q.radius,.5,145,"disk radius"),
       segments:64,
@@ -332,7 +361,7 @@ export function compileDotMeshRecipe(recipe:DotMeshRecipeV1):DotMeshRecipeResult
     num(rot.turnsPerCycle,-2,2,"rotation budget");
     if(!gear.has(rot.objectId)&&
        !recipe.parts.some(p=>p.ownerId===rot.objectId&&
-         (p.shape.kind==="ring"||p.shape.kind==="disk"))){
+         (["ring","disk","box","arc","ellipse","polygon","capsule"].includes(p.shape.kind)))){
       throw new RangeError("DOT G4 unsupported rotating object geometry");
     }
   }

@@ -81,6 +81,23 @@ function shape(raw:unknown):DotRecipeShape{
       return {kind:"disk",center:point(x.center),
         radius:number(x.radius,.5,145)};
     }
+    case "ellipse":{
+      const x=exact(o,["kind","center","radiusX","radiusY"]);
+      return {kind:"ellipse",center:point(x.center),
+        radiusX:number(x.radiusX,1,130),radiusY:number(x.radiusY,1,100)};
+    }
+    case "polygon":{
+      const x=exact(o,["kind","points"]);
+      if(!Array.isArray(x.points)||x.points.length<3||x.points.length>12){
+        throw new RangeError("DOT G5 polygon points outside 3..12 budget");
+      }
+      return {kind:"polygon",points:x.points.map(p=>point(p))};
+    }
+    case "capsule":{
+      const x=exact(o,["kind","from","to","thickness"]);
+      return {kind:"capsule",from:point(x.from),to:point(x.to),
+        thickness:number(x.thickness,1,28)};
+    }
     case "box":{
       const x=exact(o,["kind","center","width","height","angle"]);
       return {kind:"box",center:point(x.center),

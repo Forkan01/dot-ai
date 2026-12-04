@@ -8,8 +8,8 @@ import {
 import {
   DotAliveGeminiFailure,
   extractDotAliveGeminiJson,
+  type DotAliveGeminiFailureCode,
 } from "@/lib/dotAliveGeminiVisualSearch";
-import { DOT_GEMINI_ANIMATION_SCHEMA } from "@/lib/dotAliveGeminiAnimationSchema";
 import { assertGeneratedVisualQuality } from "@/lib/dotAnimatedAnswerSemanticQuality";
 import type { DotAliveGeminiOptions } from "@/lib/dotAliveGeminiVisualSearch";
 
@@ -24,9 +24,60 @@ const MAX_RESPONSE_BYTES = 96_000;
 const MAX_TOPIC_LENGTH = 120;
 const MAX_OUTPUT_TOKENS = 8192;
 
+/** A complete, compact unrelated formatting reference, NOT an answer to reuse.
+ * It is offline data only; the provider still produces and DOT validates its
+ * own plan from scratch. */
+export const DOT_ANIMATION_FORMAT_EXAMPLE: DotAnimatedAnswerPlanV1 = {
+  format: "dot-animated-answer", version: 1, id: "sunlight-warmer-water",
+  question: "How does sunlight warm water?",
+  answer: "Sunlight transfers energy to water, which can increase its temperature.",
+  viewport: {width: 480, height: 360}, durationMs: 10000,
+  objects: [
+    {id: "sun", label: "Sunlight", kind: "source", motion: "glow",
+      color: "#FFD27A", anchor: {x: 80, y: 85}, paths: [
+        {id: "sun-body", role: "contour", closed: true, points: [
+          {x: 56, y: 85}, {x: 80, y: 60},
+          {x: 104, y: 85}, {x: 80, y: 110},
+        ]},
+      ]},
+    {id: "water", label: "Water", kind: "material", motion: "sway",
+      color: "#55AAEE", anchor: {x: 240, y: 220}, paths: [
+        {id: "water-body", role: "contour", closed: true, points: [
+          {x: 178, y: 198}, {x: 302, y: 198},
+          {x: 302, y: 250}, {x: 178, y: 250},
+        ]},
+      ]},
+    {id: "container", label: "Container", kind: "environment", motion: "still",
+      color: "#A6C8DA", anchor: {x: 240, y: 270}, paths: [
+        {id: "container-body", role: "contour", closed: true, points: [
+          {x: 160, y: 255}, {x: 320, y: 255},
+          {x: 308, y: 299}, {x: 172, y: 299},
+        ]},
+      ]},
+  ],
+  actions: [
+    {id: "solar-energy-flow", kind: "flow", fromId: "sun", toId: "water",
+      startMs: 1000, durationMs: 3000, particleCount: 12,
+      color: "#FFDD88", caption: "Sunlight transfers energy to the surface of the water.",
+      curve: [{x: 80, y: 110}, {x: 120, y: 140},
+        {x: 180, y: 190}, {x: 230, y: 208}]},
+    {id: "water-heats", kind: "pulse", fromId: "water", toId: "water",
+      startMs: 4300, durationMs: 3000, particleCount: 12,
+      color: "#71C8FF", caption: "Absorbed energy increases the temperature of the water.",
+      curve: [{x: 240, y: 220}, {x: 248, y: 218},
+        {x: 232, y: 222}, {x: 240, y: 220}]},
+  ],
+};
+
 export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
   "You are a visual animation planner for DOT AI, not a slideshow, infographic or essay generator.",
-  "Return exactly one JSON object satisfying the given dot-animated-answer V1 schema.",
+  "Return exactly one JSON object in the dot-animated-answer V1 format. Follow the field contract below exactly.",
+  "Top-level keys: format,version,id,question,answer,viewport,durationMs,objects,actions. No plan wrapper and no other keys.",
+  "viewport has keys width,height. Each object has keys id,label,kind,motion,color,anchor,paths.",
+  "Object kind is organism/source/material/product/environment; motion is still/sway/glow.",
+  "Each path has keys id,role,closed,points. Path role is contour/structure/detail. Each point and anchor has keys x,y.",
+  "Each action has keys id,kind,fromId,toId,startMs,durationMs,particleCount,color,caption,curve.",
+  "Action kind is flow/release/pulse/transform/move/rotate. Include every listed field and no unlisted fields.",
   "Create ONE understandable animated explanation of the user's question.",
   "The entire answer should be largely understandable from the OBJECTS and MOTION without reading paragraphs.",
   "Use exactly 480x360 viewport, version 1, format dot-animated-answer.",
@@ -48,12 +99,20 @@ export const DOT_ANIMATION_SYSTEM_INSTRUCTION = [
   "Place the wheel center around x=305,y=185 with radius about 55-68 and at least 10 points in the outer wheel contour. Place the brake pad at the wheel edge, and connect lever to pad through a cable.",
   "For other mechanical questions, name the principal physical object, use a recognizable silhouette and spatially connect related parts.",
   "Object identities and geometry remain stable while they move, rotate or pulse. Every event must communicate cause and effect.",
+  "VISUAL DESIGN BEFORE JSON: identify the real objects essential to answer the requested question, arrange them spatially to reveal their relationships, choose 2-5 causal animation actions, then return ONLY the final JSON.",
+  "VISUAL SELF-CHECK BEFORE RETURNING: do important physical objects have recognizable silhouettes rather than repeated squares? Do cause-and-effect actions visibly connect the correct objects? Are labels and captions consistent with the animated geometry? Are objects sufficiently separated, in frame, and scientifically defensible?",
+  "For a NEURAL NETWORK question, use exactly THREE objects with IDs input-layer, hidden-layer and output-layer, with labels Input layer, Hidden layer, Output layer. Their anchors are (104,180), (240,180), (378,180).",
+  "For NEURAL NETWORK animation, use at least two ordered FLOW actions: from input-layer to hidden-layer, then from hidden-layer to output-layer. Show signal propagation. Do not move or rotate whole layers. Captions must explain feature inputs, weighted connections/activation in hidden neurons and outputs.",
+  "For NEURAL NETWORK objects, give each a small valid closed contour path; DOT Engine will replace those provisional shapes with actual multi-neuron node groups and connecting strokes using trusted local geometry. Do NOT describe layers as disconnected boxes or unrelated diagrams.",
+  "For other topics, identify the physical or conceptual essentials and show a meaningful diagram specific to the question, with connected cause-and-effect motion rather than a set of decorative boxes.",
   "Objects marked product must have a transform or release action targeting that exact product ID.",
   "Place the relevant objects, curves and products in a coherent, readable spatial layout.",
   "Use factual, appropriately simplified, scientifically cautious wording.",
   "Do not invent physical mechanisms, imply impossible transformations, or present speculation as certainty.",
   "If a question is not naturally dynamic, animate a truthful cause-and-effect or conceptual sequence, not arbitrary decoration.",
   "Make the JSON short. Avoid unnecessary paths or long prose. Do not narrate the generation process.",
+  "The following is a complete JSON format example for an UNRELATED topic. Follow its field structure and types, but DO NOT copy its objects, captions or subject. Answer the user question instead.",
+  JSON.stringify(DOT_ANIMATION_FORMAT_EXAMPLE),
 ].join("\n");
 
 export interface DotAliveGeminiAnimationOptions extends DotAliveGeminiOptions {
@@ -117,8 +176,57 @@ function statusCode(status: number): ConstructorParameters<typeof DotAliveGemini
   if (status === 403) return "provider-403";
   if (status === 404) return "provider-404";
   if (status === 429) return "provider-429";
+  if (status === 500) return "provider-500";
+  if (status === 502) return "provider-502";
+  if (status === 503) return "provider-503";
+  if (status === 504) return "provider-504";
   if (status >= 500 && status < 600) return "provider-5xx";
   return "provider-other";
+}
+
+/** Only fixed validator categories may cross the local HTTP boundary.
+ * Never expose the exception message, raw model JSON, or provider metadata. */
+function classifyDotPlanRejection(error: unknown): DotAliveGeminiFailureCode {
+  if (!(error instanceof RangeError)) return "dot-plan-rejected";
+  const message = error.message;
+  if (message === "DOT animation JSON is malformed" ||
+      message === "DOT animation requires bounded plain JSON") {
+    return "dot-plan-json-rejected";
+  }
+  if (message === "DOT animation has invalid educational text") {
+    return "dot-plan-text-rejected";
+  }
+  if (message === "DOT animation has invalid bounded number" ||
+      message === "DOT animated answer must fit the V1 stage") {
+    return "dot-plan-bounds-rejected";
+  }
+  if (message === "Duplicate DOT object ID" ||
+      message === "Duplicate DOT object path ID" ||
+      message === "DOT action references unknown or repeated identity" ||
+      message === "DOT directed action needs different objects" ||
+      message === "DOT rotation must reference the same object") {
+    return "dot-plan-references-rejected";
+  }
+  if (message === "DOT animation clock must use integer milliseconds" ||
+      message === "DOT animation action exceeds timeline") {
+    return "dot-plan-timing-rejected";
+  }
+  if (message === "DOT animation exceeds collection budget" ||
+      message === "DOT animation contains a sparse collection" ||
+      message === "DOT animated object geometry is too complex" ||
+      message === "DOT animation flow density exceeds budget") {
+    return "dot-plan-budget-rejected";
+  }
+  if (message === "DOT animation requires a plain object" ||
+      message === "DOT animation has unknown or missing fields" ||
+      message === "DOT animation has invalid semantic ID" ||
+      message === "DOT animation needs six-digit hexadecimal colors" ||
+      message === "DOT animation uses unsupported object or action kind" ||
+      message === "Unsupported DOT animated-answer contract" ||
+      message === "DOT path closure must be boolean") {
+    return "dot-plan-fields-rejected";
+  }
+  return "dot-plan-rejected";
 }
 
 export async function generateDotAliveGeminiAnimation(
@@ -141,12 +249,14 @@ export async function generateDotAliveGeminiAnimation(
     systemInstruction: { parts: [{ text: DOT_ANIMATION_SYSTEM_INSTRUCTION }] },
     contents: [{ role: "user", parts: [{
       text: "Animate the answer to this question: " + topic +
-        "\nThe plan.question value must exactly match the question. " +
+        "\nThe top-level question property must exactly match the question. " +
         "Use your own safe semantic IDs and paths, and do not request additional tools.",
     }] }],
     generationConfig: {
       responseMimeType: "application/json",
-      responseJsonSchema: DOT_GEMINI_ANIMATION_SCHEMA,
+      // Match the working mesh planner's JSON-only mode. The deeply nested
+      // provider schema can cause upstream schema complexity failures;
+      // DOT still enforces its full untrusted-input schema after generation.
       temperature: 0.25,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
     },
@@ -195,7 +305,7 @@ export async function generateDotAliveGeminiAnimation(
   try {
     const plan = parseDotAnimatedAnswerJson(json);
     if (plan.question !== topic) {
-      throw new RangeError("Generated answer did not preserve the question");
+      throw new DotAliveGeminiFailure("dot-plan-question-mismatch");
     }
     // Structural validity is not visual recognizability. Known mechanical
     // concepts require essential named parts, meaningful motion, and
@@ -210,6 +320,6 @@ export async function generateDotAliveGeminiAnimation(
     return improved;
   } catch (error) {
     if (error instanceof DotAliveGeminiFailure) throw error;
-    throw new DotAliveGeminiFailure("dot-plan-rejected");
+    throw new DotAliveGeminiFailure(classifyDotPlanRejection(error));
   }
 }
